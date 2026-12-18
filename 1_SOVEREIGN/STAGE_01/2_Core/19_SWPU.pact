@@ -201,7 +201,7 @@
     (defun GOV|SWP|SC_NAME ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|SWP|SC_NAME)
         )
@@ -209,7 +209,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -239,7 +239,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -509,7 +509,7 @@
                 ;;
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 (l1:integer (length input-ids))
                 (l2:integer (length input-amounts))
@@ -585,7 +585,7 @@
             \ already-known route instead of searching twice."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 (all-pool-tokens:[string] (ref-SWP::URC_AllPoolTokens))
                 (edges:[string] (at "edges" h-obj))
@@ -642,7 +642,7 @@
             \ wrong-pair route must never be silently accepted."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (nodes:[string] (at "nodes" (at "swap-route" bundle)))
                 (edges:[string] (at "edges" (at "swap-route" bundle)))
@@ -692,7 +692,7 @@
             \ Called by the UI to generate the slippage-bounds object before submitting the Smart Swap transaction."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (h-obj:object{SwapperIssueV5.Hopper} (ref-SWPI::URC_HopperActive input-id output-id input-amount))
                 (ovs:[decimal] (at "output-values" h-obj))
@@ -748,7 +748,7 @@
         @doc "Makes a Slippage Object from <input amounts>"
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (o-prec:integer (ref-DPTF::UR_Decimals (at "output-id" dsid)))
                 (expected:decimal (ref-SWPI::URCv_Swap swpair dsid false))
@@ -867,8 +867,8 @@
             \ never required to route over can-swap=true pools only."
         (let*
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                 (ref-SWP:module{SwapperV5} SWP)
@@ -1209,8 +1209,8 @@
             \ path => URC_HopperForKnownRoute; empty output-values => EOC."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (sstoa:string (ref-DALOS::UR_SilverStoaID))
             )
             (if (= id sstoa)
@@ -1550,7 +1550,7 @@
         (require-capability (SECURE))
         (let*
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-SWPT:module{SwapTracerV4} SWPT)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (sstoa:string (ref-DALOS::UR_SilverStoaID))
@@ -2145,8 +2145,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
                 ;;
                 (sstoa:string (ref-DALOS::UR_SilverStoaID))
@@ -2279,13 +2279,13 @@
             \ Ouro price moves more that 1 promile, update price"
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (iz-auto:bool (ref-DALOS::UR_OuroAutoPriceUpdate))
             )
             (if iz-auto
                 (let
                     (
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                         (ref-SWPI:module{SwapperIssueV5} SWPI)
                         (ouro-id:string (ref-DALOS::UR_OuroborosID))
                         (ouro-prec:integer (ref-DPTF::UR_Decimals ouro-id))

@@ -53,7 +53,7 @@
 ;;cannot tell whether the list is consulted at all.
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (aqp:string (ref-DALOS::GOV|AQP|SC_NAME))
         (dsp:string (DSP.GOV|DSP1|SC_NAME))
     )
@@ -132,7 +132,7 @@
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (dsp:string DSP.VESTA-FORGE|CONDUIT)
         (raw:string    (ref-U|DALOS::UDC_Makeid "RVESTA"))
         (cond-id:string (ref-U|DALOS::UDC_Makeid "CVESTA"))
@@ -382,7 +382,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (raw:string    (ref-U|DALOS::UDC_Makeid "RVESTA"))
         (native:string (ref-U|DALOS::UDC_Makeid "NVESTA"))
         (raw-bal0:decimal    (ref-DPTF::UR_AccountSupply raw anhd))
@@ -439,9 +439,9 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (raw:string    (ref-U|DALOS::UDC_Makeid "RVESTA"))
         (native:string (ref-U|DALOS::UDC_Makeid "NVESTA"))
         (s-native:string (ref-DPTF::UR_Sleeping native))
@@ -501,8 +501,8 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (native:string (ref-U|DALOS::UDC_Makeid "NVESTA"))
         (s-native:string (ref-DPTF::UR_Sleeping native))
         (nonce:integer (ref-DPOF::UR_NoncesUsed s-native))
@@ -540,8 +540,8 @@
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (raw:string    (ref-U|DALOS::UDC_Makeid "RVESTA"))
         (native:string (ref-U|DALOS::UDC_Makeid "NVESTA"))
         (f-native:string (ref-DPTF::UR_Frozen native))
@@ -604,7 +604,7 @@
     (
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (raw:string     (ref-U|DALOS::UDC_Makeid "RVESTA"))
         (cond-id:string (ref-U|DALOS::UDC_Makeid "CVESTA"))
         (native:string  (ref-U|DALOS::UDC_Makeid "NVESTA"))
@@ -657,7 +657,7 @@
 (let*
     (
         (anhd:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (before:decimal (ref-DALOS::UR_TF_AccountSupply anhd false))
         (_forged:string (DSP.C_MintVesta anhd anhd 5.0))
         (spent:decimal (- before (ref-DALOS::UR_TF_AccountSupply anhd false)))
@@ -762,7 +762,7 @@
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
     )
     (map print
         [ (format "<(ANHD's raw balance)> {}"
@@ -877,7 +877,7 @@
 ;;actually prone to.
 (let*
     (
-        (ref-DSP:module{DispenserV11} DSP)
+        (ref-DSP:module{DispenserV13} DSP)
         (raw-burned:decimal (ref-DSP::UR_VestaRawBurned))
         (cond-burned:decimal (ref-DSP::UR_VestaCondensedBurned))
         (plain:decimal (ref-DSP::UR_VestaPlainMinted))

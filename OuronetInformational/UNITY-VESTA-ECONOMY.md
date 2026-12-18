@@ -68,6 +68,19 @@ not move:
 Two are **farms** (they admit LP scores from anybody) and three are **vaults** (single-purpose).
 That distinction decides how your position is measured — see §4.
 
+> **ONLY FOUR OF THE FIVE ARE RUNNING TODAY, and this table alone does not say so.** The Unity
+> Vault's 6% has its OWN, LATER genesis — `VESTA-MINT|UNITY-GENESIS-BLOCK` in
+> `2_CITIZEN/Stage_Z/03_DSP+.pact:3601`, set to **1,000,000**, the same height Unity emission
+> begins at. Below it the day's emission row carries **four legs, not five**, and the daily mint
+> is **94 PVESTA, not 100** (13 + 20 + 27 + 34). The gate is live at :3911,
+> `(unity-active:bool (>= bh VESTA-MINT|UNITY-GENESIS-BLOCK))`.
+>
+> Added 2026-12-13 after a writer working from this section alone stated the current daily mint
+> as 100. The shares above are correct and were never the problem; what was missing is that one
+> of them has not started. Note also that VestaMinter's own floor is a SEPARATE constant
+> (`VESTA-MINT|GENESIS-BLOCK` = 800,000) — there are two genesis blocks here and conflating them
+> gets both wrong.
+
 > **Live, 2026-12-04:** `URC_OuroEmissionLastMinted = 1`. Day 1 has minted. The emission was
 > stuck before `Deploy/PureV62` because the mint derived its target vault ids with an id
 > *generator* rather than resolving them; it now carries the five real ids.

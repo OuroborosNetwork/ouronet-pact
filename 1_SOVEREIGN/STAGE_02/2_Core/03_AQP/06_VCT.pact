@@ -1,5 +1,5 @@
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AcquisitionVacateV12
+(interface AcquisitionVacateV13
     @doc "Interface for the AQP pool-vacate subsystem. Declares UC_ helpers for slice \
         \ sizing, URC_/URH_ readers for vacate progress, per-asset inventory and gas-bounded \
         \ owner-array checks, URHC_ slice-plan builders, per-fungibility XB_Vacate leg \
@@ -114,6 +114,31 @@
     (defun URHC_VacateNonceTotalForKind:integer (pool-id:string asset-id:string vacate-kind:integer))
     (defun URHC_VacateOwnerCountForKind:integer (pool-id:string asset-id:string vacate-kind:integer))
     (defun UR_VacateSessionFields:object (pool-id:string))
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun UC_VacateBulkDestinations:[string] (destinations:[string]))
+    (defun UC_VacateMergeIntRowsByDestination:object (destinations:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
+    (defun UC_VacateMergeNonceRowsByDestination:object (destinations:[string] nonces-array:[[integer]]))
+    (defun URCi_BatchDrainCollectable:decimal (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]))
+    (defun URCi_BatchDrainOrtoFungible:decimal (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]))
+    (defun URCi_BatchDrainTrueFungible:decimal (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}]))
+    (defun URCi_BatchVacateCollectables:decimal (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]))
+    (defun URCi_BatchVacateOrtoFungible:decimal (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]))
+    (defun URCi_BatchVacateTrueFungible:decimal (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}]))
+    (defun URCi_FinalizeVacate:object{IgnisCollectorV4.OutputCumulator} ())
+    (defun URCi_FullVacate:decimal (pool-id:string
+         tf-lanes:[object{AcquisitionSchemasV10.VCT|VacateTfLane}]
+         of-lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}]
+         coll-lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}]
+         coll-son:bool))
+    (defun URCi_VacateNonFungible:decimal (pool-id:string dpnf-id:string))
+    (defun URCi_VacateOrtoFungible:decimal (pool-id:string dpof-id:string))
+    (defun URCi_VacateSemiFungible:decimal (pool-id:string dpsf-id:string))
+    (defun URCi_VacateTrueFungible:decimal (pool-id:string))
 )
 
 ;; =============================================================================
@@ -166,7 +191,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     (implements OuronetPolicyV2)
-    (implements AcquisitionVacateV12)
+    (implements AcquisitionVacateV13)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -181,7 +206,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -214,7 +239,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -404,7 +429,7 @@
             \ not reserved, and composes the P|VCT|RECIPE recipe capability for the XB write."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 ;;
                 (class-ok:bool (ref-AQP::URC_StakeTrueFungiblePoolClassOk pool-id))
                 (asset-ok:bool (ref-AQP::URC_StakeTrueFungibleDptfMatchesPool pool-id dptf-id))
@@ -436,7 +461,7 @@
             \ actually scarce; the former 64-nonce cap bound before that bound did and is gone (2026-11-02)."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 ;;
                 (asset-ok:bool (ref-AQP::URC_StakeOrtoFungibleDpofMatchesPool pool-id dpof-id))
                 (gas-ok:bool (URC_BatchOwnerArraysGasOk owner-ids beneficiary-ids nonces-array VACATE-GAS-MAX-OF))
@@ -467,7 +492,7 @@
             \ is no flat nonce ceiling: the 64-nonce cap that bound before the gas bound did is gone (2026-11-02)."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 ;;
                 (class-ok:bool (ref-AQP::URC_StakeCollectablePoolClassOk pool-id son))
                 (asset-ok:bool (ref-AQP::URC_StakeCollectableMatchesPool pool-id collectable-id))
@@ -558,7 +583,7 @@
         (UEV_ExecutorIzVacatePoolOwner executor pool-id)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (enforce (ref-AQP::UR_AQP|PoolVacateInProgress pool-id) "Finalize: no vacate in progress on this pool")
             (enforce (URC_PoolFullyVacated pool-id) "Finalize: pool not fully drained (nns != 0)")
@@ -576,7 +601,7 @@
         (UEV_ExecutorIzVacatePoolOwner executor pool-id)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (enforce (contains (ref-AQP::UR_AQP|PoolAqpClass pool-id) [0 1 2 3 4])
                 "VCT|C>VACATE: unknown aqp-class")
@@ -1368,35 +1393,39 @@
             \ XI_VacateTrueFungibleFromLegs byte-for-byte: per-leg tracker-zero (medium) + per-unique- \
             \ beneficiary unwind (rollup biggest + free RPS-prezero + anchor-refresh [ANK per-live + XB \
             \ biggest] + score-delta + book + checkpoint) + the one bulk DPTF multi-transfer."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (unique-benefs:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
-                (n-live:integer (length (AQP-ANK.UR_ANK|AnchorsForAsset dptf-id)))
-                (bulk-arr:object (UC_VacateTfLegsToTftBulkArrays legs))
-                (score-delta:decimal (RPS.URC_StakeScoreDeltaSum pool-id))
+        (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
+                (let
+                    (
+                        (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                        (unique-benefs:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
+                        (n-live:integer (length (ref-ANK::UR_ANK|AnchorsForAsset dptf-id)))
+                        (bulk-arr:object (UC_VacateTfLegsToTftBulkArrays legs))
+                        (score-delta:decimal (ref-RPS::URC_StakeScoreDeltaSum pool-id))
+                    )
+                    (fold (+) 0.0
+                        [ (* (ref-RPSC::URC_TierMedium) (dec (length legs)))                                 ;; per-leg tracker-zero
+                          (fold (+) 0.0
+                              (map
+                                  (lambda (benef:string)
+                                      (fold (+) 0.0
+                                          [ (ref-RPSC::URC_TierBiggest)                                      ;; rollup
+                                            (ref-RPSC::URC_TierFixed (ref-ANK::URC_TrueFungibleStakeAnchorRefreshIgnis n-live)) ;; anchor refresh
+                                            (ref-RPSC::URC_TierBiggest)                                      ;; XB sync-count flat
+                                            (ref-RPSC::URC_TierFixed score-delta)                            ;; apply stake delta
+                                            (ref-RPSC::URC_TierFixed (ref-RPS::URC_BookStakeUnclaimedIgnis
+                                                (at "distinct-fvts" (ref-RPS::URHC_BuildStakeSettleBundle pool-id benef)))) ;; book
+                                            (ref-RPSC::URC_TierFixed (ref-RPS::URC_CheckpointStakeRpsIgnis))  ;; checkpoint
+                                          ]))
+                                  unique-benefs))
+                          (ref-RPSC::URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPTF multi-transfer
+                              (ref-TFT::URCi_MultiBulkTransferCumulator [dptf-id] AQP|SC_NAME
+                                  (at "receiver-array" bulk-arr) (at "transfer-amount-array" bulk-arr))))
+                        ])
+                )
+            
             )
-            (fold (+) 0.0
-                [ (* (AQP-RPSC.URC_TierMedium) (dec (length legs)))                                 ;; per-leg tracker-zero
-                  (fold (+) 0.0
-                      (map
-                          (lambda (benef:string)
-                              (fold (+) 0.0
-                                  [ (AQP-RPSC.URC_TierBiggest)                                      ;; rollup
-                                    (AQP-RPSC.URC_TierFixed (AQP-ANK.URC_TrueFungibleStakeAnchorRefreshIgnis n-live)) ;; anchor refresh
-                                    (AQP-RPSC.URC_TierBiggest)                                      ;; XB sync-count flat
-                                    (AQP-RPSC.URC_TierFixed score-delta)                            ;; apply stake delta
-                                    (AQP-RPSC.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
-                                        (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef)))) ;; book
-                                    (AQP-RPSC.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis))  ;; checkpoint
-                                  ]))
-                          unique-benefs))
-                  (AQP-RPSC.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPTF multi-transfer
-                      (TFT.URCi_MultiBulkTransferCumulator [dptf-id] AQP-POOL.AQP|SC_NAME
-                          (at "receiver-array" bulk-arr) (at "transfer-amount-array" bulk-arr))))
-                ])
-        )
-    )
+        ))
     (defun URCi_BatchVacateOrtoFungible:decimal
         (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
         @doc "Variant-A shared cost estimator for CCp_BatchVacateOrtoFungible. Mirrors \
@@ -1404,33 +1433,37 @@
             \ all nonces) + per-owner-row tracker (medium × total-nonce-count) + per-unique-beneficiary \
             \ score unwind = free RPS-prezero + ApplyOFDelta (class-matched {0,2}) + book + checkpoint. \
             \ NO rollup, NO anchor (OF phase-3 N/A)."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
-                (unique-benefs:[string]
-                    (UC_VacateUniqueBeneficiaries
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
-                (all-nonces:[integer] (fold (+) [] nonces-array))
-                (score-delta:decimal (AQP-RPSC.URC_StakeScoreDeltaSumForClasses pool-id [0 2]))
+        (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let ((ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+                (let
+                    (
+                        (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                        (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
+                        (unique-benefs:[string]
+                            (UC_VacateUniqueBeneficiaries
+                                (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
+                        (all-nonces:[integer] (fold (+) [] nonces-array))
+                        (score-delta:decimal (ref-RPSC::URC_StakeScoreDeltaSumForClasses pool-id [0 2]))
+                    )
+                    (fold (+) 0.0
+                        [ (ref-RPSC::URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPOF transfer
+                              (ref-DPOF::URCi_MoveCumulator dpof-id all-nonces false)))
+                          (* (ref-RPSC::URC_TierMedium) (dec (length all-nonces)))                            ;; per-row tracker (medium × Σ|nonces|)
+                          (fold (+) 0.0
+                              (map
+                                  (lambda (benef:string)
+                                      (fold (+) 0.0
+                                          [ (ref-RPSC::URC_TierFixed score-delta)                             ;; apply OF stake delta {0,2}
+                                            (ref-RPSC::URC_TierFixed (ref-RPS::URC_BookStakeUnclaimedIgnis
+                                                (at "distinct-fvts" (ref-RPS::URHC_BuildStakeSettleBundle pool-id benef)))) ;; book
+                                            (ref-RPSC::URC_TierFixed (ref-RPS::URC_CheckpointStakeRpsIgnis))   ;; checkpoint
+                                          ]))
+                                  unique-benefs))
+                        ])
+                )
+            
             )
-            (fold (+) 0.0
-                [ (AQP-RPSC.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPOF transfer
-                      (DPOF.URCi_MoveCumulator dpof-id all-nonces false)))
-                  (* (AQP-RPSC.URC_TierMedium) (dec (length all-nonces)))                            ;; per-row tracker (medium × Σ|nonces|)
-                  (fold (+) 0.0
-                      (map
-                          (lambda (benef:string)
-                              (fold (+) 0.0
-                                  [ (AQP-RPSC.URC_TierFixed score-delta)                             ;; apply OF stake delta {0,2}
-                                    (AQP-RPSC.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
-                                        (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef)))) ;; book
-                                    (AQP-RPSC.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis))   ;; checkpoint
-                                  ]))
-                          unique-benefs))
-                ])
-        )
-    )
+        ))
     (defun URCi_BatchVacateCollectables:decimal
         (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
         @doc "Variant-A shared cost estimator for CCp_BatchVacateCollectables (son=DPSF/DPNF). Mirrors \
@@ -1438,39 +1471,43 @@
             \ |nonces| + rollup medium×|nonces|) + per-unique-beneficiary score unwind = free RPS-prezero \
             \ + FLAT anchor refresh (medium+biggest) + ApplyCollectableDelta (SF [3] / NF [4]) + book + \
             \ checkpoint. Collectable units are whole (amounts floored, matching exec)."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
-                (amounts-array:[[integer]]
-                    (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg})
-                            (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))
-                (unique-benefs:[string]
-                    (UC_VacateUniqueBeneficiaries
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
-                (score-delta:decimal (AQP-RPSC.URC_StakeScoreDeltaSumForClasses pool-id (if son [3] [4])))
-                (anchor-flat:decimal (+ (AQP-RPSC.URC_TierMedium) (AQP-RPSC.URC_TierBiggest)))
+        (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let ((ref-DPDC-T:module{DpdcTransferV3} DPDC-T) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+                (let
+                    (
+                        (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                        (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
+                        (amounts-array:[[integer]]
+                            (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg})
+                                    (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))
+                        (unique-benefs:[string]
+                            (UC_VacateUniqueBeneficiaries
+                                (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
+                        (score-delta:decimal (ref-RPSC::URC_StakeScoreDeltaSumForClasses pool-id (if son [3] [4])))
+                        (anchor-flat:decimal (+ (ref-RPSC::URC_TierMedium) (ref-RPSC::URC_TierBiggest)))
+                    )
+                    (fold (+) 0.0
+                        [ (ref-RPSC::URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPDC-T transfer
+                              (ref-DPDC-T::URCi_BulkTransferCumulator collectable-id son AQP|SC_NAME
+                                  (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                                  nonces-array amounts-array)))
+                          (* (* 2.0 (ref-RPSC::URC_TierMedium)) (dec (length (fold (+) [] nonces-array))))    ;; per-row tracker + rollup (each medium×|nonces|)
+                          (fold (+) 0.0
+                              (map
+                                  (lambda (benef:string)
+                                      (fold (+) 0.0
+                                          [ (ref-RPSC::URC_TierFixed anchor-flat)                             ;; flat anchor refresh
+                                            (ref-RPSC::URC_TierFixed score-delta)                             ;; apply collectable delta [son?3:4]
+                                            (ref-RPSC::URC_TierFixed (ref-RPS::URC_BookStakeUnclaimedIgnis
+                                                (at "distinct-fvts" (ref-RPS::URHC_BuildStakeSettleBundle pool-id benef)))) ;; book
+                                            (ref-RPSC::URC_TierFixed (ref-RPS::URC_CheckpointStakeRpsIgnis))   ;; checkpoint
+                                          ]))
+                                  unique-benefs))
+                        ])
+                )
+            
             )
-            (fold (+) 0.0
-                [ (AQP-RPSC.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPDC-T transfer
-                      (DPDC-T.URCi_BulkTransferCumulator collectable-id son AQP-POOL.AQP|SC_NAME
-                          (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                          nonces-array amounts-array)))
-                  (* (* 2.0 (AQP-RPSC.URC_TierMedium)) (dec (length (fold (+) [] nonces-array))))    ;; per-row tracker + rollup (each medium×|nonces|)
-                  (fold (+) 0.0
-                      (map
-                          (lambda (benef:string)
-                              (fold (+) 0.0
-                                  [ (AQP-RPSC.URC_TierFixed anchor-flat)                             ;; flat anchor refresh
-                                    (AQP-RPSC.URC_TierFixed score-delta)                             ;; apply collectable delta [son?3:4]
-                                    (AQP-RPSC.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
-                                        (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef)))) ;; book
-                                    (AQP-RPSC.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis))   ;; checkpoint
-                                  ]))
-                          unique-benefs))
-                ])
-        )
-    )
+        ))
     (defun URCi_BatchDrainTrueFungible:decimal
         (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
         @doc "Variant-A shared cost estimator for CCp_BatchDrainTrueFungible. Mirrors \
@@ -1479,34 +1516,38 @@
             \ biggest]) fires ONLY for beneficiaries whose UserUnn hits 0 this round — simulate the drain \
             \ read-only as pre-unn minus this batch's leg-count for that beneficiary == 0. Then the one \
             \ bulk DPTF multi-transfer. NO score-delta (drain leaves the score live for finalize)."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (unique-benefs:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
-                (n-live:integer (length (AQP-ANK.UR_ANK|AnchorsForAsset dptf-id)))
-                (bulk-arr:object (UC_VacateTfLegsToTftBulkArrays legs))
-                (anchor-ifp:decimal (+ (AQP-RPSC.URC_TierFixed (AQP-ANK.URC_TrueFungibleStakeAnchorRefreshIgnis n-live)) (AQP-RPSC.URC_TierBiggest)))
-                (checkpoint:decimal (AQP-RPSC.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis)))
+        (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
+                (let
+                    (
+                        (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                        (unique-benefs:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
+                        (n-live:integer (length (ref-ANK::UR_ANK|AnchorsForAsset dptf-id)))
+                        (bulk-arr:object (UC_VacateTfLegsToTftBulkArrays legs))
+                        (anchor-ifp:decimal (+ (ref-RPSC::URC_TierFixed (ref-ANK::URC_TrueFungibleStakeAnchorRefreshIgnis n-live)) (ref-RPSC::URC_TierBiggest)))
+                        (checkpoint:decimal (ref-RPSC::URC_TierFixed (ref-RPS::URC_CheckpointStakeRpsIgnis)))
+                    )
+                    (fold (+) 0.0
+                        [ (* (dec (length legs)) (+ (ref-RPSC::URC_TierMedium) (ref-RPSC::URC_TierBiggest)))    ;; Phase A per-leg tracker-zero + rollup
+                          (fold (+) 0.0
+                              (map
+                                  (lambda (benef:string)
+                                      (if (= (- (ref-AQP::UR_AQP|UserUnn pool-id benef)
+                                                (length (filter (lambda (l:object{AcquisitionSchemasV10.VCT|VacateTfLeg}) (= (at "beneficiary-id" l) benef)) legs)))
+                                             0)
+                                          (+ (ref-RPSC::URC_TierFixed (ref-RPS::URC_BookStakeUnclaimedIgnis
+                                                (at "distinct-fvts" (ref-RPS::URHC_BuildStakeSettleBundle pool-id benef))))
+                                             (+ checkpoint anchor-ifp))
+                                          0.0))
+                                  unique-benefs))
+                          (ref-RPSC::URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPTF multi-transfer
+                              (ref-TFT::URCi_MultiBulkTransferCumulator [dptf-id] AQP|SC_NAME
+                                  (at "receiver-array" bulk-arr) (at "transfer-amount-array" bulk-arr))))
+                        ])
+                )
+            
             )
-            (fold (+) 0.0
-                [ (* (dec (length legs)) (+ (AQP-RPSC.URC_TierMedium) (AQP-RPSC.URC_TierBiggest)))    ;; Phase A per-leg tracker-zero + rollup
-                  (fold (+) 0.0
-                      (map
-                          (lambda (benef:string)
-                              (if (= (- (AQP-POOL.UR_AQP|UserUnn pool-id benef)
-                                        (length (filter (lambda (l:object{AcquisitionSchemasV10.VCT|VacateTfLeg}) (= (at "beneficiary-id" l) benef)) legs)))
-                                     0)
-                                  (+ (AQP-RPSC.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
-                                        (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef))))
-                                     (+ checkpoint anchor-ifp))
-                                  0.0))
-                          unique-benefs))
-                  (AQP-RPSC.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPTF multi-transfer
-                      (TFT.URCi_MultiBulkTransferCumulator [dptf-id] AQP-POOL.AQP|SC_NAME
-                          (at "receiver-array" bulk-arr) (at "transfer-amount-array" bulk-arr))))
-                ])
-        )
-    )
+        ))
     (defun URCi_BatchDrainOrtoFungible:decimal
         (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
         @doc "Variant-A shared cost estimator for CCp_BatchDrainOrtoFungible. Mirrors \
@@ -1514,34 +1555,38 @@
             \ total-nonces) + settle-on-last-drain (book + checkpoint, NO anchor for OF) only for \
             \ beneficiaries whose UserUnn hits 0 — OF decrements unn PER WHOLE NONCE, so simulate pre-unn \
             \ minus this benef's total nonce-count == 0. NO rollup, NO anchor, NO score-delta."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (unique-benefs:[string]
-                    (UC_VacateUniqueBeneficiaries
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
-                (all-nonces:[integer] (fold (+) [] (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs)))
-                (checkpoint:decimal (AQP-RPSC.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis)))
+        (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL) (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+                (let
+                    (
+                        (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                        (unique-benefs:[string]
+                            (UC_VacateUniqueBeneficiaries
+                                (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
+                        (all-nonces:[integer] (fold (+) [] (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs)))
+                        (checkpoint:decimal (ref-RPSC::URC_TierFixed (ref-RPS::URC_CheckpointStakeRpsIgnis)))
+                    )
+                    (fold (+) 0.0
+                        [ (ref-RPSC::URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPOF transfer
+                              (ref-DPOF::URCi_MoveCumulator dpof-id all-nonces false)))
+                          (* (ref-RPSC::URC_TierMedium) (dec (length all-nonces)))                            ;; per-row tracker (medium × total-nonces)
+                          (fold (+) 0.0
+                              (map
+                                  (lambda (benef:string)
+                                      (if (= (- (ref-AQP::UR_AQP|UserUnn pool-id benef)
+                                                (fold (+) 0 (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (length (at "nonces" l)))
+                                                                 (filter (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (= (at "beneficiary-id" l) benef)) legs))))
+                                             0)
+                                          (+ (ref-RPSC::URC_TierFixed (ref-RPS::URC_BookStakeUnclaimedIgnis
+                                                (at "distinct-fvts" (ref-RPS::URHC_BuildStakeSettleBundle pool-id benef))))
+                                             checkpoint)
+                                          0.0))
+                                  unique-benefs))
+                        ])
+                )
+            
             )
-            (fold (+) 0.0
-                [ (AQP-RPSC.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPOF transfer
-                      (DPOF.URCi_MoveCumulator dpof-id all-nonces false)))
-                  (* (AQP-RPSC.URC_TierMedium) (dec (length all-nonces)))                            ;; per-row tracker (medium × total-nonces)
-                  (fold (+) 0.0
-                      (map
-                          (lambda (benef:string)
-                              (if (= (- (AQP-POOL.UR_AQP|UserUnn pool-id benef)
-                                        (fold (+) 0 (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (length (at "nonces" l)))
-                                                         (filter (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (= (at "beneficiary-id" l) benef)) legs))))
-                                     0)
-                                  (+ (AQP-RPSC.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
-                                        (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef))))
-                                     checkpoint)
-                                  0.0))
-                          unique-benefs))
-                ])
-        )
-    )
+        ))
     (defun URCi_BatchDrainCollectable:decimal
         (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
         @doc "Variant-A shared cost estimator for CCp_BatchDrainCollectable. Mirrors \
@@ -1549,40 +1594,44 @@
             \ (medium×|nonces|) + rollup (medium×|nonces|) + FLAT anchor-refresh (medium+biggest, per LEG \
             \ here — delta-based) + settle-on-last-drain (book + checkpoint, anchor already done in Phase A) \
             \ only for beneficiaries whose UserUnn hits 0 (per-whole-nonce decrement). NO score-delta."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
-                (amounts-array:[[integer]]
-                    (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg})
-                            (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))
-                (unique-benefs:[string]
-                    (UC_VacateUniqueBeneficiaries
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
-                (checkpoint:decimal (AQP-RPSC.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis)))
+        (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL) (ref-DPDC-T:module{DpdcTransferV3} DPDC-T) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+                (let
+                    (
+                        (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                        (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
+                        (amounts-array:[[integer]]
+                            (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg})
+                                    (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))
+                        (unique-benefs:[string]
+                            (UC_VacateUniqueBeneficiaries
+                                (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
+                        (checkpoint:decimal (ref-RPSC::URC_TierFixed (ref-RPS::URC_CheckpointStakeRpsIgnis)))
+                    )
+                    (fold (+) 0.0
+                        [ (ref-RPSC::URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPDC-T transfer
+                              (ref-DPDC-T::URCi_BulkTransferCumulator collectable-id son AQP|SC_NAME
+                                  (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                                  nonces-array amounts-array)))
+                          (* (* 2.0 (ref-RPSC::URC_TierMedium)) (dec (length (fold (+) [] nonces-array))))    ;; per-leg tracker + rollup
+                          (* (+ (ref-RPSC::URC_TierMedium) (ref-RPSC::URC_TierBiggest)) (dec (length legs)))    ;; per-leg flat anchor refresh
+                          (fold (+) 0.0
+                              (map
+                                  (lambda (benef:string)
+                                      (if (= (- (ref-AQP::UR_AQP|UserUnn pool-id benef)
+                                                (fold (+) 0 (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (length (at "nonces" l)))
+                                                                 (filter (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (= (at "beneficiary-id" l) benef)) legs))))
+                                             0)
+                                          (+ (ref-RPSC::URC_TierFixed (ref-RPS::URC_BookStakeUnclaimedIgnis
+                                                (at "distinct-fvts" (ref-RPS::URHC_BuildStakeSettleBundle pool-id benef))))
+                                             checkpoint)
+                                          0.0))
+                                  unique-benefs))
+                        ])
+                )
+            
             )
-            (fold (+) 0.0
-                [ (AQP-RPSC.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPDC-T transfer
-                      (DPDC-T.URCi_BulkTransferCumulator collectable-id son AQP-POOL.AQP|SC_NAME
-                          (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                          nonces-array amounts-array)))
-                  (* (* 2.0 (AQP-RPSC.URC_TierMedium)) (dec (length (fold (+) [] nonces-array))))    ;; per-leg tracker + rollup
-                  (* (+ (AQP-RPSC.URC_TierMedium) (AQP-RPSC.URC_TierBiggest)) (dec (length legs)))    ;; per-leg flat anchor refresh
-                  (fold (+) 0.0
-                      (map
-                          (lambda (benef:string)
-                              (if (= (- (AQP-POOL.UR_AQP|UserUnn pool-id benef)
-                                        (fold (+) 0 (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (length (at "nonces" l)))
-                                                         (filter (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (= (at "beneficiary-id" l) benef)) legs))))
-                                     0)
-                                  (+ (AQP-RPSC.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
-                                        (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef))))
-                                     checkpoint)
-                                  0.0))
-                          unique-benefs))
-                ])
-        )
-    )
+        ))
     (defun URCi_VacateTrueFungible:decimal (pool-id:string)
         @doc "Cost of XB_VacateTrueFungible, which is the whole of a pool's TF side. \
             \ \
@@ -1701,7 +1750,7 @@
             \ OF (dpof match), DPSF/DPNF (collectable pool class + asset match); unknown kind returns false."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (if (= vacate-kind VACATE-KIND-TF)
                 (fold
@@ -1759,23 +1808,29 @@
     ;; these same scanners off-chain to build slices, then feeds one XI_*FromLegs consumer per tx).
     ;; ═══════════════════════════════════════════════════════════════════════════
     ;; PHASE-1 lane-id DERIVATION (URC_): each returns the pool's vacate-lane ids DERIVED from the single pool
-    ;; asset-id (a table field) — no table scans. Variant tokens (F| frozen / Z| sleeping / H| hibernating) are
-    ;; added ONLY when they exist (their DPTF link is non-BAR); a variant that exists but was never staked into
-    ;; this pool is still safe — its lane's legs read empty and the consumer no-ops it.
+    ;; asset-id (a table field) — no table scans. Variant tokens (F| frozen / B| blessed / Z| sleeping /
+    ;; H| hibernating) are added ONLY when they exist (their DPTF link is non-BAR); a variant that exists but
+    ;; was never staked into this pool is still safe — its lane's legs read empty and the consumer no-ops it.
     (defun URC_VacatePoolTfIds:[string] (pool-id:string)
-        @doc "The pool's DPTF vacate-lane ids: the native asset-id (always) + its F| frozen counterpart WHEN it \
-            \ exists (DPTF::UR_Frozen → BAR if never frozen → dropped). Same existence-filter idea as the OF variant."
+        @doc "The pool's DPTF vacate-lane ids: the native asset-id (always) + its F| frozen and B| blessed \
+            \ counterparts WHEN they exist (DPTF::UR_Frozen / UR_Blessing → BAR if never created → dropped). \
+            \ Same existence-filter idea as the OF variant. \
+            \ CORRECTED 2026-12-05: Blessed was admitted into URC_StakeTrueFungibleDptfMatchesPool on 2026-11-18 \
+            \ (AQP.pact) — staking a B| position has been chain-legal since then — but this scan was last \
+            \ touched 2026-08-17, three months earlier, and never gained a matching branch. A pool holding a \
+            \ Blessed stake that was force-vacated via CC_FullVacate/XB_VacateTrueFungible would have had that \
+            \ leg silently skipped by PHASE-1's auto-discovery, left unwound. Fixed here."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (asset-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
             )
             (+
                 [asset-id]
                 (filter
                     (lambda (fid:string) (!= fid BAR))
-                    [(ref-DPTF::UR_Frozen asset-id)]
+                    [(ref-DPTF::UR_Frozen asset-id) (ref-DPTF::UR_Blessing asset-id)]
                 )
             )
         )
@@ -1788,8 +1843,8 @@
             \ DPTF asset-id (class 0/1 asset-id is a DPTF); BAR (not linked) dropped."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (c:integer (ref-AQP::UR_AQP|PoolAqpClass pool-id))
                 (asset-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
             )
@@ -1809,7 +1864,7 @@
         @doc "The pool's collectable vacate-lane id: the single collection = the pool asset-id."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             [(ref-AQP::UR_AQP|PoolAssetId pool-id)]
         )
@@ -1830,7 +1885,7 @@
         ;;guard is the repair rather than mapping over one of them.
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (if (= (length owner-ids) 0)
                 []
@@ -1857,7 +1912,7 @@
         (pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (ref-AQP::UR_AQP|PoolVacateSession pool-id)
         )
@@ -1878,7 +1933,7 @@
         ;;it. Pinned in REPL/modules/AQP.repl <<AQP-F15>>.
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -1906,7 +1961,7 @@
         @doc "Vacate: each DPOF nonce amount must equal full tracker row (no partial vacate)."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -1935,7 +1990,7 @@
         @doc "Vacate: amount must equal full DPTFTracker row (no partial vacate); rollup must cover amount."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 (staked-bal:decimal (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id dptf-id owner-id beneficiary-id))
                 (rollup-bal:decimal (ref-AQP::UR_AQP|BenDptfTotalBalance beneficiary-id dptf-id))
             )
@@ -1966,7 +2021,7 @@
         ;;the thing standing between a caller and someone else's rollup.
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -1997,7 +2052,7 @@
         @doc "Vacate: each nonce amount must equal full DPSF/DPNF tracker row (no partial vacate)."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -2029,7 +2084,7 @@
         @doc "Vacate: each nonce has cross-pool Ben* nonce rollup amount ≥ vacate amount."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -2155,8 +2210,8 @@
             \ so a vacate can't finalize while ghost stake remains. Bounded point reads, no scan. Gates finalize."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                 ;;
                 (nns:integer (ref-AQP::UR_AQP|PoolNns pool-id))
             )
@@ -2226,7 +2281,7 @@
         (let*
             (
                 (son:bool (UC_VacateKindSon vacate-kind))
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 (operator:string (ref-AQP::UR_AQP|PoolDelegationOperator pool-id))
                 (rows:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]
                     (if (= vacate-kind VACATE-KIND-OF)
@@ -2358,7 +2413,7 @@
             \ partial vacate naturally returns the outstanding remains (the UI's 'construct remains' is implicit)."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (UDC_VacateTfInventory
                 (map
@@ -2374,7 +2429,7 @@
         @doc "Live per-nonce OF vacate rows for <pool-id>/<dpof-id> from the active DPOF tracker."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (map
                 (lambda (row:object)
@@ -2402,7 +2457,7 @@
             \ DPNF active tracker)."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (map
                 (lambda (row:object)
@@ -2454,7 +2509,7 @@
             \ (patron/executor canon 2.2, indirect route named, 2026-09-22.)"
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (enforce (= executor (ref-AQP::URC_AqpOwnerKonto pool-id))
                 (format "Executor {} is not the owner of pool {} (owner is {})"
@@ -2465,8 +2520,8 @@
         @doc "Vacate operations require tx sender ownership of the pool's canonical owner konto."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-AQP::URC_AqpOwnerKonto pool-id))
         )
@@ -2494,9 +2549,9 @@
         ;; SECURE: granted by master vacate caps.
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 (fvt-ids:[string]
                     (distinct
                         (filter
@@ -2526,7 +2581,7 @@
         ;; SECURE: granted by master vacate caps.
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (if (UR_VacateInProgress pool-id)
                 "already-begun"
@@ -2549,7 +2604,7 @@
         ;; SECURE: granted by VCT|C>ABORT-VACATE-POOL / finalize path.
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (ref-AQP::XE_SetVacateJobState pool-id false)
             (XI_SetPoolFvtsVacateFrozen pool-id false)
@@ -2584,7 +2639,7 @@
         (if (and finalize (URC_PoolFullyVacated pool-id))
             (let
                 (
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-AQP::XE_SetVacateJobState pool-id false)
                 (XI_SetPoolFvtsVacateFrozen pool-id false)
@@ -2598,27 +2653,29 @@
     (defun XI_3|RpsVacatePreZero:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string pool-id:string settle-bundle:object)
         @doc "TF vacate RPS prelude: bank pending at OLD deb per score plan. Skips ghost-TVL sync and row ensure."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                ;;
-                (settle-plans:[object] (at "settle-plans" settle-bundle))
-                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-            )
-            (map
-                (lambda (plan:object)
-                    (RPS.XE_BankScorePendingRewards beneficiary-id pool-id plan)
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    ;;
+                    (settle-plans:[object] (at "settle-plans" settle-bundle))
+                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                 )
-                settle-plans
+                (map
+                    (lambda (plan:object)
+                        (ref-RPS::XE_BankScorePendingRewards beneficiary-id pool-id plan)
+                    )
+                    settle-plans
+                )
+                (ref-IGNIS::UDC_ConstructOutputCumulator
+                    0.0
+                    AQP|SC_NAME
+                    trigger
+                    [pool-id beneficiary-id "vacate-rps-pre-zero"]
+                )
             )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                0.0
-                AQP|SC_NAME
-                trigger
-                [pool-id beneficiary-id "vacate-rps-pre-zero"]
-            )
-        )
-    )
+        
+        ))
     ;;Protection: Class 1 — Innate protection offered by XE_BookStakeUnclaimedCounts,
     ;;Protection:          XE_CheckpointStakeRps
     (defun XI_2|SettleBeneficiaryRewardsOnly:object{IgnisCollectorV4.OutputCumulator}
@@ -2631,22 +2688,24 @@
             \ and handled per-position in the drain). MUST run BEFORE the fast-vacate generation bump: Bank reads \
             \ the beneficiary's LIVE per-user deb, so a stale/zeroed score would bank 0. Same depth-2 no-self-cap \
             \ convention as XI_2|Vacate*BeneficiaryUnwind — the XE_ forward calls each enforce their own IMC."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                ;;
-                (settle-bundle:object (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    ;;
+                    (settle-bundle:object (ref-RPS::URHC_BuildStakeSettleBundle pool-id beneficiary-id))
+                )
+                (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                    [
+                        (XI_3|RpsVacatePreZero beneficiary-id pool-id settle-bundle)
+                        (ref-RPS::XE_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
+                        (ref-RPS::XE_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
+                    ]
+                    []
+                )
             )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                [
-                    (XI_3|RpsVacatePreZero beneficiary-id pool-id settle-bundle)
-                    (RPS.XE_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
-                    (RPS.XE_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
-                ]
-                []
-            )
-        )
-    )
+        
+        ))
     ;;Protection: Class 1 — Innate protection offered by XE_TrueFungibleBeneficiaryRollup,
     ;;Protection:          XE_RefreshTrueFungibleStakeAnchors,
     ;;Protection:          XE_ApplyTrueFungibleStakeDelta, XE_BookStakeUnclaimedCounts,
@@ -2654,36 +2713,38 @@
     (defun XI_2|VacateTrueFungibleBeneficiaryUnwind:object{IgnisCollectorV4.OutputCumulator}
         (pool-id:string beneficiary-id:string dptf-id:string amount:decimal)
         @doc "TF vacate per beneficiary: rollup → RPS bank → ANK → SCORE unstake → RPS book+checkpoint."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-                ;;
-                (settle-bundle:object
-                    (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    ;;
+                    (settle-bundle:object
+                        (ref-RPS::URHC_BuildStakeSettleBundle pool-id beneficiary-id)
+                    )
+                )
+                (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                    [
+                        (ref-AQP::XE_TrueFungibleBeneficiaryRollup
+                            pool-id "" beneficiary-id dptf-id amount false
+                        )
+                        (XI_3|RpsVacatePreZero beneficiary-id pool-id settle-bundle)
+                        (ref-FVT::XE_RefreshTrueFungibleStakeAnchors beneficiary-id dptf-id)
+                        (ref-SCR::XE_ApplyTrueFungibleStakeDelta
+                            pool-id beneficiary-id dptf-id amount false
+                            (ref-AQP::URC_PoolActiveScoreIds pool-id)
+                            (ref-AQP::URC_DptfStakeIsNativeLeg dptf-id)
+                        )
+                        (ref-RPS::XE_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
+                        (ref-RPS::XE_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
+                    ]
+                    []
                 )
             )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                [
-                    (ref-AQP::XE_TrueFungibleBeneficiaryRollup
-                        pool-id "" beneficiary-id dptf-id amount false
-                    )
-                    (XI_3|RpsVacatePreZero beneficiary-id pool-id settle-bundle)
-                    (ref-FVT::XE_RefreshTrueFungibleStakeAnchors beneficiary-id dptf-id)
-                    (ref-SCR::XE_ApplyTrueFungibleStakeDelta
-                        pool-id beneficiary-id dptf-id amount false
-                        (ref-AQP::URC_PoolActiveScoreIds pool-id)
-                        (ref-AQP::URC_DptfStakeIsNativeLeg dptf-id)
-                    )
-                    (RPS.XE_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
-                    (RPS.XE_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
-                ]
-                []
-            )
-        )
-    )
+        
+        ))
     ;;Protection: Class 1 — Innate protection offered by XE_ZeroDptfTrackerSlot
     (defun XI_1|VacateTrueFungibleUnwindFromLegs:object{IgnisCollectorV4.OutputCumulator}
         (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
@@ -2691,7 +2752,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 ;;
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
                 (tracker-ocs:[object{IgnisCollectorV4.OutputCumulator}]
@@ -2772,8 +2833,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
             )
             ;; Phase A — per-leg tracker-zero (nns--/unn--) + cross-pool rollup decrement (side effects first)
@@ -2970,30 +3031,32 @@
         @doc "Level-2 per-beneficiary OF score unwind: settle at the pre-zero RPS, apply the negative OF stake \
             \ delta across the pool's active scores, book unclaimed counts, and re-checkpoint RPS. Returns the \
             \ concatenated IGNIS cumulator."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-                ;;
-                (settle-bundle:object
-                    (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    ;;
+                    (settle-bundle:object
+                        (ref-RPS::URHC_BuildStakeSettleBundle pool-id beneficiary-id)
+                    )
+                )
+                (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                    [
+                        (XI_3|RpsVacatePreZero beneficiary-id pool-id settle-bundle)
+                        (ref-SCR::XE_ApplyOrtoFungibleStakeDelta
+                            pool-id beneficiary-id dpof-id nonces nonce-amounts false
+                            (ref-AQP::URC_PoolActiveScoreIds pool-id)
+                        )
+                        (ref-RPS::XE_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
+                        (ref-RPS::XE_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
+                    ]
+                    []
                 )
             )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                [
-                    (XI_3|RpsVacatePreZero beneficiary-id pool-id settle-bundle)
-                    (ref-SCR::XE_ApplyOrtoFungibleStakeDelta
-                        pool-id beneficiary-id dpof-id nonces nonce-amounts false
-                        (ref-AQP::URC_PoolActiveScoreIds pool-id)
-                    )
-                    (RPS.XE_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
-                    (RPS.XE_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
-                ]
-                []
-            )
-        )
-    )
+        
+        ))
     ;;Protection: Class 1 — Innate protection offered by XE_RefreshCollectableStakeAnchors,
     ;;Protection:          XE_ApplyCollectableStakeDelta, XE_BookStakeUnclaimedCounts,
     ;;Protection:          XE_CheckpointStakeRps
@@ -3009,32 +3072,34 @@
         @doc "Level-2 per-beneficiary collectable (SF/NF) score unwind: settle at the pre-zero RPS, refresh the \
             \ stake anchors, apply the negative collectable stake delta across active scores, book unclaimed \
             \ counts, and re-checkpoint RPS. Returns the concatenated IGNIS cumulator."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-                ;;
-                (settle-bundle:object
-                    (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    ;;
+                    (settle-bundle:object
+                        (ref-RPS::URHC_BuildStakeSettleBundle pool-id beneficiary-id)
+                    )
+                )
+                (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                    [
+                        (XI_3|RpsVacatePreZero beneficiary-id pool-id settle-bundle)
+                        (ref-FVT::XE_RefreshCollectableStakeAnchors beneficiary-id collectable-id son nonces nonce-amounts false)
+                        (ref-SCR::XE_ApplyCollectableStakeDelta
+                            pool-id beneficiary-id collectable-id son nonces nonce-amounts false
+                            (ref-AQP::URC_PoolActiveScoreIds pool-id)
+                        )
+                        (ref-RPS::XE_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
+                        (ref-RPS::XE_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
+                    ]
+                    []
                 )
             )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                [
-                    (XI_3|RpsVacatePreZero beneficiary-id pool-id settle-bundle)
-                    (ref-FVT::XE_RefreshCollectableStakeAnchors beneficiary-id collectable-id son nonces nonce-amounts false)
-                    (ref-SCR::XE_ApplyCollectableStakeDelta
-                        pool-id beneficiary-id collectable-id son nonces nonce-amounts false
-                        (ref-AQP::URC_PoolActiveScoreIds pool-id)
-                    )
-                    (RPS.XE_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
-                    (RPS.XE_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
-                ]
-                []
-            )
-        )
-    )
+        
+        ))
     ;;Protection: Class 1 — Innate protection offered by XE_OrtoFungiblePoolTracker
     (defun XI_1|VacateOrtoFungibleUnwindBatch:object{IgnisCollectorV4.OutputCumulator}
         (
@@ -3050,7 +3115,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 ;;
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
@@ -3115,7 +3180,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 ;;
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
@@ -3202,7 +3267,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 ;;
                 ;; SAME DEFECT, OF LANE. UC_VacateOrtoDestinations is a per-element substitution,
                 ;; not a dedupe -- it answers WHERE each row goes, and two rows can answer the
@@ -3282,7 +3347,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
             )
@@ -3334,7 +3399,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 ;;
                 ;; SAME DEFECT, OF LANE. UC_VacateOrtoDestinations is a per-element substitution,
                 ;; not a dedupe -- it answers WHERE each row goes, and two rows can answer the
@@ -3376,8 +3441,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
             )
@@ -3484,9 +3549,9 @@
     (defun XB_VacateTrueFungible:object{IgnisCollectorV4.OutputCumulator}
         (executor:string pool-id:string)
         @doc "Vacate rehaul — external per-kind TF vacate for a whole pool (both internal + external, hence XB). \
-            \ 2-phase: SCAN every live DPTF lane (URH_VacateTrueFungiblePoolLegs: native + F| frozen) → CONSUME \
-            \ (XI_VacateTrueFungiblePoolLegs). The pool's DPOF satellites (Z|/H|) are vacated by XB_VacateOrtoFungible; \
-            \ use CC_FullVacate to empty a whole pool of any class in one call."
+            \ 2-phase: SCAN every live DPTF lane (URH_VacateTrueFungiblePoolLegs: native + F| frozen + B| blessed) \
+            \ → CONSUME (XI_VacateTrueFungiblePoolLegs). The pool's DPOF satellites (Z|/H|) are vacated by \
+            \ XB_VacateOrtoFungible; use CC_FullVacate to empty a whole pool of any class in one call."
         (P|UEV_IMC)
         (with-capability (VCT|C>VACATE executor pool-id)
             (XI_VacateTrueFungiblePoolLegs pool-id (URH_VacateTrueFungiblePoolLegs pool-id))
@@ -3557,7 +3622,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 (c:integer (ref-AQP::UR_AQP|PoolAqpClass pool-id))
                 (son:bool (= c 3))
             )
@@ -3804,8 +3869,8 @@
         (with-capability (VCT|C>FINALIZE-VACATE executor pool-id)
             (let
                 (
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                 )
                 ;; 1] nuke each employed score: bulk-zero aggregates + bump vacate-generation (≤7 point writes)
                 (map

@@ -5,7 +5,7 @@
 ;; PRIOR: AcquisitionScoresV2 -> V2 (2026-10-06): five URH_ definition-inspection
 ;; readers added. The bump was affordable only because the canon sweep already redeploys all ten
 ;; modules that name the interface; on its own it would not have been worth the cascade.
-(interface AcquisitionScoresV15
+(interface AcquisitionScoresV16
     @doc "Interface for the AQP scoring layer. Declares readers for score config/totals, \
         \ per-(account,pool,score) user weights, SF nonce weights, and NF trait/class \
         \ definitions with revision nonces; stake-weight URC_ deltas; XE_ hooks for \
@@ -305,6 +305,13 @@
     ;; closes the gap between what the module DOES and what its interface SAYS it does.
     ;;<=========================================================================>
     (defun UEV_ScoreNotCritical (score-id:string))
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun URC_StakeScoreDeltaIgnisUnit:decimal (score-id:string))
 )
 (module AQP-SCORE GOV
     @doc "AQP-SCORE — sovereign acquisition scoring for AQP pools. Owns global score configuration and totals (SCR|T|Score), per (ouronet-account, pool-id, score-id) user triples (SCR|T|UserScore), semi-fungible nonce weights (SCR|T|SF|Score) and SF DefRevision, and non-fungible definitions on SCR|T|NF|TraitScore vs SCR|T|NF|ClassScore with NF DefRevision split into global-, trait-, and class-revision nonces so trackers and URCX stake math can gate expensive selects. \
@@ -316,7 +323,7 @@
     ;; REPL: REPL/Stage_02/[6.2.2]_AQP-SCORE.repl — intra-tx groups TX-SCORE-nn · mm in ;;==== … ==== lines (mm = 01.. within each begin-tx).
     ;;
     (implements OuronetPolicyV2)
-    (implements AcquisitionScoresV15)
+    (implements AcquisitionScoresV16)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -333,7 +340,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -360,7 +367,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -739,7 +746,7 @@
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
                 (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
             )
@@ -788,7 +795,7 @@
             (if (= score-class 0)
                 (let
                     (
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     )
                     (ref-DPTF::UEV_id lp-denominator)
                 )
@@ -851,7 +858,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
                 (owner-now:string (UR_SCR|ScoreOwnerKonto score-id))
                 (can-change-owner:bool (UR_SCR|ScoreCanChangeOwner score-id))
@@ -870,7 +877,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (can-upgrade:bool (UR_SCR|ScoreCanUpgrade score-id))
@@ -987,7 +994,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (UR_SCR|ScoreOwnerKonto score-id))
@@ -1038,7 +1045,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
             )
@@ -1061,7 +1068,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (deb-boost:bool (UR_SCR|ScoreDebBoost score-id))
@@ -1106,7 +1113,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
             )
@@ -1138,8 +1145,8 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 ;;
                 (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
@@ -1239,8 +1246,8 @@
             \ score-class 4 (DPNF). Composes SECURE for XI writes."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 ;;
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (score-row-id:string (UR_SCR|ScoreScoreId score-id))
@@ -1322,7 +1329,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 ;;
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
@@ -1352,7 +1359,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (boost-row-sid:string (UR_SCR|ScoreScoreId boost-score-id))
@@ -1398,7 +1405,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto bronze-score-id))
                 (bronze-row-sid:string (UR_SCR|ScoreScoreId bronze-score-id))
@@ -1466,7 +1473,7 @@
         @doc "One-time aqpool-link: slot BAR, score owner, pool-id non-BAR. Pool/score pairing rules live in forward modules (e.g. AQP)."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (aqpool-link:string (UR_SCR|ScoreAqpoolLink score-id))
@@ -1492,7 +1499,7 @@
         @doc "Clear aqpool-link: slot must equal pool-id, score owner. Pool revoke guards live in forward modules (e.g. AQP)."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (aqpool-link:string (UR_SCR|ScoreAqpoolLink score-id))
@@ -1514,7 +1521,7 @@
         @doc "One-time fvt-link: slot BAR, score owner, fvt-id non-BAR. FVT membership rules live in forward modules (e.g. FVT)."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (fvt-link:string (UR_SCR|ScoreFvtLink score-id))
@@ -1541,7 +1548,7 @@
         @doc "Forward (AQP-POOL): class-0 LP stake/unstake via DPTF LP (native or frozen). Validates account, pool–score link, SWP pair vs lp-denominator, amount precision."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
             )
             (ref-DPTF::UEV_id lp-id)
             (ref-DPTF::UEV_Amount lp-id lp-amount)
@@ -1564,7 +1571,7 @@
             \ dpof-id is the Z| sleeping orto collection; native LP resolved via URC_StakeLpTokenToNativeLpDptf in UEV_LpStakeScoreContext."
         (let
             (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 ;;
                 (l1:integer (length nonces))
                 (l2:integer (length nonce-amounts))
@@ -1624,7 +1631,7 @@
             \ Alignment of dptf-id with the pool's canonical asset-id is enforced by the composing AQP-POOL path before this cap is installed."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
             )
             (ref-DPTF::UEV_id dptf-id)
             (ref-DPTF::UEV_Amount dptf-id dptf-amount)
@@ -1646,7 +1653,7 @@
             \ Nonce custody validated in AQP|XE>ORTO-FUNGIBLE-POOL-CUSTODY before this cap (post-custody nonces sit on AQP|SC_NAME)."
         (let
             (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 ;;
                 (l1:integer (length nonces))
                 (l2:integer (length nonce-amounts))
@@ -1681,7 +1688,7 @@
             \ Nonce custody validated upstream in AQP|XE>ORTO-FUNGIBLE-POOL-CUSTODY."
         (let
             (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 ;;
                 (l1:integer (length nonces))
                 (l2:integer (length nonce-amounts))
@@ -1714,7 +1721,7 @@
         @doc "Forward (AQP-POOL): class-3 DPSF stake/unstake. Validates account, pool–score link, score-class 3, DPDC id + nonces (sleeping collection leg: second arg true to UEV_id / UEV_Nonce)."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 ;;
                 (l1:integer (length nonces))
                 (l2:integer (length nonce-amounts))
@@ -1754,7 +1761,7 @@
         @doc "Forward (AQP-POOL): class-4 DPNF stake/unstake (native collection). Validates account, pool–score link, score-class 4, DPDC nonces."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 ;;
                 (l1:integer (length nonces))
                 (l2:integer (length nonce-amounts))
@@ -1799,7 +1806,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -1817,7 +1824,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -2450,7 +2457,7 @@
             \ different thing."
         (let
             (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (meta:[object] (ref-DPOF::UR_NonceMetaData dpof-id nonce))
             )
             (if (= (length meta) 0)
@@ -3076,7 +3083,7 @@
                 0.0
                 (let
                     (
-                        (ref-DPDC:module{DpdcV3} DPDC)
+                        (ref-DPDC:module{DpdcV4} DPDC)
                         ;;
                         (class-rev:integer (UR_N-DEF-REV|NFDefRevisionClassRevisionNonce score-id dpnf-id))
                         (trait-rev:integer (UR_N-DEF-REV|NFDefRevisionTraitRevisionNonce score-id dpnf-id))
@@ -3187,8 +3194,8 @@
             \ link to admit a sleeping leg onto a class-0/1 pool."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (p2:string (take 2 lp-id))
             )
             (if (= p2 "F|")
@@ -3412,7 +3419,7 @@
             \ `URC_SignedBaseDeltaForDpsfStake`, resolves it once from the score."
         (let
             (
-                (ref-EQUITY:module{EquityV6} EQUITY)
+                (ref-EQUITY:module{EquityV7} EQUITY)
                 ;;
                 (l:integer (length nonces))
             )
@@ -3466,7 +3473,7 @@
             \ All three branches are point-read/compute only — statically light (URC), no stake-path scan."
         (let
             (
-                (ref-EQUITY:module{EquityV6} EQUITY)
+                (ref-EQUITY:module{EquityV7} EQUITY)
                 ;;
                 (sft-equality:bool (UR_SCR|ScoreSftEquality score-id))
                 (raw-weight:decimal
@@ -3538,7 +3545,7 @@
         (let
             (
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
                 (scr:object{AcquisitionSchemasV10.SCR|Schema} (UR_SCR|Score score-id))
                 (p:integer (at "precision" scr))
@@ -3984,7 +3991,7 @@
         (let
             (
                 (r:module{IgnisCollectorV4} IGNIS)
-                (d:module{OuronetDalosV3} DALOS)
+                (d:module{OuronetDalosV4} DALOS)
             )
             (r::UDC_ConstructOutputCumulator (* (dec (length nonces)) (r::UC_IgnisLeg "tier-big")) (UR_SCR|ScoreOwnerKonto score-id) (r::URC_IsVirtualGasZero) [])
         ))
@@ -3993,7 +4000,7 @@
         (let
             (
                 (r:module{IgnisCollectorV4} IGNIS)
-                (d:module{OuronetDalosV3} DALOS)
+                (d:module{OuronetDalosV4} DALOS)
             )
             (r::UDC_ConstructOutputCumulator (* (dec (length trait-keys)) (r::UC_IgnisLeg "tier-biggest")) (UR_SCR|ScoreOwnerKonto score-id) (r::URC_IsVirtualGasZero) [])
         ))
@@ -4002,7 +4009,7 @@
         (let
             (
                 (r:module{IgnisCollectorV4} IGNIS)
-                (d:module{OuronetDalosV3} DALOS)
+                (d:module{OuronetDalosV4} DALOS)
             )
             (r::UDC_ConstructOutputCumulator (* (dec (length dpnf-nonce-classes)) (r::UC_IgnisLeg "tier-biggest")) (UR_SCR|ScoreOwnerKonto score-id) (r::URC_IsVirtualGasZero) [])
         ))
@@ -4038,7 +4045,7 @@
         @doc "LP stake paths: standard account exists; score class 0; aqpool-link equals pool-id; native LP row whose pair lists lp-denominator."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (native-lp:string (URC_StakeLpTokenToNativeLpDptf lp-id))
@@ -4066,7 +4073,7 @@
             \ Pool asset-id vs staked dptf-id is validated in AQP-POOL before composing this module's XE_* (see SCR|XE>UPDATE-STAKE-DPTF @doc)."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (enforce
                 (fold (and) true
@@ -4087,7 +4094,7 @@
             \ Pool asset-id vs staked dpof-id is validated in AQP-POOL before composing this module's XE_* (see SCR|XE>UPDATE-STAKE-DPOF @doc)."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (enforce
                 (fold (and) true
@@ -4123,7 +4130,7 @@
             \ number that nothing would report."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (sc:integer (UR_SCR|ScoreClass score-id))
             )
             (enforce
@@ -4145,7 +4152,7 @@
             \ Pool asset-id vs staked dpsf-id is validated in AQP-POOL before composing this module's XE_* (see SCR|XE>UPDATE-STAKE-DPSF @doc)."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (enforce
                 (fold (and) true
@@ -4166,7 +4173,7 @@
             \ Pool asset-id vs staked dpnf-id is validated in AQP-POOL before composing this module's XE_* (see SCR|XE>UPDATE-STAKE-DPNF @doc)."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (enforce
                 (fold (and) true
@@ -4229,7 +4236,7 @@
         @doc "Trait-mode NF score definition validation: first-nonce metadata, list alignment, trait-value bounds, score precision."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 ;;
                 (l1:integer (length trait-keys))
                 (l2:integer (length trait-values))
@@ -4298,8 +4305,8 @@
         (let
             (
                 (ref-U|INT:module{OuronetIntegersV2} U|INT)
-                (ref-DPDC:module{DpdcV3} DPDC)
-                (ref-EQUITY:module{EquityV6} EQUITY)
+                (ref-DPDC:module{DpdcV4} DPDC)
+                (ref-EQUITY:module{EquityV7} EQUITY)
                 ;;
                 (l1:integer (length nonces))
                 (l2:integer (length nonce-score-values))
@@ -4334,7 +4341,7 @@
         @doc "Set-mode NF score definition validation: nonce-class list vs class-score-values alignment, bounds vs UR_SetClassesUsed, precision."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 ;;
                 (l1:integer (length dpnf-nonce-classes))
                 (l2:integer (length class-score-values))
@@ -4446,7 +4453,7 @@
         (if direction
             (let
                 (
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                     (now:time (at "block-time" (chain-data)))
                 )
                 (do

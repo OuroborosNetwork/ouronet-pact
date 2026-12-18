@@ -71,7 +71,7 @@
     (defcap GOV ()                          (compose-capability (GOV|O_UI_NINE_ADMIN)))
     (defcap GOV|O_UI_NINE_ADMIN ()          (enforce-guard GOV|MD_O-UI-NINE))
     (defun GOV|Demiurgoi ()
-        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)) (ref-DALOS::GOV|Demiurgoi))
     )
 
     ;;{5}  FUNCTIONS
@@ -109,7 +109,7 @@
         (let
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 ;;
                 (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -150,7 +150,7 @@
         (let
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 ;;
                 (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -193,21 +193,23 @@
             \ the module header. \
             \ \
             \ Replaces DPL-UR::URC_0018_OrtofungibleHeader, key-for-key."
-        (let
-            (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                ;;
-                (held-of:[string] (ref-DPOF::URH_HeldOrtoFungibles account))
-                (mngd-of:[string] (ref-DPOF::URH_OwnedOrtoFungibles account))
+        (let ((ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF))
+            (let
+                (
+                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+                    ;;
+                    (held-of:[string] (ref-DPOF::URH_HeldOrtoFungibles account))
+                    (mngd-of:[string] (ref-DPOF::URH_OwnedOrtoFungibles account))
+                )
+                {"total-orto-fungible-number"       : (ref-DPOF::URH_PropertiesCount)
+                ,"total-orto-fungible-nonces"       : (ref-DPOF::URH_NoncesCount)
+                ,"held-of"                          : held-of
+                ,"held-of-number"                   : (length held-of)
+                ,"mngd-of"                          : mngd-of
+                ,"mngd-of-number"                   : (length mngd-of)}
             )
-            {"total-orto-fungible-number"       : (length (keys DPOF.DPOF|T|Properties))
-            ,"total-orto-fungible-nonces"       : (length (keys DPOF.DPOF|T|Nonces))
-            ,"held-of"                          : held-of
-            ,"held-of-number"                   : (length held-of)
-            ,"mngd-of"                          : mngd-of
-            ,"mngd-of-number"                   : (length mngd-of)}
-        )
-    )
+        
+        ))
     (defun URC_02|TokenEntry:object (account:string dpof-id:string)
         @doc "One wallet row: the nonce list, read in normal mode, merged over a valuation \
             \ that is allowed to fail. \
@@ -215,7 +217,7 @@
             \ Replaces DPL-UR::URC_0009a_OrtoFungibleEntry, key-for-key, plus `entry-ok`."
         (let
             (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 ;;
                 (wallet-nonces:[integer] (ref-DPOF::URH_AccountNonces account dpof-id))
             )
@@ -245,7 +247,7 @@
         (let
             (
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (sleeping-id:string (ref-DPTF::UR_Sleeping (ref-SWP::UR_TokenLP swpair)))
@@ -255,7 +257,7 @@
                 "Sleeping LP must be defined for this usage")
             (let
                 (
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                     ;;
                     (wallet-nonces:[integer] (ref-DPOF::URH_AccountNonces account sleeping-id))
                 )
@@ -279,7 +281,7 @@
         (let
             (
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
             )
             (map
@@ -303,8 +305,8 @@
             \ Replaces DPL-UR::URC_0019_OrtofungibleButton, key-for-key."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (ref-VST:module{VestingV5} VST)
                 ;;
                 (iz-smart:bool (ref-DALOS::UR_AccountType account))
@@ -396,7 +398,7 @@
         (let
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 ;;
                 (precision:integer (ref-DPOF::UR_Decimals dpof))
                 (nonce-supply:decimal (ref-DPOF::UR_NonceSupply dpof nonce))
@@ -459,7 +461,7 @@
             \ when they are wanted."
         (let
             (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 ;;
                 (held-of:[string] (ref-DPOF::URH_HeldOrtoFungibles account))
                 (mngd-of:[string] (ref-DPOF::URH_OwnedOrtoFungibles account))
@@ -483,7 +485,7 @@
             \ that is a read that never asks for a price, which is this one."
         (let
             (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
             )
             (map
                 (lambda (dpof:string)

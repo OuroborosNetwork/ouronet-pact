@@ -87,7 +87,7 @@
     (defcap GOV ()                          (compose-capability (GOV|O_UI_TEN_ADMIN)))
     (defcap GOV|O_UI_TEN_ADMIN ()           (enforce-guard GOV|MD_O-UI-TEN))
     (defun GOV|Demiurgoi ()
-        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)) (ref-DALOS::GOV|Demiurgoi))
     )
 
     ;;{5}  FUNCTIONS
@@ -106,7 +106,7 @@
         (let
             (
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (if (> nonce 0)
                 (let
@@ -142,31 +142,33 @@
             \ inconsistent key names it ships with (`held-sf-number` but `mngd-sf-no`). Those \
             \ are WIRE FORMAT: the UI indexes them by string, so tidying them here would break \
             \ the page while looking like a cleanup."
-        (let
-            (
-                (ref-DPDC:module{DpdcV3} DPDC)
+        (let ((ref-DPDC:module{DpdcV4} DPDC))
+            (let
+                (
+                    (ref-DPDC:module{DpdcV4} DPDC)
+                    ;;
+                    (held-sf:[string] (ref-DPDC::URH_HeldCollectables account true))
+                    (mngd-sf:[string] (ref-DPDC::URH_OwnedCollectables account true))
+                    (held-nf:[string] (ref-DPDC::URH_HeldCollectables account false))
+                    (mngd-nf:[string] (ref-DPDC::URH_OwnedCollectables account false))
+                )
+                {"total-semi-fungible-number"       : (ref-DPDC::URH_DpsfPropertiesCount)
+                ,"total-semi-fungible-nonces"       : (ref-DPDC::URH_DpsfNoncesCount)
+                ,"held-sf"                          : held-sf
+                ,"held-sf-number"                   : (length held-sf)
+                ,"mngd-sf"                          : mngd-sf
+                ,"mngd-sf-no"                       : (length mngd-sf)
                 ;;
-                (held-sf:[string] (ref-DPDC::URH_HeldCollectables account true))
-                (mngd-sf:[string] (ref-DPDC::URH_OwnedCollectables account true))
-                (held-nf:[string] (ref-DPDC::URH_HeldCollectables account false))
-                (mngd-nf:[string] (ref-DPDC::URH_OwnedCollectables account false))
+                ,"total-non-fungible-number"        : (ref-DPDC::URH_DpnfPropertiesCount)
+                ,"total-non-fungible-nonces"        : (ref-DPDC::URH_DpnfNoncesCount)
+                ,"held-nf"                          : held-nf
+                ,"held-nf-number"                   : (length held-nf)
+                ,"mngd-nf"                          : mngd-nf
+                ,"mngd-nf-no"                       : (length mngd-nf)
+                }
             )
-            {"total-semi-fungible-number"       : (length (keys DPDC.DPSF|T|Properties))
-            ,"total-semi-fungible-nonces"       : (length (keys DPDC.DPSF|T|Nonces))
-            ,"held-sf"                          : held-sf
-            ,"held-sf-number"                   : (length held-sf)
-            ,"mngd-sf"                          : mngd-sf
-            ,"mngd-sf-no"                       : (length mngd-sf)
-            ;;
-            ,"total-non-fungible-number"        : (length (keys DPDC.DPNF|T|Properties))
-            ,"total-non-fungible-nonces"        : (length (keys DPDC.DPNF|T|Nonces))
-            ,"held-nf"                          : held-nf
-            ,"held-nf-number"                   : (length held-nf)
-            ,"mngd-nf"                          : mngd-nf
-            ,"mngd-nf-no"                       : (length mngd-nf)
-            }
-        )
-    )
+        
+        ))
     (defun URC_02|Entry:object (account:string dpdc-id:string son:bool)
         @doc "One collection row: its name and every nonce this account holds of it, with \
             \ supplies. \
@@ -174,7 +176,7 @@
             \ Replaces DPL-UR::URC_0022_CollectableEntry, key-for-key."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 ;;
                 (wallet-nonces:[object]
                     (ref-DPDC::URH_AccountNoncesWithSupplies account dpdc-id son))
@@ -207,7 +209,7 @@
             \ `map` -- same result, one pass, no per-element list rebuild."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (map
                 (lambda (nonce:integer)
@@ -226,7 +228,7 @@
             \ Replaces DPL-UR::URC_0024_SetReader."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (ref-DPDC-S:module{DpdcSetsV3} DPDC-S)
             )
             (map
@@ -242,7 +244,7 @@
             \ Replaces DPL-UR::URC_0025_FilterNoncesByClass."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (filter
                 (lambda (nonce:integer)
@@ -260,7 +262,7 @@
             \ Replaces DPL-UR::URC_0025a_FilterNoncesByClasses."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (map
                 (lambda (nonce-class:integer)
@@ -284,7 +286,7 @@
             \ made the Wipe button unreachable."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
                 ;;
                 (l:integer (length selected-nonces))
@@ -364,7 +366,7 @@
             \ needing the cross-module `keys` scans; fetch those from URH_01|Header."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 ;;
                 (held-sf:[string] (ref-DPDC::URH_HeldCollectables account true))
                 (mngd-sf:[string] (ref-DPDC::URH_OwnedCollectables account true))

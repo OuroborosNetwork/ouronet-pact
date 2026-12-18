@@ -105,7 +105,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -136,7 +136,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -298,7 +298,7 @@
         @event
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 ;;
                 (l1:integer (length fragment-nonces))
                 (l2:integer (length fragment-amounts))
@@ -318,8 +318,8 @@
         @event
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
-                (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
+                (ref-DPDC:module{DpdcV4} DPDC)
+                (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
                 (nonce-class:integer (ref-DPDC::UR_NonceClass id son nonce))
                 (iz-fragmented:bool (UEV_IzNonceFragmented id son nonce))
             )
@@ -379,7 +379,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (owner:string (ref-DPDC::UR_OwnerKonto id son))
                 (s:decimal (ref-IGNIS::UC_IgnisLeg "tier-small"))
                 (m:decimal (ref-IGNIS::UC_IgnisLeg "tier-medium"))
@@ -397,7 +397,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-IGNIS::UDC_ConstructOutputCumulator
                 ;;minting-type op: NO special issuance price (owner 2026-09-06) — generic tier
@@ -413,7 +413,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-IGNIS::UDC_ConstructOutputCumulator
                 ;;USAGE, not setup — pairs with C_MakeFragments; the issue gate of the
@@ -434,7 +434,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-IGNIS::UDC_ConstructOutputCumulator
                 (if son (ref-IGNIS::UC_IgnisPrice "DPSF|C_EnableNonceFragmentation" "frag-enable")
@@ -452,7 +452,7 @@
         (let
             (
                 (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (sd:object{DpdcUdcV2.DPDC|NonceData} (ref-DPDC::UR_SplitNonceData id son nonce))
                 (zd:object{DpdcUdcV2.DPDC|NonceData} (ref-DPDC-UDC::UDC_ZeroNonceData))
                 (nonce-class:integer (ref-DPDC::UR_NonceClass id son nonce))
@@ -490,7 +490,7 @@
         (require-capability (DPDC-F|C>ENABLE-FRAGMENTATION id son nonce fragmentation-ind))
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-DPDC::XE_U|NonceOrSplitData id son nonce false fragmentation-ind)
         )
@@ -528,7 +528,7 @@
             ;;strongest argument yet that _deadbind's findings are not cosmetic.
             (let
                 (
-                    (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
+                    (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
                     ;;
                     (l:integer (length fragment-nonces))
                 )
@@ -585,8 +585,8 @@
         (with-capability (DPDC-F|C>NONCE id son nonce)
             (let
                 (
-                    (ref-DPDC:module{DpdcV3} DPDC)
-                    (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
+                    (ref-DPDC:module{DpdcV4} DPDC)
+                    (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
                     (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
                     (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
                     (neg-nonce:integer (- 0 nonce))
@@ -622,8 +622,8 @@
         (with-capability (DPDC-F|C>MERGE id son nonce amount)
             (let
                 (
-                    (ref-DPDC:module{DpdcV3} DPDC)
-                    (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
+                    (ref-DPDC:module{DpdcV4} DPDC)
+                    (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
                     (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
                     (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
                     (pos-nonce:integer (abs nonce))
@@ -661,7 +661,7 @@
         (with-capability (DPDC-F|C>ENABLE-FRAGMENTATION id son nonce fragmentation-ind)
             (let
                 (
-                    (ref-DPDC:module{DpdcV3} DPDC)
+                    (ref-DPDC:module{DpdcV4} DPDC)
                     (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
                 )
                 (ref-DPDC::UEV_ExecutorIsOwnerKonto executor id son)

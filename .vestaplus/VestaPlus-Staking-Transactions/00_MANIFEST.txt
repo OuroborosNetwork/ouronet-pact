@@ -1,0 +1,60 @@
+VestaPlus quintessence SFT staking -- full batch
+Pool: VestaPlusPool-Fhj_aJBfRiiA   Farm: DHOC-SUVEHxb9UQ6_
+Patron: Deki agency account. Executor: Deki personal account.
+
+Excluded on purpose:
+  - Deki himself (the staker, not a stakee)
+  - 4 unactivated accounts: Rolando Strbad, Jarle, PETAR GOSPODINOV, Anton Scavnicar
+
+Shared-address groups unified into ONE transaction (amounts summed across the people on that account):
+  15_Voncina_GROUP_4.pact: Natasa Pivk Voncina, Ida Voncina, Robert Voncina, Stojan Voncina
+  16_Janezic_Smole_GROUP_3.pact: Rok Janezic, Danijela Muren Janezic, Nada Smole
+  17_Zupanek_GROUP_3.pact: Mitja Zupanek, Mitja Zupanek, Mitja Zupanek
+  18_Brus_GROUP_2.pact: Danilo Brus, Jernej Brus
+  19_Simonic_GROUP_2.pact: Boris Simonic, Zan Simonic
+
+44 transaction files total:
+01_Matjaz_Batistic.pact
+02_Rok_Cerne.pact
+03_Marco_Di_Campli.pact
+04_Mateja_Fajt.pact
+05_Ziga_Klemensek.pact
+06_Vlado_Kovic.pact
+07_Nejc_Kosir.pact
+08_claudio_miola.pact
+09_Matic_Rozman_Saje.pact
+10_Daniele_Scorziello.pact
+11_Anica_Sega.pact
+12_Daiana_Tamanini.pact
+13_Giuseppe_Viola.pact
+14_Gian_Luca_Zappa.pact
+15_Voncina_GROUP_4.pact
+16_Janezic_Smole_GROUP_3.pact
+17_Zupanek_GROUP_3.pact
+18_Brus_GROUP_2.pact
+19_Simonic_GROUP_2.pact
+20_Dominik_Senica.pact
+21_Uros.pact
+22_BOSTJAN_MAURIC.pact
+23_Paola_Carrara.pact
+24_Primoz_Mekuc.pact
+25_Marko_Obreza.pact
+26_Matjaz_Primozic.pact
+27_Stefan_Dodic.pact
+28_Vittorio_Occelli.pact
+29_Bojan_Petelin.pact
+30_Jakob_Jemec.pact
+31_Ziva_Strasek.pact
+32_Mitja_Mohoric.pact
+33_Mauro_Ricca.pact
+34_Valter_Kramer.pact
+35_Stanislav_Pivk.pact
+36_Franci_Popit.pact
+37_Aleksandar_Jelic.pact
+38_Marjan_Jakofcic.pact
+39_Sebastjan_Vukanic.pact
+40_Rado_Cickovic.pact
+41_Franc_Znidar.pact
+42_Mirela_Alic.pact
+43_Grozdan_Grizancic.pact
+44_Gregor_Nikolic.pact

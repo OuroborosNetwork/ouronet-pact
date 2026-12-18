@@ -61,10 +61,10 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "TfStakePool"))
@@ -91,27 +91,27 @@
             (inj-0:string (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id amt))
             (prime:string (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id ouro-id))
             (ffc-primed:integer (ref-FVT::UR_FVT-FFC|Count fvt-id ouro-id patron))
-            (rps-primed:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id ouro-id))
-            (lastrps-primed:decimal (ref-FVT::UR_FVT-RU|LastRps patron fvt-id score-id ouro-id))
-            (pending-primed:decimal (ref-FVT::UR_FVT-RU|PendingRewards patron fvt-id score-id ouro-id))
+            (rps-primed:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
+            (lastrps-primed:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps patron fvt-id score-id ouro-id))
+            (pending-primed:decimal (ouronet-ns.RPS.UR_FVT-RU|PendingRewards patron fvt-id score-id ouro-id))
             ;;---- ROUND A — inject, then SELF-COLLECT ---------------------------------------
             (inj-a:string (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id amt))
-            (claim-a:decimal (ref-FVT::URC_LiveClaimable patron fvt-id pool-id 1 score-id ouro-id))
+            (claim-a:decimal (ouronet-ns.RPS.URC_LiveClaimable patron fvt-id pool-id 1 score-id ouro-id))
             (rg-a-pre:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro-id))
             (mv-a-pre:decimal (ref-FVT::UR_FVT-MV|AvailableRewards fvt-id score-id ouro-id))
             (bal-a-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id patron))
             (run-a:string (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id ouro-id))
             (bal-a-post:decimal (ref-DPTF::UR_AccountSupply ouro-id patron))
             (payout-a:decimal (- bal-a-post bal-a-pre))
-            (lastrps-a:decimal (ref-FVT::UR_FVT-RU|LastRps patron fvt-id score-id ouro-id))
-            (pending-a:decimal (ref-FVT::UR_FVT-RU|PendingRewards patron fvt-id score-id ouro-id))
+            (lastrps-a:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps patron fvt-id score-id ouro-id))
+            (pending-a:decimal (ouronet-ns.RPS.UR_FVT-RU|PendingRewards patron fvt-id score-id ouro-id))
             (rg-a-post:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro-id))
             (mv-a-post:decimal (ref-FVT::UR_FVT-MV|AvailableRewards fvt-id score-id ouro-id))
-            (rps-a:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id ouro-id))
+            (rps-a:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
             (ffc-a:integer (ref-FVT::UR_FVT-FFC|Count fvt-id ouro-id patron))
             ;;---- ROUND B — inject the SAME amount, then EVICT ------------------------------
             (inj-b:string (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id amt))
-            (claim-b:decimal (ref-FVT::URC_LiveClaimable patron fvt-id pool-id 1 score-id ouro-id))
+            (claim-b:decimal (ouronet-ns.RPS.URC_LiveClaimable patron fvt-id pool-id 1 score-id ouro-id))
             (legs-b:integer (ref-EVCT::URHC_EvictLegCount fvt-id))
             (rg-b-pre:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro-id))
             (mv-b-pre:decimal (ref-FVT::UR_FVT-MV|AvailableRewards fvt-id score-id ouro-id))
@@ -119,11 +119,11 @@
             (run-b:string (ref-TS02-C3::AQP-EVCT|CC_FullEvictRewards patron patron fvt-id))
             (bal-b-post:decimal (ref-DPTF::UR_AccountSupply ouro-id patron))
             (payout-b:decimal (- bal-b-post bal-b-pre))
-            (lastrps-b:decimal (ref-FVT::UR_FVT-RU|LastRps patron fvt-id score-id ouro-id))
-            (pending-b:decimal (ref-FVT::UR_FVT-RU|PendingRewards patron fvt-id score-id ouro-id))
+            (lastrps-b:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps patron fvt-id score-id ouro-id))
+            (pending-b:decimal (ouronet-ns.RPS.UR_FVT-RU|PendingRewards patron fvt-id score-id ouro-id))
             (rg-b-post:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro-id))
             (mv-b-post:decimal (ref-FVT::UR_FVT-MV|AvailableRewards fvt-id score-id ouro-id))
-            (rps-b:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id ouro-id))
+            (rps-b:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
             (ffc-b:integer (ref-FVT::UR_FVT-FFC|Count fvt-id ouro-id patron))
         )
         (map print
@@ -241,10 +241,10 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "TfStakePool"))
@@ -258,7 +258,7 @@
         (
             ;;ROUND C -- inject the SAME amount TX-EVICT-01's rounds used, then evict ONE leg.
             (inj:string (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id amt))
-            (claim:decimal (ref-FVT::URC_LiveClaimable patron fvt-id pool-id 1 score-id ouro-id))
+            (claim:decimal (ouronet-ns.RPS.URC_LiveClaimable patron fvt-id pool-id 1 score-id ouro-id))
             ;;THE PLAN IS THE TRANSACTION LIST. One object per leg, so a client sends one call per
             ;;entry -- asserted here because it is the property the UI's fan-out rests on.
             (legs:[object] (ref-EVCT::URHC_BuildEvictPlans fvt-id))
@@ -271,8 +271,8 @@
                             patron patron fvt-id patron 1 score-id ouro-id))
             (post:decimal (ref-DPTF::UR_AccountSupply ouro-id patron))
             (payout:decimal (- post pre))
-            (lastrps:decimal (ref-FVT::UR_FVT-RU|LastRps patron fvt-id score-id ouro-id))
-            (rps:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id ouro-id))
+            (lastrps:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps patron fvt-id score-id ouro-id))
+            (rps:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
         )
         (map print
             [
@@ -328,8 +328,8 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (ouro-id:string "OURO-98c486052a51")
@@ -378,7 +378,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -408,7 +408,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (ouro-id:string "OURO-98c486052a51")
@@ -464,9 +464,9 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (ouro-id:string "OURO-98c486052a51")
@@ -524,8 +524,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
-        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+        (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
     )
     (let*
         (
@@ -595,3 +595,252 @@
 (commit-tx)
 (print "")
 (print "=== TX-EVICT-PAGE complete =====================================")
+
+;;|| NEXT > ======================================================================================
+;;||
+;;|| ==============================================================================================
+(begin-tx "TX-COUNTERS — the leg classifier holds the counters true across the whole lifecycle")
+(namespace "ouronet-ns")
+;;==== TX-COUNTERS · 01 · env-sigs (caps) ==== ====================================================
+(print "--- [TX-COUNTERS · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== TX-COUNTERS · 02 · coherence after every mutating event ==== ===============================
+(print "--- [TX-COUNTERS · 02 · coherence after every mutating event] ---")
+;;
+;; WHAT THIS PROVES, AND WHY IT IS A LIFECYCLE TEST RATHER THAN A UNIT TEST.
+;;
+;; The defect it guards was never that any single counter write was wrong -- every `+/-1` in the
+;; module looked correct beside the line that called it. It was that the SET of call sites did not
+;; cover the SET of transitions: nine mutation sites, one of which booked, and `unclaimed-count`
+;; additionally re-derived from `earning-leg-count` at every inject, so an error in the latter was
+;; re-injected forever. Measured on mainnet before the fix: StoicismVault-VbI5pmK2CWEf|PVESTA read
+;; `unclaimed-count 28` / `earning-leg-count 28` against 23 legs with a live weight and TEN with a
+;; positive claimable, which put the `== 1` dust sweep permanently out of reach.
+;;
+;; A unit test on XI_2|ReclassifyLeg could not have caught that: the booker was never the broken
+;; part. The only thing that can is asserting the INVARIANT -- stored == derived -- after each
+;; event in turn, so a transition that books nothing is caught at the event that should have
+;; booked it rather than three operations later.
+;;
+;; URHC_LaneCountersCoherent is the O(N) ground truth and is allowed to be expensive HERE and
+;; nowhere else. If it ever appears on a collect/inject/stake/evict path, the design has been
+;; undone -- maintenance is O(1) by construction and verification is the only part that scans.
+(let*
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+        (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
+        (ouro-id:string "OURO-98c486052a51")
+        (co:object (ouronet-ns.RPS.URHC_LaneCountersCoherent fvt-id ouro-id))
+    )
+    (map print
+        [
+        ;;<<CTR-01>> THE BASELINE. Whatever [6.2.18]'s own rounds left behind, the counters must
+        ;;           already agree with the legs -- this file injects, collects and evicts above,
+        ;;           so arriving here coherent is itself the first proof.
+        (expect (format "<<CTR-01>> counters coherent on arrival -- stored u/e/d = {}/{}/{}, derived = {}/{}/{}"
+                    [(at "stored-unclaimed" co) (at "stored-earning" co) (at "stored-dormant" co)
+                     (at "derived-unclaimed" co) (at "derived-earning" co) (at "derived-dormant" co)])
+            true (at "coherent" co))
+        ;;<<CTR-02>> AN UNMIRRORED LEG MUST NOT BREAK COHERENCE, which is the invariant that
+        ;;           actually matters here and is NOT the same as "every leg is mirrored".
+        ;;
+        ;;           A first draft asserted full mirror coverage in this suite and failed 2-of-2,
+        ;;           correctly: the mirror is written by WU_RpsUser|Weight, which fires only on a
+        ;;           WEIGHT MUTATION, and [6.2.18] injects, collects and evicts without ever
+        ;;           staking. So its legs are legitimately unmirrored, exactly as every live leg
+        ;;           will be between the V68 deploy and 03_MANUAL's backfill.
+        ;;
+        ;;           That failure was worth having: it exposed a real defect. The virgin branch
+        ;;           in WU_RpsUser|LastRps used to classify an unmirrored leg at weight 0.0, and
+        ;;           UC_LegClaimBits reads weight-0-with-pending as DORMANT -- so a checkpoint on
+        ;;           a still-earning pre-backfill leg would have booked it dormant and inflated
+        ;;           unclaimed-count by a NEW route. It now books nothing at all on an unmirrored
+        ;;           leg, and this assertion is what pins that: coverage may be partial, coherence
+        ;;           may not. Full coverage is asserted in [6.2.4], which stakes.
+        (expect (format "<<CTR-02>> partial mirror coverage does not disturb the counters -- {} of {} legs unmirrored, still coherent"
+                    [(at "unmirrored" co) (at "legs" co)])
+            true (at "coherent" co))
+        ;;<<CTR-03>> THE BYPASS DETECTOR. `mirror-drift` counts legs whose stored weight disagrees
+        ;;           with their live weight -- i.e. a weight that moved without WU_RpsUser|Weight.
+        ;;           This is the assertion a parameter-passed weight could never have supported,
+        ;;           and it is the reason the side-car table exists.
+        (expect (format "<<CTR-03>> no weight moved outside the choke point -- drift={}"
+                    [(at "mirror-drift" co)])
+            0 (at "mirror-drift" co))
+        ])
+    ""
+)
+;;==== TX-COUNTERS · 03 · coherence survives a fresh inject ==== ==================================
+(print "--- [TX-COUNTERS · 03 · coherence survives a fresh inject] ---")
+;; AN INJECT IS THE ONE EVENT THAT FLIPS N LEGS AT ONCE, and the only one still handled in closed
+;; form (XI_2|RestoreUnclaimedFromCounts). That closed form was never the bug -- its INPUT was --
+;; so this asserts the two agree now that `earning-leg-count` is maintained from transitions.
+(let*
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+        (ouro-id:string "OURO-98c486052a51")
+        (inj:string (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id 12.0))
+        (co:object (ouronet-ns.RPS.URHC_LaneCountersCoherent fvt-id ouro-id))
+    )
+    (map print
+        [
+        (expect (format "<<CTR-04>> coherent after inject -- stored u={} derived u={} (legs {})"
+                    [(at "stored-unclaimed" co) (at "derived-unclaimed" co) (at "legs" co)])
+            true (at "coherent" co))
+        ;;<<CTR-05>> AND THE SWEEP IS NOW REACHABLE. The whole point: `unclaimed-count` must equal
+        ;;           the number of legs that genuinely have something to collect, so counting down
+        ;;           from it arrives at 1 for the last claimant instead of stalling above it.
+        (expect (format "<<CTR-05>> unclaimed-count IS the claimable-leg count -- {} == {}"
+                    [(at "stored-unclaimed" co) (at "derived-unclaimed" co)])
+            (at "derived-unclaimed" co) (at "stored-unclaimed" co))
+        ])
+    ""
+)
+;;==== TX-COUNTERS · 04 · coherence survives a collect ==== =======================================
+(print "--- [TX-COUNTERS · 04 · coherence survives a collect] ---")
+;; THE PATH THE BAND-AID WOULD HAVE MISSED. The rejected design repaired counters at the start of
+;; an EVICT run only; a collect between two evicts would have re-broken them with nothing to
+;; notice. Asserting here is what makes the choke-point design distinguishable from that one.
+(let*
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+        (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
+        (ouro-id:string "OURO-98c486052a51")
+        (col:string (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id ouro-id))
+        (co:object (ouronet-ns.RPS.URHC_LaneCountersCoherent fvt-id ouro-id))
+    )
+    (map print
+        [
+        (expect (format "<<CTR-06>> coherent after COLLECT -- stored u/e/d = {}/{}/{}, derived = {}/{}/{}"
+                    [(at "stored-unclaimed" co) (at "stored-earning" co) (at "stored-dormant" co)
+                     (at "derived-unclaimed" co) (at "derived-earning" co) (at "derived-dormant" co)])
+            true (at "coherent" co))
+        (expect (format "<<CTR-07>> collect moved no weight outside the choke point -- drift={}"
+                    [(at "mirror-drift" co)])
+            0 (at "mirror-drift" co))
+        ])
+    ""
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "=== TX-COUNTERS complete =======================================")
+
+;;|| NEXT > ======================================================================================
+;;||
+;;|| ==============================================================================================
+(begin-tx "TX-V68ART — the three SHIPPED V68 repair artefacts parse, authorise and respect chain 0")
+(namespace "ouronet-ns")
+;;==== TX-V68ART · 01 · env-sigs (Demiurgoi, for acquire-module-admin) ==== =======================
+(print "--- [TX-V68ART · 01 · env-sigs] ---")
+;;`acquire-module-admin ouronet-ns.RPS` resolves to GOV -> GOV|RPS_ADMIN -> the Demiurgoi keyset.
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== TX-V68ART · 02 · the artefacts themselves, not copies of them ==== =========================
+(print "--- [TX-V68ART · 02 · the artefacts themselves] ---")
+;;
+;; WHY THIS TEST EXISTS. StoicSyntax §7.24 moves one-shot migrations OUT of the module, and the
+;; cost of that is real: *"Moving the logic out of the module moves it out of every suite that
+;; loads the module. Point the tests at the DEPLOY ARTEFACT instead."* So the bytes loaded below
+;; are byte-for-byte the bytes that get sent. PureV67 shipped `05_MANUAL` with a defect nothing
+;; executed before the owner did -- it wrote `pending-rewards` and never `below-share` -- and
+;; `04_MANUAL_fix-below-share.pact` in this very round exists to repair that. One test that had
+;; loaded the file would not have caught the missing field, but it WOULD have caught a typo, a
+;; renamed reader or a bad arity, which is most of what goes wrong in a hand-authored step.
+;;
+;; WHAT IT CAN AND CANNOT PROVE, stated plainly rather than implied by a green tick.
+;;   PROVES   the file parses; every `ouronet-ns.*` symbol it names resolves with the right
+;;            arity against the module as built in THIS suite; and the chain-0 guard refuses
+;;            cleanly instead of aborting.
+;;   DOES NOT the per-FVT body, because `03`/`04` name MAINNET entity ids
+;;   PROVE    (`StoicismVault-VbI5pmK2CWEf`) that do not exist in a REPL fixture. Pointing them
+;;            at a REPL id would test a reconstruction rather than the artefact, which is the
+;;            exact failure §7.24 warns about.
+;;
+;; THE BODY'S ARITHMETIC IS NOT UNTESTED, it is tested somewhere better: `03` derives its lane
+;; figures from `URHC_LaneCountersCoherent`, the same reader <<CTR-01..07>> and <<CTRW-01..04>>
+;; assert against real injects, stakes, collects and evicts. There is no second derivation in
+;; the artefact that could drift from the one under test -- that is why it calls the reader
+;; instead of recomputing the counts itself.
+(env-chain-data {"chain-id": "1"})
+;;OFF CHAIN 0 BOTH MUST LOAD CLEAN. `load` returns unit, so the artefact's own return STRING
+;;cannot be captured here -- the observable is whether the load aborts. Reaching the assertion
+;;below means the file parsed, every `ouronet-ns.*` symbol it names resolved with the right
+;;arity, and the guard short-circuited before the body.
+;;MODULE ADMIN FIRST: `keys` over a module table is admin-gated in transactional mode, and the
+;;observable below reads one. The artefacts acquire it themselves, but that happens INSIDE them
+;;and after this binding. The env-sigs above are the Demiurgoi keyset, which is what
+;;`acquire-module-admin ouronet-ns.RPS` resolves to.
+(acquire-module-admin ouronet-ns.RPS)
+(let
+    (
+        ;;THE OBSERVABLE. A first cut asserted `true true` here and the gate rejected it as
+        ;;VACUOUS -- rightly: "a positive assertion cannot fail". Loading without aborting does
+        ;;prove the parse, but it is not something an `expect` can compare. The mirror row count
+        ;;is: if either body had run off chain 0 it would have written mirrors for its target
+        ;;FVT, and this number would move.
+        (mirror0:integer (length (keys ouronet-ns.RPS.FVT|T|RPS|LegWeight)))
+    )
+    (load "../../Deploy/PureV68/03_MANUAL_backfill-and-true-up.pact")
+    (load "../../Deploy/PureV68/04_MANUAL_fix-below-share.pact")
+    ;;05 IS OPTIONAL TO SEND BUT NOT OPTIONAL TO CHECK. It is the only step that touches DPTF
+    ;;balances and supplies directly, so a typo in it is the most expensive kind in the round --
+    ;;which is exactly why it belongs under the same parse-and-resolve guard as the other two.
+    (load "../../Deploy/PureV68/05_MANUAL_OPTIONAL_fix-oulpfarm-splitee.pact")
+    (map print
+        [
+        (expect (format "<<V68-ART1>> all three repair artefacts parse, resolve every symbol, and write NOTHING off chain 0 (mirror rows {})" [mirror0])
+            mirror0 (length (keys ouronet-ns.RPS.FVT|T|RPS|LegWeight)))
+        ])
+    ""
+)
+;;RESET THE CHAIN IMMEDIATELY, AND NEVER LEAVE THIS TO THE END OF THE BLOCK.
+;;`env-chain-data` is REPL-GLOBAL and survives `commit-tx`, so a suite that flips it and does
+;;not flip it back silently reconfigures every suite that loads after it. Leaving it at "1"
+;;broke `modules/UNITY-LINK.repl` eleven assertions deep with
+;;`Unity Vesta Vault operations are restricted to ChainId 0` -- a failure that looks like a
+;;defect in UNITY and is nothing of the kind. The gate caught it; a narrower run would not have.
+(env-chain-data {"chain-id": "0"})
+;;==== TX-V68ART · 03 · and the guard is a LIVE branch, not dead code ==== ========================
+(print "--- [TX-V68ART · 03 · the chain-0 guard is live] ---")
+;;THE NEGATIVE IS WHAT MAKES <<V68-ART1>> MEAN ANYTHING. A file whose body was unreachable for
+;;some unrelated reason would also load clean off chain 0, and the green tick would be vacuous.
+;;
+;;IT IS ASSERTED ON THE BODY'S OWN PRECONDITION RATHER THAN BY RUNNING THE BODY. The direct
+;;form -- flip to chain 0, `expect-failure` the load -- WORKS, and was written first: both
+;;artefacts duly abort. But an ABORTED `load` leaves the REPL inside the artefact's own
+;;`(namespace "ouronet-ns")`, and every builtin after it then resolves as a namespace member
+;;and dies with `Cannot find module: ouronet-ns.env-sigs`. A clean load does not do this; only
+;;the aborted one does, and `(namespace "")` does not undo it. A test that corrupts the suite
+;;that follows it is not worth the directness.
+;;
+;;SO THE SAME FACT, ESTABLISHED SAFELY: the artefacts name MAINNET entity ids that no REPL
+;;fixture has. If the body had run, THIS is the read it would have died on. Body-would-fail plus
+;;load-succeeded-off-chain-0 together say the guard is the only thing that skipped it.
+(map print
+    [
+    ;;PICK A READ THE BODY ACTUALLY MAKES *AND* THAT IS STRICT. The first attempt used
+    ;;`URH_FvtPresentUsers` and `UR_FVT-RU|PendingRewards`, and both PASSED on a nonexistent
+    ;;FVT -- one is a select that returns [], the other a `with-default-read` that returns 0.0.
+    ;;An absent entity is simply not an error to most of this module's readers, which is worth
+    ;;knowing in its own right. These two are the strict ones on each artefact's path:
+    ;;`FVT|T|RewardAggregate` is the row 03 updates, `UR_Decimals` is 04's first token read.
+    (expect-failure "<<V68-ART2>> 03's TARGET row is absent here -- its update could not have run"
+        (read ouronet-ns.RPS.FVT|T|RewardAggregate "StoicismVault-VbI5pmK2CWEf"))
+    (expect-failure "<<V68-ART3>> and 04's lane token does not exist here either"
+        (ouronet-ns.DPTF.UR_Decimals "PVESTA-U5CAW3ZhwPuD"))
+    (expect-failure "<<V68-ART4>> nor does 05's CVESTA balance row -- its body could not have run"
+        (read ouronet-ns.DPTF.DPTF|BalanceTable "CVESTA-U5CAW3ZhwPuD|nobody"))
+    ])
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "=== TX-V68ART complete =========================================")

@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `g23YrUZAzpwKPAe7Nm7XLAyxmFppiViQXxFomeZWRJA` |
-| deployed size | 51,729 characters |
-| implements | `OuronetPolicyV2` |
+| module hash | `MMpHRTCt7hmIRiwJ3fIC_q5oraGGhkhoJIhFp1xpA2I` |
+| deployed size | 33,274 characters |
+| implements | `OuronetPolicyV2`, `StoicIcoV1` |
 | repository source | `2_CITIZEN/7_Launchpad/5_StoicIco/05_STOAICO.pact` |
 
 **Tables it owns** — 4

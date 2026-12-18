@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `2-yutIcs2nZ9aDh2Hs_8aFDip359k__q_24prPaHHNA` |
-| deployed size | 227,572 characters |
+| module hash | `rOqStZCYIfsgXs4kBv91dsLsRY9PVCz43BuUz0sURW4` |
+| deployed size | 211,149 characters |
 | implements | `InfoOneV6` |
 | repository source | `1_SOVEREIGN/STAGE_01/Z_Reads/02_INFO-ONE+.pact` |
 

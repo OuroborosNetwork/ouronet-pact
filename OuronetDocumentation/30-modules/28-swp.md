@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `f7R1T0selmFY07niq8DsYUqVIQvzEgDEFZLa9hc3-qQ` |
-| deployed size | 100,439 characters |
+| module hash | `NVSjuwz1ZMgFP10CG--Zf6zf-dTlzDBrhcWBgIcfYcQ` |
+| deployed size | 74,446 characters |
 | implements | `OuronetPolicyV2`, `BrandingUsagePrimaryV4`, `SwapperV5` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/15_SWP.pact` |
 

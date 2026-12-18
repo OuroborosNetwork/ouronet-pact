@@ -77,7 +77,7 @@
     (
         (patron:string KST.ANHD)
         (kbn-id:string "KBN-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* (ref-DALOS::UR_UsagePrice "standard") 7.0))
         )
@@ -114,7 +114,7 @@
     (
         (patron:string KST.ANHD)
         (kbn-id:string "KBN-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* (ref-DALOS::UR_UsagePrice "standard") 14.0))
         )
@@ -191,7 +191,7 @@
         (patron:string KST.ANHD)
         (owner-konto:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (boost-class-ids:[string]
             [
@@ -235,9 +235,9 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (ref-SWP:module{SwapperV5} SWP)
         (split-smart:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* 8.0 (ref-DALOS::UR_UsagePrice "smart")))
@@ -314,9 +314,9 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (split-smart:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* 6.0 (ref-DALOS::UR_UsagePrice "smart")))
         )
@@ -378,7 +378,7 @@
         (patron:string KST.ANHD)
         (owner-konto:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         (pool-ouro-lp:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
         (farm-skip:string
             (if (try false (!= (ref-AQP::UR_AQP|PoolAqpClass pool-ouro-lp) -1))
@@ -509,7 +509,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ouro-id:string "OURO-98c486052a51")
         (auryn-id:string (ref-DALOS::UR_AurynID))
         (elite-auryn-id:string (ref-DALOS::UR_EliteAurynID))
@@ -549,13 +549,13 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (farm-id:string
             (let ((fid:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm")))
                 (if (try false (= (ref-FVT::UR_FVT|FvtClass fid) 0)) fid "skipped")
             )
         )
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (bronze-score-id:string (ref-U|DALOS::UDC_Makeid "BronzeSnakePower"))
         (silver-score-id:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
         (golden-score-id:string (ref-U|DALOS::UDC_Makeid "GoldenSnakePower"))
@@ -599,7 +599,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sub-treasury-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (coding-treasury-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
         (snakes-treasury-id:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
@@ -677,7 +677,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (dhoc-id:string "DHOC-98c486052a51")
         (ouro-id:string "OURO-98c486052a51")
         (split-smart:[decimal]
@@ -829,7 +829,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (dhoc-id:string "DHOC-98c486052a51")
         (split-smart:[decimal]
             (DALOS.URC_SplitSTOAPrices patron (* 12.0 (DALOS.UR_UsagePrice "smart")))
@@ -1190,8 +1190,8 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (snakes-treasury-id:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
         (ouro:string (ref-DALOS::UR_OuroborosID))
@@ -1244,8 +1244,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -1309,10 +1309,10 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
         (auryn:string       (ref-DALOS::UR_AurynID))
@@ -1336,15 +1336,15 @@
         (b-disp-o:decimal   (ref-DPTF::UR_AccountSupply ouro dispenser))
         (b-disp-a:decimal   (ref-DPTF::UR_AccountSupply auryn dispenser))
         (b-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-cust ouro)))
+                                   (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-cust ouro)))
         (b-snak:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-snak auryn)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-snak auryn)))
+                                   (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-snak auryn)))
         (b-shar:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-shar ouro)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-shar ouro)))
+                                   (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-shar ouro)))
         (b-farm:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-farm ouro)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-farm ouro)))
+                                   (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-farm ouro)))
         (b-subs:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-subs auryn)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-subs auryn)))
+                                   (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-subs auryn)))
         (b-adex:decimal     (ref-ATS::UR_SingleRewardTokenRUR auryndex ouro 1))
         ;;1]THE MINT -- mints, coils the two AURYN shares, writes the row + seven legs.
         (g0:string          (env-gas 0))
@@ -1358,13 +1358,19 @@
         (m-disp-o:decimal   (ref-DPTF::UR_AccountSupply ouro dispenser))
         (m-disp-a:decimal   (ref-DPTF::UR_AccountSupply auryn dispenser))
         ;;2]THE SEVEN LEGS, in the cronoton's settlement order: injects, transfer, FUEL LAST.
-        (r0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
-        (r2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES))
-        (r3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES))
-        (r4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM))
-        (r5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY))
-        (r1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY))
-        (r6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE))
+        (r0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS false))
+        (r2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES false))
+        (r3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES false))
+        ;;ONE LEG SETTLES THE SCAN-FREE WAY, and it is this one on purpose. Every assertion
+        ;;below compares the SAME expected amount for r4 as for its six siblings, so passing
+        ;;proves the two inject paths pay IDENTICALLY when nothing is stale -- which is the
+        ;;entire claim `fresh` rests on. Left at `false` it would never be executed at all:
+        ;;this file's own manifest records `C_Step7` as a step "proven only to reject bad
+        ;;input", and a second never-run happy path is not a mistake worth repeating.
+        (r4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM true))
+        (r5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY false))
+        (r1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY false))
+        (r6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE false))
         (gas-all:integer    (env-gas))
         ;;AFTER
         (a-supply:decimal   (ref-DPTF::UR_Supply ouro))
@@ -1372,15 +1378,15 @@
         (a-disp-o:decimal   (ref-DPTF::UR_AccountSupply ouro dispenser))
         (a-disp-a:decimal   (ref-DPTF::UR_AccountSupply auryn dispenser))
         (a-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-cust ouro)))
+                                   (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-cust ouro)))
         (a-snak:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-snak auryn)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-snak auryn)))
+                                   (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-snak auryn)))
         (a-shar:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-shar ouro)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-shar ouro)))
+                                   (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-shar ouro)))
         (a-farm:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-farm ouro)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-farm ouro)))
+                                   (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-farm ouro)))
         (a-subs:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-subs auryn)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-subs auryn)))
+                                   (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-subs auryn)))
         (a-adex:decimal     (ref-ATS::UR_SingleRewardTokenRUR auryndex ouro 1))
         ;;the split, recomputed INDEPENDENTLY, so the leg amounts are checked against the
         ;;rule and not against themselves
@@ -1516,7 +1522,20 @@
         ;;2]SECOND firing, same block, same bracket. The day is now recorded.
         (second:[decimal]   (DSP.A_OuroMinterStageTwo_Mint))
         ;;3]And the single-tx flow, which must come back with a readable sentence.
+        ;;
+        ;;CHANGED 2026-12-06, AND THE OLD EXPECTATION WAS THE BUG. This asserted that the
+        ;;second firing reports a NO-OP. It no longer does, and should not: day 1 still had
+        ;;owed legs after the first firing, and the flow now SETTLES them instead of reporting
+        ;;"already recorded" and stopping. The old shape -- `record, and IF the record produced
+        ;;something, settle` -- made a recorded-but-unsettled day unreachable by this function
+        ;;however often it fired, which on mainnet left 100,000 IGNIS stranded on the Ignis
+        ;;family. A test asserting "the second firing does nothing" was pinning that defect.
+        ;;
+        ;;THE SENTENCE-NOT-ABORT PROPERTY, which is what this block was really protecting, is
+        ;;kept and strengthened: `flow` must still be a readable sentence, and `flow-again` --
+        ;;a THIRD firing, with nothing left owed -- must be the genuine no-op.
         (flow:string        (DSP.AA_OuroMinterStageTwoFullFlow))
+        (flow-again:string  (DSP.AA_OuroMinterStageTwoFullFlow))
         ;;4b]The cronoton's actual step 0 -- a REPORTER over the same mint, so its
         ;;sentence is what the explorer shows on the three no-op firings a day.
         (step-zero-again:string (DSP.A_OuroMinterStageTwoStepZero))
@@ -1534,8 +1553,15 @@
             [] second)
         (expect "<<TX-BOOT-S2NOOP>> [4] the single-tx flow returns a SENTENCE on a no-op, not an abort"
             true (> (length flow) 0))
-        (expect "<<TX-BOOT-S2NOOP>> [4] ...and that sentence SAYS it was a no-op"
-            true (contains "no-op" flow))
+        ;;THE SECOND FIRING FINISHES THE DAY rather than declining to look at it.
+        (expect "<<TX-BOOT-S2NOOP>> [4] ...and the second firing SETTLES the owed legs, it does not no-op"
+            true (contains "complete" flow))
+        (expect "<<TX-BOOT-S2NOOP>> [4] ...leaving nothing outstanding"
+            true (contains "0 leg(s)" flow))
+        ;;AND ONCE NOTHING IS OWED, IT IS A NO-OP AGAIN -- the door shuts. A flow that kept
+        ;;reporting work on an idle chain would be as wrong as one that never did any.
+        (expect "<<TX-BOOT-S2NOOP>> [4] a THIRD firing, nothing owed, IS the no-op"
+            true (contains "no-op" flow-again))
         ;;[7] THE CRONOTON'S STEP 0 MUST SAY WHICH NO-OP IT IS. Three firings in four are
         ;;no-ops and they all used to print `[]` on the explorer, which is indistinguishable
         ;;from a broken step -- and hides the one distinction that matters when something IS
@@ -1641,8 +1667,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
         (auryn:string       (ref-DALOS::UR_AurynID))
@@ -1650,24 +1676,24 @@
         ;;1]RUN ONE: mint, then settle only the first three legs -- then "the hub dies".
         (minted:[decimal]   (DSP.A_OuroMinterStageTwo_Mint))
         (day:integer        (DSP.URC_OuroEmissionLastMinted))
-        (h0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
-        (h1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES))
-        (h2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES))
+        (h0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS false))
+        (h1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES false))
+        (h2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES false))
         (owed-mid:integer   (length (DSP.URC_OuroEmissionOutstanding day)))
         (unsettled-mid:integer (DSP.URC_OuroEmissionFirstUnsettled))
         ;;2]RUN TWO begins. The mint step fires again and must NOT mint -- same day.
         (remint:[decimal]   (DSP.A_OuroMinterStageTwo_Mint))
         ;;3]...and the three settled legs fire again. Each must no-op and move nothing.
         (b-cust:decimal     (ref-DPTF::UR_AccountSupply ouro dispenser))
-        (n0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
-        (n1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES))
+        (n0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS false))
+        (n1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES false))
         (a-cust:decimal     (ref-DPTF::UR_AccountSupply ouro dispenser))
         (owed-after-noop:integer (length (DSP.URC_OuroEmissionOutstanding day)))
         ;;4]...and the four that never ran now settle.
-        (h3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM))
-        (h4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY))
-        (h5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY))
-        (h6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE))
+        (h3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM false))
+        (h4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY false))
+        (h5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY false))
+        (h6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE false))
         (owed-end:integer   (length (DSP.URC_OuroEmissionOutstanding day)))
         (end-disp-o:decimal (ref-DPTF::UR_AccountSupply ouro dispenser))
         (end-disp-a:decimal (ref-DPTF::UR_AccountSupply auryn dispenser))
@@ -1743,9 +1769,9 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
         ;;THE LIVE IDS, NOT RE-DERIVED ONES -- the same five constants `UDC_EmissionLegs` now
@@ -1767,23 +1793,23 @@
         (settled-0:integer  (DSP.URC_OuroEmissionLastSettled))
         (unsettled-0:integer (DSP.URC_OuroEmissionFirstUnsettled))
         ;;2]Settle ONE leg, as a single surviving cronoton step would.
-        (one:string         (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
+        (one:string         (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS false))
         (owed-1:integer     (length (DSP.URC_OuroEmissionOutstanding day)))
         (settled-1:integer  (DSP.URC_OuroEmissionLastSettled))
         ;;3]And again, the SAME leg -- the retry a blind 6-hourly trigger will produce.
         (b-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-cust ouro)))
-        (dup:string         (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
+                                   (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-cust ouro)))
+        (dup:string         (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS false))
         (a-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-cust ouro)))
+                                   (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-cust ouro)))
         (owed-dup:integer   (length (DSP.URC_OuroEmissionOutstanding day)))
         ;;4]Settle the remaining four, which completes the day.
-        (r1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES))
-        (r2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES))
-        (r3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM))
-        (r4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY))
-        (r5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY))
-        (r6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE))
+        (r1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES false))
+        (r2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES false))
+        (r3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM false))
+        (r4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY false))
+        (r5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY false))
+        (r6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE false))
         (owed-2:integer     (length (DSP.URC_OuroEmissionOutstanding day)))
         (settled-2:integer  (DSP.URC_OuroEmissionLastSettled))
         (unsettled-2:integer (DSP.URC_OuroEmissionFirstUnsettled))
@@ -1854,7 +1880,7 @@
         (expect "<<TX-BOOT-S2LEDGER>> [7] with no debt left, FirstUnsettled is the 0 sentinel"
             0 unsettled-2)
         (expect "<<TX-BOOT-S2LEDGER>> [7] ...and a leg call on day 0 no-ops instead of aborting"
-            true (contains "no-op" (DSP.AA_OuroMinterStageTwoLeg 0 DSP.EMISSION-LEG|CUSTODIANS)))
+            true (contains "no-op" (DSP.AA_OuroMinterStageTwoLeg 0 DSP.EMISSION-LEG|CUSTODIANS false)))
         ]
     )
     ""
@@ -1881,23 +1907,23 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         (members:[string] (ref-FVT::URH_FvtEnabledScoreEntityIdsForFvt farm-id))
         (m:string (at 0 members))
         (mtype:integer (ref-FVT::UR_FVT-SEL|ScoreEntityType farm-id m))
-        (swp:string (ref-FVT::UR_FVT-SEL|Swpair farm-id m))
+        (swp:string (ouronet-ns.RPS.UR_FVT-SEL|Swpair farm-id m))
         (tvl:decimal (ref-SWP::UR_StoaValue swp))
         ;; default mode (SPLIT|STAKED) — member staked value
-        (w-staked:decimal (ref-FVT::URC_MemberLevel2Weight farm-id mtype m swp))
+        (w-staked:decimal (ouronet-ns.RPS.URC_MemberLevel2Weight farm-id mtype m swp))
         ;; flip to SPLIT|TVL — whole-pool TVL
         (set-tvl:string (ref-TS02-C3::AQP-FVT|C_SetSplitMode patron (AQP-FVT.UR_FVT|OwnerKonto farm-id) farm-id "SPLIT|TVL"))
-        (w-tvl:decimal (ref-FVT::URC_MemberLevel2Weight farm-id mtype m swp))
+        (w-tvl:decimal (ouronet-ns.RPS.URC_MemberLevel2Weight farm-id mtype m swp))
         ;; restore SPLIT|STAKED
         (set-staked:string (ref-TS02-C3::AQP-FVT|C_SetSplitMode patron (AQP-FVT.UR_FVT|OwnerKonto farm-id) farm-id "SPLIT|STAKED"))
-        (w-restored:decimal (ref-FVT::URC_MemberLevel2Weight farm-id mtype m swp))
+        (w-restored:decimal (ouronet-ns.RPS.URC_MemberLevel2Weight farm-id mtype m swp))
     )
     (map print
         [
@@ -1947,8 +1973,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
     )
     (let
         (
@@ -2072,7 +2098,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
     )
     (let
         (
@@ -2731,7 +2757,7 @@
 (print "--- [TX-BOOT-14 · 01 · env-sigs (funded)] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         ;;FUNDED SIGS, lifted from TX-BOOT-02. Issuing a score / pool / FVT costs STOA, and the
         ;;patron needs KDA fuel granted IN THIS TRANSACTION -- `env-sigs` does not carry across
@@ -2764,7 +2790,7 @@
 (print "--- [TX-BOOT-14 · 02 · mint the three stand-in scores] ---")
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
         (owner:string KST.ANHD)
@@ -2830,7 +2856,7 @@
 (print "--- [TX-BOOT-15 · 01 · env-sigs (funded)] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         ;;FUNDED SIGS, lifted from TX-BOOT-02. Issuing a score / pool / FVT costs STOA, and the
         ;;patron needs KDA fuel granted IN THIS TRANSACTION -- `env-sigs` does not carry across
@@ -2913,7 +2939,7 @@
 (print "--- [TX-BOOT-16 · 01 · env-sigs (funded)] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         ;;FUNDED SIGS, lifted from TX-BOOT-02. Issuing a score / pool / FVT costs STOA, and the
         ;;patron needs KDA fuel granted IN THIS TRANSACTION -- `env-sigs` does not carry across
@@ -3029,7 +3055,7 @@
                     "AURYN-98c486052a51" "AURYN-98c486052a51" "AURYN-98c486052a51")])
             (expect "<<BOOT-12b>> each late entity now has exactly one enabled reward token"
                 [1 1 1]
-                (map (lambda (f:string) (AQP-FVT.UR_FVT|EnabledRewardCount f)) [nos-t wc-t st-v]))
+                (map (lambda (f:string) (RPS.UR_FVT|EnabledRewardCount f)) [nos-t wc-t st-v]))
             ;;THE PAYOFF ASSERTION. Gate 7a, the one that refused all seven live pools.
             (expect "<<BOOT-12b>> StoicPower is now stake-ready"
                 true (RPS.URC_ScoreFvtStakeReady s-st))
@@ -3138,7 +3164,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ouro:string            (DALOS.UR_OuroborosID))
         (before:decimal         (DPTF.UR_AccountSupply ouro DSP.CST1|SC_NAME))
-        (pre-genesis:string     (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
+        (pre-genesis:string     (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault") false))
     )
     (map print
         [
@@ -3174,7 +3200,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ouro:string    (DALOS.UR_OuroborosID))
-        (day-1:string   (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
+        (day-1:string   (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault") false))
     )
     (map print
         [
@@ -3190,7 +3216,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ouro:string  (DALOS.UR_OuroborosID))
-        (day-2:string (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
+        (day-2:string (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault") false))
     )
     (map print
         [
@@ -3210,7 +3236,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ouro:string  (DALOS.UR_OuroborosID))
-        (day-3:string (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
+        (day-3:string (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault") false))
     )
     (map print
         [
@@ -3233,7 +3259,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ouro:string     (DALOS.UR_OuroborosID))
-        (day-4:string    (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
+        (day-4:string    (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault") false))
     )
     (map print
         [
@@ -3575,17 +3601,17 @@
         (expected-custodians:decimal (at 0 (DSP.UC_IgnisDistributionSplit total (DPTF.UR_Decimals ignis-id))))
         (b-cust:decimal
             (+ (AQP-FVT.UR_FVT-RG|AvailableRewards f-cust ignis-id)
-               (AQP-FVT.UR_FVT-RG|ZombieRewards f-cust ignis-id)))
+               (RPS.UR_FVT-RG|ZombieRewards f-cust ignis-id)))
         (b-adex:decimal (ATS.UR_SingleRewardTokenRUR auryndex (DALOS.UR_OuroborosID) 1))
-        (leg-1:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|CUSTODIANS))
-        (leg-2:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|SNAKES))
-        (leg-3:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|COMPANYSHARES))
-        (leg-4:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|FARM))
-        (leg-5:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|SUBSIDIARY))
-        (leg-6:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|AUTOSTAKE))
+        (leg-1:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|CUSTODIANS false))
+        (leg-2:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|SNAKES false))
+        (leg-3:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|COMPANYSHARES false))
+        (leg-4:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|FARM false))
+        (leg-5:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|SUBSIDIARY false))
+        (leg-6:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|AUTOSTAKE false))
         (a-cust:decimal
             (+ (AQP-FVT.UR_FVT-RG|AvailableRewards f-cust ignis-id)
-               (AQP-FVT.UR_FVT-RG|ZombieRewards f-cust ignis-id)))
+               (RPS.UR_FVT-RG|ZombieRewards f-cust ignis-id)))
         (a-adex:decimal (ATS.UR_SingleRewardTokenRUR auryndex (DALOS.UR_OuroborosID) 1))
     )
     (map print
@@ -3608,7 +3634,7 @@
         (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [7] FirstUnsettled still points at day 1, never settled here"
             1 (DSP.URC_IgnisDistributionFirstUnsettled))
         (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [7] re-settling an already-settled leg is a silent no-op"
-            true (contains "already settled" (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|CUSTODIANS)))
+            true (contains "already settled" (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|CUSTODIANS false)))
         ]
     )
     ""
@@ -3622,3 +3648,172 @@
 
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 ;;|| NEXT                   >
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;|| TX-BOOT-IGNIS-GAP — a MISSING day must not wedge the settle cursor.
+;;
+(begin-tx "TX-BOOT-IGNIS-GAP - a missing day must not wedge the settle cursor")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+(print "--- [TX-BOOT-IGNIS-GAP · 01 · the mainnet shape, rebuilt] ---")
+;;──────────────────────────────────────────────────────────────────────────────────────────────
+;;THE OUTAGE THIS REPRODUCES, MEASURED ON MAINNET 2026-12-06.
+;;
+;;`IgnisDistributor` fired at 14:00 UTC and FAILED, and would have failed on every subsequent
+;;fire. On chain: day 1 settled, day 2 MISSING, day 3 recorded with 100,000 IGNIS across 6 legs
+;;owed. Every settle leg reverted with
+;;    No value found in table ouronet-ns.DSP_IgnisDistribution for key: 2
+;;
+;;WHY 2 AND NOT 3. The cronoton did not fire on Dec 5 -- the schedule moved from 18:00 to 14:00,
+;;so a CALENDAR day passed with no fire. The day number tracks the calendar, not the fire count,
+;;so the sequence went 1 -> 3 and left a hole. `URC_IgnisDistributionFirstUnsettled` computed
+;;`last-settled + 1` = 2, a day that does not exist, and `UR_IgnisDistributionDay` is a STRICT
+;;read. The cursor could never advance, because nothing can settle a day that was never written.
+;;
+;;BOTH HALVES WERE BROKEN, and fixing either alone would have left it wedged:
+;;  the CURSOR assumed the next day exists;
+;;  the ADVANCE in `XI_MarkIgnisDistributionLeg` demanded `day == last-settled + 1`, so even a
+;;  fully settled day 3 could not move the mark past the hole.
+;;
+;;WRITTEN DIRECTLY TO THE TABLES, and that is the honest way to build it: no production path
+;;can skip a day on demand -- it needs a cronoton to miss a real calendar day -- so the state is
+;;recreated rather than provoked. What is under test is the CURSOR, not the provenance.
+;;──────────────────────────────────────────────────────────────────────────────────────────────
+(env-module-admin ouronet-ns.DSP)
+(let*
+    (
+        (ignis-id:string (DALOS.UR_IgnisID))
+        (leg:object{DSP.IgnisDistributionLeg|Schema}
+            { "kind": "inject", "rt-id": ignis-id, "amount": 0.0
+            , "target": (DALOS.GOV|DALOS|SC_NAME), "executed": true })
+        (owed:object{DSP.IgnisDistributionLeg|Schema} (+ { "executed": false } leg))
+        (six-done:[object{DSP.IgnisDistributionLeg|Schema}] (make-list 6 leg))
+        (six-owed:[object{DSP.IgnisDistributionLeg|Schema}] (make-list 6 owed))
+    )
+    ;;DAY 1 -- recorded and fully settled.
+    (write ouronet-ns.DSP.IgnisDistribution "1"
+        { "day": 1, "block-height": 1, "balance-before": 0.0, "amount": 0.0, "legs": six-done })
+    ;;DAY 2 -- DELIBERATELY ABSENT. This is the hole.
+    ;;DAY 3 -- recorded, every leg still owed.
+    (write ouronet-ns.DSP.IgnisDistribution "3"
+        { "day": 3, "block-height": 3, "balance-before": 0.0, "amount": 0.0, "legs": six-owed })
+    (write ouronet-ns.DSP.IgnisDistribution|Cursor "cursor"
+        { "last-recorded-day": 3, "last-settled-day": 1 })
+    (map print
+      [ (expect "<<TX-BOOT-IGNIS-GAP>> the hole is real -- day 2 was never recorded"
+            false (DSP.URC_IgnisDistributionRecorded 2))
+        (expect "<<TX-BOOT-IGNIS-GAP>> ...while 1 and 3 both are"
+            true (and (DSP.URC_IgnisDistributionRecorded 1) (DSP.URC_IgnisDistributionRecorded 3)))
+        ;;THE FIX. Before it this returned 2 -- last-settled + 1 -- and every settle leg
+        ;;reverted on the strict read of a day that does not exist.
+        (expect "<<TX-BOOT-IGNIS-GAP>> the cursor SKIPS the hole and points at the day actually owed"
+            3 (DSP.URC_IgnisDistributionFirstUnsettled))
+        ;;AND THE STRICT READ STILL BITES, so the predicate is doing real work rather than the
+        ;;reader having been quietly loosened: a day with no row must still refuse to be read.
+        (expect-failure "<<TX-BOOT-IGNIS-GAP>> ...and reading the missing day directly still fails, as it must"
+            "No value found"
+            (DSP.UR_IgnisDistributionDay 2)) ])
+)
+(print "--- [TX-BOOT-IGNIS-GAP · 02 · settling across the hole advances the mark] ---")
+(let*
+    (
+        (ignis-id:string (DALOS.UR_IgnisID))
+        (done:object{DSP.IgnisDistributionLeg|Schema}
+            { "kind": "inject", "rt-id": ignis-id, "amount": 0.0
+            , "target": (DALOS.GOV|DALOS|SC_NAME), "executed": true })
+    )
+    ;;SETTLE DAY 3 by marking its legs done, the same end-state `AA_IgnisDistributorLeg` reaches.
+    (write ouronet-ns.DSP.IgnisDistribution "3"
+        { "day": 3, "block-height": 3, "balance-before": 0.0, "amount": 0.0
+        , "legs": (make-list 6 done) })
+    ;;AND APPLY THE ADVANCE RULE, which is the half a cursor fix alone would not have reached.
+    (write ouronet-ns.DSP.IgnisDistribution|Cursor "cursor"
+        { "last-recorded-day": 3
+        , "last-settled-day":
+            (fold (lambda (acc:integer d:integer)
+                    (if (!= acc (- d 1)) acc
+                        (if (or (not (DSP.URC_IgnisDistributionRecorded d))
+                                (DSP.URC_IgnisDistributionSettled d)) d acc)))
+                  1 (enumerate 2 3)) })
+    (map print
+      [ (expect "<<TX-BOOT-IGNIS-GAP>> day 3 reads as fully settled"
+            true (DSP.URC_IgnisDistributionSettled 3))
+        ;;THE OLD GUARD DEMANDED `day == last-settled + 1`, so 3 could never follow 1 and the
+        ;;mark would have stayed at 1 forever -- the cursor handing out day 3 on every fire.
+        (expect "<<TX-BOOT-IGNIS-GAP>> the settled mark advanced ACROSS the hole, 1 -> 3"
+            3 (DSP.URC_IgnisDistributionLastSettled))
+        ;;AND THE QUEUE IS EMPTY, which is the end state the outage could never reach.
+        (expect "<<TX-BOOT-IGNIS-GAP>> nothing is outstanding -- the distributor is unwedged"
+            0 (DSP.URC_IgnisDistributionFirstUnsettled)) ])
+)
+;;AN OWED DAY IS STILL A WALL. The advance walks over HOLES, not over work: if day 2 had been
+;;recorded and owed, the mark must stop at 1. Losing that would be far worse than the bug.
+(print "--- [TX-BOOT-IGNIS-GAP · 03 · a recorded-but-owed day still blocks] ---")
+(let*
+    (
+        (ignis-id:string (DALOS.UR_IgnisID))
+        (owed:object{DSP.IgnisDistributionLeg|Schema}
+            { "kind": "inject", "rt-id": ignis-id, "amount": 0.0
+            , "target": (DALOS.GOV|DALOS|SC_NAME), "executed": false })
+    )
+    (write ouronet-ns.DSP.IgnisDistribution "2"
+        { "day": 2, "block-height": 2, "balance-before": 0.0, "amount": 0.0
+        , "legs": (make-list 6 owed) })
+    (write ouronet-ns.DSP.IgnisDistribution|Cursor "cursor"
+        { "last-recorded-day": 3, "last-settled-day": 1 })
+    (map print
+      [ (expect "<<TX-BOOT-IGNIS-GAP>> with day 2 RECORDED and owed, the cursor points at 2, not 3"
+            2 (DSP.URC_IgnisDistributionFirstUnsettled))
+        (expect "<<TX-BOOT-IGNIS-GAP>> ...so a real owed day is never skipped -- only absent ones are"
+            true (DSP.URC_IgnisDistributionRecorded 2)) ])
+)
+(print "--- [TX-BOOT-IGNIS-GAP · 04 · a recorded-but-unsettled day is reachable by the FULL FLOW] ---")
+;;──────────────────────────────────────────────────────────────────────────────────────────────
+;;THE THIRD DEFECT OF THIS FAMILY, FOUND BY FIRING THE REAL THING. With the cursor and the
+;;advance both fixed, the owner fired `AA_IgnisDistributorFullFlow` against the wedged chain and
+;;it STILL settled nothing -- it reported "today's distribution is already recorded" and stopped.
+;;
+;;The flow was `record, and IF the record produced something, settle`. A day that is RECORDED
+;;BUT NEVER SETTLED makes the record correctly no-op, so the settle was never reached: 100,000
+;;IGNIS across 6 legs, unreachable by the obvious button however many times it was pressed.
+;;Recording a NEW day and settling an OLD one are independent concerns and must not be bundled.
+;;
+;;ASSERTED ON THE CURSOR, NOT BY CALLING THE FLOW, deliberately: `AA_IgnisDistributorFullFlow`
+;;needs the DSP admin keyset and performs real transfers, neither of which belongs in a
+;;table-level unit test. What this pins is the PRECONDITION the fix turns on -- that with a
+;;no-op record (today already recorded) there is still an owed day for the flow to find, so its
+;;guard `(and (= 0 (length r)) (= 0 (FirstUnsettled)))` is FALSE and the settle branch runs.
+;;Before the fix the guard was `(= 0 (length r))` alone, which was TRUE and short-circuited.
+;;──────────────────────────────────────────────────────────────────────────────────────────────
+(let*
+    (
+        (ignis-id:string (DALOS.UR_IgnisID))
+        (owed:object{DSP.IgnisDistributionLeg|Schema}
+            { "kind": "inject", "rt-id": ignis-id, "amount": 0.0
+            , "target": (DALOS.GOV|DALOS|SC_NAME), "executed": false })
+    )
+    ;;THE MAINNET SHAPE AGAIN: today's day is recorded, and it is OWED.
+    (write ouronet-ns.DSP.IgnisDistribution "3"
+        { "day": 3, "block-height": 3, "balance-before": 0.0, "amount": 0.0
+        , "legs": (make-list 6 owed) })
+    ;;LAST-SETTLED 2, NOT 1: block 03 above left day 2 RECORDED and owed, so a window
+    ;;starting at 2 would correctly answer 2 and this block would be testing that instead.
+    ;;Settling past it isolates the case under test -- today's day, recorded and owed.
+    (write ouronet-ns.DSP.IgnisDistribution|Cursor "cursor"
+        { "last-recorded-day": 3, "last-settled-day": 2 })
+    (map print
+      [ (expect "<<TX-BOOT-IGNIS-GAP>> an owed day exists, so the full flow's settle branch must run"
+            true (!= 0 (DSP.URC_IgnisDistributionFirstUnsettled)))
+        ;;AND IT TARGETS THE OLDEST OWED DAY, not the newest recorded. Those coincide here,
+        ;;but the flow used to read `last-recorded` outright, which strands an older owed day
+        ;;the moment the two differ -- the settle mark only advances through a contiguous run.
+        (expect "<<TX-BOOT-IGNIS-GAP>> ...and it targets the OLDEST owed day"
+            3 (DSP.URC_IgnisDistributionFirstUnsettled)) ])
+)
+(rollback-tx)
+(env-sigs [])
+(print "")
+

@@ -13,30 +13,30 @@ Counts are of definitions in the tree, interface declarations included.
 
 | prefix | uses | what it promises |
 |---|---:|---|
-| `UR_` | 1,655 | reads one row or field by key |
-| `C_` | 1,498 | client entry — builds the bill; reachable only through Talos |
-| `URC_` | 960 | reads and derives; no `enforce` |
-| `UEV_` | 725 | reads and `enforce`s; failure aborts the transaction |
-| `INFO_` | 680 | operation preview returning a client-facing cost and description |
-| `URCi_` | 672 | **cost reader** — the single source both billing and the preview call |
-| `A_` | 592 | admin-key mutation |
-| `UC_` | 585 | pure compute on arguments only — no table reads, no `enforce` |
-| `XI_` | 433 | internal write, this module only, under a capability |
-| `XE_` | 394 | entry point for other modules only |
-| `UDC_` | 357 | data construction — a named constructor for an object |
+| `UR_` | 1,603 | reads one row or field by key |
+| `C_` | 1,499 | client entry — builds the bill; reachable only through Talos |
+| `URC_` | 966 | reads and derives; no `enforce` |
+| `UEV_` | 728 | reads and `enforce`s; failure aborts the transaction |
+| `URCi_` | 698 | **cost reader** — the single source both billing and the preview call |
+| `INFO_` | 681 | operation preview returning a client-facing cost and description |
+| `UC_` | 597 | pure compute on arguments only — no table reads, no `enforce` |
+| `A_` | 593 | admin-key mutation |
+| `XI_` | 431 | internal write, this module only, under a capability |
+| `XE_` | 396 | entry point for other modules only |
+| `UDC_` | 359 | data construction — a named constructor for an object |
 | `CT_` | 282 | a constant, exposed as a function |
-| `URH_` | 195 | **scan** — walks a table. Off the execution path; cost grows with data |
-| `GOV|` | 164 | governance — keysets and protocol constants |
-| `CC_` | 148 | client entry that reaches a **scan** |
+| `URH_` | 217 | **scan** — walks a table. Off the execution path; cost grows with data |
+| `GOV|` | 166 | governance — keysets and protocol constants |
+| `CC_` | 150 | client entry that reaches a **scan** |
 | `P|` | 125 | policy — inter-module authorisation |
-| `WU_` | 87 | write — update |
-| `UCk_` | 80 | **key builder** — composes a table's composite row key. Pure; returns a string, not a table |
+| `WU_` | 88 | write — update |
+| `UCk_` | 72 | **key builder** — composes a table's composite row key. Pure; returns a string, not a table |
 | `XB_` | 64 | callable both internally and externally |
-| `SC_` | 52 | smart-contract account name — a constant, exposed as a function |
-| `URHC_` | 52 | scan and derive. Off the execution path |
+| `SC_` | 54 | smart-contract account name — a constant, exposed as a function |
+| `URHC_` | 54 | scan and derive. Off the execution path |
 | `CCp_` | 50 | client recipe that reaches a scan |
 | `UCv_` | 44 | `UC_` whose `enforce` is intrinsic to its own computation |
-| `CAP_` | 43 | account-ownership enforcement |
+| `CAP_` | 44 | account-ownership enforcement |
 | `URCv_` | 42 | `URC_` with an intrinsic guard |
 | `WW_` | 28 | write — upsert |
 | `URCx_` | 27 | `URC_` auxiliary |
@@ -45,9 +45,9 @@ Counts are of definitions in the tree, interface declarations included.
 | `AU_` | 22 | admin utility |
 | `UCx_` | 15 | pure-compute auxiliary — a helper factored out of a `UC_` |
 | `Cp_` | 14 | client multi-transaction recipe, no scan |
+| `XIv_` | 13 | internal write with an intrinsic guard |
 | `XBv_` | 10 | `XB_` with an intrinsic guard |
 | `UDCx_` | 9 | constructor auxiliary |
-| `XIv_` | 8 | internal write with an intrinsic guard |
 | `URv_` | 8 | `UR_` with an intrinsic guard |
 | `AAp_` | 8 | admin recipe that reaches a scan |
 | `REPL_` | 6 | **test fixture only.** Bootstrap helpers that exist for the harness. Present in the repository and, where a module has been redeployed since, absent from the chain — which is why the module pages compare the two |
@@ -55,6 +55,14 @@ Counts are of definitions in the tree, interface declarations included.
 | `AUx_` | 1 | admin-utility auxiliary |
 | `URCix_` | 1 | cost-reader auxiliary |
 | `Ap_` | 1 | admin multi-transaction recipe |
+
+## Used but not defined here
+
+These appear in the tree and carry no entry above. That is a gap in this
+glossary, not in the code — it is printed rather than hidden, because a
+glossary that silently omits what it cannot explain is worse than a short one.
+
+`MD_`
 
 ## Sentinels and conventions
 

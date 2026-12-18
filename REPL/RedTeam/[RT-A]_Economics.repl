@@ -74,7 +74,7 @@
 (let
     (
         (ref-TS01-CP:module{TalosStageOne_ClientPactsV6} TS01-CP)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
         (patron:string KST.ANHD)
@@ -392,7 +392,7 @@
 (let
     (
         (ref-SWPU:module{SwapperUsageV4} SWPU)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (trader:string KST.AOZT)
         (in-id:string "AKOSON-98c486052a51")
@@ -543,7 +543,7 @@
 (let
     (
         (ref-SWPU:module{SwapperUsageV4} SWPU)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (trader:string KST.ANHD)
         (in-id:string "EURT-98c486052a51")
@@ -594,7 +594,7 @@
 (let
     (
         (ref-SWPU:module{SwapperUsageV4} SWPU)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (trader:string KST.ANHD)
         (out-id:string "OURO-98c486052a51")

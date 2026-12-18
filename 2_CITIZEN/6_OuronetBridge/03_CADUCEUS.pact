@@ -21,7 +21,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -102,7 +102,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -277,35 +277,37 @@
     )
     (defun A_ProvisionBridgeDptfRoles ()
         @doc "Ensures bridge account exists on the DPTF and grants mint/burn/transfer roles."
-        (with-capability (GOV|CADUCEUS_ADMIN)
-            (let
-                (
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (patron:string (UR_Patron))
-                    (dptf-id:string (UR_DptfId))
-                    (bridge-account:string (UR_BridgeAccount))
+        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF))
+            (with-capability (GOV|CADUCEUS_ADMIN)
+                (let
+                    (
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                        (patron:string (UR_Patron))
+                        (dptf-id:string (UR_DptfId))
+                        (bridge-account:string (UR_BridgeAccount))
+                    )
+                    (UEV_Ready)
+                    [
+                        ;;#N2 fix: bridge-account is CADUCEUS's own system smart account (not
+                        ;;patron's) - admin variant (TS01-A, no ownership check on <account>),
+                        ;;replaces the self-service DPTF|C_DeployAccount (TS01-C1), which now
+                        ;;requires the caller to own <account>. Running this still requires
+                        ;;holding both GOV|CADUCEUS_ADMIN and TS01-A's own admin keyset.
+                        ;;PROVISIONAL EXECUTOR SLOT (HANDOFF 4e, 2026-09-22): <patron> stands in
+                        ;;for this module's future <executor>. The comment above already establishes
+                        ;;the caller holds TS01-A's admin keyset, so the admin and the payer are the
+                        ;;same account here; <bridge-account> is the EXECUTEE, deployed for, which is
+                        ;;the whole reason the admin variant is used rather than the self-service one.
+                        (ref-TS01-A::DPTF|A_DeployAccount patron patron bridge-account dptf-id)
+                        (ref-TS01-C1::DPTF|C_ToggleMintRole patron (ref-DPTF::UR_Konto dptf-id) bridge-account dptf-id true)
+                        (ref-TS01-C1::DPTF|C_ToggleBurnRole patron (ref-DPTF::UR_Konto dptf-id) bridge-account dptf-id true)
+                        (ref-TS01-C1::DPTF|C_ToggleTransferRole patron (ref-DPTF::UR_Konto dptf-id) bridge-account dptf-id true)
+                    ]
                 )
-                (UEV_Ready)
-                [
-                    ;;#N2 fix: bridge-account is CADUCEUS's own system smart account (not
-                    ;;patron's) - admin variant (TS01-A, no ownership check on <account>),
-                    ;;replaces the self-service DPTF|C_DeployAccount (TS01-C1), which now
-                    ;;requires the caller to own <account>. Running this still requires
-                    ;;holding both GOV|CADUCEUS_ADMIN and TS01-A's own admin keyset.
-                    ;;PROVISIONAL EXECUTOR SLOT (HANDOFF 4e, 2026-09-22): <patron> stands in
-                    ;;for this module's future <executor>. The comment above already establishes
-                    ;;the caller holds TS01-A's admin keyset, so the admin and the payer are the
-                    ;;same account here; <bridge-account> is the EXECUTEE, deployed for, which is
-                    ;;the whole reason the admin variant is used rather than the self-service one.
-                    (ref-TS01-A::DPTF|A_DeployAccount patron patron bridge-account dptf-id)
-                    (ref-TS01-C1::DPTF|C_ToggleMintRole patron (DPTF.UR_Konto dptf-id) bridge-account dptf-id true)
-                    (ref-TS01-C1::DPTF|C_ToggleBurnRole patron (DPTF.UR_Konto dptf-id) bridge-account dptf-id true)
-                    (ref-TS01-C1::DPTF|C_ToggleTransferRole patron (DPTF.UR_Konto dptf-id) bridge-account dptf-id true)
-                ]
             )
-        )
-    )
+        
+        ))
     (defun C_MintToUserFromBridgeSignal
         (
             signal-id:string

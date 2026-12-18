@@ -129,7 +129,7 @@
 (let
     (
         (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         (buyer:string KST.EMMA)
         (asset:string "DHOC-98c486052a51")
@@ -205,7 +205,7 @@
                       [] } ])
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
                 )
                 (let
@@ -268,8 +268,8 @@
 (print "--- [LPAD-N2 - SPARK C_CustomRedemFewSparks: the CALLER's STOA price is what pays, not the oracle's · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
         (spark-id:string "SPARK-98c486052a51")
         (frozen:string "F|SPARK-98c486052a51")
@@ -360,8 +360,8 @@
 (print "--- [LPAD-N3 - SPARK C_CustomRedemAllSparks: ALL means the whole current balance · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
         (spark-id:string "SPARK-98c486052a51")
         (frozen:string "F|SPARK-98c486052a51")
@@ -447,7 +447,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
         (spark-id:string "SPARK-98c486052a51")
     )

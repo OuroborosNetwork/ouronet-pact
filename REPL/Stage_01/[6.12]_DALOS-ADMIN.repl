@@ -27,7 +27,7 @@
 (print "--- [TX-DA-001 - DALOS admin toggles idempotent set-to-current (coverage) · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
     )
     (let
@@ -205,9 +205,9 @@
 (print "--- [TX-DA-003 - the account rotations, billed through Talos · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (emma:string KST.EMMA)
         (patron:string KST.ANHD)
@@ -283,7 +283,7 @@
 ;;just as well against an op that wrote a constant.
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
     )
     (ref-TS01-C1::DALOS|C_RotateStoa KST.ANHD KST.EMMA KC.KADN_NAME_000b)
@@ -304,9 +304,9 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (emma:string KST.EMMA)
         (patron:string KST.ANHD)
@@ -358,9 +358,9 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_BM", "caps": [] }])
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (bj:string KC.BJ)
         (patron:string KST.ANHD)
@@ -435,7 +435,7 @@
 ;;write -- asserted, not assumed.
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
     )
     (map print
         [
@@ -450,7 +450,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
     )
     (ref-TS01-C1::DALOS|C_RotateSovereign KST.ANHD KC.BJ KC.BM)
@@ -505,7 +505,7 @@
 (print "--- [TX-DA-004 - the GUARD-TYPE protocol, enforced on the Talos rotation path · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (patron:string KST.ANHD)
         (cap-gov:guard (create-capability-guard (ref-DALOS::SECURE)))
@@ -535,7 +535,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (patron:string KST.ANHD)
         (user-g:guard (create-user-guard (DALOS.P|UEV_IMC)))
@@ -588,7 +588,7 @@
 (print "--- [TX-DA-005 - the IMP guard chain · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         ;;An outsider guard. CODEX's *SECURE* -- not its `P|CODEX|CALLER`, which IS already in
         ;;DALOS's chain: the first draft of this test used that one, and [2] failed because adding
         ;;an already-present guard is exactly the no-op [1] just proved. The absence is asserted

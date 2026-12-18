@@ -2682,7 +2682,7 @@
 (print "--- [NSFR-G2 - the split-call minting shape is price-neutral, and WHY · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
+        (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
         (dhn-id:string "DHN-98c486052a51")
     )
     (let

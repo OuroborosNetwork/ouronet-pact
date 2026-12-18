@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `6SI4ophbjBNT4VsN7aWJiHcCuHMhBtWVZjwRmg3kc88` |
-| deployed size | 133,242 characters |
-| implements | `OuronetPolicyV2`, `BrandingUsagePrimaryV4`, `DemiourgosPactTrueFungibleV4` |
+| module hash | `AIDWQpw9QwXInP8Ypt7ZIxcPAO1NgiiSFzaiiV0PvLE` |
+| deployed size | 97,318 characters |
+| implements | `OuronetPolicyV2`, `BrandingUsagePrimaryV4`, `DemiourgosPactTrueFungibleV5` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact` |
 
 **Tables it owns** — 5
@@ -36,13 +36,13 @@ _To be written._
 
 `AHU`, `DPTF|C>BURN`, `DPTF|C>CREDIT`, `DPTF|C>DEBIT`, `DPTF|C>FREEZE`, `DPTF|C>ISSUE`, `DPTF|C>MINT`, `DPTF|C>TOGGLE-BURN-ROLE`, `DPTF|C>TOGGLE-FEE-EXEMPTION-ROLE`, `DPTF|C>TOGGLE-MINT-ROLE`, `DPTF|C>TOGGLE_FEE-LOCK`, `DPTF|C>TOGGLE_TRANSFER-ROLE`, `DPTF|C>UPDATE-BRD`, `DPTF|C>UPDATE-SPECIAL`, `DPTF|C>UPGRADE-BRD`, `DPTF|C>WIPE`, `DPTF|C>WIPE-SLIM`, `DPTF|C>X_FREEZE`, `DPTF|C>X_TOGGLE-BURN-ROLE`, `DPTF|C>X_TOGGLE-FEE-EXEMPTION-ROLE`, `DPTF|C>X_TOGGLE-MINT-ROLE`, `DPTF|C>X_TOGGLE-TRANSFER-ROLE`, `DPTF|C>X_WIPE`, `DPTF|S>CONTROL`, `DPTF|S>ROTATE-OWNERSHIP`, `DPTF|S>SET_FEE`, `DPTF|S>SET_FEE-TARGET`, `DPTF|S>SET_MIN-MOVE`, `DPTF|S>TOGGLE_FEE`, `DPTF|S>TOGGLE_PAUSE`, `DPTF|S>TOGGLE_RESERVATION`, `DPTF|S>X_TG_FEE-LOCK`, `GOV`, `GOV|DPTF_ADMIN`, `GOV|SET_TREASURY-DISPO`, `GOV|WIPE_ALL-TREASURY-DEBT`, `GOV|WIPE_PARTIAL-TREASURY-DEBT`, `P|DPTF|CALLER`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** — 207, grouped by what their prefix promises
+**Functions** — 208, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
 | `URCi_` cost readers | 25 | returns what an operation will charge | `URCi_Burn`, `URCi_Control`, `URCi_DeployAccount`, `URCi_IssueGas`, `URCi_IssueStoa`, `URCi_Mint` …+19 |
 | `URCv_` derived reads (validating) | 1 | read + derive, with an intrinsic guard | `URCv_Parent` |
-| `URH_` heavy reads | 3 | a scan -- expensive by construction | `URH_ExistingTrueFungibles`, `URH_HeldTrueFungibles`, `URH_OwnedTrueFungibles` |
+| `URH_` heavy reads | 4 | a scan -- expensive by construction | `URH_ExistingTrueFungibles`, `URH_HeldTrueFungibles`, `URH_OwnedTrueFungibles`, `URH_PropertiesCount` |
 | `URC_` derived reads | 14 | read and derive; no enforce | `URC_ActiveTransferRoles`, `URC_Fee`, `URC_HasBlessing`, `URC_HasFrozen`, `URC_HasHibernation`, `URC_HasReserved` …+8 |
 | `UEV_` validators | 31 | read and enforce; may abort the transaction | `UEV_AccountBurnState`, `UEV_AccountFeeExemptionState`, `UEV_AccountFreezeState`, `UEV_AccountMintState`, `UEV_AccountTransferState`, `UEV_Amount` …+25 |
 | `UDC_` constructors | 2 | named object constructors | `UDC_TrueFungibleAccount`, `UDC_VerumRoles` |
@@ -64,15 +64,15 @@ _To be written._
 
 `AHU`, `DPTF|C>BURN`, `DPTF|C>CREDIT`, `DPTF|C>DEBIT`, `DPTF|C>FREEZE`, `DPTF|C>ISSUE`, `DPTF|C>MINT`, `DPTF|C>TOGGLE-BURN-ROLE`, `DPTF|C>TOGGLE-FEE-EXEMPTION-ROLE`, `DPTF|C>TOGGLE-MINT-ROLE`, `DPTF|C>TOGGLE_FEE-LOCK`, `DPTF|C>TOGGLE_TRANSFER-ROLE`, `DPTF|C>UPDATE-BRD`, `DPTF|C>UPDATE-SPECIAL`, `DPTF|C>UPGRADE-BRD`, `DPTF|C>WIPE`, `DPTF|C>WIPE-SLIM`, `DPTF|C>X_FREEZE`, `DPTF|C>X_TOGGLE-BURN-ROLE`, `DPTF|C>X_TOGGLE-FEE-EXEMPTION-ROLE`, `DPTF|C>X_TOGGLE-MINT-ROLE`, `DPTF|C>X_TOGGLE-TRANSFER-ROLE`, `DPTF|C>X_WIPE`, `DPTF|S>CONTROL`, `DPTF|S>ROTATE-OWNERSHIP`, `DPTF|S>SET_FEE`, `DPTF|S>SET_FEE-TARGET`, `DPTF|S>SET_MIN-MOVE`, `DPTF|S>TOGGLE_FEE`, `DPTF|S>TOGGLE_PAUSE`, `DPTF|S>TOGGLE_RESERVATION`, `DPTF|S>X_TG_FEE-LOCK`, `GOV`, `GOV|DPTF_ADMIN`, `GOV|SET_TREASURY-DISPO`, `GOV|WIPE_ALL-TREASURY-DEBT`, `GOV|WIPE_PARTIAL-TREASURY-DEBT`, `P|DPTF|CALLER`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** -- 207, grouped by what the prefix promises
+**Functions** -- 208, grouped by what the prefix promises
 
 *Cost readers* (25) — price an operation; the exec path and the preview both call these
 
 `URCi_Burn`, `URCi_Control`, `URCi_DeployAccount`, `URCi_IssueGas`, `URCi_IssueStoa`, `URCi_Mint`, `URCi_RotateOwnership`, `URCi_SetFee`, `URCi_SetFeeTarget`, `URCi_SetMinMove`, `URCi_ToggleBurnRole`, `URCi_ToggleFee`, `URCi_ToggleFeeExemptionRole`, `URCi_ToggleFeeLock`, `URCi_ToggleFeeLockStoa`, `URCi_ToggleFreezeAccount`, `URCi_ToggleMintRole`, `URCi_TogglePause`, `URCi_ToggleReservation`, `URCi_ToggleTransferRole`, `URCi_UpdatePendingBranding`, `URCi_UpdateSpecialTrueFungible`, `URCi_UpgradeBranding`, `URCi_Wipe`, `URCi_WipeSlim`
 
-*Heavy reads* (3) — scan a table -- OFF the execution path, cost grows with data
+*Heavy reads* (4) — scan a table -- OFF the execution path, cost grows with data
 
-`URH_ExistingTrueFungibles`, `URH_HeldTrueFungibles`, `URH_OwnedTrueFungibles`
+`URH_ExistingTrueFungibles`, `URH_HeldTrueFungibles`, `URH_OwnedTrueFungibles`, `URH_PropertiesCount`
 
 *Derived reads* (14) — read and compute; no enforce
 

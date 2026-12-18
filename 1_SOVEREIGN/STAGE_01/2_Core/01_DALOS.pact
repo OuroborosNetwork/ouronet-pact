@@ -120,7 +120,7 @@
 )
 
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface OuronetDalosV3
+(interface OuronetDalosV4
     @doc "Interface exposing the DALOS public API — the sovereign identity, account and \
         \ ledger core. Declares the account and ledger readers, account-ownership \
         \ enforcement, virtual-gas and action-price readers, and the governance hooks \
@@ -381,6 +381,21 @@
     (defun UEV_EnforceGuardProtocol (g:guard is-keyset-based:bool))
     (defun UEV_enforce-notional-at-floor:bool ())
     (defun URH_AccountCounter ())
+    (defun URH_AccountCount:integer ())
+    (defun URH_AccountKeys:[string] ())
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    ;; NOT `(defconst GOV|MD_DALOS ...)`: an interface constant is evaluated at INTERFACE
+    ;; load time, which is BEFORE the module exists, and both values call module code --
+    ;; `(GOV|Demiurgoi)` is a defun and `DALOS|SC_KEY` is a module defconst. Declaring them
+    ;; aborts the load with "Cannot find module". Exposed as GUARD-RETURNING FUNCTIONS instead,
+    ;; the shape DALOS already uses for `GOV|DALOS|GUARD`.
+    (defun GOV|MD_DALOS|GUARD:guard ())
+    (defun GOV|SC_DALOS|GUARD:guard ())
 )
 ;;
 (module DALOS GOV
@@ -413,7 +428,7 @@
     ;;only consequence is that DALOS itself redeploys.
     (implements stoa-ns.StoaAccountReaderV1)
     (implements OuronetPolicyV2)
-    (implements OuronetDalosV3)
+    (implements OuronetDalosV4)
 
     ;;<=========================================================================>
     ;;{#}  GASSTATION
@@ -637,6 +652,8 @@
     ;;{G5}  functions
     (defun GOV|DALOS|SC_STOA-NAME ()                    (create-principal (GOV|DALOS|GUARD)))
     (defun GOV|DALOS|GUARD ()                           (create-capability-guard (DALOS|NATIVE-AUTOMATIC)))
+    (defun GOV|MD_DALOS|GUARD:guard ()                  GOV|MD_DALOS)
+    (defun GOV|SC_DALOS|GUARD:guard ()                  GOV|SC_DALOS)
     (defun GOV|Demiurgoi ()                             (+ (CT_Namespace) ".dh_master-keyset"))
     (defun GOV|DalosKey ()                              (+ (CT_Namespace) ".dh_sc_dalos-keyset"))
     (defun GOV|AutostakeKey ()                          (+ (CT_Namespace) ".dh_sc_autostake-keyset"))
@@ -877,8 +894,8 @@
         ;;
         nonce:integer
         elite:object{DALOS|EliteSchema}
-        ouroboros:object{OuronetDalosV3.DPTF|BalanceSchema}
-        ignis:object{OuronetDalosV3.DPTF|BalanceSchema}
+        ouroboros:object{OuronetDalosV4.DPTF|BalanceSchema}
+        ignis:object{OuronetDalosV4.DPTF|BalanceSchema}
     )
     (defschema DALOS|EliteSchema
         class:string
@@ -957,7 +974,7 @@
     (defcap AHU ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ah:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
             )
             (ref-DALOS::CAP_EnforceAccountOwnership ah)
@@ -1091,7 +1108,7 @@
     )
     (defun CT_Info ()                                   (at 0 ["DalosInformation"]))
     ;;
-    (defun UDC_TrueFungibleAccount:object{OuronetDalosV3.DPTF|BalanceSchema}
+    (defun UDC_TrueFungibleAccount:object{OuronetDalosV4.DPTF|BalanceSchema}
         (a:decimal b:bool c:bool d:bool e:bool f:bool g:string h:string)
         {"balance"              : a
         ,"frozen"               : b
@@ -1102,7 +1119,7 @@
         ,"id"                   : g
         ,"account"              : h}
     )
-    (defun UDC_BlankTrueFungible:object{OuronetDalosV3.DPTF|BalanceSchema} (account:string)
+    (defun UDC_BlankTrueFungible:object{OuronetDalosV4.DPTF|BalanceSchema} (account:string)
         (UDC_TrueFungibleAccount 0.0 false false false false false BAR account)
     )
     ;;{5.2}  Compute [UC]
@@ -1116,6 +1133,22 @@
             [(length (keys DALOS|AccountTable))]
         )
     )
+    (defun URH_AccountCount:integer ()
+        @doc "Row count. A FULL KEY SCAN, hence `URH_`. It exists so a reader in ANOTHER \
+            \ module does not reach into this table directly: `(length (keys DALOS|AccountTable))` \
+            \ written from outside is a cross-module TABLE touch, and NO interface can \
+            \ declare a table, so `::` cannot express it at all -- the AppReads dashboard \
+            \ counters were doing exactly that. `URH_AccountCounter` already scans this table \
+            \ but returns a FORMATTED STRING (\"Ouronet has N real Accounts!\"), which a caller \
+            \ needing the number cannot use. Counts every Ouronet account that exists."
+        (length (keys DALOS|AccountTable)))
+    (defun URH_AccountKeys:[string] ()
+        @doc "Every account key. A FULL KEY SCAN, hence `URH_`. Companion to \
+            \ URH_AccountCount for the caller that needs the LIST rather than its length: \
+            \ `03_O-UI-THREE.pact` filters these by account type. It exists for the same \
+            \ reason -- no interface can declare a table, so `(keys DALOS|AccountTable)` \
+            \ written from another module can never be expressed with `::`."
+        (keys DALOS|AccountTable))
     ;;[0]   DALOS|KadenaLedger:{DALOS|StoaSchema}
     (defun UR_StoaLedger:[string] (stoa:string)
         (with-default-read DALOS|KadenaLedger stoa
@@ -1159,7 +1192,7 @@
     (defun UR_SilverStoaID:string ()
         (at "silver-stoa-id" (read DALOS|PropertiesTable DALOS|INFO ["silver-stoa-id"]))
     )
-    (defun UR_CanonicalStoaIds:object{OuronetDalosV3.CanonicalStoaIds} ()
+    (defun UR_CanonicalStoaIds:object{OuronetDalosV4.CanonicalStoaIds} ()
         @doc "#65fL Phase 8b: OURO/WSTOA/SSTOA together in ONE read, for a caller that \
             \ needs all 3 identities to check against a single <id> (e.g. \
             \ SWPI::URC_WorthWSTOA's 3-way WSTOA/SSTOA/OURO shortcut dispatch) — replaces \
@@ -1339,7 +1372,7 @@
         (at "deb" (UR_Elite account))
     )
     ;;[4.2] TrueFungible INFO
-    (defun UR_TrueFungible:object{OuronetDalosV3.DPTF|BalanceSchema}
+    (defun UR_TrueFungible:object{OuronetDalosV4.DPTF|BalanceSchema}
         (account:string snake-or-gas:bool)
         (if snake-or-gas
             (with-default-read DALOS|AccountTable account
@@ -1828,7 +1861,7 @@
         )
     )
     ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateTF (account:string snake-or-gas:bool new-obj:object{OuronetDalosV3.DPTF|BalanceSchema})
+    (defun XI_UpdateTF (account:string snake-or-gas:bool new-obj:object{OuronetDalosV4.DPTF|BalanceSchema})
         (require-capability (SECURE))
         (if snake-or-gas
             (update DALOS|AccountTable account
@@ -2086,7 +2119,7 @@
             ,"ignis"        : (AUx_UpdateTrueFungibleObject (UR_TrueFungible account false) account)}
         )
     )
-    (defun AUx_UpdateTrueFungibleObject:object{OuronetDalosV3.DPTF|BalanceSchema}
+    (defun AUx_UpdateTrueFungibleObject:object{OuronetDalosV4.DPTF|BalanceSchema}
         (input-obj:object account:string)
         (let
             (

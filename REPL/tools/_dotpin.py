@@ -54,83 +54,29 @@ import sys, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TOPS = ("1_SOVEREIGN", "2_CITIZEN")
 
-# KNOWN DOT EDGES, as (caller-file-basename, callee). Registered rather than merely counted,
-# for the reason the IMP registry gives: a number nobody can attribute is a number nobody
-# re-derives. A NEW edge is fatal in --check, so adding one is a decision with a reason
-# attached, not a default.
+# NO DOT EDGES REMAIN, AND NONE MAY BE ADDED.
 #
-# Most of these are READS whose logic is stable, and they are listed to be seen, not to be
-# fixed. The one that caused harm is marked.
-KNOWN = {
-    ("04_AQP-BOOT.pact", "KBN"),        # <-- THE 2026-10-02 INCIDENT. Hardcoded URLs in the
-                                        # callee body; AQP-BOOT must be redeployed after any
-                                        # KBN change or Step 1 writes the previous artwork.
-    ("04_AQP-BOOT.pact", "AQP-ANK"), ("04_AQP-BOOT.pact", "AQP-FVT"),
-    ("04_AQP-BOOT.pact", "AQP-POOL"), ("04_AQP-BOOT.pact", "DPDC"),
-    ("04_AQP-BOOT.pact", "TS02-C3"),
-    ("01_DALOS.pact", "TS01-C1"),
-    # RPS KEEPS ONLY TWO. Its other four edges (AQP-ANK, DPDC-T, DPOF, TFT) were made solely by
-    # bodies that moved to AQP-RPSC on 2026-10-29, so they became orphans the moment the split
-    # landed -- and this tool said so, which is the whole reason it detects orphans. My first
-    # version of the note below claimed RPS "still makes them". It does not.
-    ("04_RPS.pact", "AQP-POOL"), ("04_RPS.pact", "AQP-SCORE"),
-    ("05_FVT.pact", "RPS"),
-    # AQP-FVT's one-line FACADES dot-call, and this one joins them: the block around
-    # URCi_CollectFull is a run of `(RPS.URC_X ...)` delegations with no `let` to hang a modref
-    # binding on. Its SEVENTEEN other AQP-RPSC call sites DO use modrefs -- see the note below for
-    # why that distinction is load-bearing rather than cosmetic.
-    ("05_FVT.pact", "AQP-RPSC"),
-    # AQP-RPSC is the cost/client surface split out of RPS on 2026-10-29. Its 25 members were RPS's
-    # own bodies, so they reach RPS's readers the same way 09_AQP-INFO does -- by dot call --
-    # rather than threading a modref through 91 inherited call sites.
-    #
-    # ITS CALLERS USE MODREFS, NOT DOT CALLS, and that is not a style preference. The first cut
-    # had AQP-FVT/AQP-DSA/AQP-INFO dot-calling AQP-RPSC, and `_ignis_price_sheet.py` then published
-    # ELEVEN AQP-FVT entrypoints as "? -- cumulator not resolvable statically (reader lives in
-    # another module)". The walker follows `ref-MOD::`; it is blind to a dot call. CLAUDE.md says
-    # the same thing from the other direction: cross-module calls use `::`, and this registry is
-    # the ledger of exceptions. So the exception stops at AQP-RPSC's own inherited reads.
-    ("04b_RPSC.pact", "RPS"),
-    # ADDED 2026-12-01 with the Dominance Point work's cut-D split (HANDOFF-vesta-dominance-lane
-    # §22). `URC_StakeScoreDeltaSumForClasses` and the `URC_Tier*` trio moved RPS -> AQP-RPSC
-    # because `04_RPS.pact` had 46 bytes of deploy headroom left and could not take the
-    # collect-side correctness fix. They brought their callees with them: the delta-sum reader
-    # dot-calls AQP-SCORE (URC_StakeScoreDeltaIgnisUnit, UR_SCR|ScoreClass) and AQP-POOL
-    # (URC_PoolActiveScoreIds). Both were already dot-called FROM RPS for the same reason this
-    # registry exists -- the callees are module-only on their owners -- so the exception moved
-    # with the code rather than being created by it.
-    # DEPLOY ORDER IS SATISFIED: AQP-SCORE (02) and AQP-POOL (03) both deploy before AQP-RPSC.
-    ("04b_RPSC.pact", "AQP-SCORE"),
-    ("04b_RPSC.pact", "AQP-POOL"),
-    # AQP-VCT reaches the moved `URC_Tier*` price readers and `URC_StakeScoreDeltaSumForClasses`
-    # at their new home -- 36 sites, all previously `RPS.` dot calls carried over unchanged in
-    # form. AQP-RPSC deploys before AQP-VCT, so the pin is sound.
-    ("06_VCT.pact", "AQP-RPSC"),
-    # AQP-EVCT composes the eviction leg list out of readers that are MODULE-ONLY on their owners:
-    # RPS::URHC_BuildInjectScorePlans and RPS::URC_LiveClaimable are not on
-    # AcquisitionRewardPerShareV5, and AQP-FVT::URC_CollectPoolId is not on its interface either.
-    # URC_LiveClaimable in particular CANNOT be declared -- it is the projection reader the plan
-    # filter needs, and the collect path reaches its siblings the same way. Everything EVCT WRITES
-    # goes through declared XE_ entrypoints on a modref; only these reads are dot calls.
-    ("08b_EVCT.pact", "RPS"), ("08b_EVCT.pact", "AQP-FVT"),
-    # INHERITED, not new. These four were 04_RPS.pact's, and the 25 bodies that moved brought
-    # their dot calls with them -- so the edges changed OWNER rather than appearing. RPS's copies
-    # are deleted above, because after the split it makes none of them.
-    ("04b_RPSC.pact", "AQP-ANK"), ("04b_RPSC.pact", "DPDC-T"),
-    ("04b_RPSC.pact", "DPOF"),    ("04b_RPSC.pact", "TFT"),
-    ("06_VCT.pact", "AQP-ANK"), ("06_VCT.pact", "AQP-POOL"), ("06_VCT.pact", "DPDC-T"),
-    ("06_VCT.pact", "DPOF"), ("06_VCT.pact", "RPS"), ("06_VCT.pact", "TFT"),
-    ("07_MTX-AQP.pact", "RPS"), ("08_DSA.pact", "RPS"),
-    ("09_AQP-INFO.pact", "AQP-DSA"), ("09_AQP-INFO.pact", "AQP-FVT"),
-    ("09_AQP-INFO.pact", "AQP-POOL"), ("09_AQP-INFO.pact", "AQP-SCORE"),
-    ("09_AQP-INFO.pact", "AQP-VCT"), ("09_AQP-INFO.pact", "DPDC"),
-    ("09_AQP-INFO.pact", "RPS"), ("09_AQP-INFO.pact", "TS02-C3"),
-    ("01_AOZ+.pact", "ATS"),
-    ("01_BSD-L.pact", "DPDC"), ("02_BSD-E.pact", "DPDC"), ("03_BSD-R.pact", "DPDC"),
-    ("04_BSD-C.pact", "DPDC"), ("01_NOSFERATU.pact", "DPDC"), ("02_KBunnies.pact", "DPDC"),
-    ("03_CADUCEUS.pact", "DPTF"), ("01_Spark.pact", "DPTF"), ("05_STOAICO.pact", "DPTF"),
-    ("99_TS02-CPAD.pact", "STOAICO"), ("04_O-UI-FOUR.pact", "STOAICO"),
-}
+# This was a REGISTRY -- (caller-file, callee) pairs annotated "listed to be seen, not to be
+# fixed", with `--check` failing only on an UNREGISTERED edge. That made the registry an
+# allow-list: 534 in-module dot calls were permanently excused by being written down, and the
+# tool that existed to warn about them had turned them into policy.
+#
+# OWNER RULING 2026-12-05, the Stoic Canon: "within a module code, there are no dot calls to
+# another module, this is forbidden ... the only functions that are not called with `::` are the
+# module's own existing functions." A dot call is a QUALIFIED NAME REFERENCE -- Pact resolves it
+# at the CALLER's deploy time and copies the callee's dependency closure, with its hash, into the
+# caller. Two measured costs: deploy gas LINEAR in the callee's size (38x at a 120-function
+# callee, against a flat modref), and `hash not blessed` when the callee is upgraded alone --
+# which is how PureV64 killed staking and all thirteen evictor steps.
+#
+# The sweep cleared all 534 (`REPL/tools/_modrefsweep.py`). The registry is therefore EMPTY and
+# `--check` now fails on ANY dot edge. An exception requires the owner: the only two arguable
+# cases are a module we do not own (there are none on StoaChain) and a deliberate version pin
+# ("WHICH we NEVER DO").
+#
+# Scope: this counts MODULE SOURCE only. A REPL harness or a transaction may spell a call however
+# it likes -- neither is compiled into a module, so neither can pin or inline.
+KNOWN = set()
 
 
 def _files():
@@ -143,6 +89,36 @@ def _files():
                     yield os.path.join(d, f)
 
 
+def _code_only(t):
+    """Blank `;;` comments and string literals, preserving length so offsets stay valid.
+
+    ADDED 2026-12-05, at the end of the modref sweep. With every real dot edge converted, this
+    tool still reported two -- and both were PROSE:
+      * `01_DALOS.pact:543` compares a transaction's exec line against the STRING LITERAL
+        "(TS01-C1.DPTF|C_Transmute". It is a string equality test, not a call.
+      * `05_FVT.pact` mentions `RPS.URC_MemberStakedStoaValue` and `RPS.UR_FVT|OwnerKonto`
+        inside `;;` comments and an `@doc`.
+    A scanner that reads documentation as code cannot ever reach zero, and this tool's whole
+    purpose is now to HOLD zero. `_modref.py` had the identical defect and was fixed the same day.
+    """
+    o, i, n = [], 0, len(t)
+    while i < n:
+        c = t[i]
+        if c == '"':
+            o.append(" "); i += 1
+            while i < n and t[i] != '"':
+                step = 2 if t[i] == "\\" else 1
+                o.append("".join("\n" if t[i + k] == "\n" else " " for k in range(step)))
+                i += step
+            o.append(" "); i += 1
+        elif c == ";":
+            while i < n and t[i] != "\n":
+                o.append(" "); i += 1
+        else:
+            o.append(c); i += 1
+    return "".join(o)
+
+
 def scan():
     """Every (caller-file, callee, line, fn) where a DOT reaches another module."""
     mods = set()
@@ -153,7 +129,7 @@ def scan():
     pat = re.compile(r'\((' + alt + r')\.([A-Za-z][\w|>-]*)')
     out = []
     for p in _files():
-        raw = open(p, encoding="utf8", errors="ignore").read()
+        raw = _code_only(open(p, encoding="utf8", errors="ignore").read())
         own = set(re.findall(r'^\(module\s+([^\s()]+)', raw, re.M))
         for i, ln in enumerate(raw.split("\n"), 1):
             # `;;` comments only -- a dot inside a string literal is rare enough here that
@@ -170,7 +146,7 @@ def _reads_own_tables(mod):
     stale. Deliberately coarse -- module-level, not per-function -- because a caller pins the
     whole module, and because under-reporting here produces a silent hard break."""
     for p in _files():
-        raw = open(p, encoding="utf8", errors="ignore").read()
+        raw = _code_only(open(p, encoding="utf8", errors="ignore").read())
         if re.search(r'^\(module\s+' + re.escape(mod) + r'\b', raw, re.M):
             body = re.sub(r';;[^\n]*', '', raw)
             if re.search(r'\((?:read|with-read|with-default-read|select|keys|insert|update|write|'
@@ -315,23 +291,20 @@ def main():
 
     pairs = {(os.path.basename(f), c) for f, c, _, _ in edges}
     if a.check:
-        new = sorted(pairs - KNOWN)
-        if new:
-            print(f"!! {len(new)} UNREGISTERED cross-module DOT call(s):")
-            for f, c in new:
+        if pairs:
+            print(f"!! {len(pairs)} cross-module DOT call(s) -- FORBIDDEN in module source:")
+            for f, c in sorted(pairs):
                 print(f"   {f} -> {c}")
-            print("\nA dot call PINS the callee's code at this module's deploy time. Either use a\n"
-                  "modref (`ref-X::fn`), or add the pair to KNOWN in _dotpin.py with a reason and\n"
-                  "make sure the deploy order redeploys this module after that one.")
+            print("\nA dot call resolves at THIS module's deploy time and copies the callee's\n"
+                  "dependency closure, with its hash, into this module. It costs deploy gas\n"
+                  "linear in the callee's size, and it ABORTS with 'hash not blessed' the moment\n"
+                  "the callee is upgraded alone -- PureV64 took mainnet down exactly that way.\n"
+                  "Use a modref: bind `(ref-X:module{Iface} MODULE)` in scope and call\n"
+                  "`ref-X::fn`. If the member is not on the callee's interface, ADD it, bump the\n"
+                  "interface and carry the cascade -- that is the canon, not a dot call.\n"
+                  "`python3 REPL/tools/_modrefsweep.py FILE --apply` does the mechanical part.")
             return 1
-        gone = sorted(KNOWN - pairs)
-        if gone:
-            print(f"!! {len(gone)} registered dot edge(s) NO LONGER EXIST -- delete them:")
-            for f, c in gone:
-                print(f"   {f} -> {c}")
-            return 1
-        print(f"dot-pin: clean -- {len(edges)} dot call site(s) across {len(pairs)} "
-              f"registered (caller, callee) pair(s)")
+        print("dot-pin: clean -- ZERO cross-module dot calls in module source.")
         return 0
 
     by = {}

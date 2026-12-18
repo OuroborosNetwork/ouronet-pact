@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageTwo_ClientThreeV18
+(interface TalosStageTwo_ClientThreeV20
     @doc "Exposes Stage Two Third Batch of Client Functions: \
         \ the AcquisitionPools Client Functions"
 
@@ -114,7 +114,7 @@
     (defun AQP-FVT|CC_LatchStreamEligible:string (patron:string executor:string fvt-id:string))
     ;;FARM TEMPLATES + foreign-score admission (class-0 farms only).
     (defun AQP-FVT|CC_RecomputeMemberCounts:string (patron:string fvt-id:string))
-    (defun AQP-FVT|C_IssueScoreFromLatchedTemplate:string (patron:string executor:string fvt-id:string base-name:string))
+    (defun AQP-FVT|C_IssueScoreFromLatchedTemplate:[string] (patron:string executor:string fvt-id:string))
     (defun AQP-FVT|CC_LatchFarmTemplate:string (patron:string executor:string fvt-id:string))
     (defun AQP-FVT|C_ClearFarmTemplate:string (patron:string executor:string fvt-id:string))
     (defun AQP-FVT|C_RegisterScoreEntity:string (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string))
@@ -310,6 +310,9 @@
     )
     (defun AQP-FVT|CC_InjectStream:string
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
+    )
+    (defun AQP-FVT|CC_InjectCurrent:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
     )
     (defun AQP-FVT|CC_Inject:string
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
@@ -529,7 +532,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageTwo_ClientThreeV18)
+    (implements TalosStageTwo_ClientThreeV20)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -554,7 +557,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -573,7 +576,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
@@ -604,7 +607,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -940,8 +943,8 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
             )
             (compose-capability (P|ADMINISTRATIVE-SUMMONER))
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -1263,9 +1266,9 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 ;;
                 (score-name:string (concat [vault-name "Score"]))
                 (pool-name:string (concat [vault-name "Pool"]))
@@ -1320,7 +1323,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateTrueFungible executor pool-id))
                 (format "Successfully vacated the TrueFungible leg of Pool {}." [pool-id])
@@ -1336,7 +1339,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateOrtoFungible patron executor pool-id dpof-id))
                 (format "Successfully vacated OrtoFungible {} of Pool {}." [dpof-id pool-id])
@@ -1352,7 +1355,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateSemiFungible executor pool-id dpsf-id))
                 (format "Successfully vacated SemiFungible {} of Pool {}." [dpsf-id pool-id])
@@ -1368,7 +1371,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateNonFungible executor pool-id dpnf-id))
                 (format "Successfully vacated NonFungible {} of Pool {}." [dpnf-id pool-id])
@@ -1388,7 +1391,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_DefineDelegationVault patron executor fvt-id model-id unit-score
                             multiplet-family-id)
@@ -1408,7 +1411,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_SetOracleAuth patron executor fvt-id oracle-guard)
                     )
@@ -1426,7 +1429,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_OracleWrite patron fvt-id score-entity-id nodes uptime)
                     )
@@ -1444,7 +1447,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_WithdrawRoyalty patron executor fvt-id reward-dptf-id)
                     )
@@ -1462,7 +1465,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_BurnRoyalty patron executor fvt-id reward-dptf-id)
                     )
@@ -1480,7 +1483,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_FuelRoyalty patron executor fvt-id reward-dptf-id swpair)
                     )
@@ -1498,7 +1501,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_SetAgencyFee patron executor fvt-id score-entity-id fee-per-mille)
                     )
@@ -1524,7 +1527,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_SetAgencyAdminName patron executor fvt-id score-entity-id admin-name)
                     )
@@ -1557,7 +1560,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_SetAgencySlots patron executor fvt-id score-entity-id slot-limit topup-pct)
                     )
@@ -1580,7 +1583,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                 )
                 (ref-DSA::A_ToggleExternalOracle patron executor on)
                 (format "Global external-oracle switch set to {}." [on])
@@ -1593,7 +1596,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                 )
                 (ref-DSA::A_SetOracleValidity patron executor seconds)
                 (format "Global oracle-validity window set to {} seconds." [seconds])
@@ -1744,7 +1747,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueLiquidityScore patron executor score-name precision lp-denominator mx-frozen mx-sleeping)
                     )
@@ -1768,7 +1771,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueTrueFungibleScore patron executor score-name precision mx-frozen)
                     )
@@ -1792,7 +1795,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueOrtoFungibleScore patron executor score-name precision mx-sleeping mx-hibernated)
                     )
@@ -1816,7 +1819,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueSemiFungibleScore patron executor score-name precision sft-equality)
                     )
@@ -1840,7 +1843,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueNonFungibleScore patron executor score-name precision nft-score-model)
                     )
@@ -1863,7 +1866,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_RotateOwnership patron executor executee score-id))
                 (format "Successfully rotated ownership for score {} to {}." [score-id (ref-I|OURONET::OI|UC_ShortAccount executee)])
@@ -1876,7 +1879,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-SCR::C_Control patron executor score-id new-can-upgrade new-can-change-owner)
@@ -1891,7 +1894,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_CreateBoostClassLink patron executor score-id boost-class-id))
                 (format "Successfully linked score {} to BoostClass {}." [score-id boost-class-id])
@@ -1904,7 +1907,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_CreateBoostLink patron executor score-id boost-score-id))
                 (format "Successfully linked score {} to boost score {}." [score-id boost-score-id])
@@ -1928,7 +1931,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_SetSingleShareWeight patron executor score-id flag))
                 (format "Score {} now weighs a raw single share: {}." [score-id flag])
@@ -1941,7 +1944,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_EnableDebBoost patron executor score-id))
                 (format "Successfully enabled DEB boost for score {}." [score-id])
@@ -1957,7 +1960,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_LockScoreDrift patron executor score-id))
                 (format "Score {} is now permanently drift-locked." [score-id])
@@ -1996,7 +1999,7 @@
             (let
                 (
                     (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 )
                 (ref-UVV::XE_UVV|LinkScore score-id)
@@ -2020,36 +2023,52 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::CC_RecomputeMemberCounts patron fvt-id))
                 (format "FVT {} member counters recomputed from its membership." [fvt-id])
             )
         )
     )
-    (defun AQP-FVT|C_IssueScoreFromLatchedTemplate:string
-        (patron:string executor:string fvt-id:string base-name:string)
+    (defun AQP-FVT|C_IssueScoreFromLatchedTemplate:[string]
+        (patron:string executor:string fvt-id:string)
         @doc "Build the score entity a latched FARM admits -- triplet or single, with its boost\
             \ wiring -- in ONE transaction, from what the farm itself stored at latch time.\
             \ \
-            \ THE CALLER SUPPLIES A NAME AND NOTHING ELSE. Precision, the multipliers, which boost\
-            \ class each rung carries, which rung is the hub and whether deb-boost is on are all read\
-            \ from the latch. That is the point: the chain does not check most of them at admission,\
-            \ so a hand-built guess is ACCEPTED and merely underperforms for ever.\
+            \ THE CALLER SUPPLIES NOTHING BUT THE FARM. The NAMES, the precision, the multipliers,\
+            \ which boost class each rung carries, which rung is the hub and whether deb-boost is on\
+            \ are all read from the latch. That is the point: the chain does not check most of them\
+            \ at admission, so a hand-built guess is ACCEPTED and merely underperforms for ever.\
+            \ \
+            \ UNTIL 2026-12-14 THIS TOOK A `base-name` and the names were built by concatenating\
+            \ rung words onto it. That could not reproduce a latched name -- the live triplet farm\
+            \ latches `BronzeSnakePower`, a PREFIX, where the concatenation produced a SUFFIX -- so\
+            \ the one farm it existed for could never be built for. The name is part of the latch.\
             \ \
             \ REFUSED ON A FARM LATCHED BEFORE THE BOOST HALF EXISTED, by name, because there is no\
             \ honest default for `which boost class`. Re-latch the farm, then build.\
             \ \
-            \ NEXT: issue the pool over the LP, add this score to it, then register it to the farm."
+            \ IT RETURNS THE IDS, ENTITY FIRST, and until 2026-12-14 it returned PROSE -- the ids\
+            \ were built, written, and then discarded at this boundary, leaving a caller to go and\
+            \ find what it had just created. Owner: the ids *\"must be outputed, such that they can\
+            \ then be added to a pool and to a fvt\"*.\
+            \   triplet -> [triplet-id, bronze-id, silver-id, golden-id]\
+            \   single  -> [score-id]\
+            \ Position 0 is ALWAYS the score-ENTITY id, which is what `AQP-FVT|C_RegisterScoreEntity`\
+            \ takes for either shape. The rungs follow it because `AQP-POOL|C_AddScore` takes ONE\
+            \ score, so a triplet is added to a pool rung by rung -- three calls, three ids.\
+            \ \
+            \ NEXT: issue the pool over the LP, add these to it, then register entity id 0 to the farm."
         (with-capability (P|TS)
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-FVT::C_IssueScoreFromLatchedTemplate patron executor fvt-id))
                 )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-FVT::C_IssueScoreFromLatchedTemplate patron executor fvt-id base-name))
-                (format "Built a score entity for farm {} from its latched template." [fvt-id])
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (at "output" ico)
             )
         )
     )
@@ -2064,7 +2083,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::CC_LatchFarmTemplate patron executor fvt-id))
                 (format "Farm {} is latched to the shape of its current member." [fvt-id])
@@ -2080,7 +2099,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::C_ClearFarmTemplate patron executor fvt-id))
                 (format "Farm {} template cleared; it is unlatched." [fvt-id])
@@ -2097,8 +2116,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-                    (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                    (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_RegisterScoreEntity patron executor fvt-id score-entity-type score-entity-id))
@@ -2117,7 +2136,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_AdmitScoreEntity patron executor fvt-id score-entity-id))
@@ -2136,7 +2155,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_RejectScoreEntity patron executor fvt-id score-entity-id))
@@ -2155,7 +2174,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_WithdrawScoreEntity patron executor fvt-id score-entity-id))
@@ -2173,7 +2192,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::CC_LatchStreamEligible patron executor fvt-id))
                 (format "FVT {} is now stream-eligible; its membership is permanently drift-locked." [fvt-id])
@@ -2187,7 +2206,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueTriplet patron executor bronze-score-id silver-score-id golden-score-id)
                     )
@@ -2206,7 +2225,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueSingleScoreModel patron executor model-name score-class collectable-id precision nonces nonce-score-values boost-class-id)
                     )
@@ -2224,7 +2243,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_CombineTripletScoreModel patron executor model-name bronze-model-id silver-model-id golden-model-id)
                     )
@@ -2242,7 +2261,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueScoreFromModel patron executor model-id agency-name)
                     )
@@ -2260,8 +2279,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
                 ;;employed by a pool, the collection being defined must be the one that pool
@@ -2284,8 +2303,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
                 ;;employed by a pool, the collection being defined must be the one that pool
@@ -2308,8 +2327,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
                 ;;employed by a pool, the collection being defined must be the one that pool
@@ -2333,7 +2352,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-AQP::C_Issue patron executor pool-name asset-id aqp-class)
                     )
@@ -2354,7 +2373,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_AddScore patron executor pool-id score-id)
@@ -2372,7 +2391,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_RevokeScore patron executor pool-id score-id)
@@ -2390,7 +2409,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_DisablePoolStake patron executor pool-id)
@@ -2408,7 +2427,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_EnablePoolStake patron executor pool-id)
@@ -2426,8 +2445,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_TrueFungibleStakeFlow patron executor executee pool-id dptf-id amount true)
@@ -2454,7 +2473,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_TrueFungibleStakeFlow patron executor executee pool-id dptf-id amount false)
@@ -2483,7 +2502,7 @@
             \ AQP-FVT::CCp_StakeSpecialCustodial."
         (let
             (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 ;;
                 (nonce-count:integer (length nonces))
                 (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
@@ -2493,7 +2512,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CCp_StakeSpecialCustodial
@@ -2526,7 +2545,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CCp_ReleaseSpecialCustodial patron pool-id executee dpof-id nonce)
@@ -2565,7 +2584,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_ReassignOrtoStakeBeneficiary
@@ -2600,7 +2619,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_ReassignCollectableStakeBeneficiary
@@ -2641,7 +2660,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_ReassignTrueFungibleStakeBeneficiary
@@ -2667,7 +2686,7 @@
         @doc "Stake whole DPOF nonces via C_Transfer. Poll DPOF::UR_NoncesSupplies, then @event cap with resolved legs."
         (let
             (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 ;;
                 (nonce-count:integer (length nonces))
                 (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
@@ -2676,8 +2695,8 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-                        (ref-DSA:module{DsaV9} AQP-DSA)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CC_OrtoFungibleStakeFlow
@@ -2714,7 +2733,7 @@
             \ then @event cap with resolved legs."
         (let
             (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 ;;
                 (nonce-count:integer (length nonces))
                 (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
@@ -2723,7 +2742,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CC_OrtoFungibleStakeFlow
@@ -2782,8 +2801,8 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-                        (ref-DSA:module{DsaV9} AQP-DSA)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CC_CollectableStakeFlow
@@ -2831,7 +2850,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CC_CollectableStakeFlow
@@ -2855,7 +2874,7 @@
         @doc "Stake DPNF collectable (son=false). Poll DPDC::UR_AccountNoncesSupplies, then FVT::CC_CollectableStakeFlow."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 ;;
                 (nonce-count:integer (length nonces))
                 (nonce-amounts:[integer] (ref-DPDC::UR_AccountNoncesSupplies executor collectable-id false nonces))
@@ -2867,8 +2886,8 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-                        (ref-DSA:module{DsaV9} AQP-DSA)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CC_CollectableStakeFlow
@@ -2916,7 +2935,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CC_CollectableStakeFlow
@@ -2938,7 +2957,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VCT::C_AbortVacate patron executor pool-id)
@@ -2970,8 +2989,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -2990,7 +3009,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::CC_FullVacate patron executor pool-id))
                 (format "Successfully full-vacated Pool {} (all asset types)." [pool-id])
@@ -3005,7 +3024,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VCT::CCp_BatchVacateTrueFungible pool-id dptf-id owner-ids beneficiary-ids amounts))
@@ -3040,8 +3059,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
                     ;;THE GASLESS PATRON, RESOLVED LOCALLY -- the same source URC_Gassless reads, so the two
                     ;;cannot drift. `GASLESS-PATRON` is a defconst in 01_TS01-A, not in this module.
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
@@ -3079,8 +3098,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
                     ;;THE GASLESS PATRON, RESOLVED LOCALLY -- the same source URC_Gassless reads, so the two
                     ;;cannot drift. `GASLESS-PATRON` is a defconst in 01_TS01-A, not in this module.
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
@@ -3119,8 +3138,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
                     ;;THE GASLESS PATRON, RESOLVED LOCALLY -- the same source URC_Gassless reads, so the two
                     ;;cannot drift. `GASLESS-PATRON` is a defconst in 01_TS01-A, not in this module.
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
@@ -3140,7 +3159,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VCT::CCp_BatchVacateOrtoFungible patron pool-id dpof-id owner-ids beneficiary-ids nonces-array))
@@ -3156,7 +3175,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VCT::CCp_BatchVacateCollectables pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
@@ -3182,7 +3201,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::CC_UpdateScoreMultipliers patron executor score-id mx-frozen mx-sleeping mx-hibernated)
@@ -3209,7 +3228,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (with-capability (AQP|C>BEGIN-SCORE-REVOKE patron executor pool-id score-id
                                 (ref-AQP::URC_ScoreSlotIndexForScore pool-id score-id))
@@ -3235,7 +3254,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::Cp_DrainScoreSlice patron pool-id score-id accounts)
@@ -3256,7 +3275,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::CC_FinalizeScoreRevoke patron executor pool-id score-id)
@@ -3275,7 +3294,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_ClearPoolSweep patron pool-id)
@@ -3295,7 +3314,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::CCp_BackfillScoreSlice patron pool-id score-id beneficiaries)
@@ -3313,7 +3332,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_SyncTrueFungibleAnchors patron executee dptf-id)
@@ -3331,7 +3350,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_SyncCollectableAnchors patron executee dpsf-id true)
@@ -3349,7 +3368,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_SyncCollectableAnchors patron executee dpnf-id false)
@@ -3370,7 +3389,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-FVT::C_Issue patron executor fvt-name fvt-class common-denominator)
                     )
@@ -3399,7 +3418,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-FVT::C_IssueMultipletFamily
                             patron executor token-0-id token-1-id token-2-id ats-0-1-id ats-1-2-id
@@ -3422,7 +3441,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_AddScoreEntity patron executor fvt-id score-entity-type score-entity-id)
@@ -3443,7 +3462,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_AddRewardLink patron executor fvt-id reward-dptf-ids segmentation multiplet-family-id dominance-split)
@@ -3467,7 +3486,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_ToggleScoreEntityLink patron executor fvt-id score-entity-type score-entity-id enabled)
@@ -3485,7 +3504,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_ToggleRewardLink patron executor fvt-id reward-dptf-id enabled)
@@ -3505,7 +3524,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_SetMinInjectAmount patron executor fvt-id reward-dptf-id min-inject-amount)
@@ -3523,7 +3542,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_SetQualitySplit patron executor fvt-id reward-dptf-id mode bronze-split silver-split gold-split)
@@ -3539,7 +3558,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_Control patron executor fvt-id new-can-upgrade new-can-change-owner)
@@ -3556,7 +3575,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_RotateOwnership patron executor executee fvt-id)
@@ -3573,7 +3592,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_SetCommonDenominator patron executor fvt-id common-denominator)
@@ -3590,7 +3609,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_SetMosaic patron executor fvt-id mosaic)
@@ -3607,7 +3626,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_SetSplitMode patron executor fvt-id split-mode)
@@ -3658,9 +3677,9 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     ;;
                     (score-name:string (concat [vault-name "Score"]))
                     (pool-name:string (concat [vault-name "Pool"]))
@@ -3718,13 +3737,68 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_InjectStream patron executor fvt-id reward-dptf-id amount duration)
                 )
                 (ref-TS01-A::XB_DynamicFuelSTOA)
                 (format "Successfully streamed {} {} into FVT {} over {}s." [amount reward-dptf-id fvt-id duration])
+            )
+        )
+    )
+    (defun AQP-FVT|CC_InjectCurrent:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+        @doc "LIGHT inject on the CURRENT divisor -- the scan-free twin of AQP-FVT|CC_Inject, for \
+            \ a caller that has ALREADY established freshness off-chain. \
+            \ \
+            \ STILL `CC_`, AND THE CHECKER IS WHY. The first cut of this named it `C_` on the \
+            \ reasoning that it removes the scan -- `_heavy.py` refused it: through \
+            \ XB_FvtInject the core still reaches AQP-DOM::URHC_SumMemberBoostedScores. The \
+            \ prefix states the WORST case and that claim was false. What this removes is the \
+            \ O(users x members) FRESHNESS PROOF; what remains is bounded by MEMBER count \
+            \ (8 on the vault that broke), which is exactly the cost that was never the \
+            \ problem. Cheaper than its twin, not light. \
+            \ \
+            \ WHY IT EXISTS. `CC_Inject` proves freshness by scanning, and so does \
+            \ `CC_InjectFinalize` -- `URH_FvtStalePresentUsers` filters every present user against \
+            \ every enabled member, so the proof costs users x members whether or not anything is \
+            \ stale. MEASURED on CustodiansVault-ps_bB-76OYCJ, 2026-12-14: 69 users x 8 members = \
+            \ 552 probes = 1,838,819 gas to discover that ZERO users were stale, against a \
+            \ 2,000,000 block-gas ceiling. Every inject into that vault was rejected at \
+            \ simulation, and the cost climbs ~26,648 gas with each new staker -- so the ceiling \
+            \ was reached by the vault GAINING USERS, with nothing wrong in it. \
+            \ \
+            \ The scan belongs off-chain. At /local the same read is charged against 100,000,000 \
+            \ rather than 2,000,000, so a cronoton can run it for free, fan \
+            \ `AQP-FVT|CCp_FvtFixSlice` over any stale accounts it finds (fed-slice, scan-free, \
+            \ parallel-safe), and then call THIS. Nothing on that path is O(users). \
+            \ \
+            \ THE TRADE, STATED. This distributes on the divisor as it stands and does not refuse \
+            \ a stale one. A member that goes stale between the caller's read and this \
+            \ transaction mis-states reward SHARES for this injection only -- never the base, and \
+            \ never any holder's principal -- and a mis-split is not corrected retroactively. \
+            \ That is why `CC_Inject` remains the default for anyone without an off-chain check; \
+            \ this entrypoint is for callers that do their own, and it says so rather than \
+            \ pretending to a guarantee it does not make. \
+            \ \
+            \ Routes to AQP-FVT::XB_FvtInject -- the same single authorized inject entry the \
+            \ MTX|2 defpact's terminal step uses, so all three inject shapes still bottom out in \
+            \ ONE core (XI_FvtInjectCore) and cannot drift."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::XB_FvtInject patron executor fvt-id reward-dptf-id amount)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format
+                    "Successfully injected {} {} into FVT {} on the CURRENT divisor."
+                    [amount reward-dptf-id fvt-id])
             )
         )
     )
@@ -3739,7 +3813,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_Inject patron executor fvt-id reward-dptf-id amount)
@@ -3770,7 +3844,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (let
@@ -3792,7 +3866,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (let
@@ -3815,7 +3889,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_InjectFinalize patron executor fvt-id reward-dptf-id amount)
@@ -3835,7 +3909,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (let
@@ -3899,7 +3973,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 )
@@ -3930,7 +4004,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 )
@@ -3966,7 +4040,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (let
@@ -3990,7 +4064,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_UnstaleMyScores patron executor fvt-ids)
@@ -4021,8 +4095,8 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (bal-before:decimal (ref-DPTF::UR_AccountSupply reward-dptf-id executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -4065,7 +4139,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-EVCT::CCp_EvictMultiRewards patron executor fvt-id beneficiaries
@@ -4098,8 +4172,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
                     ;;THE GASLESS PATRON, RESOLVED LOCALLY. `GASLESS-PATRON` is a defconst in
                     ;;01_TS01-A, not something every Talos module has, and the bare name reads as a
                     ;;MODULE reference to Pact. Read from the same source URC_Gassless reads: one
@@ -4140,7 +4214,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-EVCT::CC_EvictSingleReward patron executor fvt-id beneficiary
@@ -4164,8 +4238,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -4189,7 +4263,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-EVCT::CC_FullEvictRewards patron executor fvt-id))
@@ -4206,8 +4280,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -4233,8 +4307,8 @@
                     ;;`UR_AccountNoncesSupplies` -- which the operator now supplies. A modref that
                     ;;resolves and is read by nothing is dead weight, and `_conformance.py`'s
                     ;;dead-modref-binding rule caught both of these the moment the derivation left.
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                 )
                 ;; (1) admit the blank triplet (fvt-links must be BAR) + record the agency
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -4317,8 +4391,8 @@
             (let*
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                     ;;The vault's model, and the asset it scores -- asked of AQP-SCORE rather than
                     ;;unpacked here. A TRIPLET model stores collectable-id BAR and score-class 0
                     ;;(00_AQP-SCHEMAS) and names them on its BRONZE sub-model; a SINGLE model names
@@ -4335,7 +4409,7 @@
                     ;;one pool would credit both operators' rungs from one delegation.
                     (pool-name:string (+ agency-name "Pool"))
                     (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 ;;ONE AGENCY PER OPERATOR PER VAULT — refused here as well as in C_AdmitAgency, so
                 ;;the message names the remedy before five legs of work have been done and thrown
@@ -4396,7 +4470,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DSA::C_CloseAgency patron executor fvt-id score-entity-id))
@@ -4426,9 +4500,9 @@
                     ;;`UR_AccountNoncesSupplies` -- which the operator now supplies. A modref that
                     ;;resolves and is read by nothing is dead weight, and `_conformance.py`'s
                     ;;dead-modref-binding rule caught both of these the moment the derivation left.
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                     (pool-id:string (ref-DSA::UR_DSA-OPA|PoolId fvt-id executor))
                     (collectable-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
                 )
@@ -4460,7 +4534,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_RecomputeCapture patron fvt-id score-entity-id)
                     )
@@ -4481,7 +4555,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-FVT::REPL_BootstrapVault fvt-id owner-konto score-id reward-dptf-id)
             )
@@ -4495,7 +4569,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-FVT::REPL_BootstrapLane fvt-id owner-konto reward-dptf-id)
             )
@@ -4507,7 +4581,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (ref-FVT::REPL_BootstrapTreasury fvt-id owner-konto score-id reward-dptf-id)
             )

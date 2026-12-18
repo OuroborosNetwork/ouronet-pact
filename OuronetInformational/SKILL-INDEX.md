@@ -13,7 +13,7 @@
 > Dated captures (`memories/`, `HANDOFFS/`, `kursan/`, `agents/`) are **records, not rules**,
 > and are excluded by directory. Generated artefacts are excluded so nobody edits them.
 
-**102 guidance documents.** Read [`SKILL.md`](SKILL.md) first — it gives the ORDER.
+**104 guidance documents.** Read [`SKILL.md`](SKILL.md) first — it gives the ORDER.
 This page gives the COVERAGE.
 
 ## Start here
@@ -48,6 +48,8 @@ This page gives the COVERAGE.
 | [`SPEC-round-simulator.md`](SPEC-round-simulator.md) | What _livesandbox.py --round proves against live chain state — and what it does NOT prove. |
 | [`SPEC-score-definition-reissue.md`](SPEC-score-definition-reissue.md) | A class-3 (DPSF) or class-4 (DPNF) score base is an accumulated signed delta, not a recomputed |
 | [`SPEC-unclaimed-count.md`](SPEC-unclaimed-count.md) | SPEC for the unclaimed-count repair round — the locked definition, every transition site, the schema change, the X-prefix canon sweep, the backfill, and the tests that would have caught the original drift. |
+| [`SPEC-unity-fee-event.md`](SPEC-unity-fee-event.md) | Deploy/PureV69/homunculus/27ALLCHAINSunity-REDEPLOY-fee-event.pact; folded into |
+| [`SPEC-unity-gas-subsidy.md`](SPEC-unity-gas-subsidy.md) | Unity, and nothing else. "That's the promise of unity, fully subsidized, the user only pays the |
 | [`SPEC-vesta-elite-capacity.md`](SPEC-vesta-elite-capacity.md) | SETTLED AND IMPLEMENTED. The elite-AURYN mining-capacity design for the Primal VESTA reward lane: DEB widens a user's Dominance Point (replacing the inverted (10-tier)/10 tier factor), native elite AURYN multiplies the whole collection through a logarithmic capacity ladder, and two new ledgers make the resulting VESTA expansion measurable. Read it before changing any coefficient in 03b_DOM.pact -- Sec8 records seven proposals that were measured and discarded, and Sec3.3 the Sybil theorem that says why splitting cannot be closed inside one formula. |
 | [`STAGE-TWO-BUCKET-ISSUANCE.md`](STAGE-TWO-BUCKET-ISSUANCE.md) | Stage-2 dispensing-bucket issuance design. |
 | [`STAGE-TWO-EMISSION.md`](STAGE-TWO-EMISSION.md) | Stage-2 OURO emission economics and the minter signature it implies. |

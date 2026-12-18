@@ -89,8 +89,8 @@
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (score-id:string (ref-U|DALOS::UDC_Makeid "StreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
@@ -142,9 +142,9 @@
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "StreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "StreamPool"))
@@ -233,7 +233,7 @@
                   ;;an order of magnitude. Without this the inequality above would pass at zero.
                   (expect "<<T-STREAM-01>> ...and the under-estimate really is dust, not a wrong answer"
                       true (> emma-proj (- emma-payout 0.01)))
-                  (expect "<<T-STREAM-01>> stream pruned @24h (count 0)" 0 (AQP-FVT.UR_FVT-RG|StreamCount fvt-id ouro-id))
+                  (expect "<<T-STREAM-01>> stream pruned @24h (count 0)" 0 (RPS.UR_FVT-RG|StreamCount fvt-id ouro-id))
                   ;;and with the lane drained, the two stream readers agree on empty
                   (expect "<<T-STREAM-01>> URC_ReleasableToNow is 0.0 once the lane is drained"
                       0.0 (RPS.URC_ReleasableToNow fvt-id ouro-id)) ])))
@@ -263,15 +263,15 @@
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "StreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
         (t2:time (time "2026-12-01T00:00:00Z"))
         (gs-key:string "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263")
     )
-    (print (format "<<T-STREAM-02>> owner (ANHD) stream-lane cap = {}" [(AQP-FVT.URC_MaxStreamLanes patron)]))
-    (expect "<<T-STREAM-02>> owner cap >= 2 (needed for two concurrent streams)" true (>= (AQP-FVT.URC_MaxStreamLanes patron) 2))
+    (print (format "<<T-STREAM-02>> owner (ANHD) stream-lane cap = {}" [(RPS.URC_MaxStreamLanes patron)]))
+    (expect "<<T-STREAM-02>> owner cap >= 2 (needed for two concurrent streams)" true (>= (RPS.URC_MaxStreamLanes patron) 2))
     ;;==== T-STREAM-02 · 01 · @t2: stream A 240/24h ====
     (print "--- [T-STREAM-02 · 01 · @t2 stream A 240/24h] ---")
     (env-chain-data { "block-time": t2 })
@@ -291,7 +291,7 @@
     (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
     (ref-TS02-C3::AQP-FVT|CC_Collect emma emma fvt-id 1 score-id ouro-id)
     (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)
-    (expect "<<T-STREAM-02>> 2 streams active after B" 2 (AQP-FVT.UR_FVT-RG|StreamCount fvt-id ouro-id))
+    (expect "<<T-STREAM-02>> 2 streams active after B" 2 (RPS.UR_FVT-RG|StreamCount fvt-id ouro-id))
     ;;==== T-STREAM-02 · 03 · @t2+18h: ANHD collect for [12h,18h] must be 60 (A 60 + B 60 at total 200) ====
     ;;   Superposition proof: a SINGLE stream would give ANHD 30; both streams paying gives 60.
     (print "--- [T-STREAM-02 · 03 · @t2+18h ANHD collect = 60 (both streams pay)] ---")
@@ -328,7 +328,7 @@
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "StreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "StreamPool"))
@@ -345,14 +345,14 @@
             [] } ])
     (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
     (ref-TS02-C3::AQP-FVT|CC_Collect emma emma fvt-id 1 score-id ouro-id)
-    (expect "<<T-STREAM-03>> old streams drained (count 0)" 0 (AQP-FVT.UR_FVT-RG|StreamCount fvt-id ouro-id))
+    (expect "<<T-STREAM-03>> old streams drained (count 0)" 0 (RPS.UR_FVT-RG|StreamCount fvt-id ouro-id))
     (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)
     ;;==== T-STREAM-03 · 02 · @t3+6h: BOTH stakers fully unstake (drip credits C[0,6h] at total 200; weight → 0) ====
     (print "--- [T-STREAM-03 · 02 · @t3+6h both fully unstake] ---")
     (env-chain-data { "block-time": (add-time t3 21600) })
     (ref-TS02-C3::AQP-POOL|CC_UnstakeTrueFungible anhd anhd anhd pool-id ouro-id 100.0)
     (ref-TS02-C3::AQP-POOL|CC_UnstakeTrueFungible emma emma emma pool-id ouro-id 100.0)
-    (print (format "<<T-STREAM-03>> zombie before zero-weight drip = {}" [(AQP-FVT.UR_FVT-RG|ZombieRewards fvt-id ouro-id)]))
+    (print (format "<<T-STREAM-03>> zombie before zero-weight drip = {}" [(RPS.UR_FVT-RG|ZombieRewards fvt-id ouro-id)]))
     ;;==== T-STREAM-03 · 03 · @t3+12h: ANHD re-stakes → drip runs at weight 0 → C[6h,12h]=60 escrows to zombie ====
     (print "--- [T-STREAM-03 · 03 · @t3+12h re-stake → zero-weight slice escrows] ---")
     (env-chain-data { "block-time": (add-time t3 43200) })
@@ -361,7 +361,7 @@
           { "key": gs-key, "caps":
             [] } ])
     (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible patron anhd anhd pool-id ouro-id 100.0)
-    (let ((zombie:decimal (AQP-FVT.UR_FVT-RG|ZombieRewards fvt-id ouro-id)))
+    (let ((zombie:decimal (RPS.UR_FVT-RG|ZombieRewards fvt-id ouro-id)))
         (map print
             [ (format "<<T-STREAM-03>> zombie after zero-weight drip = {}" [zombie])
               (expect (format "<<T-STREAM-03>> zero-weight interval C[6h,12h]=60 escrowed to zombie got={}" [zombie]) true (and (> zombie 59.99) (< zombie 60.01))) ]))
@@ -389,7 +389,7 @@
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
         (gs-key:string "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263")
     )
@@ -453,7 +453,7 @@
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "StreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
         (t5:time (time "2027-09-01T00:00:00Z"))
@@ -482,7 +482,7 @@
     ;;that was supposed to achieve it.
     (map print
         [ (expect "<<T-STREAM-05>> the baseline really has NO active stream"
-            0 (AQP-FVT.UR_FVT-RG|StreamCount fvt-id ouro-id)) ])
+            0 (RPS.UR_FVT-RG|StreamCount fvt-id ouro-id)) ])
     (env-gas 0)
     (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
     (let ((g-base:integer (env-gas)))
@@ -529,11 +529,11 @@
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (swpair:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid "FarmStreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "FarmStreamFvt"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "FarmStreamPool"))
@@ -564,7 +564,7 @@
         ;;==== T-STREAM-06 · 02 · @t6: stream 240 OURO / 24h into the farm ====
         (print "--- [T-STREAM-06 · 02 · CC_InjectStream 240/24h into farm] ---")
         (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)
-        (expect "<<T-STREAM-06>> farm stream active (count 1)" 1 (AQP-FVT.UR_FVT-RG|StreamCount fvt-id ouro-id))
+        (expect "<<T-STREAM-06>> farm stream active (count 1)" 1 (RPS.UR_FVT-RG|StreamCount fvt-id ouro-id))
         ;;==== T-STREAM-06 · 03 · @t6+12h: sole staker ANHD collects ~120 (farm drip released half) ====
         (print "--- [T-STREAM-06 · 03 · @t6+12h farm collect ~120] ---")
         (env-chain-data { "block-time": (add-time t6 43200) })

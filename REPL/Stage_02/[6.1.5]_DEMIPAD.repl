@@ -25,7 +25,7 @@
 (print "--- [TX-DP-001 - register CNF (NF) to launchpad, fuel a nonce, retrieve it · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPDC:module{DpdcV3} DPDC)
+        (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
         (id:string "CNF-98c486052a51")
         (patron:string KST.ANHD)
@@ -65,7 +65,7 @@
 (print "--- [TX-DP-002 - SF (TSFS) register / fuel / retrieve · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPDC:module{DpdcV3} DPDC)
+        (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
         (id:string "TSFS-98c486052a51")
         (patron:string KST.ANHD)
@@ -139,7 +139,7 @@
 (print "--- [TX-DP-004 - OF: issue fresh DPOF, mint, register, fuel, retrieve · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+        (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
         (id:string "COF-98c486052a51")

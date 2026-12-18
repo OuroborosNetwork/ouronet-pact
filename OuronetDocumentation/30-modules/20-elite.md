@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `iVIibagcFUiP6-Y9SM3EWZQetTzICob7MI3g966E5ZA` |
-| deployed size | 12,832 characters |
+| module hash | `QgRIQP0gM828A1-6xgoplr1GQLAm3Xe4su0DXsAS4pM` |
+| deployed size | 8,857 characters |
 | implements | `OuronetPolicyV2`, `EliteV2` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact` |
 

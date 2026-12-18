@@ -106,7 +106,7 @@
 (print "--- [RT-G-001b - the adversary attacks the sovereign core · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ouro:string "OURO-98c486052a51")
         (victim:string KST.ANHD)
         (attacker:string KST.EMMA)
@@ -197,7 +197,7 @@
 (print "--- [RT-G-002 - drain the gas station through the STOA-moving primitive · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (attacker:string KST.EMMA)
     )
     (let
@@ -250,7 +250,7 @@
 )
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
     )
     (let
         (

@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DpdcManagementV3
+(interface DpdcManagementV4
     @doc "Exposes Collectables Management Functions"
 
     ;;<=========================================================================>
@@ -120,6 +120,13 @@
     ;;<=========================================================================>
     (defun UC_CeilDiv:integer (numerator:integer denominator:integer))
     (defun UEV_ExecutorIsCollectionOwner (executor:string id:string son:bool))
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun UC_IzEquityCollectionId:bool (id:string))
 )
 ;;
 (module DPDC-MNG GOV
@@ -136,7 +143,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DpdcManagementV3)
+    (implements DpdcManagementV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -152,7 +159,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -179,7 +186,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -322,7 +329,7 @@
         @event
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-DPDC::CAP_Owner id son)
             (ref-DPDC::UEV_CanUpgradeON id son)
@@ -332,7 +339,7 @@
         @event
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (if toggle
                 (ref-DPDC::UEV_CanPauseON id son)
@@ -362,8 +369,8 @@
         (enforce (> nonce 0) "Invalid Data for Adding Quantity for an SFT Nonce")
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (nonce-class:integer (ref-DPDC::UR_NonceClass id true nonce))
             )
             (enforce
@@ -414,7 +421,7 @@
         @event
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             ;;EQUITY SHARES HAVE EXACTLY TWO DOORS, AND THIS IS NOT ONE OF THEM. 2026-11-07.
             ;;
@@ -464,7 +471,7 @@
         @event
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (amounts:[integer] (ref-DPDC::UR_AccountNoncesSupplies account id true nonces))
             )
             (compose-capability (DPDC-MNG|C>WIPE-SFT account id nonces amounts))
@@ -473,7 +480,7 @@
     (defcap DPDC-MNG|C>WIPE-SFT (account:string id:string nonces:[integer] amounts:[integer])
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             ;;Semi-Fungible <id> is frozen on <account>
             (ref-DPDC::UEV_AccountFreezeState id true account true)
@@ -490,8 +497,8 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             ;;Account Ownership
             (ref-DALOS::CAP_EnforceAccountOwnership account)
@@ -507,7 +514,7 @@
         @event
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             ;;Collection Must Exist. Placed FIRST because the role check below reports on a
             ;;collection it has not established: for an id that does not exist it answered
@@ -536,7 +543,7 @@
     (defcap DPDC-MNG|C>WIPE-NFT (account:string id:string nonces:[integer] amounts:[integer])
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             ;;Semi-Fungible <id> is frozen on <account>
             (ref-DPDC::UEV_AccountFreezeState id false account true)
@@ -553,7 +560,7 @@
         (account:string id:string son:bool nonces:[integer] amounts:[integer])
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
                 (l1:integer (length nonces))
                 (l2:integer (length amounts))
@@ -624,13 +631,13 @@
         )
     )
     ;;
-    (defun UDC_RemovableNonces:object{DpdcManagementV3.RemovableNonces}
+    (defun UDC_RemovableNonces:object{DpdcManagementV4.RemovableNonces}
         (a:[integer] b:[integer])
         {"r-nonces"     : a
         ,"r-amounts"    : b}
     )
-    (defun UDC_WipeSlicePlan:object{DpdcManagementV3.DPDC-MNG|WipeSlicePlan}
-        (a:string b:string c:bool d:integer e:[object{DpdcManagementV3.RemovableNonces}])
+    (defun UDC_WipeSlicePlan:object{DpdcManagementV4.DPDC-MNG|WipeSlicePlan}
+        (a:string b:string c:bool d:integer e:[object{DpdcManagementV4.RemovableNonces}])
         {"account"      : a
         ,"id"           : b
         ,"son"          : c
@@ -638,8 +645,8 @@
         ,"slices"       : e}
     )
     ;;{5.2}  Compute [UC]
-    (defun UCv_TakePureWipe:object{DpdcManagementV3.RemovableNonces} (input:object{DpdcManagementV3.RemovableNonces} size:integer)
-        @doc "Takes <size> and returns a smaller |object{DpdcManagementV3.RemovableNonces}|"
+    (defun UCv_TakePureWipe:object{DpdcManagementV4.RemovableNonces} (input:object{DpdcManagementV4.RemovableNonces} size:integer)
+        @doc "Takes <size> and returns a smaller |object{DpdcManagementV4.RemovableNonces}|"
         (let
             (
                 (nonces:[integer] (at "r-nonces" input))
@@ -686,8 +693,8 @@
             (if (> raw 1) raw 1)
         )
     )
-    (defun UC_BuildWipeSlicePlan:object{DpdcManagementV3.DPDC-MNG|WipeSlicePlan}
-        (account:string id:string son:bool removable-nonces-obj:object{DpdcManagementV3.RemovableNonces} slice-count:integer)
+    (defun UC_BuildWipeSlicePlan:object{DpdcManagementV4.DPDC-MNG|WipeSlicePlan}
+        (account:string id:string son:bool removable-nonces-obj:object{DpdcManagementV4.RemovableNonces} slice-count:integer)
         @doc "Hydra wipe partitioner (pure compute, no table reads): splits a |RemovableNonces| \
             \ object into disjoint CONTIGUOUS slices via take/drop index ranges. The requested \
             \ <slice-count> is clamped to [1, nonce-count] and then recomputed from the per-slice \
@@ -725,11 +732,11 @@
     )
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     (defun URCi_WipeCumulator:object{IgnisCollectorV4.OutputCumulator}
-        (id:string son:bool removable-nonces-obj:object{DpdcManagementV3.RemovableNonces})
+        (id:string son:bool removable-nonces-obj:object{DpdcManagementV4.RemovableNonces})
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (no-of-nonces:integer (length (at "r-nonces" removable-nonces-obj)))
             )
             (ref-IGNIS::UDC_ConstructOutputCumulator
@@ -744,17 +751,17 @@
             )
         )
     )
-    (defun URHC_WipePure:object{DpdcManagementV3.RemovableNonces} (account:string id:string son:bool)
-        @doc "Uses Expensive Read Functions to obtain a |object{DpdcManagementV3.RemovableNonces}| that can be used \
+    (defun URHC_WipePure:object{DpdcManagementV4.RemovableNonces} (account:string id:string son:bool)
+        @doc "Uses Expensive Read Functions to obtain a |object{DpdcManagementV4.RemovableNonces}| that can be used \
         \ to execute a <C_WipePure>, bypassing the expensive gas costs of using (keys...) or (select...) functions"
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (URC_FilterAccountViableNonces account id son (ref-DPDC::URH_AccountNonces account id son))
         )
     )
-    (defun URHC_BuildWipeSlicePlan:object{DpdcManagementV3.DPDC-MNG|WipeSlicePlan}
+    (defun URHC_BuildWipeSlicePlan:object{DpdcManagementV4.DPDC-MNG|WipeSlicePlan}
         (account:string id:string son:bool slice-count:integer)
         @doc "Hydra wipe PREFLIGHT (UI /local ONLY — the one heavy read of the flow): dirty-reads \
             \ the full viable wipeable set via <URHC_WipePure> and partitions it into the slice \
@@ -766,7 +773,7 @@
     (defun URC_FilterClassZeroNonces:[integer] (id:string son:bool nonces:[integer])
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (filter 
                 (lambda 
@@ -777,7 +784,7 @@
             )
         )
     )
-    (defun URC_FilterAccountViableNonces:object{DpdcManagementV3.RemovableNonces}
+    (defun URC_FilterAccountViableNonces:object{DpdcManagementV4.RemovableNonces}
         (account:string id:string son:bool nonces:[integer])
         ;;Empty input short-circuit: (enumerate 0 -1) DESCENDS ([0 -1]), so the fold below
         ;;would (at 0) an empty list. A finished Hydra campaign re-reads to an empty object.
@@ -785,7 +792,7 @@
         (UDC_RemovableNonces [] [])
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (matrix:[[integer]]
                     (fold
@@ -835,7 +842,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 ;;RESTORED 2026-09-22. This binding IS read, two lines down, as the cumulator's
                 ;;active account. A blanket removal of `(owner:string (UR_OwnerKonto id son))`
                 ;;-- aimed at the two genuinely DEAD copies in C_Control and C_WipeNonce -- took
@@ -856,7 +863,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-IGNIS::UDC_ConstructOutputCumulator
                 (if son (ref-IGNIS::UC_IgnisPrice "DPSF|C_TogglePause" "setup")
@@ -870,7 +877,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-IGNIS::UDC_ConstructOutputCumulator
                 ;;minting-type op: NO special issuance price (owner 2026-09-06) — generic tier
@@ -884,7 +891,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-IGNIS::UDC_ConstructOutputCumulator
                 ;;minting-type op: NO special issuance price (owner 2026-09-06) — generic tier
@@ -898,7 +905,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-IGNIS::UDC_ConstructOutputCumulator
                 ;;NOTE: core reader name != Talos op name — billed as DPSF|C_Burn
@@ -912,7 +919,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-IGNIS::UDC_ConstructOutputCumulator
                 ;;NOTE: core reader name != Talos op name — billed as DPSF|C_WipeNoncePartialy
@@ -926,7 +933,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-IGNIS::UDC_ConstructOutputCumulator
                 ;;NOTE: core reader name != Talos op name — billed as DPNF|C_Burn
@@ -940,7 +947,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 ;;RESTORED 2026-09-22. This binding IS read, two lines down, as the cumulator's
                 ;;active account. A blanket removal of `(owner:string (UR_OwnerKonto id son))`
                 ;;-- aimed at the two genuinely DEAD copies in C_Control and C_WipeNonce -- took
@@ -963,7 +970,7 @@
         (require-capability (DPDC-MNG|S>CTRL id son))
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-DPDC::XE_U|Specs id son 
                 (ref-DPDC::UDC_Control id son cu cco ccc casr ctncr cf cw cp)
@@ -975,7 +982,7 @@
         (require-capability (DPDC-MNG|S>TG_PAUSE id son toggle))
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-DPDC::XE_U|IsPaused id son toggle)
         )
@@ -986,8 +993,8 @@
         (require-capability (DPDC-MNG|C>ADD-QUANTITY account id nonce amount))
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
-                (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
+                (ref-DPDC:module{DpdcV4} DPDC)
+                (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
                 (nonce-supply:integer (ref-DPDC::UR_NonceSupply id true nonce))
             )
             ;;Credit SFT Nonce
@@ -1004,8 +1011,8 @@
         (require-capability (DPDC-MNG|C>IZ-CLASS-ZERO id true nonces))
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
-                (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
+                (ref-DPDC:module{DpdcV4} DPDC)
+                (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
                 ;;
                 (l1:integer (length nonces))
             )
@@ -1039,7 +1046,7 @@
         (require-capability (DPDC-MNG|C>IZ-CLASS-ZERO id false nonces))
         (let
             (
-                (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
+                (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
                 ;;
                 (l1:integer (length nonces))
             )
@@ -1067,7 +1074,7 @@
             \ (patron/executor canon 2.2, indirect route named, 2026-09-22.)"
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-DPDC::UEV_ExecutorIsOwnerKonto executor id son)
         )
@@ -1141,7 +1148,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
+                (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
             )
             (with-capability (DPDC-MNG|C>RESPAWN-NFT executor id nonce)
                 (ref-DPDC-C::XB_CreditNFT-Nonce executor id nonce 1)
@@ -1240,7 +1247,7 @@
         (UEV_ExecutorIsCollectionOwner executor id son)
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (if son
                 (let
@@ -1281,7 +1288,7 @@
         (C_WipePure patron executor executee id son (URHC_WipePure executee id son))
     )
     (defun C_WipePure:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string son:bool removable-nonces-obj:object{DpdcManagementV3.RemovableNonces})
+        (patron:string executor:string executee:string id:string son:bool removable-nonces-obj:object{DpdcManagementV4.RemovableNonces})
         @doc "Wipes a pre-computed removable-nonce set from the executee. \
             \ \
             \ HANDOFF 4g. Nothing in THIS module proves any account: the capability chain runs only \
@@ -1333,7 +1340,7 @@
         (UEV_ExecutorIsCollectionOwner executor id son)
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (C_WipePure patron executor executee id son
                 (UDC_RemovableNonces
@@ -1362,7 +1369,7 @@
         (C_WipePure patron executor executee id son (URC_FilterAccountViableNonces executee id son nonces))
     )
     (defun Cp_WipeSlice:object{IgnisCollectorV4.OutputCumulator}
-        (account:string id:string son:bool removable-nonces-obj:object{DpdcManagementV3.RemovableNonces})
+        (account:string id:string son:bool removable-nonces-obj:object{DpdcManagementV4.RemovableNonces})
         @doc "Hydra parallel wipe slice: wipes exactly ONE <URHC_BuildWipeSlicePlan> slice of \
             \ <account>'s <id> nonces (SFT if <son>, else NFT). Order-independent and retryable: \
             \ slices are disjoint by construction, the frozen target account cannot move nonces \

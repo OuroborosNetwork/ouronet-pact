@@ -102,7 +102,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -140,7 +140,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -293,7 +293,7 @@
         @event
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (spark-id:string (UR_SparkID))
                 (remaining-supply:decimal (ref-DPTF::UR_AccountSupply spark-id DEMIPAD|SC_NAME))
                 (amount:decimal (dec sparks-amount))
@@ -307,7 +307,7 @@
         @event
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (spark-id:string (UR_SparkID))
                 (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
             )
@@ -322,7 +322,7 @@
         (compose-capability (GOV|SPARK_ADMIN))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (spark-id:string (UR_SparkID))
                 (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
             )
@@ -377,7 +377,7 @@
     (defun UR_FrozenSparkID:string ()
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
             )
             (ref-DPTF::UR_Frozen (UR_SparkID))
         )
@@ -385,8 +385,8 @@
     (defun UR_Sparks (account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (spark-id:string (UR_SparkID))
                 (f-spark-id:string (UR_FrozenSparkID))
             )
@@ -420,8 +420,8 @@
                 (ref-coin:module{stoa-ns.fungible-v1} coin)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 ;;
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
@@ -496,7 +496,7 @@
         (let
             (
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (spark-id:string (UR_SparkID))
                 (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account))
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
@@ -576,8 +576,8 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-VST:module{VestingV5} VST)
                 (spark-id:string (UR_SparkID))
@@ -602,7 +602,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (spark-id:string (UR_SparkID))
                 (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
                 (redemption-value:decimal (floor (* (URC_SparkRedemptionCost) redemption-quantity) 12))
@@ -650,77 +650,81 @@
     ;;Protection: Class 2 — SECURE
     (defun XI_RedeemSparks 
         (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
-        (require-capability (SECURE))
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
-                ;;
-                (spark-id:string (UR_SparkID))
-                (spark-redemption-cost:decimal (URC_SparkRedemptionCost))
-                (redemption-value:decimal (floor (* spark-redemption-cost redemption-quantity) stoa-prec))
-                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                (sa-atr:string (ref-I|OURONET::OI|UC_ShortAccount account-to-redeem))
+        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF))
+            (require-capability (SECURE))
+            (let
+                (
+                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                    (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
+                    ;;
+                    (spark-id:string (UR_SparkID))
+                    (spark-redemption-cost:decimal (URC_SparkRedemptionCost))
+                    (redemption-value:decimal (floor (* spark-redemption-cost redemption-quantity) stoa-prec))
+                    (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                    (sa-atr:string (ref-I|OURONET::OI|UC_ShortAccount account-to-redeem))
+                )
+                ;;PURE CITIZEN: six SOVEREIGN Talos ops, each self-collecting IGNIS on patron (Sigma-billed).
+                ;;1]Move Wrapped Stoa to Target
+                (ref-TS01-C1::DPTF|C_Transfer patron redemption-payer account-to-redeem wstoa-id redemption-value true)
+                ;;2]Freeze <account-to-redeem>
+                (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (ref-DPTF::UR_Konto spark-id) account-to-redeem spark-id true)
+                ;;3]Partial Wipe <spark-id>
+                (ref-TS01-C1::DPTF|C_WipeSlim patron (ref-DPTF::UR_Konto spark-id) account-to-redeem spark-id redemption-quantity)
+                ;;4]Unfreeze <account-to-redeem>
+                (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (ref-DPTF::UR_Konto spark-id) account-to-redeem spark-id false)
+                ;;5]Remint wiped amount to <DEMIPAD|SC_NAME>
+                (ref-TS01-C1::DPTF|C_Mint patron DEMIPAD|SC_NAME spark-id redemption-quantity false)
+                ;;6]Freeze it back to <account-to-redeem>
+                (ref-TS01-C2::VST|C_Freeze patron DEMIPAD|SC_NAME account-to-redeem spark-id redemption-quantity)
+                (format "Succesfully Redeemed {} {} for {} {} on Account {}"
+                    [redemption-quantity spark-id redemption-value wstoa-id sa-atr]
+                )
             )
-            ;;PURE CITIZEN: six SOVEREIGN Talos ops, each self-collecting IGNIS on patron (Sigma-billed).
-            ;;1]Move Wrapped Stoa to Target
-            (ref-TS01-C1::DPTF|C_Transfer patron redemption-payer account-to-redeem wstoa-id redemption-value true)
-            ;;2]Freeze <account-to-redeem>
-            (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (DPTF.UR_Konto spark-id) account-to-redeem spark-id true)
-            ;;3]Partial Wipe <spark-id>
-            (ref-TS01-C1::DPTF|C_WipeSlim patron (DPTF.UR_Konto spark-id) account-to-redeem spark-id redemption-quantity)
-            ;;4]Unfreeze <account-to-redeem>
-            (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (DPTF.UR_Konto spark-id) account-to-redeem spark-id false)
-            ;;5]Remint wiped amount to <DEMIPAD|SC_NAME>
-            (ref-TS01-C1::DPTF|C_Mint patron DEMIPAD|SC_NAME spark-id redemption-quantity false)
-            ;;6]Freeze it back to <account-to-redeem>
-            (ref-TS01-C2::VST|C_Freeze patron DEMIPAD|SC_NAME account-to-redeem spark-id redemption-quantity)
-            (format "Succesfully Redeemed {} {} for {} {} on Account {}"
-                [redemption-quantity spark-id redemption-value wstoa-id sa-atr]
-            )
-        )
-    )
+        
+        ))
     ;;Protection: Class 2 — SECURE
     (defun XI_CustomRedeemSparks 
         (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal custom-stoa-pid:decimal)
-        (require-capability (SECURE))
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
-                ;;
-                (spark-id:string (UR_SparkID))
-                (spark-redemption-cost:decimal (URC_CustomSparkRedemptionCost custom-stoa-pid))
-                (redemption-value:decimal (floor (* spark-redemption-cost redemption-quantity) stoa-prec))
-                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                (sa-atr:string (ref-I|OURONET::OI|UC_ShortAccount account-to-redeem))
+        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF))
+            (require-capability (SECURE))
+            (let
+                (
+                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                    (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
+                    ;;
+                    (spark-id:string (UR_SparkID))
+                    (spark-redemption-cost:decimal (URC_CustomSparkRedemptionCost custom-stoa-pid))
+                    (redemption-value:decimal (floor (* spark-redemption-cost redemption-quantity) stoa-prec))
+                    (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                    (sa-atr:string (ref-I|OURONET::OI|UC_ShortAccount account-to-redeem))
+                )
+                ;;PURE CITIZEN: six SOVEREIGN Talos ops, each self-collecting IGNIS on patron (Sigma-billed).
+                ;;1]Move Wrapped Stoa to Target
+                (ref-TS01-C1::DPTF|C_Transfer patron redemption-payer account-to-redeem wstoa-id redemption-value true)
+                ;;2]Freeze <account-to-redeem>
+                (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (ref-DPTF::UR_Konto spark-id) account-to-redeem spark-id true)
+                ;;3]Partial Wipe <spark-id>
+                (ref-TS01-C1::DPTF|C_WipeSlim patron (ref-DPTF::UR_Konto spark-id) account-to-redeem spark-id redemption-quantity)
+                ;;4]Unfreeze <account-to-redeem>
+                (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (ref-DPTF::UR_Konto spark-id) account-to-redeem spark-id false)
+                ;;5]Remint wiped amount to <DEMIPAD|SC_NAME>
+                (ref-TS01-C1::DPTF|C_Mint patron DEMIPAD|SC_NAME spark-id redemption-quantity false)
+                ;;6]Freeze it back to <account-to-redeem>
+                (ref-TS01-C2::VST|C_Freeze patron DEMIPAD|SC_NAME account-to-redeem spark-id redemption-quantity)
+                (format "Succesfully Redeemed {} {} for {} {} on Account {}"
+                    [redemption-quantity spark-id redemption-value wstoa-id sa-atr]
+                )
             )
-            ;;PURE CITIZEN: six SOVEREIGN Talos ops, each self-collecting IGNIS on patron (Sigma-billed).
-            ;;1]Move Wrapped Stoa to Target
-            (ref-TS01-C1::DPTF|C_Transfer patron redemption-payer account-to-redeem wstoa-id redemption-value true)
-            ;;2]Freeze <account-to-redeem>
-            (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (DPTF.UR_Konto spark-id) account-to-redeem spark-id true)
-            ;;3]Partial Wipe <spark-id>
-            (ref-TS01-C1::DPTF|C_WipeSlim patron (DPTF.UR_Konto spark-id) account-to-redeem spark-id redemption-quantity)
-            ;;4]Unfreeze <account-to-redeem>
-            (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (DPTF.UR_Konto spark-id) account-to-redeem spark-id false)
-            ;;5]Remint wiped amount to <DEMIPAD|SC_NAME>
-            (ref-TS01-C1::DPTF|C_Mint patron DEMIPAD|SC_NAME spark-id redemption-quantity false)
-            ;;6]Freeze it back to <account-to-redeem>
-            (ref-TS01-C2::VST|C_Freeze patron DEMIPAD|SC_NAME account-to-redeem spark-id redemption-quantity)
-            (format "Succesfully Redeemed {} {} for {} {} on Account {}"
-                [redemption-quantity spark-id redemption-value wstoa-id sa-atr]
-            )
-        )
-    )
+        
+        ))
     ;;{5.7}  User [A/C]
     ;;
     (defun C_BuySparks (patron:string buyer:string sparks-amount:integer iz-native:bool max-cost:decimal)
@@ -754,7 +758,7 @@
         (with-capability (SPARK|C>REEDEM-ALL account-to-redeem)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (spark-id:string (UR_SparkID))
                     (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
                 )
@@ -766,7 +770,7 @@
         (with-capability (SPARK|C>REEDEM-ALL account-to-redeem)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (spark-id:string (UR_SparkID))
                     (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
                 )

@@ -1,6 +1,6 @@
 # Tables, per module
 
-**Mode: `upgrade`.** 257 tables are defined across the modules in this plan.
+**Mode: `upgrade`.** 258 tables are defined across the modules in this plan.
 
 `(create-table X)` **fails if X already exists**, and which tables exist is a property of the chain that this repository cannot determine (see the note at the top of `REPL/tools/_deploybundle.py`). So ask the chain.
 
@@ -15,6 +15,7 @@ It returns a row per table that exists and errors on the first that does not, so
 (try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
 (try "MISSING UNITY|SealTable" (let ((x (describe-table UNITY|SealTable))) "UNITY|SealTable"))
+(try "MISSING UNITY|FreeMove" (let ((x (describe-table UNITY|FreeMove))) "UNITY|FreeMove"))
 (try "MISSING UNITY|CriticalIMP" (let ((x (describe-table UNITY|CriticalIMP))) "UNITY|CriticalIMP"))
 (try "MISSING UNITY|FeeTally" (let ((x (describe-table UNITY|FeeTally))) "UNITY|FeeTally"))
 (try "MISSING UVV|Vault" (let ((x (describe-table UVV|Vault))) "UVV|Vault"))
@@ -339,7 +340,7 @@ It returns a row per table that exists and errors on the first that does not, so
 | `01_UnityMakerV2.pact` | *none* |
 | `02_UnityVestaVaultV1.pact` | *none* |
 | `03_UnityWrapV1.pact` | *none* |
-| `01_UNITY.pact` | `coin-table`, `LocalSupply`, `P|T`, `P|MT`, `UNITY|SealTable`, `UNITY|CriticalIMP`, `UNITY|FeeTally`, `UVV|Vault`, `UVV|VaultUser`, `UVV|Epoch`, `UVV|Dalos` |
+| `01_UNITY.pact` | `coin-table`, `LocalSupply`, `P|T`, `P|MT`, `UNITY|SealTable`, `UNITY|FreeMove`, `UNITY|CriticalIMP`, `UNITY|FeeTally`, `UVV|Vault`, `UVV|VaultUser`, `UVV|Epoch`, `UVV|Dalos` |
 | `01_U_CT.pact` | *none* |
 | `02_U_G.pact` | *none* |
 | `03_U_ST.pact` | *none* |

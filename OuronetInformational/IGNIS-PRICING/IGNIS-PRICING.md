@@ -341,8 +341,25 @@ that a price classification driven by prose will move when prose moves, so a flo
 fixed charge should be confirmed against the cumulator rather than trusted.)*
 
 ```
-216 exact  ·  197 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  16 unpriced
+216 exact  ·  197 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  17 unpriced
 ```
+
+**NEW OP, 2026-12-14: `AQP-FVT|CC_InjectCurrent`.** UNPRICED, taking the tally from 16 to 17, and it is
+the SAME SHAPE as the four `AQP-POOL|C_Vacate*` rows below rather than a new kind of gap: the
+wrapper ends on `XE_CollectIgnis patron (ref-FVT::XB_FvtInject …)`, so the generator finds no
+core `C_`/`CC_` in the body to key a row on. **It is billed.** `XB_FvtInject` charges
+`XE_FvtInjectCore` under the op-key `MTX-AQP|2|CC_Inject` — 11 components live, against 21 for
+`AQP-FVT|CC_Inject` — and that is the correct price rather than a borrowed one: it is the
+defpact terminal step's key, inject-only with no fix phase, which is exactly what this
+entrypoint does. `INFO_AQP-FVT|InjectCurrent` quotes the same literal, so the preview and the exec
+cannot disagree.
+
+**IT DOES NOT GET ITS OWN KEY, AND THAT IS A DELIBERATE DEBT.** `UC_IgnisComponents` is
+`(at op-key IG|COMPONENTS)` on a defconst and fails fast on an unknown op, so a key of its own
+means redeploying IGNIS — a root module, a far deeper round than the four-module one this op
+shipped in. The cost is that IGNIS history records `MTX-AQP|2|CC_Inject` for calls that went
+through `AQP-FVT|CC_InjectCurrent`. Fix it the next time IGNIS ships for its own reasons; do not ship
+IGNIS for this.
 
 **NEW OP, 2026-11-21: `AQP-SCR|A_MakeScoreCritical`.** UNPRICED, which takes the tally from 15
 to 16. It binds a Score to the Unity Vesta Vault, and it is an ADMIN entrypoint -- free by the

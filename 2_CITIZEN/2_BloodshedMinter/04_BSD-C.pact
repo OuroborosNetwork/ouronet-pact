@@ -22,7 +22,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -368,50 +368,52 @@
     ;;
     (defun A_Common (patron:string dhb:string pos:[integer])
         @doc "Issue Bloodshed Common NFT"
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-                (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
-                (b:string BAR)
-                (t:bool true)
-                (f:bool false)
-                ;;
-                (d-l:string "Common Bloodshed NFT")
-                ;;
-                (type:object{DpdcUdcV2.URI|Type} (ref-DPDC-UDC::UDC_URI|Type t f f f f f f))
-                (zd:object{DpdcUdcV2.URI|Data} (ref-DPDC-UDC::UDC_ZeroURI|Data))
-                ;;
-            )
-            (ref-TS02-C2::DPNF|C_Create
-                patron (DPDC.UR_Verum5 dhb false) dhb
-                (fold
-                    (lambda
-                        (acc:[object{DpdcUdcV2.DPDC|NonceData}] idx:integer)
-                        (let
-                            (
-                                (p:integer (at idx pos))
-                            )
-                            (ref-U|LST::UC_AppL acc
-                                (ref-DPDC-UDC::UDC_NonceData
-                                    R
-                                    IR-L
-                                    (format "Bloodshed Common #{}" [p])
-                                    d-l
-                                    (ref-DPDC-UDC::UDC_NonceMetaData (UC_CommonScore p) [0] (UDC_CommonByPosition p))
-                                    type
-                                    (ref-DPDC-UDC::UDC_URI|Data (UC_CommonLink p true) b b b b b b)
-                                    (ref-DPDC-UDC::UDC_URI|Data (UC_CommonLink p false) b b b b b b)
-                                    zd
+        (let ((ref-DPDC:module{DpdcV4} DPDC))
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
+                    (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
+                    (b:string BAR)
+                    (t:bool true)
+                    (f:bool false)
+                    ;;
+                    (d-l:string "Common Bloodshed NFT")
+                    ;;
+                    (type:object{DpdcUdcV2.URI|Type} (ref-DPDC-UDC::UDC_URI|Type t f f f f f f))
+                    (zd:object{DpdcUdcV2.URI|Data} (ref-DPDC-UDC::UDC_ZeroURI|Data))
+                    ;;
+                )
+                (ref-TS02-C2::DPNF|C_Create
+                    patron (ref-DPDC::UR_Verum5 dhb false) dhb
+                    (fold
+                        (lambda
+                            (acc:[object{DpdcUdcV2.DPDC|NonceData}] idx:integer)
+                            (let
+                                (
+                                    (p:integer (at idx pos))
+                                )
+                                (ref-U|LST::UC_AppL acc
+                                    (ref-DPDC-UDC::UDC_NonceData
+                                        R
+                                        IR-L
+                                        (format "Bloodshed Common #{}" [p])
+                                        d-l
+                                        (ref-DPDC-UDC::UDC_NonceMetaData (UC_CommonScore p) [0] (UDC_CommonByPosition p))
+                                        type
+                                        (ref-DPDC-UDC::UDC_URI|Data (UC_CommonLink p true) b b b b b b)
+                                        (ref-DPDC-UDC::UDC_URI|Data (UC_CommonLink p false) b b b b b b)
+                                        zd
+                                    )
                                 )
                             )
                         )
+                        []
+                        (enumerate 0 (- (length pos) 1))
                     )
-                    []
-                    (enumerate 0 (- (length pos) 1))
                 )
             )
-        )
-    )
+        
+        ))
 
 )

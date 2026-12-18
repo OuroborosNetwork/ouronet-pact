@@ -101,6 +101,29 @@ def bumped_name(iface):
     return f"{base}V{n + 1}"
 
 
+def extract_defconst(module_text, name):
+    """-> the module's whole `(defconst NAME:type value)` form, verbatim, or None.
+
+    ADDED 2026-12-05. A dot-called member is not always a defun: of the names that block `::`
+    conversion, several are CONSTANTS -- `RPS.BAR`, `RPS.CT_DEFAULT_MIN_INJECT`,
+    `AQP-POOL.AQP|SC_NAME`, `DALOS.GOV|MD_DALOS`. An interface may declare a `defconst`, and
+    unlike a defun it carries its VALUE, so the stub is the form copied whole and the module
+    keeps its identical copy.
+
+    And a constant reached through a modref must NOT be applied:
+        (r::KC)  -> "Cannot apply value to non-closure"
+        r::KC    -> 7
+    So a converted call site is bare `ref-X::CONST`, never parenthesised. A comment in
+    `04_AQP-BOOT.pact` asserted the flat opposite -- "a defconst is not reachable through a
+    module reference" -- and a constant was duplicated locally on the strength of it.
+    """
+    m = re.search(r"\(defconst\s+" + re.escape(name) + r"(?![A-Za-z0-9|_+-])", module_text)
+    if not m:
+        return None
+    end = find_matching_paren(module_text, m.start())
+    return module_text[m.start():end + 1]
+
+
 def extract_signature(module_text, fn_name):
     """-> (rettype_suffix_or_'', param_text_verbatim) by paren-balanced parse, or None."""
     pat = re.compile(r"\(defun\s+" + re.escape(fn_name) + r"(:[A-Za-z0-9_.\[\]{}|]+)?\s*\(")
@@ -208,9 +231,60 @@ def route(module_name, fn_name, rettype, params, candidates):
         f"Read the function and add one.")
 
 
-def plan(module_name):
+def dotcall_gaps():
+    """module -> {fn, ...} that another MODULE dot-calls but the callee does not declare.
+
+    ADDED 2026-12-05 for the modref sweep. `_ifacemembership.py` answers a DIFFERENT question --
+    "which functions must appear on an interface by StoicSyntax Sec5 band rules" -- and for RPS
+    that is 4 functions, while 18 distinct RPS functions are reached by a DOT call from another
+    module and declared nowhere. Those 18 are the ones that block `::` conversion, and the band
+    scan cannot see them because being dot-called is not a band property.
+
+    The two sets are UNIONED in `plan()` so an interface bumps ONCE and carries both. Bumping the
+    same interface twice would mean two cascades over the same consumers for one round, and the
+    second would be rewriting `module{FooV17}` to `module{FooV18}` days after the first.
+    """
+    import _modrefsweep as ms
+    ms.CAT = ms.catalogue(); ms.NAMES = ms.house_names()
+    ifn, mods, ifsrc, impl = ms.CAT
+    out = {}
+    for f in ms.tree_files():
+        _raw, _code, sites = ms.sites_in(f, ifn, mods, ifsrc, impl)
+        for _s, _e, callee, fn, iface in sites:
+            if iface is None:
+                out.setdefault(callee, set()).add(fn)
+    return out
+
+
+def tree_pact_files():
+    out = []
+    for top in ("1_SOVEREIGN", "2_CITIZEN"):
+        for dp, _, fns in os.walk(os.path.join(ROOT, top)):
+            out += [os.path.join(dp, f) for f in fns if f.endswith(".pact")]
+    return sorted(out)
+
+
+def declares_module(path, name):
+    return re.search(r'^\(module\s+' + re.escape(name) + r'\b', read(path), re.M) is not None
+
+
+def implemented_by(path, name):
+    t = read(path)
+    m = re.search(r'^\(module\s+' + re.escape(name) + r'\b', t, re.M)
+    end = find_matching_paren(t, m.start())
+    return re.findall(r'\(implements\s+([A-Za-z0-9|_-]+)', t[m.start():end])
+
+
+def plan(module_name, extra=()):
     gaps = ifm.scan()
     g = gaps.get(module_name)
+    if not g and extra:
+        # dot-called-only: the band scan sees no gap, so synthesise the shape it would return
+        hit = [f for f in tree_pact_files() if declares_module(f, module_name)]
+        if not hit:
+            return None
+        g = {"file": os.path.relpath(hit[0], ROOT), "ifaces": implemented_by(hit[0], module_name),
+             "recipe": set(), "reader": set()}
     if not g:
         return None
     path = os.path.join(ROOT, g["file"])
@@ -220,13 +294,18 @@ def plan(module_name):
         raise SystemExit(f"{module_name}: NO co-located interface among {g['ifaces']} -- "
                           f"its own interface must live in a DIFFERENT file, unsupported here")
 
-    missing = sorted(g["recipe"]) + sorted(g["reader"])
+    missing = sorted(set(g["recipe"]) | set(g["reader"]) | set(extra))
     by_iface = {}   # old_iface -> [(name, stub_line), ...]
     for name in missing:
         sig = extract_signature(text, name)
         if sig is None:
-            raise SystemExit(f"{module_name}: could not find defun {name} in {path} -- "
-                              f"module body scan and interface-gap scan disagree, stop")
+            const = extract_defconst(text, name)
+            if const is None:
+                raise SystemExit(f"{module_name}: {name} is neither a defun nor a defconst in "
+                                 f"{path} -- module body scan and gap scan disagree, stop")
+            target = candidates[0]
+            by_iface.setdefault(target, []).append((name, "    " + const))
+            continue
         rettype, params = sig
         target = candidates[0] if len(candidates) == 1 else route(
             module_name, name, rettype, params, candidates)
@@ -465,7 +544,10 @@ def main():
         print(__doc__)
         return 0
     mname = sys.argv[sys.argv.index("--module") + 1]
-    p = plan(mname)
+    # `--dotcalls` unions in every function another MODULE reaches by a DOT call and this one
+    # does not declare. Those are what block `::` conversion, and the band scan cannot see them.
+    extra = dotcall_gaps().get(mname, set()) if "--dotcalls" in sys.argv else set()
+    p = plan(mname, extra)
     if p is None:
         print(f"{mname}: no gap found (nothing to do)")
         return 0

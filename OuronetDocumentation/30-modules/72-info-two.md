@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `vWhoc0l9Iq6xaXnzy2u4rWybore4hbIC_xklo_u0jHI` |
-| deployed size | 80,191 characters |
+| module hash | `BwQD-derZIuftCJyuTDQSM6mcO2N7BWK2zeRTgo9BA0` |
+| deployed size | 72,805 characters |
 | implements | — |
 | repository source | `1_SOVEREIGN/STAGE_02/Z_Reads/01_INFO-TWO.pact` |
 

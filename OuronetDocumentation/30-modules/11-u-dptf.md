@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `3o23KcKGZrJa7obju9cSBglhBr8CeqtAIeR20uioJwI` |
-| deployed size | 7,017 characters |
+| module hash | `BTPP0FKN5bPVYRu6BTfsUYx6pq_gp_t8_LcUTe2ZNF0` |
+| deployed size | 9,008 characters |
 | implements | `UtilityDptfV2` |
 | repository source | `1_SOVEREIGN/STAGE_01/1_Utilities/10_U_DPTF.pact` |
 

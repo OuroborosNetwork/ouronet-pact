@@ -159,7 +159,7 @@
         ;;Recipe mirrored from this suite's own TX006, which re-registers a released tag.
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (fee:decimal (ref-CODEX::UC_StoicTagStoaFee tag))
             )
             (let
@@ -290,7 +290,7 @@
 (let
     (
         (ref-TS01-C4:module{TalosStageOne_ClientFourV10} TS01-C4)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (composite-id:string (read-string "CODEX|COMPOSITE-ID"))
         (patron:string KST.ANHD)
         ;;a SECOND arweave tx-id: the fixture's own was already consumed by [6.9] TX003, and the

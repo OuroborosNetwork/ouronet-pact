@@ -150,7 +150,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
@@ -192,7 +192,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
         (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
@@ -247,7 +247,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
         (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
@@ -298,28 +298,77 @@
         ;;THE RULE HE ASKED FOR: a disabled member that does not fit cannot come back.
         ;;====  BUILDING A MEMBER *FROM* THE LATCH  ====
         ;;
-        ;;THE WHOLE POINT, IN ONE ASSERTION. A pool operator supplies a NAME; everything that
-        ;;decides whether the farm will take the result -- entity type, precision, the
-        ;;multipliers, which boost class, which hub, deb-boost -- is read from what the farm
-        ;;stored. The test is not "it ran": it is that the thing it built compares EQUAL to the
-        ;;template, by the farm's own comparison function.
-        (expect "<<FT-11d>> a score built from the latch MATCHES the latch, by the farm's own test"
-            (RPS.URC_FarmTemplateFields farm)
-            (let ((_ (ref-TS::AQP-FVT|C_IssueScoreFromLatchedTemplate
-                         patron KST.EMMA farm "EmmaBuiltLp")))
-                (RPS.URC_ScoreEntityTemplateFields 1 (U|DALOS.UDC_Makeid "EmmaBuiltLp"))))
+        ;;THE CALLER SUPPLIES NO NAME, AND THAT IS THE POINT. Until 2026-12-14 this passed
+        ;;"EmmaBuiltLp" and the function appended Bronze/Silver/Golden to it -- a string
+        ;;concatenator wearing the name of a builder. Owner: the function exists so a score can
+        ;;be emitted that is EXACTLY SIMILAR to the latched one, names included, because a score
+        ;;whose name the caller invented is not the score the farm latched.
+        ;;
+        ;;A LATER BLOCK, DELIBERATELY. The built score now carries the exemplar's NAME, and
+        ;;`UDC_Makeid` keys only on prev-block-hash (finding #33M) -- which is STABLE across this
+        ;;suite's transactions. Same name + same hash = the exemplar's own id, and `WI_Score`
+        ;;`insert`s, so it would abort. Advancing the hash is what a real member does by
+        ;;registering in a later block than the farm was latched in; here it is explicit.
+        (env-chain-data
+            {"prev-block-hash": "a3f1c0d95b7e24086c1d3fa5be907143d2c86f0b5a19e7cd43b82f6071ae95d2"})
+        ;;THE WHOLE POINT, IN ONE ASSERTION. Everything that decides whether the farm will take
+        ;;the result -- entity type, precision, the multipliers, which boost class, which hub,
+        ;;deb-boost -- is read from what the farm stored. The test is not "it ran": it is that
+        ;;the thing it built compares EQUAL to the template, by the farm's own comparison.
+        (let
+            (
+                ;;THE CALL IS HOISTED so its RETURN can be asserted. It used to be buried in a
+                ;;`(let ((_ ...)))` inside the expect -- run for its writes, result discarded,
+                ;;which is exactly what the Talos wrapper itself was doing to the ids.
+                (built:[string]
+                    (ref-TS::AQP-FVT|C_IssueScoreFromLatchedTemplate patron KST.EMMA farm))
+            )
+            (map print
+              [ (expect "<<FT-11d>> a score built from the latch MATCHES the latch, by the farm's own test"
+                    (RPS.URC_FarmTemplateFields farm)
+                    (RPS.URC_ScoreEntityTemplateFields 1 (U|DALOS.UDC_Makeid "MixedLpPower")))
+                ;;THE IDS COME BACK, which until 2026-12-14 they did not: Talos returned the
+                ;;sentence "Built a score entity for farm {} from its latched template." and threw
+                ;;the ids away. Owner: they *"must be outputed, such that they can then be added
+                ;;to a pool and to a fvt"*. A SINGLE farm yields exactly one, and it is the
+                ;;score-ENTITY id -- position 0 for either shape.
+                ;;
+                ;;NOT A TAUTOLOGY. `UDC_Makeid` recomputes the id from the EXEMPLAR'S name under
+                ;;this block's hash; had the function named its score anything else, the returned
+                ;;id would not match it. `URC_ScoreExists` on the RETURNED id -- not on a
+                ;;recomputed one -- is what makes it a claim about the value handed back.
+                (expect "<<FT-11d3>> the ids are RETURNED to the builder, entity first"
+                    [1 (U|DALOS.UDC_Makeid "MixedLpPower") true]
+                    [ (length built)
+                      (at 0 built)
+                      (AQP-SCORE.URC_ScoreExists (at 0 built)) ])
+              ])
+            "")
+        ;;THE NAME IS THE EXEMPLAR'S, THE ID IS NOT. The assertion the old test could not make,
+        ;;because the old function could not produce it: same name, different id.
+        ;;
+        ;;THE FIRST CLAUSE IS THE LOAD-BEARING ONE, and it is deliberately an EXISTENCE check.
+        ;;Comparing `UC_NameFromScoreId` of a recomputed id against the exemplar's name would be
+        ;;a tautology -- both are "MixedLpPower" by construction, whatever the function built.
+        ;;Asking whether a score EXISTS at the exemplar's name under the BUILD block's hash can
+        ;;only be true if the function actually chose that name; had it invented one, nothing
+        ;;would be there. The second clause is what makes it a different score.
+        (expect "<<FT-11d2>> the built score carries the EXEMPLAR'S name under a fresh id"
+            [true false]
+            [ (AQP-SCORE.URC_ScoreExists (U|DALOS.UDC_Makeid "MixedLpPower"))
+              (= (U|DALOS.UDC_Makeid "MixedLpPower") mixed) ])
         ;;AND IT BELONGS TO THE BUILDER, not to the farm owner. The farm owner is not consulted
         ;;at all -- which is what lets a stranger with an LP produce an admissible score.
         (expect "<<FT-11e>> the built score is owned by the BUILDER"
             KST.EMMA
-            (AQP-SCORE.UR_SCR|ScoreOwnerKonto (U|DALOS.UDC_Makeid "EmmaBuiltLp")))
+            (AQP-SCORE.UR_SCR|ScoreOwnerKonto (U|DALOS.UDC_Makeid "MixedLpPower")))
         ;;THE BOOST WIRING CAME ACROSS TOO -- the half the template cannot express. Without the
         ;;capture this reads BAR and the score is `boosted: false`, which FT-11d would catch.
         (expect "<<FT-11f>> the built score carries the exemplar's boost class and deb flag"
             [ (AQP-SCORE.UR_SCR|ScoreBoostClassLink mixed)
               (AQP-SCORE.UR_SCR|ScoreDebBoost mixed) ]
-            [ (AQP-SCORE.UR_SCR|ScoreBoostClassLink (U|DALOS.UDC_Makeid "EmmaBuiltLp"))
-              (AQP-SCORE.UR_SCR|ScoreDebBoost (U|DALOS.UDC_Makeid "EmmaBuiltLp")) ])
+            [ (AQP-SCORE.UR_SCR|ScoreBoostClassLink (U|DALOS.UDC_Makeid "MixedLpPower"))
+              (AQP-SCORE.UR_SCR|ScoreDebBoost (U|DALOS.UDC_Makeid "MixedLpPower")) ])
 
         (expect-failure "<<FT-12>> the disabled non-conforming member cannot be RE-ENABLED"
             "does not match the one this farm was latched to"
@@ -335,6 +384,13 @@
             "Disable every member before clearing the template"
             (ref-TS::AQP-FVT|C_ClearFarmTemplate patron (AQP-FVT.UR_FVT|OwnerKonto farm) farm))
       ]))
+;;HASH RESTORED, AND IT MUST BE. `farm` and `mixed` above were bound BEFORE the advance, so
+;;this transaction is unaffected -- but every LATER transaction re-derives `farm` with
+;;`UDC_Makeid`, and under the advanced hash that is a DIFFERENT farm. Leaving it set failed
+;;TX-FT-CLEAR with "No value found in table RPS_FVT|T|RewardAggregate for key:
+;;SilverStoaLpFarm-a3f1c0d95b7e" -- a farm nothing ever created.
+(env-chain-data
+    {"prev-block-hash": "98c486052a5147fdd30fa43cc6d67e0a4e680c856c37f9157cb788cd67d58006"})
 (env-sigs [])
 (commit-tx)
 
@@ -350,7 +406,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
         (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
@@ -461,7 +517,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (emma-score:string (U|DALOS.UDC_Makeid "EmmaLpPower"))
@@ -614,7 +670,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (second:string (U|DALOS.UDC_Makeid "EmmaLpPower2"))
@@ -686,5 +742,285 @@
                       (RPS.URC_FvtPendingExists farm second)) ])
           ])
     ))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-FT-TRIPLET - latch on a TRIPLET exemplar and build all three rungs from it")
+;;====  TX-FT-TRIPLET · 01 · the shape the LIVE farm actually has  ====
+(print "--- [TX-FT-TRIPLET · 01 · the shape the LIVE farm actually has] ---")
+;;
+;;THE PATH THIS COVERS IS THE ONLY ONE IN PRODUCTION, AND IT HAD NO TEST. Every assertion
+;;above builds from a SINGLE-score farm, whose `output` is one id either way -- so none of
+;;them can see the triplet branch at all. Mainnet's `OuroLpFarm-x_P-KU2bWWt9` is a TRIPLET
+;;(score-entity-type 3), latched on
+;;`T|BronzeSnakePower--Q8MUmoWxOGW|SilverSnakePower-...|GoldenSnakePower-...`, and the owner's
+;;stated use for this function is exactly it: *"i want to use this new fucntion to have the
+;;Pool Issuance wizard use it, to create the necesarry scores, which for an Ouro based LP are
+;;3, as a triplet."*
+;;
+;;THE NAMES HERE ARE PREFIXED ON PURPOSE. `Bronze`+stem, not stem+`Bronze` -- the live
+;;orientation, and the one no `base-name` concatenation could ever have produced. A SUFFIX
+;;fixture would pass against the old code and prove nothing about the farm this serves.
+(namespace "ouronet-ns")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] }
+    { "key": "PK_Emma", "caps": [] } ])
+(let*
+    (
+        (patron:string KST.ANHD)
+        (ref-TS:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (owner:string (AQP-FVT.UR_FVT|OwnerKonto farm))
+        (denom:string (AQP-FVT.UR_FVT|CommonDenominator farm))
+        (pool-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 0 lp))
+    )
+    ;;1] EMPTY THE FARM. The type is read per member rather than assumed to be 1, because the
+    ;;suite reaches here having toggled several and a wrong type argument is accepted as a
+    ;;different member key entirely.
+    (map (lambda (m:string)
+            (ref-TS::AQP-FVT|C_ToggleScoreEntityLink patron owner farm
+                (RPS.UR_FVT-SEL|ScoreEntityType farm m) m false))
+         (RPS.URH_FvtEnabledScoreEntityIdsForFvt farm))
+    (ref-TS::AQP-FVT|C_ClearFarmTemplate patron owner farm)
+    ;;2] THREE RUNGS OF ONE LADDER -- identical denominator, identical shape. The hub carries
+    ;;the pool link the triplet admission context reads; bronze and golden stay unlinked.
+    (ref-TS::AQP-SCR|C_IssueLiquidityScore patron patron "BronzeMixPower" 6 denom 2.998 1.999)
+    (ref-TS::AQP-SCR|C_IssueLiquidityScore patron patron "SilverMixPower" 6 denom 2.998 1.999)
+    (ref-TS::AQP-SCR|C_IssueLiquidityScore patron patron "GoldenMixPower" 6 denom 2.998 1.999)
+    (ref-TS::AQP-POOL|C_AddScore patron pool-owner (U|DALOS.UDC_Makeid "MixedLpPool")
+        (U|DALOS.UDC_Makeid "SilverMixPower"))
+    ;;SILVER IS THE HUB, AS ON MAINNET -- and it is the SATELLITE LINKS that say so. `hub-slot`
+    ;;is DERIVED as "the first slot whose boost-link is BAR", so a triplet with no links at all
+    ;;answers 0 and names bronze the hub of nothing. Without these two the fixture would latch a
+    ;;shape production does not have, and -- worse -- the builder would then point slots 1 and 2
+    ;;at slot 0, MANUFACTURING a hub relationship the exemplar lacks. Linking bronze and golden
+    ;;at silver leaves exactly one BAR, which is what makes the derivation unambiguous.
+    (ref-TS::AQP-SCR|C_CreateScoreBoostLink patron patron
+        (U|DALOS.UDC_Makeid "BronzeMixPower") (U|DALOS.UDC_Makeid "SilverMixPower"))
+    (ref-TS::AQP-SCR|C_CreateScoreBoostLink patron patron
+        (U|DALOS.UDC_Makeid "GoldenMixPower") (U|DALOS.UDC_Makeid "SilverMixPower"))
+    (ref-TS::AQP-SCR|C_IssueTriplet patron patron
+        (U|DALOS.UDC_Makeid "BronzeMixPower")
+        (U|DALOS.UDC_Makeid "SilverMixPower")
+        (U|DALOS.UDC_Makeid "GoldenMixPower"))
+    (let*
+        (
+            (tid:string (AQP-SCORE.UC_ComputeTripletId
+                (U|DALOS.UDC_Makeid "BronzeMixPower")
+                (U|DALOS.UDC_Makeid "SilverMixPower")
+                (U|DALOS.UDC_Makeid "GoldenMixPower")))
+        )
+        ;;3] ADMIT IT AND LATCH ON IT. With nothing enabled it is "the first again", so the
+        ;;unlatched-single rule admits it and the latch may then be taken.
+        (ref-TS::AQP-FVT|C_AddScoreEntity patron owner farm 3 tid)
+        (ref-TS::AQP-FVT|CC_LatchFarmTemplate patron owner farm)
+        (map print
+          [ (expect "<<FT-34>> the farm is latched on a TRIPLET, and the shape says THREE slots"
+                [true tid 3 3 1]
+                [ (RPS.URC_FvtIzLatched farm)
+                  (RPS.UR_FVT-TPL|ExemplarId farm)
+                  (at "score-entity-type" (RPS.URC_FarmTemplateFields farm))
+                  (length (at "rung-precisions" (AQP-FVT.URC_FarmTemplateBoostShape farm)))
+                  (at "hub-slot" (AQP-FVT.URC_FarmTemplateBoostShape farm)) ])
+            (expect "<<FT-35>> and a triplet-latched farm is BUILDABLE"
+                true (AQP-FVT.URC_FarmTemplateBuildable farm)) ])
+        ;;====  TX-FT-TRIPLET · 02 · a stranger builds all three rungs in ONE transaction  ====
+        (print "--- [TX-FT-TRIPLET · 02 · a stranger builds all three rungs in ONE transaction] ---")
+        ;;A LATER BLOCK, for the same reason as <<FT-11d>>: the built rungs carry the exemplar's
+        ;;NAMES, and `UDC_Makeid` keys only on prev-block-hash, so building in the latch's own
+        ;;block would derive the exemplar's own ids and `insert` would abort.
+        (env-chain-data
+            {"prev-block-hash": "c7e21b4d08f6935a7142cd8be50973f1a2b64c0d95e738af16b2cd470e95a3f8"})
+        (let
+            (
+                (built:[string]
+                    (ref-TS::AQP-FVT|C_IssueScoreFromLatchedTemplate patron KST.EMMA farm))
+            )
+            ;;THE RUNGS ARE TAKEN WITH `drop`, NOT WITH `at 1`/`at 2`/`at 3`, and that is a
+            ;;TESTABILITY choice rather than a stylistic one. Every assertion below sits in one
+            ;;`(map print [...])`, which evaluates ALL of them before it prints ANY -- so a
+            ;;later clause that throws suppresses an earlier clause's clean verdict. With fixed
+            ;;indices, narrowing `output` back to one id produced no <<FT-36>> line at all, just
+            ;;"index out of bounds" from a later clause. `drop` yields [] on a short list, so the
+            ;;regression reports as the assertion that owns it.
+            (let ((rungs:[string] (drop 1 built)))
+            (map print
+              [ ;;THE ASSERTION THIS TRANSACTION EXISTS FOR. Four ids, entity first, and the
+                ;;three rungs carry the EXEMPLAR'S names -- prefixed, as the latch has them.
+                ;;Before 2026-12-14 the ids never left Talos at all and the names were
+                ;;`<base-name>Bronze`; both halves of that are what these clauses refuse.
+                ;;COMPARED AS A WHOLE LIST, not clause by clause with `at`. The first cut
+                ;;asserted `[(length built) (= (at 1 built) ...) ...]`, which under the
+                ;;pre-2026-12-14 one-id output did not FAIL -- it CRASHED, "index out of
+                ;;bounds", because Pact evaluates the list before `expect` compares it. A test
+                ;;whose regression signal is a stack trace names the wrong thing.
+                (expect "<<FT-36>> a TRIPLET build returns FOUR ids: the entity, then its three rungs"
+                    [ (AQP-SCORE.UC_ComputeTripletId
+                          (U|DALOS.UDC_Makeid "BronzeMixPower")
+                          (U|DALOS.UDC_Makeid "SilverMixPower")
+                          (U|DALOS.UDC_Makeid "GoldenMixPower"))
+                      (U|DALOS.UDC_Makeid "BronzeMixPower")
+                      (U|DALOS.UDC_Makeid "SilverMixPower")
+                      (U|DALOS.UDC_Makeid "GoldenMixPower") ]
+                    built)
+                ;;THE NAMES, READ BACK OFF THE RETURNED IDS rather than off ids this test
+                ;;recomputed -- so this is a claim about the values handed to the caller.
+                (expect "<<FT-38>> the three returned rungs exist and carry the EXEMPLAR'S names"
+                    [ [true true true] ["BronzeMixPower" "SilverMixPower" "GoldenMixPower"] ]
+                    [ (map (lambda (sid:string) (AQP-SCORE.URC_ScoreExists sid)) rungs)
+                      (map (lambda (sid:string) (AQP-FVT.UC_NameFromScoreId sid)) rungs) ])
+                ;;AND THE WHOLE POINT: what it built is admissible BY CONSTRUCTION, by the
+                ;;farm's own comparison, for the triplet shape.
+                (expect "<<FT-39>> the built TRIPLET matches the latch, by the farm's own test"
+                    (RPS.URC_FarmTemplateFields farm)
+                    (RPS.URC_ScoreEntityTemplateFields 3 (at 0 built)))
+                ;;IT BELONGS TO THE BUILDER, not to the farm owner -- the stranger case.
+                (expect "<<FT-40>> all three rungs are owned by the BUILDER"
+                    [KST.EMMA KST.EMMA KST.EMMA]
+                    (map (lambda (sid:string) (AQP-SCORE.UR_SCR|ScoreOwnerKonto sid)) rungs)) ])
+            ""))))
+(env-chain-data
+    {"prev-block-hash": "98c486052a5147fdd30fa43cc6d67e0a4e680c856c37f9157cb788cd67d58006"})
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-FT-RUNGS - the admission gate compares EVERY rung, not only silver")
+;;====  TX-FT-RUNGS · 01 · two triplets that silver cannot tell apart  ====
+(print "--- [TX-FT-RUNGS · 01 · two triplets that silver cannot tell apart] ---")
+;;
+;;THE GAP THIS CLOSES, AND IT WAS REAL ON MAINNET. `UEV_FarmMembershipOk` compared
+;;`RPS::URC_ScoreEntityTemplateFields`, which resolves a triplet through
+;;`URC_ScoreEntityAnchorId` to SILVER ALONE -- so a candidate whose BRONZE or GOLDEN diverged
+;;arbitrarily from the farm's exemplar was admitted exactly as readily as one that matched, on
+;;every farm and by every call path. Owner ruling, 2026-12-15: *"bro of course the admission
+;;must check all the score within a triplet that they are correct."*
+;;
+;;TWO DIVERGENCES, IN TWO DIFFERENT FIELDS AND TWO DIFFERENT SLOTS. Bronze differs by
+;;PRECISION, golden by MX-FROZEN -- so neither clause can pass by being precision-shaped, and
+;;the golden case specifically proves the `fold (and)` keeps evaluating past a bronze that
+;;already matched. `mx-hibernated` is not a parameter of the issuer and cannot be diverged here.
+(namespace "ouronet-ns")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] } ])
+(let*
+    (
+        (patron:string KST.ANHD)
+        (ref-TS:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (denom:string (AQP-FVT.UR_FVT|CommonDenominator farm))
+        (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
+    )
+    ;;1] THE BRONZE-OFF LADDER -- precision 4 where the latch holds 6, silver and golden exact.
+    (ref-TS::AQP-SCR|C_IssueLiquidityScore patron patron "BronzeOffPower" 4 denom 2.998 1.999)
+    (ref-TS::AQP-SCR|C_IssueLiquidityScore patron patron "SilverOffPower" 6 denom 2.998 1.999)
+    (ref-TS::AQP-SCR|C_IssueLiquidityScore patron patron "GoldenOffPower" 6 denom 2.998 1.999)
+    (ref-TS::AQP-SCR|C_CreateScoreBoostLink patron patron
+        (U|DALOS.UDC_Makeid "BronzeOffPower") (U|DALOS.UDC_Makeid "SilverOffPower"))
+    (ref-TS::AQP-SCR|C_CreateScoreBoostLink patron patron
+        (U|DALOS.UDC_Makeid "GoldenOffPower") (U|DALOS.UDC_Makeid "SilverOffPower"))
+    (ref-TS::AQP-SCR|C_IssueTriplet patron patron
+        (U|DALOS.UDC_Makeid "BronzeOffPower")
+        (U|DALOS.UDC_Makeid "SilverOffPower")
+        (U|DALOS.UDC_Makeid "GoldenOffPower"))
+    ;;2] THE GOLDEN-OFF LADDER -- mx-frozen 1.5 where the latch holds 2.998, bronze and silver
+    ;;exact. NOTE `C_IssueTriplet` ACCEPTS BOTH of these: its own capability enforces owner,
+    ;;class, distinctness, category and (class 0) lp-denominator, and not one of the six fields
+    ;;the farm template compares. That is why the divergence is reachable at all.
+    (ref-TS::AQP-SCR|C_IssueLiquidityScore patron patron "BronzeGldPower" 6 denom 2.998 1.999)
+    (ref-TS::AQP-SCR|C_IssueLiquidityScore patron patron "SilverGldPower" 6 denom 2.998 1.999)
+    (ref-TS::AQP-SCR|C_IssueLiquidityScore patron patron "GoldenGldPower" 6 denom 1.5 1.999)
+    (ref-TS::AQP-SCR|C_CreateScoreBoostLink patron patron
+        (U|DALOS.UDC_Makeid "BronzeGldPower") (U|DALOS.UDC_Makeid "SilverGldPower"))
+    (ref-TS::AQP-SCR|C_CreateScoreBoostLink patron patron
+        (U|DALOS.UDC_Makeid "GoldenGldPower") (U|DALOS.UDC_Makeid "SilverGldPower"))
+    (ref-TS::AQP-SCR|C_IssueTriplet patron patron
+        (U|DALOS.UDC_Makeid "BronzeGldPower")
+        (U|DALOS.UDC_Makeid "SilverGldPower")
+        (U|DALOS.UDC_Makeid "GoldenGldPower"))
+    (let*
+        (
+            (good:string (AQP-SCORE.UC_ComputeTripletId
+                (U|DALOS.UDC_Makeid "BronzeMixPower")
+                (U|DALOS.UDC_Makeid "SilverMixPower")
+                (U|DALOS.UDC_Makeid "GoldenMixPower")))
+            (off:string (AQP-SCORE.UC_ComputeTripletId
+                (U|DALOS.UDC_Makeid "BronzeOffPower")
+                (U|DALOS.UDC_Makeid "SilverOffPower")
+                (U|DALOS.UDC_Makeid "GoldenOffPower")))
+            (gld:string (AQP-SCORE.UC_ComputeTripletId
+                (U|DALOS.UDC_Makeid "BronzeGldPower")
+                (U|DALOS.UDC_Makeid "SilverGldPower")
+                (U|DALOS.UDC_Makeid "GoldenGldPower")))
+        )
+        (map print
+          [ ;;THE MEASUREMENT THAT NAMES THE GAP, taken with the UNTOUCHED anchor reader in the
+            ;;same run as the refusals below. Silver matches the latch for BOTH divergent
+            ;;candidates -- so the pre-2026-12-15 gate, which compared exactly this, saw nothing
+            ;;wrong with either. Without this clause the two expect-failures prove only that
+            ;;SOMETHING refuses them, not that the old code admitted them.
+            (expect "<<FT-41>> SILVER alone matches the latch for BOTH divergent candidates -- which is exactly why the old anchor-only gate admitted them"
+                [ (RPS.URC_FarmTemplateFields farm) (RPS.URC_FarmTemplateFields farm) ]
+                [ (RPS.URC_ScoreEntityTemplateFields 3 off)
+                  (RPS.URC_ScoreEntityTemplateFields 3 gld) ])
+            ;;THE SHAPE OF THE NEW READER: three objects for a triplet, one for a score, and for
+            ;;a single score element 0 IS the anchor reader -- the claim that keeps both arities
+            ;;on one code path rather than a branch each.
+            (expect "<<FT-42>> the per-rung reader answers THREE for a triplet and ONE for a score, and the single is the anchor reader exactly"
+                [3 1 [(RPS.URC_ScoreEntityTemplateFields 1 sstoa)]]
+                [ (length (AQP-FVT.URC_ScoreEntityRungTemplateFields 3 good))
+                  (length (AQP-FVT.URC_ScoreEntityRungTemplateFields 1 sstoa))
+                  (AQP-FVT.URC_ScoreEntityRungTemplateFields 1 sstoa) ])
+            ;;THE UNIFORM TRIPLET THE FARM IS LATCHED ON STILL PASSES -- the positive control.
+            ;;Without it the refusals below would be satisfied by a gate that refuses everything.
+            (expect "<<FT-43>> the matching triplet still passes the widened gate"
+                true (AQP-FVT.UEV_FarmMembershipOk farm 3 good))
+            (expect-failure "<<FT-44>> a triplet whose BRONZE diverges is now REFUSED"
+                "EVERY rung of a triplet is compared"
+                (AQP-FVT.UEV_FarmMembershipOk farm 3 off))
+            ;;FOLD DOES NOT SHORT-CIRCUIT, and this is the clause that proves it: bronze and
+            ;;silver both match, so a comparison that stopped at the first agreement would
+            ;;admit this one.
+            (expect-failure "<<FT-45>> and a GOLDEN divergence too, past a bronze that already matched"
+                "EVERY rung of a triplet is compared"
+                (AQP-FVT.UEV_FarmMembershipOk farm 3 gld))
+            ;;====  TX-FT-RUNGS · 02 · the latch half that makes the rule coherent  ====
+            ;;A ONE-SHAPE SNAPSHOT can only hold every rung to one shape if the exemplar HAS one
+            ;;shape. Latching a divergent exemplar would otherwise brick the farm: its OWN
+            ;;exemplar would fail its own template, and it could admit nothing and re-enable
+            ;;nothing. Refused at the latch, where the condition is knowable and fixable.
+            (expect-failure "<<FT-46>> a NON-UNIFORM triplet cannot be latched as an exemplar"
+                "rungs must agree on precision, multipliers, boost presence and deb-boost"
+                (AQP-FVT.UEV_FarmTemplateExemplarUniform 3 off))
+            (expect "<<FT-47>> while the uniform triplet, and any single score, pass it trivially"
+                [true true]
+                [ (AQP-FVT.UEV_FarmTemplateExemplarUniform 3 good)
+                  (AQP-FVT.UEV_FarmTemplateExemplarUniform 1 sstoa) ])
+            ;;A SINGLE SCORE AGAINST A TRIPLET-LATCHED FARM GOES DOWN THE SAME ONE PATH and is
+            ;;refused on `score-entity-type` -- the first key of the compared object -- rather
+            ;;than by an arity branch. This farm is latched on the TRIPLET above, so the refusal
+            ;;is the correct answer and the ONE-element list is what produces it.
+            ;;
+            ;;THIS CLAUSE REPLACES ONE THAT ASSERTED THE OPPOSITE AND WAS WRONG. It first read
+            ;;`(expect ... true ...)`, on the reasoning that a single score must still pass "the
+            ;;same one path" -- but the path this farm is latched to is a TRIPLET, so passing
+            ;;would have meant the type key was not compared at all. The suite caught it; the
+            ;;claim about single-score farms being untouched is carried by <<FT-42>>, which
+            ;;shows the one-element list IS the anchor reader, and by <<FT-12>>/<<FT-17>>
+            ;;above, which exercise a single-LATCHED farm end to end.
+            (expect-failure "<<FT-48>> a SINGLE score is refused by a TRIPLET-latched farm, through that same one path"
+                "EVERY rung of a triplet is compared"
+                (AQP-FVT.UEV_FarmMembershipOk farm 1 sstoa)) ])
+        ""))
 (env-sigs [])
 (commit-tx)

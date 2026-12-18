@@ -93,7 +93,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -131,7 +131,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -326,7 +326,7 @@
     (defun UR_NonceSaleAvailability:integer (nonce:integer)
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
                 (asset:string (UR_AssetID))
@@ -339,7 +339,7 @@
             1
             (let
                 (
-                    (ref-EQUITY:module{EquityV6} EQUITY)
+                    (ref-EQUITY:module{EquityV7} EQUITY)
                     (asset:string (UR_AssetID))
                     (tier:integer (- nonce 1))
                 )
@@ -351,8 +351,8 @@
         (let
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 ;;
                 (share-pid:decimal (UR_DollarSharePrice))
@@ -370,8 +370,8 @@
     (defun URC_NonceCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 ;;
                 (share-costs:object{DemiourgosLaunchpadV3.Costs} (URC_ShareCosts))
@@ -389,8 +389,8 @@
     (defun URC_NonceAmountCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer amount:integer)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 ;;
                 (nonce-costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceCosts nonce))
@@ -548,7 +548,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-                    (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+                    (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
                     ;;
                     (asset:string (UR_AssetID))
                     (costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceAmountCosts nonce amount))

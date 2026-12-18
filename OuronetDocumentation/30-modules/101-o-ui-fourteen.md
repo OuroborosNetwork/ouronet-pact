@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `YGnc8oFj88FZFnXhuj_lexp32vUfRag-tXabPa9STvE` |
-| deployed size | 23,747 characters |
+| module hash | `xQLhmeFkcdkSXau8zf9HIDUeKLFqwilZI6z3_x-PMwQ` |
+| deployed size | 13,286 characters |
 | implements | `OUiFourteenV3` |
 | repository source | `2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact` |
 

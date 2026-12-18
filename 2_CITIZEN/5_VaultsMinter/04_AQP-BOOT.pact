@@ -238,7 +238,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -438,10 +438,19 @@
     (defconst BOOT|CUSTODIANS_OG_NONCE:integer          4)
     (defconst BOOT|CUSTODIANS_ANK_PRECISION:integer     3)
     (defconst BOOT|CUSTODIANS_PRECISION:integer         24)
-    ;;Mirrors AQP-FVT/RPS CT_REWARD_MODE_HETEROGENEOUS. Restated rather than referenced because a
-    ;;defconst is not reachable through a module reference -- (ref-FVT::CT_...) is "Cannot apply
-    ;;value to non-closure". Pinned against the real thing by <<TX-BOOT-13>>, which reads the mode
-    ;;back out of RPS after Step 13 writes it, so a drift in either spelling fails the suite.
+    ;;Mirrors AQP-FVT/RPS CT_REWARD_MODE_HETEROGENEOUS. Pinned against the real thing by
+    ;;<<TX-BOOT-13>>, which reads the mode back out of RPS after Step 13 writes it, so a drift in
+    ;;either spelling fails the suite.
+    ;;
+    ;;CORRECTED 2026-12-05. This said a defconst "is not reachable through a module reference",
+    ;;citing "Cannot apply value to non-closure". Measured, that is half true and the half that
+    ;;was dropped is the operative one: APPLYING it fails, REFERENCING it works.
+    ;;    (r::KC)   -> Cannot apply value to non-closure
+    ;;    r::KC     -> 7
+    ;;So `ref-RPS::CT_REWARD_MODE_HETEROGENEOUS`, with no parentheses, would resolve, and this
+    ;;restatement is a convenience rather than a necessity. It is KEPT anyway -- <<TX-BOOT-13>>
+    ;;already pins it to the real value, so the duplication cannot drift silently, and a citizen
+    ;;module holding its own literal has one less cross-module dependency at deploy time.
     (defconst BOOT|REWARD_MODE_HETEROGENEOUS:string     "HETEROGENEOUS")
     (defconst BOOT|TREASURY_COMMON:string               "|")
     (defconst BOOT|SCORE_ENTITY_SCORE:integer           1)
@@ -524,41 +533,43 @@
         ;; INPUT
         ;;   patron — gas payer konto (REPL: KST.ANHD)
         ;; REPL: (AQP-BOOT.C_Step0_WireImcAndGovernor KST.ANHD)
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-P|AQP:module{OuronetPolicyV2} AQP-POOL)
-                    (ref-P|RPS:module{OuronetPolicyV2} RPS)
-                    (ref-P|FVT:module{OuronetPolicyV2} AQP-FVT)
-                    (ref-P|VCT:module{OuronetPolicyV2} AQP-VCT)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    ;;
-                    (aqp-sc:string (ref-ANK::GOV|AQP|SC_NAME))
-                )
-                (ref-P|AQP::P|A_Define)
-                (ref-P|RPS::P|A_Define)   ;; #75 B': RPS reward engine registers its guards on deps (royalty disposal)
-                (ref-P|FVT::P|A_Define)
-                (ref-P|VCT::P|A_Define)
-                ;; C_RotateGovernor — AQP|SC_NAME: AQP-POOL.AQP|GOV (stake) + FVT|RemoteAqpGov + VCT|RemoteAqpGov.
-                (ref-TS01-C1::DALOS|C_RotateGovernor patron aqp-sc
-                    (let
-                        (
-                            (ref-U|G:module{OuronetGuardsV2} U|G)
-                        )
-                        (ref-U|G::UEV_GuardOfAny
-                            [
-                                (create-capability-guard (AQP-POOL.AQP|GOV))
-                                (ref-P|AQP::P|UR "FVT|RemoteAqpGov")
-                                (ref-P|AQP::P|UR "VCT|RemoteAqpGov")
-                            ]
+        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
+                (let
+                    (
+                        (ref-P|AQP:module{OuronetPolicyV2} AQP-POOL)
+                        (ref-P|RPS:module{OuronetPolicyV2} RPS)
+                        (ref-P|FVT:module{OuronetPolicyV2} AQP-FVT)
+                        (ref-P|VCT:module{OuronetPolicyV2} AQP-VCT)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                        ;;
+                        (aqp-sc:string (ref-ANK::GOV|AQP|SC_NAME))
+                    )
+                    (ref-P|AQP::P|A_Define)
+                    (ref-P|RPS::P|A_Define)   ;; #75 B': RPS reward engine registers its guards on deps (royalty disposal)
+                    (ref-P|FVT::P|A_Define)
+                    (ref-P|VCT::P|A_Define)
+                    ;; C_RotateGovernor — AQP|SC_NAME: AQP-POOL.AQP|GOV (stake) + FVT|RemoteAqpGov + VCT|RemoteAqpGov.
+                    (ref-TS01-C1::DALOS|C_RotateGovernor patron aqp-sc
+                        (let
+                            (
+                                (ref-U|G:module{OuronetGuardsV2} U|G)
+                            )
+                            (ref-U|G::UEV_GuardOfAny
+                                [
+                                    (ref-AQP::GOV|AQP|GUARD)
+                                    (ref-P|AQP::P|UR "FVT|RemoteAqpGov")
+                                    (ref-P|AQP::P|UR "VCT|RemoteAqpGov")
+                                ]
+                            )
                         )
                     )
+                    (format "AQP-BOOT Step 0 done. aqp-sc={}. TFT+DPOF IMC + gov wired. NEXT=Step1 or client txs." [aqp-sc])
                 )
-                (format "AQP-BOOT Step 0 done. aqp-sc={}. TFT+DPOF IMC + gov wired. NEXT=Step1 or client txs." [aqp-sc])
             )
-        )
-    )
+        
+        ))
     (defun C_Step1_CreateBunnySet:string
         (patron:string kbn-id:string)
         @doc "Step 1 — Create Bunny set definition on KBN. INPUT: kbn-id from chain deploy. \
@@ -569,28 +580,32 @@
         ;; OUTPUT (return string)
         ;;   kbn-id echoed — pass unchanged to Steps 2 and 3
         ;; REPL: (AQP-BOOT.C_Step1_CreateBunnySet KST.ANHD "KBN-98c486052a51")
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            ;;AUTHORISATION FIRST (2026-09-14 ruling): the admin gate is acquired by the
-            ;;with-capability above, so a non-admin is refused before this business check is
-            ;;reached and the check can never be what shadows the gate.
-            (UEV_BootStepState "Step1" "set-classes-used on the collection"
-                (DPDC.UR_SetClassesUsed kbn-id false) 0)
-            ;;A DOT CALL, AND IT PINS KBN'S CODE INTO THIS MODULE at AQP-BOOT's deploy time.
-            ;;KBN implements no interface, so there is nothing to modref -- which is why this is
-            ;;the only non-modref call in the file. The consequence is not theoretical:
-            ;;
-            ;;  block 621,458  KBN upgraded to write the Arweave artwork
-            ;;  block 621,472  THIS step ran and wrote the OLD placeholder strings
-            ;;
-            ;;because AQP-BOOT had not been redeployed and was still carrying the KBN it was
-            ;;compiled against. The set had to be repaired by hand with C_UpdateSetNonceURI.
-            ;;
-            ;;SO: ANY KBN CHANGE REQUIRES REDEPLOYING AQP-BOOT. `_dotpin.py --upgrade KBN` says
-            ;;so mechanically, and `--check` is gate-fatal on a new unregistered dot edge.
-            (KBN.A_BunnyRGBSet patron kbn-id)
-            (format "AQP-BOOT Step 1 done. kbn-id={}. NEXT=Step2,Step3:kbn-id={}." [kbn-id kbn-id])
-        )
-    )
+        (let ((ref-KBN:module{KBunniesV1} KBN))
+            (let ((ref-DPDC:module{DpdcV4} DPDC))
+                (with-capability (GOV|AQP_BOOT_ADMIN)
+                    ;;AUTHORISATION FIRST (2026-09-14 ruling): the admin gate is acquired by the
+                    ;;with-capability above, so a non-admin is refused before this business check is
+                    ;;reached and the check can never be what shadows the gate.
+                    (UEV_BootStepState "Step1" "set-classes-used on the collection"
+                        (ref-DPDC::UR_SetClassesUsed kbn-id false) 0)
+                    ;;A DOT CALL, AND IT PINS KBN'S CODE INTO THIS MODULE at AQP-BOOT's deploy time.
+                    ;;KBN implements no interface, so there is nothing to modref -- which is why this is
+                    ;;the only non-modref call in the file. The consequence is not theoretical:
+                    ;;
+                    ;;  block 621,458  KBN upgraded to write the Arweave artwork
+                    ;;  block 621,472  THIS step ran and wrote the OLD placeholder strings
+                    ;;
+                    ;;because AQP-BOOT had not been redeployed and was still carrying the KBN it was
+                    ;;compiled against. The set had to be repaired by hand with C_UpdateSetNonceURI.
+                    ;;
+                    ;;SO: ANY KBN CHANGE REQUIRES REDEPLOYING AQP-BOOT. `_dotpin.py --upgrade KBN` says
+                    ;;so mechanically, and `--check` is gate-fatal on a new unregistered dot edge.
+                    (ref-KBN::A_BunnyRGBSet patron kbn-id)
+                    (format "AQP-BOOT Step 1 done. kbn-id={}. NEXT=Step2,Step3:kbn-id={}." [kbn-id kbn-id])
+                )
+            
+            )
+        ))
     (defun C_Step2_CreateSnakePowerAnchorClasses:string
         (patron:string kbn-id:string)
         @doc "Step 2 — SnakePower anchor classes (Bronze/Silver/Golden). INPUT: kbn-id from Step 1. \
@@ -605,62 +620,64 @@
         ;;           `boost-class-ids` argument. It is already in Step 6 order (silver, bronze,
         ;;           golden) and already quoted. No reordering, no re-quoting.
         ;; REPL: (AQP-BOOT.C_Step2_CreateSnakePowerAnchorClasses KST.ANHD "KBN-98c486052a51")
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            ;;Step 2 issues the collection's FIRST four anchors, so the asset's bookkeeping row
-            ;;must still be empty. UR_AA|AnchorsActive is a with-default-read, so a collection
-            ;;that has never been anchored answers 0 rather than aborting on a missing row.
-            (UEV_BootStepState "Step2" "anchors-active on the collection"
-                (AQP-ANK.UR_AA|AnchorsActive kbn-id) 0)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
+                ;;Step 2 issues the collection's FIRST four anchors, so the asset's bookkeeping row
+                ;;must still be empty. UR_AA|AnchorsActive is a with-default-read, so a collection
+                ;;that has never been anchored answers 0 rather than aborting on a missing row.
+                (UEV_BootStepState "Step2" "anchors-active on the collection"
+                    (ref-ANK::UR_AA|AnchorsActive kbn-id) 0)
+                (let
+                    (
+                        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        ;;
+                        (bronze-boost-class-id:string (ref-U|DALOS::UDC_Makeid "BronzeSnakePower"))
+                        (silver-boost-class-id:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
+                        (golden-boost-class-id:string (ref-U|DALOS::UDC_Makeid "GoldenSnakePower"))
+                        ;;
+                        (anchor-ouroboros-rain-id:string (ref-U|DALOS::UDC_Makeid "OuroborosRain"))
+                        (anchor-auryn-rain-id:string (ref-U|DALOS::UDC_Makeid "AurynRain"))
+                        (anchor-elite-auryn-rain-id:string (ref-U|DALOS::UDC_Makeid "EliteAurynRain"))
+                        (anchor-legendary-snake-token-rain-id:string (ref-U|DALOS::UDC_Makeid "LegendarySnakeTokenRain"))
+                        ;;The EXECUTOR of an anchor issuance is the ANCHORED ASSET's owner, which is not
+                        ;;necessarily the patron paying for it -- sovereign assets are owned by SMART
+                        ;;accounts whose key the admin merely holds. Read it, never assume it.
+                        (kbn-owner:string (ref-ANK::URC_AnchorableAssetOwner kbn-id [false false]))
+                    )
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "OuroborosRain" kbn-id true "BronzeSnakePower" 3 50.0 "Background" "Ouroboros Rain")
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "AurynRain" kbn-id true "SilverSnakePower" 3 100.0 "Background" "Auryn Rain")
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "EliteAurynRain" kbn-id true "GoldenSnakePower" 3 200.0 "Background" "Elite-Auryn Rain")
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "LegendarySnakeTokenRain" kbn-id false golden-boost-class-id 3 400.0 "Rarity" "Legendary")
+                    ;;OUTPUT SHAPE CHANGED 2026-09-18, for deployment use.
                     ;;
-                    (bronze-boost-class-id:string (ref-U|DALOS::UDC_Makeid "BronzeSnakePower"))
-                    (silver-boost-class-id:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
-                    (golden-boost-class-id:string (ref-U|DALOS::UDC_Makeid "GoldenSnakePower"))
+                    ;;It used to print the three boost classes TWICE, in two different orders: first
+                    ;;`boost-class-ids=[bronze silver golden]` (creation order) and then
+                    ;;`NEXT=Step6:[silver bronze golden]` (consumption order). An operator copying the
+                    ;;first list into Step 6 would wire the 50.0-weight class where the 100.0 belongs,
+                    ;;and NOTHING WOULD ERROR -- the pools would simply pay the wrong boosts forever.
                     ;;
-                    (anchor-ouroboros-rain-id:string (ref-U|DALOS::UDC_Makeid "OuroborosRain"))
-                    (anchor-auryn-rain-id:string (ref-U|DALOS::UDC_Makeid "AurynRain"))
-                    (anchor-elite-auryn-rain-id:string (ref-U|DALOS::UDC_Makeid "EliteAurynRain"))
-                    (anchor-legendary-snake-token-rain-id:string (ref-U|DALOS::UDC_Makeid "LegendarySnakeTokenRain"))
-                    ;;The EXECUTOR of an anchor issuance is the ANCHORED ASSET's owner, which is not
-                    ;;necessarily the patron paying for it -- sovereign assets are owned by SMART
-                    ;;accounts whose key the admin merely holds. Read it, never assume it.
-                    (kbn-owner:string (AQP-ANK.URC_AnchorableAssetOwner kbn-id [false false]))
-                )
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "OuroborosRain" kbn-id true "BronzeSnakePower" 3 50.0 "Background" "Ouroboros Rain")
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "AurynRain" kbn-id true "SilverSnakePower" 3 100.0 "Background" "Auryn Rain")
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "EliteAurynRain" kbn-id true "GoldenSnakePower" 3 200.0 "Background" "Elite-Auryn Rain")
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "LegendarySnakeTokenRain" kbn-id false golden-boost-class-id 3 400.0 "Rarity" "Legendary")
-                ;;OUTPUT SHAPE CHANGED 2026-09-18, for deployment use.
-                ;;
-                ;;It used to print the three boost classes TWICE, in two different orders: first
-                ;;`boost-class-ids=[bronze silver golden]` (creation order) and then
-                ;;`NEXT=Step6:[silver bronze golden]` (consumption order). An operator copying the
-                ;;first list into Step 6 would wire the 50.0-weight class where the 100.0 belongs,
-                ;;and NOTHING WOULD ERROR -- the pools would simply pay the wrong boosts forever.
-                ;;
-                ;;Now it prints them ONCE, in Step 6's order, as a QUOTED PACT LIST that can be
-                ;;pasted straight into the `boost-class-ids` argument with no reordering and no
-                ;;re-quoting. A format an operator has to transform is a format that will
-                ;;eventually be transformed wrongly.
-                ;;
-                ;;No test asserts on this string -- both call sites are `print` -- so the change
-                ;;breaks nothing. Verified before editing.
-                (format "AQP-BOOT Step 2 done. kbn-id={}. anchors issued=[{} {} {} {}]. \
-                        \ PASTE INTO Step6 boost-class-ids (silver bronze golden, already ordered): \
-                        \ [\"{}\" \"{}\" \"{}\"]"
-                    [
-                        kbn-id
-                        anchor-ouroboros-rain-id anchor-auryn-rain-id
-                        anchor-elite-auryn-rain-id anchor-legendary-snake-token-rain-id
-                        silver-boost-class-id bronze-boost-class-id golden-boost-class-id
-                    ]
+                    ;;Now it prints them ONCE, in Step 6's order, as a QUOTED PACT LIST that can be
+                    ;;pasted straight into the `boost-class-ids` argument with no reordering and no
+                    ;;re-quoting. A format an operator has to transform is a format that will
+                    ;;eventually be transformed wrongly.
+                    ;;
+                    ;;No test asserts on this string -- both call sites are `print` -- so the change
+                    ;;breaks nothing. Verified before editing.
+                    (format "AQP-BOOT Step 2 done. kbn-id={}. anchors issued=[{} {} {} {}]. \
+                            \ PASTE INTO Step6 boost-class-ids (silver bronze golden, already ordered): \
+                            \ [\"{}\" \"{}\" \"{}\"]"
+                        [
+                            kbn-id
+                            anchor-ouroboros-rain-id anchor-auryn-rain-id
+                            anchor-elite-auryn-rain-id anchor-legendary-snake-token-rain-id
+                            silver-boost-class-id bronze-boost-class-id golden-boost-class-id
+                        ]
+                    )
                 )
             )
-        )
-    )
+        
+        ))
     (defun C_Step3_CreateBoosterAnchorClasses:string
         (patron:string kbn-id:string)
         @doc "Step 3 — Unity/Stoa/Vesta booster anchor classes. INPUT: kbn-id from Step 1. \
@@ -670,61 +687,63 @@
         ;; OUTPUT (return string)
         ;;   anchor-ids[11], boost-class-ids[3] — UnityBooster, StoaBooster, VestaBooster
         ;; REPL: (AQP-BOOT.C_Step3_CreateBoosterAnchorClasses KST.ANHD "KBN-98c486052a51")
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            ;;EXACTLY FOUR, not "at least four". Step 2 leaves 4 and Step 3 adds 11, so 4 is the
-            ;;only count that means "Step 2 done, Step 3 not" -- it pins the predecessor and the
-            ;;re-run in one check. A >= would admit a second run of Step 3 at 15.
-            (UEV_BootStepState "Step3" "anchors-active on the collection"
-                (AQP-ANK.UR_AA|AnchorsActive kbn-id) 4)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    ;;
-                    (unity-boost-class-id:string (ref-U|DALOS::UDC_Makeid "UnityBooster"))
-                    (stoa-boost-class-id:string (ref-U|DALOS::UDC_Makeid "StoaBooster"))
-                    (vesta-boost-class-id:string (ref-U|DALOS::UDC_Makeid "VestaBooster"))
-                    ;;
-                    (anchor-elk0nite-id:string (ref-U|DALOS::UDC_Makeid "Elk0nite"))
-                    (anchor-osmiridium-id:string (ref-U|DALOS::UDC_Makeid "Osmiridium"))
-                    (anchor-titanium-id:string (ref-U|DALOS::UDC_Makeid "Titanium"))
-                    (anchor-legendary-unity-booster-id:string (ref-U|DALOS::UDC_Makeid "LegendaryUnityBooster"))
-                    (anchor-vegold-eyes-id:string (ref-U|DALOS::UDC_Makeid "VegoldEyes"))
-                    (anchor-legendary-stoa-booster-id:string (ref-U|DALOS::UDC_Makeid "LegendaryStoaBooster"))
-                    (anchor-red-eyes-id:string (ref-U|DALOS::UDC_Makeid "RedEyes"))
-                    (anchor-green-eyes-id:string (ref-U|DALOS::UDC_Makeid "GreenEyes"))
-                    (anchor-blue-eyes-id:string (ref-U|DALOS::UDC_Makeid "BlueEyes"))
-                    (anchor-legendary-vesta-booster-id:string (ref-U|DALOS::UDC_Makeid "LegendaryVestaBooster"))
-                    (anchor-rgb-eyes-id:string (ref-U|DALOS::UDC_Makeid "RGBEyes"))
-                    ;;Anchor executor = the anchored asset's owner, read not assumed.
-                    (kbn-owner:string (AQP-ANK.URC_AnchorableAssetOwner kbn-id [false false]))
-                )
-                ;; Unity
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "Elk0nite" kbn-id true "UnityBooster" 3 100.0 "Eyes" "Elk0nite Unity Glasses")
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "Osmiridium" kbn-id false unity-boost-class-id 3 300.0 "Eyes" "Osmiridium Unity Glasses")
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "Titanium" kbn-id false unity-boost-class-id 3 900.0 "Eyes" "Titaniumgold Unity Glasses")
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "LegendaryUnityBooster" kbn-id false unity-boost-class-id 3 1000.0 "Rarity" "Legendary")
-                ;; Stoa
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "VegoldEyes" kbn-id true "StoaBooster" 3 1000.0 "Eyes" "vEGLD Focus")
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "LegendaryStoaBooster" kbn-id false stoa-boost-class-id 3 3500.0 "Rarity" "Legendary")
-                ;; Vesta
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "RedEyes" kbn-id true "VestaBooster" 3 250.0 "Eyes" "Red")
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "GreenEyes" kbn-id false vesta-boost-class-id 3 250.0 "Eyes" "Green")
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "BlueEyes" kbn-id false vesta-boost-class-id 3 250.0 "Eyes" "Blue")
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "LegendaryVestaBooster" kbn-id false vesta-boost-class-id 3 3500.0 "Rarity" "Legendary")
-                (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleSetAnchor patron kbn-owner "RGBEyes" kbn-id false vesta-boost-class-id 3 1000.0 1)
-                (format "AQP-BOOT Step 3 done. kbn-id={}. anchor-ids=[{} {} {} {} {} {} {} {} {} {} {}]. boost-class-ids=[unity={} stoa={} vesta={}]. NEXT=none-for-Steps4-7."
-                    [
-                        kbn-id
-                        anchor-elk0nite-id anchor-osmiridium-id anchor-titanium-id anchor-legendary-unity-booster-id
-                        anchor-vegold-eyes-id anchor-legendary-stoa-booster-id
-                        anchor-red-eyes-id anchor-green-eyes-id anchor-blue-eyes-id anchor-legendary-vesta-booster-id anchor-rgb-eyes-id
-                        unity-boost-class-id stoa-boost-class-id vesta-boost-class-id
-                    ]
+        (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
+                ;;EXACTLY FOUR, not "at least four". Step 2 leaves 4 and Step 3 adds 11, so 4 is the
+                ;;only count that means "Step 2 done, Step 3 not" -- it pins the predecessor and the
+                ;;re-run in one check. A >= would admit a second run of Step 3 at 15.
+                (UEV_BootStepState "Step3" "anchors-active on the collection"
+                    (ref-ANK::UR_AA|AnchorsActive kbn-id) 4)
+                (let
+                    (
+                        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        ;;
+                        (unity-boost-class-id:string (ref-U|DALOS::UDC_Makeid "UnityBooster"))
+                        (stoa-boost-class-id:string (ref-U|DALOS::UDC_Makeid "StoaBooster"))
+                        (vesta-boost-class-id:string (ref-U|DALOS::UDC_Makeid "VestaBooster"))
+                        ;;
+                        (anchor-elk0nite-id:string (ref-U|DALOS::UDC_Makeid "Elk0nite"))
+                        (anchor-osmiridium-id:string (ref-U|DALOS::UDC_Makeid "Osmiridium"))
+                        (anchor-titanium-id:string (ref-U|DALOS::UDC_Makeid "Titanium"))
+                        (anchor-legendary-unity-booster-id:string (ref-U|DALOS::UDC_Makeid "LegendaryUnityBooster"))
+                        (anchor-vegold-eyes-id:string (ref-U|DALOS::UDC_Makeid "VegoldEyes"))
+                        (anchor-legendary-stoa-booster-id:string (ref-U|DALOS::UDC_Makeid "LegendaryStoaBooster"))
+                        (anchor-red-eyes-id:string (ref-U|DALOS::UDC_Makeid "RedEyes"))
+                        (anchor-green-eyes-id:string (ref-U|DALOS::UDC_Makeid "GreenEyes"))
+                        (anchor-blue-eyes-id:string (ref-U|DALOS::UDC_Makeid "BlueEyes"))
+                        (anchor-legendary-vesta-booster-id:string (ref-U|DALOS::UDC_Makeid "LegendaryVestaBooster"))
+                        (anchor-rgb-eyes-id:string (ref-U|DALOS::UDC_Makeid "RGBEyes"))
+                        ;;Anchor executor = the anchored asset's owner, read not assumed.
+                        (kbn-owner:string (ref-ANK::URC_AnchorableAssetOwner kbn-id [false false]))
+                    )
+                    ;; Unity
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "Elk0nite" kbn-id true "UnityBooster" 3 100.0 "Eyes" "Elk0nite Unity Glasses")
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "Osmiridium" kbn-id false unity-boost-class-id 3 300.0 "Eyes" "Osmiridium Unity Glasses")
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "Titanium" kbn-id false unity-boost-class-id 3 900.0 "Eyes" "Titaniumgold Unity Glasses")
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "LegendaryUnityBooster" kbn-id false unity-boost-class-id 3 1000.0 "Rarity" "Legendary")
+                    ;; Stoa
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "VegoldEyes" kbn-id true "StoaBooster" 3 1000.0 "Eyes" "vEGLD Focus")
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "LegendaryStoaBooster" kbn-id false stoa-boost-class-id 3 3500.0 "Rarity" "Legendary")
+                    ;; Vesta
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "RedEyes" kbn-id true "VestaBooster" 3 250.0 "Eyes" "Red")
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "GreenEyes" kbn-id false vesta-boost-class-id 3 250.0 "Eyes" "Green")
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "BlueEyes" kbn-id false vesta-boost-class-id 3 250.0 "Eyes" "Blue")
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleAnchor patron kbn-owner "LegendaryVestaBooster" kbn-id false vesta-boost-class-id 3 3500.0 "Rarity" "Legendary")
+                    (ref-TS02-C3::AQP-ANK|C_IssueNonFungibleSetAnchor patron kbn-owner "RGBEyes" kbn-id false vesta-boost-class-id 3 1000.0 1)
+                    (format "AQP-BOOT Step 3 done. kbn-id={}. anchor-ids=[{} {} {} {} {} {} {} {} {} {} {}]. boost-class-ids=[unity={} stoa={} vesta={}]. NEXT=none-for-Steps4-7."
+                        [
+                            kbn-id
+                            anchor-elk0nite-id anchor-osmiridium-id anchor-titanium-id anchor-legendary-unity-booster-id
+                            anchor-vegold-eyes-id anchor-legendary-stoa-booster-id
+                            anchor-red-eyes-id anchor-green-eyes-id anchor-blue-eyes-id anchor-legendary-vesta-booster-id anchor-rgb-eyes-id
+                            unity-boost-class-id stoa-boost-class-id vesta-boost-class-id
+                        ]
+                    )
                 )
             )
-        )
-    )
+        
+        ))
     (defun C_Step4_CreateCoreScores:string
         (patron:string owner-konto:string)
         @doc "Step 4 — Core scores (SF/NF). OUTPUT: score-ids ×4. NEXT: Step7 dh-score-ids slots 0,2,4,5."
@@ -738,7 +757,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                     (score-coding:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
                     (score-bloodshed:string (ref-U|DALOS::UDC_Makeid "Bloodshed"))
                     (score-company-share:string (ref-U|DALOS::UDC_Makeid "DemiourgosShareholder"))
@@ -770,7 +789,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                     (score-sub-coding:string (ref-U|DALOS::UDC_Makeid "SubsidiaryCodingDivision"))
                     (score-sub-wondercoach:string (ref-U|DALOS::UDC_Makeid "SubsidiaryWonderCoach"))
                     (score-sub-bloodshed:string (ref-U|DALOS::UDC_Makeid "SubsidiaryBloodshed"))
@@ -873,7 +892,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                     ;;
                     (silver-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_SILVER))
                     (bronze-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_BRONZE))
@@ -984,151 +1003,153 @@
         ;;    (U|DALOS.UDC_Makeid "WonderCoach") (U|DALOS.UDC_Makeid "Nosferatu")]
         ;;   [(U|DALOS.UDC_Makeid "SilverSnakePower") (U|DALOS.UDC_Makeid "BronzeSnakePower") (U|DALOS.UDC_Makeid "GoldenSnakePower")]
         ;; )
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            ;;FIXED 2026-09-12: all FOUR length checks are enforced HERE, above the binding group.
-            ;;They used to sit BELOW a `let` that indexes every one of these lists -- (at 0 dh-score-ids)
-            ;;through (at 8 dh-score-ids), and so on. A `let` is EAGER, so for any list that was too
-            ;;SHORT the indexes ran first and the operator got `Array index out of bounds` instead of
-            ;;the sentence naming which argument was wrong. Six operator-facing messages in this file
-            ;;arrived only when a list was too LONG -- the one case the `at`s survive.
-            ;;C_Step9 in this same file is the correctly-ordered twin. Length tests need nothing but
-            ;;the parameters, so they run before anything is derived.
-            ;;Pinned by REPL/modules/DPDC.repl <<DPDC-G10>>.
-                (enforce (= (length dh-asset-ids) 6) "Step 7 expects dh-asset-ids=[coding bloodshed company wondercoach nosferatu bunnies].")
-                (enforce (= (length dh-score-ids) 11) "Step 7 expects dh-score-ids=[coding sub-coding bloodshed sub-bloodshed company-share company-snakes sub-wondercoach sub-nosferatu sub-bunnies core-wondercoach core-nosferatu].")
-                (enforce (= (length ouro-triplet-score-ids) 3) "Step 7 expects ouro-triplet-score-ids=[silver bronze golden].")
-            (let
-                (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
+                ;;FIXED 2026-09-12: all FOUR length checks are enforced HERE, above the binding group.
+                ;;They used to sit BELOW a `let` that indexes every one of these lists -- (at 0 dh-score-ids)
+                ;;through (at 8 dh-score-ids), and so on. A `let` is EAGER, so for any list that was too
+                ;;SHORT the indexes ran first and the operator got `Array index out of bounds` instead of
+                ;;the sentence naming which argument was wrong. Six operator-facing messages in this file
+                ;;arrived only when a list was too LONG -- the one case the `at`s survive.
+                ;;C_Step9 in this same file is the correctly-ordered twin. Length tests need nothing but
+                ;;the parameters, so they run before anything is derived.
+                ;;Pinned by REPL/modules/DPDC.repl <<DPDC-G10>>.
+                    (enforce (= (length dh-asset-ids) 6) "Step 7 expects dh-asset-ids=[coding bloodshed company wondercoach nosferatu bunnies].")
+                    (enforce (= (length dh-score-ids) 11) "Step 7 expects dh-score-ids=[coding sub-coding bloodshed sub-bloodshed company-share company-snakes sub-wondercoach sub-nosferatu sub-bunnies core-wondercoach core-nosferatu].")
+                    (enforce (= (length ouro-triplet-score-ids) 3) "Step 7 expects ouro-triplet-score-ids=[silver bronze golden].")
+                (let
+                    (
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                        ;;
+                        (asset-coding:string (at 0 dh-asset-ids))
+                        (asset-coding-owner:string (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset 3 asset-coding))
+                        (asset-bloodshed:string (at 1 dh-asset-ids))
+                        (asset-bloodshed-owner:string (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset 4 asset-bloodshed))
+                        (asset-company:string (at 2 dh-asset-ids))
+                        (asset-company-owner:string (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset 3 asset-company))
+                        (asset-wondercoach:string (at 3 dh-asset-ids))
+                        (asset-wondercoach-owner:string (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset 3 asset-wondercoach))
+                        (asset-nosferatu:string (at 4 dh-asset-ids))
+                        (asset-nosferatu-owner:string (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset 4 asset-nosferatu))
+                        (asset-bunnies:string (at 5 dh-asset-ids))
+                        (asset-bunnies-owner:string (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset 4 asset-bunnies))
+                        ;;
+                        ;;POOL IDS ARE DERIVED HERE, NOT PASSED IN. Changed 2026-09-18.
+                        ;;They used to be two arguments -- `dh-pool-ids` (6) and `ouro-lp-pool-id` --
+                        ;;which the caller had to supply. But this step MINTS these seven pools, from
+                        ;;the very name literals used in the C_Issue calls below, in this transaction.
+                        ;;`UDC_Makeid` on the same literal in the same transaction therefore returns
+                        ;;exactly the id C_Issue is about to create. Passing them in could only ever
+                        ;;match or be wrong; it could never be MORE right.
+                        ;;
+                        ;;Removing them takes seven values off the caller, removes one of the four
+                        ;;length guards, and removes an entire class of operator error on mainnet.
+                        ;;What remains as arguments is precisely what this step CANNOT know: the six
+                        ;;live collection assets, and the twelve scores created in earlier blocks.
+                        ;;THE POOL OWNERS ARE RESOLVED FROM THE ASSET, NOT READ FROM THE POOL ROW.
+                        ;;
+                        ;;FIXED 2026-10-06. These seven were `(AQP-POOL.URC_AqpOwnerKonto pool-X)` --
+                        ;;a read of `AQP|T|Pool` for a pool THIS TRANSACTION HAS NOT CREATED YET. A
+                        ;;Pact `let` is EAGER, so all seven ran before the `C_Issue` calls in the body
+                        ;;below, and the step aborted on the first one:
+                        ;;
+                        ;;    No value found in table ouronet-ns.AQP-POOL_AQP|T|Pool for key: DHCodingDi...
+                        ;;
+                        ;;Step 7 could therefore never have succeeded, on any chain, since the day it
+                        ;;was written.
+                        ;;
+                        ;;THE VALUE IS IDENTICAL, which is why this is a fix and not a workaround:
+                        ;;`URC_AqpOwnerKonto` is DEFINED as
+                        ;;`(URC_AqpOwnerKontoFromClassAndAsset (UR_AQP|PoolAqpClass p) (UR_AQP|PoolAssetId p))`
+                        ;;-- it resolves the governor from the pool's class and asset, having first
+                        ;;read those two fields off the row. We already hold both as literals here, so
+                        ;;the row lookup is the only thing being removed. The sibling resolver is
+                        ;;documented for exactly this case: "issue-time or PRE-POOL-ROW".
+                        ;;
+                        ;;These are now the same bindings the `C_Issue` executor uses one block below,
+                        ;;which is also the honest statement of the fact: the pool's governor IS the
+                        ;;asset's governor.
+                        (pool-coding:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
+                        (pool-coding-owner:string asset-coding-owner)
+                        (pool-bloodshed:string (ref-U|DALOS::UDC_Makeid "DHBloodshed"))
+                        (pool-bloodshed-owner:string asset-bloodshed-owner)
+                        (pool-company:string (ref-U|DALOS::UDC_Makeid "DHCompany"))
+                        (pool-company-owner:string asset-company-owner)
+                        (pool-wondercoach:string (ref-U|DALOS::UDC_Makeid "DHWonderCoach"))
+                        (pool-wondercoach-owner:string asset-wondercoach-owner)
+                        (pool-nosferatu:string (ref-U|DALOS::UDC_Makeid "DHNosferatu"))
+                        (pool-nosferatu-owner:string asset-nosferatu-owner)
+                        (pool-bunnies:string (ref-U|DALOS::UDC_Makeid "DHBunnies"))
+                        (pool-bunnies-owner:string asset-bunnies-owner)
+                        (pool-ouro-lp:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
+                        ;;
+                        (score-coding:string (at 0 dh-score-ids))
+                        (score-sub-coding:string (at 1 dh-score-ids))
+                        (score-bloodshed:string (at 2 dh-score-ids))
+                        (score-sub-bloodshed:string (at 3 dh-score-ids))
+                        (score-company-share:string (at 4 dh-score-ids))
+                        (score-company-snakes:string (at 5 dh-score-ids))
+                        (score-sub-wondercoach:string (at 6 dh-score-ids))
+                        (score-sub-nosferatu:string (at 7 dh-score-ids))
+                        ;;THE TWO CORE SCORES, added 2026-10-06. They are NOT created by any boot step --
+                        ;;the owner issues them from the UI, because they are deliberately NOT DEB-enhanced
+                        ;;and carry hand-built weight tables (WonderCoach: per-nonce, rarity x set
+                        ;;completeness; Nosferatu: one rarity worth twice the last). Steps 4-5 make the nine
+                        ;;Subsidiary/primary scores; these two ride in beside them so the pool that stakes
+                        ;;their collection scores BOTH -- the subsidiary weighting and the core one.
+                        ;;Passed in rather than derived: UDC_Makeid would be wrong, exactly as it is for the
+                        ;;other nine, because they were issued in their own blocks.
+                        (score-core-wondercoach:string (at 9 dh-score-ids))
+                        (score-core-nosferatu:string (at 10 dh-score-ids))
+                        (score-sub-bunnies:string (at 8 dh-score-ids))
+                        (score-silver:string (at 0 ouro-triplet-score-ids))
+                        (score-bronze:string (at 1 ouro-triplet-score-ids))
+                        (score-golden:string (at 2 ouro-triplet-score-ids))
+                        ;;The LP pool's executor is the LP token's owner konto -- read, not assumed.
+                        (ouro-lp-asset-owner:string
+                            (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset 0 ouro-lp-asset-id))
+                    )
                     ;;
-                    (asset-coding:string (at 0 dh-asset-ids))
-                    (asset-coding-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 asset-coding))
-                    (asset-bloodshed:string (at 1 dh-asset-ids))
-                    (asset-bloodshed-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 4 asset-bloodshed))
-                    (asset-company:string (at 2 dh-asset-ids))
-                    (asset-company-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 asset-company))
-                    (asset-wondercoach:string (at 3 dh-asset-ids))
-                    (asset-wondercoach-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 asset-wondercoach))
-                    (asset-nosferatu:string (at 4 dh-asset-ids))
-                    (asset-nosferatu-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 4 asset-nosferatu))
-                    (asset-bunnies:string (at 5 dh-asset-ids))
-                    (asset-bunnies-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 4 asset-bunnies))
+                    ;; [1] DHCodingDivision — aqp-class 3 (DPSF)
+                    (ref-TS02-C3::AQP-POOL|C_Issue patron asset-coding-owner "DHCodingDivision" asset-coding 3)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-coding-owner pool-coding score-coding)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-coding-owner pool-coding score-sub-coding)
+                    ;; [2] DHBloodshed — aqp-class 4 (DPNF)
+                    (ref-TS02-C3::AQP-POOL|C_Issue patron asset-bloodshed-owner "DHBloodshed" asset-bloodshed 4)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-bloodshed-owner pool-bloodshed score-bloodshed)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-bloodshed-owner pool-bloodshed score-sub-bloodshed)
+                    ;; [3] DHCompany — aqp-class 3 (DPSF)
+                    (ref-TS02-C3::AQP-POOL|C_Issue patron asset-company-owner "DHCompany" asset-company 3)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-company-owner pool-company score-company-share)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-company-owner pool-company score-company-snakes)
+                    ;; [4] DHWonderCoach — aqp-class 3 (DPSF)
+                    (ref-TS02-C3::AQP-POOL|C_Issue patron asset-wondercoach-owner "DHWonderCoach" asset-wondercoach 3)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-wondercoach-owner pool-wondercoach score-sub-wondercoach)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-wondercoach-owner pool-wondercoach score-core-wondercoach)
+                    ;; [5] DHNosferatu — aqp-class 4 (DPNF)
+                    (ref-TS02-C3::AQP-POOL|C_Issue patron asset-nosferatu-owner "DHNosferatu" asset-nosferatu 4)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-nosferatu-owner pool-nosferatu score-sub-nosferatu)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-nosferatu-owner pool-nosferatu score-core-nosferatu)
+                    ;; [6] DHBunnies — aqp-class 4 (DPNF)
+                    (ref-TS02-C3::AQP-POOL|C_Issue patron asset-bunnies-owner "DHBunnies" asset-bunnies 4)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-bunnies-owner pool-bunnies score-sub-bunnies)
+                    ;; [7] DHOuroLp — aqp-class 0 (LP); triplet from Step 6 — see Step 6 ;; for OURO LP flow
+                    (ref-TS02-C3::AQP-POOL|C_Issue patron ouro-lp-asset-owner "DHOuroLp" ouro-lp-asset-id 0)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron ouro-lp-asset-owner pool-ouro-lp score-silver)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron ouro-lp-asset-owner pool-ouro-lp score-bronze)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron ouro-lp-asset-owner pool-ouro-lp score-golden)
                     ;;
-                    ;;POOL IDS ARE DERIVED HERE, NOT PASSED IN. Changed 2026-09-18.
-                    ;;They used to be two arguments -- `dh-pool-ids` (6) and `ouro-lp-pool-id` --
-                    ;;which the caller had to supply. But this step MINTS these seven pools, from
-                    ;;the very name literals used in the C_Issue calls below, in this transaction.
-                    ;;`UDC_Makeid` on the same literal in the same transaction therefore returns
-                    ;;exactly the id C_Issue is about to create. Passing them in could only ever
-                    ;;match or be wrong; it could never be MORE right.
-                    ;;
-                    ;;Removing them takes seven values off the caller, removes one of the four
-                    ;;length guards, and removes an entire class of operator error on mainnet.
-                    ;;What remains as arguments is precisely what this step CANNOT know: the six
-                    ;;live collection assets, and the twelve scores created in earlier blocks.
-                    ;;THE POOL OWNERS ARE RESOLVED FROM THE ASSET, NOT READ FROM THE POOL ROW.
-                    ;;
-                    ;;FIXED 2026-10-06. These seven were `(AQP-POOL.URC_AqpOwnerKonto pool-X)` --
-                    ;;a read of `AQP|T|Pool` for a pool THIS TRANSACTION HAS NOT CREATED YET. A
-                    ;;Pact `let` is EAGER, so all seven ran before the `C_Issue` calls in the body
-                    ;;below, and the step aborted on the first one:
-                    ;;
-                    ;;    No value found in table ouronet-ns.AQP-POOL_AQP|T|Pool for key: DHCodingDi...
-                    ;;
-                    ;;Step 7 could therefore never have succeeded, on any chain, since the day it
-                    ;;was written.
-                    ;;
-                    ;;THE VALUE IS IDENTICAL, which is why this is a fix and not a workaround:
-                    ;;`URC_AqpOwnerKonto` is DEFINED as
-                    ;;`(URC_AqpOwnerKontoFromClassAndAsset (UR_AQP|PoolAqpClass p) (UR_AQP|PoolAssetId p))`
-                    ;;-- it resolves the governor from the pool's class and asset, having first
-                    ;;read those two fields off the row. We already hold both as literals here, so
-                    ;;the row lookup is the only thing being removed. The sibling resolver is
-                    ;;documented for exactly this case: "issue-time or PRE-POOL-ROW".
-                    ;;
-                    ;;These are now the same bindings the `C_Issue` executor uses one block below,
-                    ;;which is also the honest statement of the fact: the pool's governor IS the
-                    ;;asset's governor.
-                    (pool-coding:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
-                    (pool-coding-owner:string asset-coding-owner)
-                    (pool-bloodshed:string (ref-U|DALOS::UDC_Makeid "DHBloodshed"))
-                    (pool-bloodshed-owner:string asset-bloodshed-owner)
-                    (pool-company:string (ref-U|DALOS::UDC_Makeid "DHCompany"))
-                    (pool-company-owner:string asset-company-owner)
-                    (pool-wondercoach:string (ref-U|DALOS::UDC_Makeid "DHWonderCoach"))
-                    (pool-wondercoach-owner:string asset-wondercoach-owner)
-                    (pool-nosferatu:string (ref-U|DALOS::UDC_Makeid "DHNosferatu"))
-                    (pool-nosferatu-owner:string asset-nosferatu-owner)
-                    (pool-bunnies:string (ref-U|DALOS::UDC_Makeid "DHBunnies"))
-                    (pool-bunnies-owner:string asset-bunnies-owner)
-                    (pool-ouro-lp:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
-                    ;;
-                    (score-coding:string (at 0 dh-score-ids))
-                    (score-sub-coding:string (at 1 dh-score-ids))
-                    (score-bloodshed:string (at 2 dh-score-ids))
-                    (score-sub-bloodshed:string (at 3 dh-score-ids))
-                    (score-company-share:string (at 4 dh-score-ids))
-                    (score-company-snakes:string (at 5 dh-score-ids))
-                    (score-sub-wondercoach:string (at 6 dh-score-ids))
-                    (score-sub-nosferatu:string (at 7 dh-score-ids))
-                    ;;THE TWO CORE SCORES, added 2026-10-06. They are NOT created by any boot step --
-                    ;;the owner issues them from the UI, because they are deliberately NOT DEB-enhanced
-                    ;;and carry hand-built weight tables (WonderCoach: per-nonce, rarity x set
-                    ;;completeness; Nosferatu: one rarity worth twice the last). Steps 4-5 make the nine
-                    ;;Subsidiary/primary scores; these two ride in beside them so the pool that stakes
-                    ;;their collection scores BOTH -- the subsidiary weighting and the core one.
-                    ;;Passed in rather than derived: UDC_Makeid would be wrong, exactly as it is for the
-                    ;;other nine, because they were issued in their own blocks.
-                    (score-core-wondercoach:string (at 9 dh-score-ids))
-                    (score-core-nosferatu:string (at 10 dh-score-ids))
-                    (score-sub-bunnies:string (at 8 dh-score-ids))
-                    (score-silver:string (at 0 ouro-triplet-score-ids))
-                    (score-bronze:string (at 1 ouro-triplet-score-ids))
-                    (score-golden:string (at 2 ouro-triplet-score-ids))
-                    ;;The LP pool's executor is the LP token's owner konto -- read, not assumed.
-                    (ouro-lp-asset-owner:string
-                        (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 0 ouro-lp-asset-id))
-                )
-                ;;
-                ;; [1] DHCodingDivision — aqp-class 3 (DPSF)
-                (ref-TS02-C3::AQP-POOL|C_Issue patron asset-coding-owner "DHCodingDivision" asset-coding 3)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-coding-owner pool-coding score-coding)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-coding-owner pool-coding score-sub-coding)
-                ;; [2] DHBloodshed — aqp-class 4 (DPNF)
-                (ref-TS02-C3::AQP-POOL|C_Issue patron asset-bloodshed-owner "DHBloodshed" asset-bloodshed 4)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-bloodshed-owner pool-bloodshed score-bloodshed)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-bloodshed-owner pool-bloodshed score-sub-bloodshed)
-                ;; [3] DHCompany — aqp-class 3 (DPSF)
-                (ref-TS02-C3::AQP-POOL|C_Issue patron asset-company-owner "DHCompany" asset-company 3)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-company-owner pool-company score-company-share)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-company-owner pool-company score-company-snakes)
-                ;; [4] DHWonderCoach — aqp-class 3 (DPSF)
-                (ref-TS02-C3::AQP-POOL|C_Issue patron asset-wondercoach-owner "DHWonderCoach" asset-wondercoach 3)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-wondercoach-owner pool-wondercoach score-sub-wondercoach)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-wondercoach-owner pool-wondercoach score-core-wondercoach)
-                ;; [5] DHNosferatu — aqp-class 4 (DPNF)
-                (ref-TS02-C3::AQP-POOL|C_Issue patron asset-nosferatu-owner "DHNosferatu" asset-nosferatu 4)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-nosferatu-owner pool-nosferatu score-sub-nosferatu)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-nosferatu-owner pool-nosferatu score-core-nosferatu)
-                ;; [6] DHBunnies — aqp-class 4 (DPNF)
-                (ref-TS02-C3::AQP-POOL|C_Issue patron asset-bunnies-owner "DHBunnies" asset-bunnies 4)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-bunnies-owner pool-bunnies score-sub-bunnies)
-                ;; [7] DHOuroLp — aqp-class 0 (LP); triplet from Step 6 — see Step 6 ;; for OURO LP flow
-                (ref-TS02-C3::AQP-POOL|C_Issue patron ouro-lp-asset-owner "DHOuroLp" ouro-lp-asset-id 0)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron ouro-lp-asset-owner pool-ouro-lp score-silver)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron ouro-lp-asset-owner pool-ouro-lp score-bronze)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron ouro-lp-asset-owner pool-ouro-lp score-golden)
-                ;;
-                (format "AQP-BOOT Step 7 done. pool-ids=[coding={} bloodshed={} company={} wondercoach={} nosferatu={} bunnies={} ouro-lp={}]. ouro-lp-asset-id={}. score-slots-wired=14. NEXT=Step8:C_Step8_IssueFvtEntities."
-                    [
-                        pool-coding pool-bloodshed pool-company pool-wondercoach pool-nosferatu pool-bunnies pool-ouro-lp
-                        ouro-lp-asset-id
-                    ]
+                    (format "AQP-BOOT Step 7 done. pool-ids=[coding={} bloodshed={} company={} wondercoach={} nosferatu={} bunnies={} ouro-lp={}]. ouro-lp-asset-id={}. score-slots-wired=14. NEXT=Step8:C_Step8_IssueFvtEntities."
+                        [
+                            pool-coding pool-bloodshed pool-company pool-wondercoach pool-nosferatu pool-bunnies pool-ouro-lp
+                            ouro-lp-asset-id
+                        ]
+                    )
                 )
             )
-        )
-    )
+        
+        ))
     (defun C_Step7b_CreateStoicismPool:string
         (patron:string stoicism-dptf-id:string stoic-power-score-id:string)
         @doc "Step 7b — The one pool Step 7 never made. Issues <StoicismPool> at aqp-class 1 \
@@ -1148,35 +1169,37 @@
         ;;   would stand up a second, empty `StoicismScore` beside it and leave StoicPower exactly
         ;;   as orphaned as it is now. The generic function remains the right tool for a vault
         ;;   that has no score yet; this is the variant for one that does.
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_STOICISM))
-                    ;;THE STAKED ASSET'S OWNER, DERIVED -- not read from the pool row, which this
-                    ;;transaction has not created yet. Step 7 aborted for exactly that reason on
-                    ;;every chain until 2026-10-06: a Pact `let` is EAGER, so a read of
-                    ;;`AQP|T|Pool` for a pool created later in the same body runs first and fails.
-                    ;;`URC_AqpOwnerKontoFromClassAndAsset` is documented for the pre-pool-row case
-                    ;;and resolves the same value the row would have held.
-                    (stake-asset-owner:string
-                        (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset
-                            BOOT|POOL_CLASS_TF stoicism-dptf-id))
-                )
-                (ref-TS02-C3::AQP-POOL|C_Issue
-                    patron stake-asset-owner BOOT|POOL_STOICISM stoicism-dptf-id BOOT|POOL_CLASS_TF)
-                ;;The executor on C_AddScore is the ASSET's owner, matching the issue above and
-                ;;`AQP-FVT|C_IssueGenericEarningVault`'s own sequence -- a vault operator may
-                ;;stake a token somebody else issued, so this is not necessarily `patron`.
-                (ref-TS02-C3::AQP-POOL|C_AddScore
-                    patron stake-asset-owner pool-id stoic-power-score-id)
-                (format "AQP-BOOT Step 7b done. pool={} asset={} score={}. NEXT=Step8b:C_IssueLateFvtEntities."
-                    [pool-id stoicism-dptf-id stoic-power-score-id]
+        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
+                (let
+                    (
+                        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_STOICISM))
+                        ;;THE STAKED ASSET'S OWNER, DERIVED -- not read from the pool row, which this
+                        ;;transaction has not created yet. Step 7 aborted for exactly that reason on
+                        ;;every chain until 2026-10-06: a Pact `let` is EAGER, so a read of
+                        ;;`AQP|T|Pool` for a pool created later in the same body runs first and fails.
+                        ;;`URC_AqpOwnerKontoFromClassAndAsset` is documented for the pre-pool-row case
+                        ;;and resolves the same value the row would have held.
+                        (stake-asset-owner:string
+                            (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset
+                                BOOT|POOL_CLASS_TF stoicism-dptf-id))
+                    )
+                    (ref-TS02-C3::AQP-POOL|C_Issue
+                        patron stake-asset-owner BOOT|POOL_STOICISM stoicism-dptf-id BOOT|POOL_CLASS_TF)
+                    ;;The executor on C_AddScore is the ASSET's owner, matching the issue above and
+                    ;;`AQP-FVT|C_IssueGenericEarningVault`'s own sequence -- a vault operator may
+                    ;;stake a token somebody else issued, so this is not necessarily `patron`.
+                    (ref-TS02-C3::AQP-POOL|C_AddScore
+                        patron stake-asset-owner pool-id stoic-power-score-id)
+                    (format "AQP-BOOT Step 7b done. pool={} asset={} score={}. NEXT=Step8b:C_IssueLateFvtEntities."
+                        [pool-id stoicism-dptf-id stoic-power-score-id]
+                    )
                 )
             )
-        )
-    )
+        
+        ))
     (defun C_Step8_IssueFvtEntities:string
         (patron:string owner-konto:string lp-denominator:string)
         @doc "Step 8 — Issue five production FVT entities (C_Issue only). \
@@ -1204,7 +1227,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                     (farm-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_OURO_LP_FARM))
                     (sub-treasury-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_SUBSIDIARY_TREASURY))
                     (coding-treasury-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_CODING_TREASURY))
@@ -1247,7 +1270,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                     (nosferatu-treasury-id:string
                         (ref-U|DALOS::UDC_Makeid BOOT|FVT_NOSFERATU_TREASURY))
                     (wondercoach-treasury-id:string
@@ -1278,30 +1301,32 @@
         ;;
         ;; INPUT — fvt-ids from Step 8 output; score ids from Steps 4–5
         ;; REPL: see 2_CITIZEN/Stage_02/README_AQP_BOOT.md § Steps 8–12
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                )
-                (enforce (= (length subsidiary-score-ids) 5) "Step 9 expects subsidiary-score-ids×5.")
-                (map
-                    (lambda (score-id:string)
-                        (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (AQP-FVT.UR_FVT|OwnerKonto sub-treasury-id) sub-treasury-id BOOT|SCORE_ENTITY_SCORE score-id)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
+                (let
+                    (
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                     )
-                    subsidiary-score-ids
-                )
-                (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (AQP-FVT.UR_FVT|OwnerKonto coding-treasury-id) coding-treasury-id BOOT|SCORE_ENTITY_SCORE coding-score-id)
-                (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (AQP-FVT.UR_FVT|OwnerKonto snakes-treasury-id) snakes-treasury-id BOOT|SCORE_ENTITY_SCORE snakes-score-id)
-                (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (AQP-FVT.UR_FVT|OwnerKonto shares-treasury-id) shares-treasury-id BOOT|SCORE_ENTITY_SCORE shares-score-id)
-                (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (AQP-FVT.UR_FVT|OwnerKonto bloodshed-treasury-id) bloodshed-treasury-id BOOT|SCORE_ENTITY_SCORE bloodshed-score-id)
-                (format "AQP-BOOT Step 9 done. score-entities=[sub=5 coding=1 snakes=1 shares=1]. fvt-ids=[sub-treasury={} coding-treasury={} snakes-treasury={} shares-treasury={}]. NEXT=Step10:C_IssueMultipletFamily."
-                    [
-                        sub-treasury-id coding-treasury-id snakes-treasury-id shares-treasury-id
-                    ]
+                    (enforce (= (length subsidiary-score-ids) 5) "Step 9 expects subsidiary-score-ids×5.")
+                    (map
+                        (lambda (score-id:string)
+                            (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (ref-FVT::UR_FVT|OwnerKonto sub-treasury-id) sub-treasury-id BOOT|SCORE_ENTITY_SCORE score-id)
+                        )
+                        subsidiary-score-ids
+                    )
+                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (ref-FVT::UR_FVT|OwnerKonto coding-treasury-id) coding-treasury-id BOOT|SCORE_ENTITY_SCORE coding-score-id)
+                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (ref-FVT::UR_FVT|OwnerKonto snakes-treasury-id) snakes-treasury-id BOOT|SCORE_ENTITY_SCORE snakes-score-id)
+                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (ref-FVT::UR_FVT|OwnerKonto shares-treasury-id) shares-treasury-id BOOT|SCORE_ENTITY_SCORE shares-score-id)
+                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (ref-FVT::UR_FVT|OwnerKonto bloodshed-treasury-id) bloodshed-treasury-id BOOT|SCORE_ENTITY_SCORE bloodshed-score-id)
+                    (format "AQP-BOOT Step 9 done. score-entities=[sub=5 coding=1 snakes=1 shares=1]. fvt-ids=[sub-treasury={} coding-treasury={} snakes-treasury={} shares-treasury={}]. NEXT=Step10:C_IssueMultipletFamily."
+                        [
+                            sub-treasury-id coding-treasury-id snakes-treasury-id shares-treasury-id
+                        ]
+                    )
                 )
             )
-        )
-    )
+        
+        ))
     (defun C_Step9b_AddLateFvtScoreEntities:string
         (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string core-nosferatu-score-id:string core-wondercoach-score-id:string stoic-power-score-id:string)
         @doc "Step 9b — Admit the three late scores (score-entity type 1) on the three Step 8b \
@@ -1328,30 +1353,32 @@
         ;;   On chain the two core scores are already pooled by Step 7; StoicPower is not, so
         ;;   STEP 7b MUST LAND BEFORE THIS STEP. Found by the REPL fixture, which minted the three
         ;;   scores and went straight here -- the error above is verbatim from that run.
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                )
-                (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
-                    (AQP-FVT.UR_FVT|OwnerKonto nosferatu-treasury-id)
-                    nosferatu-treasury-id BOOT|SCORE_ENTITY_SCORE core-nosferatu-score-id)
-                (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
-                    (AQP-FVT.UR_FVT|OwnerKonto wondercoach-treasury-id)
-                    wondercoach-treasury-id BOOT|SCORE_ENTITY_SCORE core-wondercoach-score-id)
-                (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
-                    (AQP-FVT.UR_FVT|OwnerKonto stoicism-vault-id)
-                    stoicism-vault-id BOOT|SCORE_ENTITY_SCORE stoic-power-score-id)
-                (format "AQP-BOOT Step 9b done. admitted=[{}->{} {}->{} {}->{}]. NEXT=Step12b:C_AddLateFvtRewardLinks."
-                    [
-                        core-nosferatu-score-id nosferatu-treasury-id
-                        core-wondercoach-score-id wondercoach-treasury-id
-                        stoic-power-score-id stoicism-vault-id
-                    ]
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
+                (let
+                    (
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                    )
+                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
+                        (ref-FVT::UR_FVT|OwnerKonto nosferatu-treasury-id)
+                        nosferatu-treasury-id BOOT|SCORE_ENTITY_SCORE core-nosferatu-score-id)
+                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
+                        (ref-FVT::UR_FVT|OwnerKonto wondercoach-treasury-id)
+                        wondercoach-treasury-id BOOT|SCORE_ENTITY_SCORE core-wondercoach-score-id)
+                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
+                        (ref-FVT::UR_FVT|OwnerKonto stoicism-vault-id)
+                        stoicism-vault-id BOOT|SCORE_ENTITY_SCORE stoic-power-score-id)
+                    (format "AQP-BOOT Step 9b done. admitted=[{}->{} {}->{} {}->{}]. NEXT=Step12b:C_AddLateFvtRewardLinks."
+                        [
+                            core-nosferatu-score-id nosferatu-treasury-id
+                            core-wondercoach-score-id wondercoach-treasury-id
+                            stoic-power-score-id stoicism-vault-id
+                        ]
+                    )
                 )
             )
-        )
-    )
+        
+        ))
     (defun C_Step10_IssueMultipletFamily:string
         (patron:string ouro-id:string auryn-id:string elite-auryn-id:string ats-0-1-id:string ats-1-2-id:string)
         @doc "Step 10 — Issue chain-wide MultipletFamily (rank 3) for OURO→Auryn→Elite-Auryn Coil/Curl ladder. \
@@ -1362,7 +1389,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                     (family-id:string (concat ["F" "|" ouro-id "|" auryn-id "|" elite-auryn-id]))
                 )
                 (ref-TS02-C3::AQP-FVT|C_IssueMultipletFamily
@@ -1381,37 +1408,39 @@
         ;;
         ;; triplet-id = T|bronze|silver|golden (deterministic from score ids)
         ;; REPL: farm-id from Step 8; ouro-id = lp-denominator; multiplet-family-id from Step 10
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    (wire-farm:bool
-                        (and
-                            (!= farm-id "")
-                            (!= farm-id "skipped")
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
+                (let
+                    (
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (wire-farm:bool
+                            (and
+                                (!= farm-id "")
+                                (!= farm-id "skipped")
+                            )
                         )
+                        (triplet-id:string (concat ["T" "|" bronze-score-id "|" silver-score-id "|" golden-score-id]))
                     )
-                    (triplet-id:string (concat ["T" "|" bronze-score-id "|" silver-score-id "|" golden-score-id]))
-                )
-                (if wire-farm
-                    (do
-                        (ref-TS02-C3::AQP-SCR|C_IssueTriplet patron patron bronze-score-id silver-score-id golden-score-id)
-                        (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (AQP-FVT.UR_FVT|OwnerKonto farm-id) farm-id BOOT|SCORE_ENTITY_TRIPLET triplet-id)
-                        (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto farm-id) farm-id [ouro-id] false multiplet-family-id false)
+                    (if wire-farm
+                        (do
+                            (ref-TS02-C3::AQP-SCR|C_IssueTriplet patron patron bronze-score-id silver-score-id golden-score-id)
+                            (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (ref-FVT::UR_FVT|OwnerKonto farm-id) farm-id BOOT|SCORE_ENTITY_TRIPLET triplet-id)
+                            (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (ref-FVT::UR_FVT|OwnerKonto farm-id) farm-id [ouro-id] false multiplet-family-id false)
+                        )
+                        true
                     )
-                    true
-                )
-                (format "AQP-BOOT Step 11 done. farm={} triplet-id={} multiplet-family-id={} ouro-reward={}. NEXT=Step12:C_AddRewardLink."
-                    [
-                        (if wire-farm farm-id "skipped")
-                        (if wire-farm triplet-id "skipped")
-                        (if wire-farm multiplet-family-id "skipped")
-                        (if wire-farm ouro-id "skipped")
-                    ]
+                    (format "AQP-BOOT Step 11 done. farm={} triplet-id={} multiplet-family-id={} ouro-reward={}. NEXT=Step12:C_AddRewardLink."
+                        [
+                            (if wire-farm farm-id "skipped")
+                            (if wire-farm triplet-id "skipped")
+                            (if wire-farm multiplet-family-id "skipped")
+                            (if wire-farm ouro-id "skipped")
+                        ]
+                    )
                 )
             )
-        )
-    )
+        
+        ))
     (defun C_Step12_AddFvtRewardLinks:string
         (patron:string sub-treasury-id:string coding-treasury-id:string snakes-treasury-id:string shares-treasury-id:string bloodshed-treasury-id:string reward-auryn-id:string reward-ouroboros-id:string reward-wstoa-id:string)
         @doc "Step 12 — Register reward tokens on treasury FVT entities via C_AddRewardLink (multiplet-family-id BAR). \
@@ -1421,43 +1450,45 @@
         ;;
         ;; INPUT — fvt-ids from Step 8; reward DPTF ids from live chain
         ;; REPL: AURYN-98c486052a51, DALOS::UR_OuroborosID, DALOS::UR_WrappedStoaID
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                    (bar:string (ref-U|CT::CT_BAR))
-                )
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto sub-treasury-id) sub-treasury-id [reward-auryn-id] false bar false)
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto coding-treasury-id) coding-treasury-id [reward-wstoa-id] false bar false)
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto snakes-treasury-id) snakes-treasury-id [reward-auryn-id] false bar false)
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto shares-treasury-id) shares-treasury-id [reward-ouroboros-id] false bar false)
-                ;;BloodshedTreasury earns TWO tokens -- owner ruling 2026-09-19: "add wstoa and
-                ;;auryn for now on the pure bloodshed score vault". It is the only FVT here with
-                ;;more than one reward; the other four take a single token each.
-                ;;
-                ;;This is supported by construction, not a workaround: FVT|T|RPS|Global is keyed
-                ;;`fvt-id | dptf-id` (RPS::UCk_RpsGlobal), so reward state is per (FVT, token) and
-                ;;UR_FVT|EnabledRewardCount exists to count them. Two links are two rows.
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto bloodshed-treasury-id) bloodshed-treasury-id [reward-auryn-id] false bar false)
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto bloodshed-treasury-id) bloodshed-treasury-id [reward-wstoa-id] false bar false)
-                ;;LABELLING FIXED 2026-09-18. This read
-                ;;  reward-links=[sub={} coding={} snakes={} shares={}]
-                ;;fed with the REWARD TOKEN ids, so `sub=<auryn-id>` looked like it was naming the
-                ;;sub-treasury when it was naming what the sub-treasury was linked TO -- and the
-                ;;same three reward ids were then printed again under `rewards=`. Arity was always
-                ;;correct; the labels were not, and the treasury ids the links actually attach to
-                ;;did not appear at all. Now each link is printed as the PAIR it is.
-                (format "AQP-BOOT Step 12 done. reward-links=[{}<-auryn {}<-wstoa {}<-auryn {}<-ouroboros {}<-auryn+wstoa]. rewards=[auryn={} wstoa={} ouroboros={}]. Bootstrap complete — ready for inject/stake/collect."
-                    [
-                        sub-treasury-id coding-treasury-id snakes-treasury-id shares-treasury-id
-                        bloodshed-treasury-id
-                        reward-auryn-id reward-wstoa-id reward-ouroboros-id
-                    ]
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
+                (let
+                    (
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                        (bar:string (ref-U|CT::CT_BAR))
+                    )
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (ref-FVT::UR_FVT|OwnerKonto sub-treasury-id) sub-treasury-id [reward-auryn-id] false bar false)
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (ref-FVT::UR_FVT|OwnerKonto coding-treasury-id) coding-treasury-id [reward-wstoa-id] false bar false)
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (ref-FVT::UR_FVT|OwnerKonto snakes-treasury-id) snakes-treasury-id [reward-auryn-id] false bar false)
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (ref-FVT::UR_FVT|OwnerKonto shares-treasury-id) shares-treasury-id [reward-ouroboros-id] false bar false)
+                    ;;BloodshedTreasury earns TWO tokens -- owner ruling 2026-09-19: "add wstoa and
+                    ;;auryn for now on the pure bloodshed score vault". It is the only FVT here with
+                    ;;more than one reward; the other four take a single token each.
+                    ;;
+                    ;;This is supported by construction, not a workaround: FVT|T|RPS|Global is keyed
+                    ;;`fvt-id | dptf-id` (RPS::UCk_RpsGlobal), so reward state is per (FVT, token) and
+                    ;;UR_FVT|EnabledRewardCount exists to count them. Two links are two rows.
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (ref-FVT::UR_FVT|OwnerKonto bloodshed-treasury-id) bloodshed-treasury-id [reward-auryn-id] false bar false)
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (ref-FVT::UR_FVT|OwnerKonto bloodshed-treasury-id) bloodshed-treasury-id [reward-wstoa-id] false bar false)
+                    ;;LABELLING FIXED 2026-09-18. This read
+                    ;;  reward-links=[sub={} coding={} snakes={} shares={}]
+                    ;;fed with the REWARD TOKEN ids, so `sub=<auryn-id>` looked like it was naming the
+                    ;;sub-treasury when it was naming what the sub-treasury was linked TO -- and the
+                    ;;same three reward ids were then printed again under `rewards=`. Arity was always
+                    ;;correct; the labels were not, and the treasury ids the links actually attach to
+                    ;;did not appear at all. Now each link is printed as the PAIR it is.
+                    (format "AQP-BOOT Step 12 done. reward-links=[{}<-auryn {}<-wstoa {}<-auryn {}<-ouroboros {}<-auryn+wstoa]. rewards=[auryn={} wstoa={} ouroboros={}]. Bootstrap complete — ready for inject/stake/collect."
+                        [
+                            sub-treasury-id coding-treasury-id snakes-treasury-id shares-treasury-id
+                            bloodshed-treasury-id
+                            reward-auryn-id reward-wstoa-id reward-ouroboros-id
+                        ]
+                    )
                 )
             )
-        )
-    )
+        
+        ))
 
     (defun C_Step12b_AddLateFvtRewardLinks:string
         (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string nosferatu-reward-id:string wondercoach-reward-id:string stoicism-reward-id:string)
@@ -1473,32 +1504,34 @@
         ;;
         ;; INPUT — fvt-ids from Step 8b; three reward DPTF ids chosen by the operator
         ;;   stoicism-reward-id — WSTOA, per the owner ruling above
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                    (bar:string (ref-U|CT::CT_BAR))
-                )
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                    (AQP-FVT.UR_FVT|OwnerKonto nosferatu-treasury-id)
-                    nosferatu-treasury-id [nosferatu-reward-id] false bar false)
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                    (AQP-FVT.UR_FVT|OwnerKonto wondercoach-treasury-id)
-                    wondercoach-treasury-id [wondercoach-reward-id] false bar false)
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                    (AQP-FVT.UR_FVT|OwnerKonto stoicism-vault-id)
-                    stoicism-vault-id [stoicism-reward-id] false bar false)
-                (format "AQP-BOOT Step 12b done. reward-links=[{}<-{} {}<-{} {}<-{}]. The three late entities are now stakeable. NEXT=Step13:C_Step13_CreateCustodiansVault."
-                    [
-                        nosferatu-treasury-id nosferatu-reward-id
-                        wondercoach-treasury-id wondercoach-reward-id
-                        stoicism-vault-id stoicism-reward-id
-                    ]
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
+                (let
+                    (
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                        (bar:string (ref-U|CT::CT_BAR))
+                    )
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                        (ref-FVT::UR_FVT|OwnerKonto nosferatu-treasury-id)
+                        nosferatu-treasury-id [nosferatu-reward-id] false bar false)
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                        (ref-FVT::UR_FVT|OwnerKonto wondercoach-treasury-id)
+                        wondercoach-treasury-id [wondercoach-reward-id] false bar false)
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                        (ref-FVT::UR_FVT|OwnerKonto stoicism-vault-id)
+                        stoicism-vault-id [stoicism-reward-id] false bar false)
+                    (format "AQP-BOOT Step 12b done. reward-links=[{}<-{} {}<-{} {}<-{}]. The three late entities are now stakeable. NEXT=Step13:C_Step13_CreateCustodiansVault."
+                        [
+                            nosferatu-treasury-id nosferatu-reward-id
+                            wondercoach-treasury-id wondercoach-reward-id
+                            stoicism-vault-id stoicism-reward-id
+                        ]
+                    )
                 )
             )
-        )
-    )
+        
+        ))
     (defun C_Step13_CreateCustodiansVault:string
         (patron:string owner-konto:string custodians-dpsf-id:string ouro-id:string multiplet-family-id:string)
         @doc "Step 13 — stand up the Custodians DELEGATED-STAKING vault: three quintessence score \
@@ -1524,94 +1557,96 @@
         ;;   * C_DefineDelegationVault requires the FVT to exist and be class 0, owned by patron.
         ;;   * NO POOL IS ISSUED HERE since V60. Leg 8 below records why: the agency's pool is
         ;;     issued BY the agency, stamped, in Step 14.
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_CUSTODIANS_VAULT))
-                    (bronze-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_BRONZE))
-                    (silver-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_SILVER))
-                    (golden-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_GOLDEN))
-                    (triplet-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_TRIPLET))
-                    (og-boost-class-id:string (ref-U|DALOS::UDC_Makeid BOOT|CUSTODIANS_OG_BOOST_CLASS))
-                    ;;Anchor executor = the anchored SFT collection's owner, read not assumed.
-                    (custodians-dpsf-owner:string
-                        (AQP-ANK.URC_AnchorableAssetOwner custodians-dpsf-id [false true]))
-                )
-                ;; 1. the OG-Founder ANCHOR (+5%) and the boost class it creates. `acnoi` true means
-                ;;    the next argument is a NAME to create rather than an existing class id.
-                ;;    Issued once, here: the class is shared by every agency's scores (Step 14
-                ;;    links them), which is what makes the 5% apply to a user's WHOLE staked
-                ;;    quintessence rather than only the golden lane.
-                (ref-TS02-C3::AQP-ANK|C_IssueSemiFungibleAnchor patron custodians-dpsf-owner BOOT|CUSTODIANS_OG_ANCHOR
-                    custodians-dpsf-id true BOOT|CUSTODIANS_OG_BOOST_CLASS
-                    BOOT|CUSTODIANS_ANK_PRECISION BOOT|CUSTODIANS_OG_PROMILE BOOT|CUSTODIANS_OG_NONCE)
-                ;; 2. the three single models — score-class 3 (SemiFungible); v1 models are SF-only.
-                ;;    Each carries og-boost-class-id, so every score minted from them is boost-linked
-                ;;    AT ISSUE by the vault's rule. The agency never chooses.
-                (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel patron patron BOOT|MODEL_CUSTODIANS_BRONZE
-                    3 custodians-dpsf-id BOOT|CUSTODIANS_PRECISION
-                    BOOT|CUSTODIANS_NONCES_BRONZE BOOT|CUSTODIANS_VALUE_BRONZE og-boost-class-id)
-                (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel patron patron BOOT|MODEL_CUSTODIANS_SILVER
-                    3 custodians-dpsf-id BOOT|CUSTODIANS_PRECISION
-                    BOOT|CUSTODIANS_NONCES_SILVER BOOT|CUSTODIANS_VALUE_SILVER og-boost-class-id)
-                (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel patron patron BOOT|MODEL_CUSTODIANS_GOLDEN
-                    3 custodians-dpsf-id BOOT|CUSTODIANS_PRECISION
-                    BOOT|CUSTODIANS_NONCES_GOLDEN BOOT|CUSTODIANS_VALUE_GOLDEN og-boost-class-id)
-                ;; 3. the triplet model — what every agency instantiates, so all agencies score alike
-                (ref-TS02-C3::AQP-SCR|C_CombineTripletScoreModel patron patron BOOT|MODEL_CUSTODIANS_TRIPLET
-                    bronze-model-id silver-model-id golden-model-id)
-                ;; 4. the class-0 FVT. common-denominator is a REAL DPTF here, not BAR: DSA capture
-                ;;    arithmetic is denominated in it, which is the whole reason class 1/2 is refused.
-                (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto BOOT|FVT_CUSTODIANS_VAULT 0 ouro-id)
-                ;; 5. MULTIPLET_BASE reward — the family id is what makes it so
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [ouro-id] false multiplet-family-id false)
-                ;; 6. the heterogeneous split across the OURO|AURYN|ELITEAURYN ladder
-                (ref-TS02-C3::AQP-FVT|C_SetQualitySplit patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id ouro-id
-                    BOOT|REWARD_MODE_HETEROGENEOUS
-                    BOOT|CUSTODIANS_SPLIT_BRONZE BOOT|CUSTODIANS_SPLIT_SILVER BOOT|CUSTODIANS_SPLIT_GOLDEN)
-                ;; 7. the DSA template — unit-score sets the node bar AND, at half, the agency bar
-                ;;    multiplet-family-id is the PureV39 LADDER PIN: every MULTIPLET_BASE lane added
-                ;;    to this vault afterwards must name this same family. Step 5's lane above already
-                ;;    does -- it is the SAME binding -- and it is admitted before the pin exists
-                ;;    anyway, which is why the order of 5 and 7 does not matter. A PLAIN lane (say a
-                ;;    flat VESTA line paid across the whole score, regardless of rung) carries no
-                ;;    family and is admissible at any point.
-                (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault patron patron fvt-id triplet-model-id
-                    BOOT|CUSTODIANS_UNIT_SCORE multiplet-family-id)
-                ;; 8. THE SHARED `CustodiansPool` IS NO LONGER CREATED, and its absence is the
-                ;;    structural half of V60's agency-pool fix.
-                ;;
-                ;;    It used to be issued here through `AQP-POOL|C_Issue` -- an ORDINARY pool,
-                ;;    carrying no delegation columns -- and handed to Step 14 as a parameter. One
-                ;;    pool, named after the VAULT, shared by every agency the vault would ever
-                ;;    have. That is what left the first agency's operator collateral unlocked
-                ;;    (`delegation-floor` 0.0 short-circuits `UEV_DelegationFloorOk` to true), and
-                ;;    it is why the live pool is called `CustodiansPool` rather than
-                ;;    `AncientHoldingsPool`.
-                ;;
-                ;;    Step 14 now calls `AQP-DSA|CC_IssueAgency`, which issues ONE pool PER AGENCY
-                ;;    through `AQP|XE_IssueDelegationPool` -- stamping fvt + operator + floor as it
-                ;;    creates it -- and names it `<agency-name>Pool`. So there is nothing left for
-                ;;    this leg to make: a pool created here could only be the ordinary, shared,
-                ;;    unstamped kind, and nothing would consume it.
-                ;;
-                ;;    THE LIVE `CustodiansPool` IS NOT ABANDONED. It still holds the existing
-                ;;    AncientHoldings agency's scores and stakes, and `Deploy/PureV60/`'s backfill
-                ;;    stamps it in place. This removal governs FUTURE boots only; code cannot
-                ;;    reach back, which is why the repair is a data transaction and not this edit.
-                (format "AQP-BOOT Step 13 done. fvt={} triplet-model={} models=[bronze={} silver={} golden={}] og-boost-class={} (+5%% on nonce 4) unit-score={} (agency gate {}). Each agency now brings its OWN stamped pool -- Step 14 issues it. NEXT=Step13a:C_Step13a_ConfigureDsaOracleGlobals -- RUN IT WITH external-oracle-on=false BEFORE any agency opens, or every agency captures ZERO: the switch DEFAULTS TO TRUE and TRUE with no oracle write means an effective capture of 0."
-                    [
-                        fvt-id triplet-model-id
-                        bronze-model-id silver-model-id golden-model-id
-                        (ref-U|DALOS::UDC_Makeid BOOT|CUSTODIANS_OG_BOOST_CLASS)
-                        BOOT|CUSTODIANS_UNIT_SCORE (/ (dec BOOT|CUSTODIANS_UNIT_SCORE) 2.0)
-                    ]
+        (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
+                (let
+                    (
+                        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_CUSTODIANS_VAULT))
+                        (bronze-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_BRONZE))
+                        (silver-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_SILVER))
+                        (golden-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_GOLDEN))
+                        (triplet-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_TRIPLET))
+                        (og-boost-class-id:string (ref-U|DALOS::UDC_Makeid BOOT|CUSTODIANS_OG_BOOST_CLASS))
+                        ;;Anchor executor = the anchored SFT collection's owner, read not assumed.
+                        (custodians-dpsf-owner:string
+                            (ref-ANK::URC_AnchorableAssetOwner custodians-dpsf-id [false true]))
+                    )
+                    ;; 1. the OG-Founder ANCHOR (+5%) and the boost class it creates. `acnoi` true means
+                    ;;    the next argument is a NAME to create rather than an existing class id.
+                    ;;    Issued once, here: the class is shared by every agency's scores (Step 14
+                    ;;    links them), which is what makes the 5% apply to a user's WHOLE staked
+                    ;;    quintessence rather than only the golden lane.
+                    (ref-TS02-C3::AQP-ANK|C_IssueSemiFungibleAnchor patron custodians-dpsf-owner BOOT|CUSTODIANS_OG_ANCHOR
+                        custodians-dpsf-id true BOOT|CUSTODIANS_OG_BOOST_CLASS
+                        BOOT|CUSTODIANS_ANK_PRECISION BOOT|CUSTODIANS_OG_PROMILE BOOT|CUSTODIANS_OG_NONCE)
+                    ;; 2. the three single models — score-class 3 (SemiFungible); v1 models are SF-only.
+                    ;;    Each carries og-boost-class-id, so every score minted from them is boost-linked
+                    ;;    AT ISSUE by the vault's rule. The agency never chooses.
+                    (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel patron patron BOOT|MODEL_CUSTODIANS_BRONZE
+                        3 custodians-dpsf-id BOOT|CUSTODIANS_PRECISION
+                        BOOT|CUSTODIANS_NONCES_BRONZE BOOT|CUSTODIANS_VALUE_BRONZE og-boost-class-id)
+                    (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel patron patron BOOT|MODEL_CUSTODIANS_SILVER
+                        3 custodians-dpsf-id BOOT|CUSTODIANS_PRECISION
+                        BOOT|CUSTODIANS_NONCES_SILVER BOOT|CUSTODIANS_VALUE_SILVER og-boost-class-id)
+                    (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel patron patron BOOT|MODEL_CUSTODIANS_GOLDEN
+                        3 custodians-dpsf-id BOOT|CUSTODIANS_PRECISION
+                        BOOT|CUSTODIANS_NONCES_GOLDEN BOOT|CUSTODIANS_VALUE_GOLDEN og-boost-class-id)
+                    ;; 3. the triplet model — what every agency instantiates, so all agencies score alike
+                    (ref-TS02-C3::AQP-SCR|C_CombineTripletScoreModel patron patron BOOT|MODEL_CUSTODIANS_TRIPLET
+                        bronze-model-id silver-model-id golden-model-id)
+                    ;; 4. the class-0 FVT. common-denominator is a REAL DPTF here, not BAR: DSA capture
+                    ;;    arithmetic is denominated in it, which is the whole reason class 1/2 is refused.
+                    (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto BOOT|FVT_CUSTODIANS_VAULT 0 ouro-id)
+                    ;; 5. MULTIPLET_BASE reward — the family id is what makes it so
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (ref-FVT::UR_FVT|OwnerKonto fvt-id) fvt-id [ouro-id] false multiplet-family-id false)
+                    ;; 6. the heterogeneous split across the OURO|AURYN|ELITEAURYN ladder
+                    (ref-TS02-C3::AQP-FVT|C_SetQualitySplit patron (ref-FVT::UR_FVT|OwnerKonto fvt-id) fvt-id ouro-id
+                        BOOT|REWARD_MODE_HETEROGENEOUS
+                        BOOT|CUSTODIANS_SPLIT_BRONZE BOOT|CUSTODIANS_SPLIT_SILVER BOOT|CUSTODIANS_SPLIT_GOLDEN)
+                    ;; 7. the DSA template — unit-score sets the node bar AND, at half, the agency bar
+                    ;;    multiplet-family-id is the PureV39 LADDER PIN: every MULTIPLET_BASE lane added
+                    ;;    to this vault afterwards must name this same family. Step 5's lane above already
+                    ;;    does -- it is the SAME binding -- and it is admitted before the pin exists
+                    ;;    anyway, which is why the order of 5 and 7 does not matter. A PLAIN lane (say a
+                    ;;    flat VESTA line paid across the whole score, regardless of rung) carries no
+                    ;;    family and is admissible at any point.
+                    (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault patron patron fvt-id triplet-model-id
+                        BOOT|CUSTODIANS_UNIT_SCORE multiplet-family-id)
+                    ;; 8. THE SHARED `CustodiansPool` IS NO LONGER CREATED, and its absence is the
+                    ;;    structural half of V60's agency-pool fix.
+                    ;;
+                    ;;    It used to be issued here through `AQP-POOL|C_Issue` -- an ORDINARY pool,
+                    ;;    carrying no delegation columns -- and handed to Step 14 as a parameter. One
+                    ;;    pool, named after the VAULT, shared by every agency the vault would ever
+                    ;;    have. That is what left the first agency's operator collateral unlocked
+                    ;;    (`delegation-floor` 0.0 short-circuits `UEV_DelegationFloorOk` to true), and
+                    ;;    it is why the live pool is called `CustodiansPool` rather than
+                    ;;    `AncientHoldingsPool`.
+                    ;;
+                    ;;    Step 14 now calls `AQP-DSA|CC_IssueAgency`, which issues ONE pool PER AGENCY
+                    ;;    through `AQP|XE_IssueDelegationPool` -- stamping fvt + operator + floor as it
+                    ;;    creates it -- and names it `<agency-name>Pool`. So there is nothing left for
+                    ;;    this leg to make: a pool created here could only be the ordinary, shared,
+                    ;;    unstamped kind, and nothing would consume it.
+                    ;;
+                    ;;    THE LIVE `CustodiansPool` IS NOT ABANDONED. It still holds the existing
+                    ;;    AncientHoldings agency's scores and stakes, and `Deploy/PureV60/`'s backfill
+                    ;;    stamps it in place. This removal governs FUTURE boots only; code cannot
+                    ;;    reach back, which is why the repair is a data transaction and not this edit.
+                    (format "AQP-BOOT Step 13 done. fvt={} triplet-model={} models=[bronze={} silver={} golden={}] og-boost-class={} (+5%% on nonce 4) unit-score={} (agency gate {}). Each agency now brings its OWN stamped pool -- Step 14 issues it. NEXT=Step13a:C_Step13a_ConfigureDsaOracleGlobals -- RUN IT WITH external-oracle-on=false BEFORE any agency opens, or every agency captures ZERO: the switch DEFAULTS TO TRUE and TRUE with no oracle write means an effective capture of 0."
+                        [
+                            fvt-id triplet-model-id
+                            bronze-model-id silver-model-id golden-model-id
+                            (ref-U|DALOS::UDC_Makeid BOOT|CUSTODIANS_OG_BOOST_CLASS)
+                            BOOT|CUSTODIANS_UNIT_SCORE (/ (dec BOOT|CUSTODIANS_UNIT_SCORE) 2.0)
+                        ]
+                    )
                 )
             )
-        )
-    )
+        
+        ))
     (defun C_Step13a_ConfigureDsaOracleGlobals:string
         (patron:string executor:string external-oracle-on:bool oracle-validity-seconds:integer)
         @doc "Step 13a — set the two GLOBAL DSA oracle knobs: the external-oracle switch and the \
@@ -1638,7 +1673,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                 )
                 ;; 1. the switch. OFF ⇒ stored weight captures; ON ⇒ the freshness gate applies.
                 (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle patron executor external-oracle-on)
@@ -1682,7 +1717,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                 )
                 (ref-TS02-C3::AQP-DSA|C_SetOracleAuth patron executor fvt-id oracle-guard)
                 (format "AQP-BOOT Step 13b done. Oracle authority registered on vault {} and the oracle-on expiry is ARMED. Capture now requires a write fresher than the global validity window. NEXT=Step14:CC_Step14_OpenCustodiansAgency (per operator), then Step14b per agency."
@@ -1788,10 +1823,10 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let*
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-                    (ref-DSA:module{DsaV9} AQP-DSA)
-                    (ref-DPDC:module{DpdcV3} DPDC)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (ref-DPDC:module{DpdcV4} DPDC)
                     ;;THE VAULT'S ASSET, ASKED OF THE VAULT. Step 14 used to be handed this as
                     ;;`custodians-dpsf-id` and it is needed for exactly one thing: sizing the
                     ;;whole-balance stake. Deriving it from the model the vault was defined with
@@ -1843,7 +1878,7 @@
         ;; SECOND onwards do not, and are not modelled here.
         (let
             (
-                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
             )
             (ref-TS02-C3::AQP-DSA|C_OracleWrite patron fvt-id triplet-id nodes uptime)
             (format "AQP-BOOT Step 14b done. Agency {} reported nodes={} uptime={}/1000 on vault {}; capture recomputed with a fresh timestamp. {} NEXT=Step15:C_Step15_CreateVestaPoolAndScores."
@@ -1891,34 +1926,36 @@
             \ stakers. \
             \ \
             \ !! MAINNET: PASTE <vesta-boost-class-id> FROM STEP 3's OUTPUT."
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_VESTA))
-                    (umi-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_UNIFIED_MINING))
-                    (vp-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_VESTA_POWER))
-                    (stake-asset-owner:string
-                        (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset
-                            BOOT|POOL_CLASS_TF vesta-id))
-                )
-                (ref-TS02-C3::AQP-POOL|C_Issue
-                    patron stake-asset-owner BOOT|POOL_VESTA vesta-id BOOT|POOL_CLASS_TF)
-                (ref-TS02-C3::AQP-SCR|C_IssueTrueFungibleScore
-                    patron owner-konto BOOT|SCORE_UNIFIED_MINING BOOT|PRECISION BOOT|MX_FROZEN)
-                (ref-TS02-C3::AQP-SCR|C_IssueTrueFungibleScore
-                    patron owner-konto BOOT|SCORE_VESTA_POWER BOOT|PRECISION BOOT|MX_FROZEN)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron stake-asset-owner pool-id umi-id)
-                (ref-TS02-C3::AQP-POOL|C_AddScore patron stake-asset-owner pool-id vp-id)
-                (ref-TS02-C3::AQP-SCR|C_CreateScoreBoostClassLink
-                    patron owner-konto vp-id vesta-boost-class-id)
-                (format "AQP-BOOT Step 15 done. pool={} asset={} scores=[unified-mining-index={} (UNBOOSTED, for the UVV) vesta-power={} (VestaBooster {})]. The four Vesta legs all stake here. NEXT=Step16:C_CreateVestaVaults; A_MakeScoreCritical on the Unified Mining Index AFTER this step, never before."
-                    [pool-id vesta-id umi-id vp-id vesta-boost-class-id]
+        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
+                (let
+                    (
+                        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_VESTA))
+                        (umi-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_UNIFIED_MINING))
+                        (vp-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_VESTA_POWER))
+                        (stake-asset-owner:string
+                            (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset
+                                BOOT|POOL_CLASS_TF vesta-id))
+                    )
+                    (ref-TS02-C3::AQP-POOL|C_Issue
+                        patron stake-asset-owner BOOT|POOL_VESTA vesta-id BOOT|POOL_CLASS_TF)
+                    (ref-TS02-C3::AQP-SCR|C_IssueTrueFungibleScore
+                        patron owner-konto BOOT|SCORE_UNIFIED_MINING BOOT|PRECISION BOOT|MX_FROZEN)
+                    (ref-TS02-C3::AQP-SCR|C_IssueTrueFungibleScore
+                        patron owner-konto BOOT|SCORE_VESTA_POWER BOOT|PRECISION BOOT|MX_FROZEN)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron stake-asset-owner pool-id umi-id)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron stake-asset-owner pool-id vp-id)
+                    (ref-TS02-C3::AQP-SCR|C_CreateScoreBoostClassLink
+                        patron owner-konto vp-id vesta-boost-class-id)
+                    (format "AQP-BOOT Step 15 done. pool={} asset={} scores=[unified-mining-index={} (UNBOOSTED, for the UVV) vesta-power={} (VestaBooster {})]. The four Vesta legs all stake here. NEXT=Step16:C_CreateVestaVaults; A_MakeScoreCritical on the Unified Mining Index AFTER this step, never before."
+                        [pool-id vesta-id umi-id vp-id vesta-boost-class-id]
+                    )
                 )
             )
-        )
-    )
+        
+        ))
     (defun C_Step16_CreateVestaVaults:string
         (patron:string owner-konto:string unified-mining-score-id:string vesta-power-score-id:string vesta-id:string wstoa-id:string)
         @doc "Step 16 -- the two vaults over the Vesta stake. \
@@ -1940,41 +1977,43 @@
             \ \
             \ STEP 12's RULE APPLIES AND IS NOT OPTIONAL: an employed score whose FVT has no \
             \ enabled reward token makes every stake into it ABORT in the FVT pipeline."
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                    (miner-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_VESTA_MINER))
-                    (maker-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_VESTA_MAKER))
-                )
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
-                        (bar:string (ref-U|CT::CT_BAR))
+                        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                        (miner-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_VESTA_MINER))
+                        (maker-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_VESTA_MAKER))
                     )
-                    (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
-                        BOOT|FVT_VESTA_MINER BOOT|FVT_CLASS_VAULT BOOT|TREASURY_COMMON)
-                    (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
-                        BOOT|FVT_VESTA_MAKER BOOT|FVT_CLASS_VAULT BOOT|TREASURY_COMMON)
-                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
-                        (AQP-FVT.UR_FVT|OwnerKonto miner-id)
-                        miner-id BOOT|SCORE_ENTITY_SCORE unified-mining-score-id)
-                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
-                        (AQP-FVT.UR_FVT|OwnerKonto maker-id)
-                        maker-id BOOT|SCORE_ENTITY_SCORE vesta-power-score-id)
-                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                        (AQP-FVT.UR_FVT|OwnerKonto miner-id) miner-id [wstoa-id] false bar false)
-                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                        (AQP-FVT.UR_FVT|OwnerKonto maker-id) maker-id [vesta-id] false bar false)
-                    (format "AQP-BOOT Step 16 done. vesta-miner={} (score {}, lane wstoa={}, plus the VIRTUAL native-Unity lane via the UVV) vesta-maker={} (score {}, lane vesta={} -- the 13%% share). NEXT=Step17:C_CreateUnityVault."
-                        [miner-id unified-mining-score-id wstoa-id
-                         maker-id vesta-power-score-id vesta-id]
+                    (let
+                        (
+                            (bar:string (ref-U|CT::CT_BAR))
+                        )
+                        (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
+                            BOOT|FVT_VESTA_MINER BOOT|FVT_CLASS_VAULT BOOT|TREASURY_COMMON)
+                        (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
+                            BOOT|FVT_VESTA_MAKER BOOT|FVT_CLASS_VAULT BOOT|TREASURY_COMMON)
+                        (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
+                            (ref-FVT::UR_FVT|OwnerKonto miner-id)
+                            miner-id BOOT|SCORE_ENTITY_SCORE unified-mining-score-id)
+                        (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
+                            (ref-FVT::UR_FVT|OwnerKonto maker-id)
+                            maker-id BOOT|SCORE_ENTITY_SCORE vesta-power-score-id)
+                        (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                            (ref-FVT::UR_FVT|OwnerKonto miner-id) miner-id [wstoa-id] false bar false)
+                        (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                            (ref-FVT::UR_FVT|OwnerKonto maker-id) maker-id [vesta-id] false bar false)
+                        (format "AQP-BOOT Step 16 done. vesta-miner={} (score {}, lane wstoa={}, plus the VIRTUAL native-Unity lane via the UVV) vesta-maker={} (score {}, lane vesta={} -- the 13%% share). NEXT=Step17:C_CreateUnityVault."
+                            [miner-id unified-mining-score-id wstoa-id
+                             maker-id vesta-power-score-id vesta-id]
+                        )
                     )
                 )
             )
-        )
-    )
+        
+        ))
     (defun C_Step17_CreateUnityVault:string
         (patron:string owner-konto:string unity-dptf-id:string unity-boost-class-id:string vesta-id:string)
         @doc "Step 17 -- the Unity Vault: stake the WRAPPED Unity DPTF, earn Vesta. \
@@ -1994,44 +2033,48 @@
             \ boost belongs where the reward it multiplies is actually paid. \
             \ \
             \ !! MAINNET: PASTE <unity-boost-class-id> FROM STEP 3's OUTPUT."
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                    (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_UNITY))
-                    (score-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_UNITY_POWER))
-                    (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_UNITY_VAULT))
-                    (stake-asset-owner:string
-                        (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset
-                            BOOT|POOL_CLASS_TF unity-dptf-id))
-                )
-                (let
-                    (
-                        (bar:string (ref-U|CT::CT_BAR))
+        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+            (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+                (with-capability (GOV|AQP_BOOT_ADMIN)
+                    (let
+                        (
+                            (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                            (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                            (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                            (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_UNITY))
+                            (score-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_UNITY_POWER))
+                            (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_UNITY_VAULT))
+                            (stake-asset-owner:string
+                                (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset
+                                    BOOT|POOL_CLASS_TF unity-dptf-id))
+                        )
+                        (let
+                            (
+                                (bar:string (ref-U|CT::CT_BAR))
+                            )
+                            (ref-TS02-C3::AQP-POOL|C_Issue
+                                patron stake-asset-owner BOOT|POOL_UNITY unity-dptf-id BOOT|POOL_CLASS_TF)
+                            (ref-TS02-C3::AQP-SCR|C_IssueTrueFungibleScore
+                                patron owner-konto BOOT|SCORE_UNITY_POWER BOOT|PRECISION BOOT|MX_FROZEN)
+                            (ref-TS02-C3::AQP-POOL|C_AddScore patron stake-asset-owner pool-id score-id)
+                            (ref-TS02-C3::AQP-SCR|C_CreateScoreBoostClassLink
+                                patron owner-konto score-id unity-boost-class-id)
+                            (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
+                                BOOT|FVT_UNITY_VAULT BOOT|FVT_CLASS_VAULT BOOT|TREASURY_COMMON)
+                            (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
+                                (ref-FVT::UR_FVT|OwnerKonto fvt-id)
+                                fvt-id BOOT|SCORE_ENTITY_SCORE score-id)
+                            (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                                (ref-FVT::UR_FVT|OwnerKonto fvt-id) fvt-id [vesta-id] false bar false)
+                            (format "AQP-BOOT Step 17 done. vault={} pool={} asset={} score={} (UnityBooster {}) lane vesta={} -- the 6%% share. NEXT=Step18:C_CreateSilverStoaLpFarm."
+                                [fvt-id pool-id unity-dptf-id score-id unity-boost-class-id vesta-id]
+                            )
+                        )
                     )
-                    (ref-TS02-C3::AQP-POOL|C_Issue
-                        patron stake-asset-owner BOOT|POOL_UNITY unity-dptf-id BOOT|POOL_CLASS_TF)
-                    (ref-TS02-C3::AQP-SCR|C_IssueTrueFungibleScore
-                        patron owner-konto BOOT|SCORE_UNITY_POWER BOOT|PRECISION BOOT|MX_FROZEN)
-                    (ref-TS02-C3::AQP-POOL|C_AddScore patron stake-asset-owner pool-id score-id)
-                    (ref-TS02-C3::AQP-SCR|C_CreateScoreBoostClassLink
-                        patron owner-konto score-id unity-boost-class-id)
-                    (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
-                        BOOT|FVT_UNITY_VAULT BOOT|FVT_CLASS_VAULT BOOT|TREASURY_COMMON)
-                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
-                        (AQP-FVT.UR_FVT|OwnerKonto fvt-id)
-                        fvt-id BOOT|SCORE_ENTITY_SCORE score-id)
-                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                        (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [vesta-id] false bar false)
-                    (format "AQP-BOOT Step 17 done. vault={} pool={} asset={} score={} (UnityBooster {}) lane vesta={} -- the 6%% share. NEXT=Step18:C_CreateSilverStoaLpFarm."
-                        [fvt-id pool-id unity-dptf-id score-id unity-boost-class-id vesta-id]
-                    )
                 )
+            
             )
-        )
-    )
+        ))
     (defun C_Step18_CreateSilverStoaLpFarm:string
         (patron:string owner-konto:string sstoa-lp-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string)
         @doc "Step 18 -- the SilverStoa LP farm, and the first score link StoaBooster has had. \
@@ -2095,49 +2138,53 @@
             \ the fixture: one pair carries 7,920 of STOA value, while a seven-token euro \
             \ basket with MORE LP supply (10,000,000 against 9,900,000) carries 0.0 and is \
             \ refused. So \"it has liquidity\" is not the test."
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                    (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_SILVER_STOA_LP_FARM))
-                    (pool:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_SSTOA_LP))
-                    (score:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_SSTOA_LP))
-                )
-                (let
-                    (
-                        (bar:string (ref-U|CT::CT_BAR))
-                        ;;THE POOL GOVERNOR IS DERIVED FROM (class, asset), so it is the SAME
-                        ;;konto the Ouro pool has -- both pools sit over one LP whose owner is
-                        ;;one swap pair. That is correct: the governor says who may administer
-                        ;;a pool, not which pool a stake belongs to.
-                        (pool-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset
-                                                BOOT|FVT_CLASS_FARM sstoa-lp-id))
+        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+            (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+                (with-capability (GOV|AQP_BOOT_ADMIN)
+                    (let
+                        (
+                            (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                            (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                            (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                            (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_SILVER_STOA_LP_FARM))
+                            (pool:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_SSTOA_LP))
+                            (score:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_SSTOA_LP))
+                        )
+                        (let
+                            (
+                                (bar:string (ref-U|CT::CT_BAR))
+                                ;;THE POOL GOVERNOR IS DERIVED FROM (class, asset), so it is the SAME
+                                ;;konto the Ouro pool has -- both pools sit over one LP whose owner is
+                                ;;one swap pair. That is correct: the governor says who may administer
+                                ;;a pool, not which pool a stake belongs to.
+                                (pool-owner:string (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset
+                                                        BOOT|FVT_CLASS_FARM sstoa-lp-id))
+                            )
+                            (ref-TS02-C3::AQP-SCR|C_IssueLiquidityScore
+                                patron owner-konto BOOT|SCORE_SSTOA_LP BOOT|PRECISION
+                                lp-denominator-id BOOT|MX_FROZEN BOOT|MX_SLEEPING)
+                            (ref-TS02-C3::AQP-SCR|C_CreateScoreBoostClassLink
+                                patron owner-konto score stoa-boost-class-id)
+                            (ref-TS02-C3::AQP-POOL|C_Issue
+                                patron pool-owner BOOT|POOL_SSTOA_LP sstoa-lp-id BOOT|FVT_CLASS_FARM)
+                            (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-owner pool score)
+                            (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
+                                BOOT|FVT_SILVER_STOA_LP_FARM BOOT|FVT_CLASS_FARM lp-denominator-id)
+                            (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
+                                (ref-FVT::UR_FVT|OwnerKonto fvt-id)
+                                fvt-id BOOT|SCORE_ENTITY_SCORE score)
+                            (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                                (ref-FVT::UR_FVT|OwnerKonto fvt-id) fvt-id [vesta-id] false bar false)
+                            (format "AQP-BOOT Step 18 done. farm={} (lane vesta={} -- the 34%% share) pool={} score={} lp={} denominated in {}, boosted by StoaBooster {}. The LP is the SSTOA-OURO-WSTOA triple pair LP -- the SAME token the OuroLpFarm takes, in a SEPARATE pool, so staking it is a CHOICE of farm. NEXT=Step19:C_AddLegacyVestaLanes."
+                                [fvt-id vesta-id pool score sstoa-lp-id lp-denominator-id
+                                 stoa-boost-class-id]
+                            )
+                        )
                     )
-                    (ref-TS02-C3::AQP-SCR|C_IssueLiquidityScore
-                        patron owner-konto BOOT|SCORE_SSTOA_LP BOOT|PRECISION
-                        lp-denominator-id BOOT|MX_FROZEN BOOT|MX_SLEEPING)
-                    (ref-TS02-C3::AQP-SCR|C_CreateScoreBoostClassLink
-                        patron owner-konto score stoa-boost-class-id)
-                    (ref-TS02-C3::AQP-POOL|C_Issue
-                        patron pool-owner BOOT|POOL_SSTOA_LP sstoa-lp-id BOOT|FVT_CLASS_FARM)
-                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-owner pool score)
-                    (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
-                        BOOT|FVT_SILVER_STOA_LP_FARM BOOT|FVT_CLASS_FARM lp-denominator-id)
-                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
-                        (AQP-FVT.UR_FVT|OwnerKonto fvt-id)
-                        fvt-id BOOT|SCORE_ENTITY_SCORE score)
-                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                        (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [vesta-id] false bar false)
-                    (format "AQP-BOOT Step 18 done. farm={} (lane vesta={} -- the 34%% share) pool={} score={} lp={} denominated in {}, boosted by StoaBooster {}. The LP is the SSTOA-OURO-WSTOA triple pair LP -- the SAME token the OuroLpFarm takes, in a SEPARATE pool, so staking it is a CHOICE of farm. NEXT=Step19:C_AddLegacyVestaLanes."
-                        [fvt-id vesta-id pool score sstoa-lp-id lp-denominator-id
-                         stoa-boost-class-id]
-                    )
                 )
+            
             )
-        )
-    )
+        ))
     (defun C_Step19_AddLegacyVestaLanes:string
         (patron:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-id:string unity-dptf-id:string)
         @doc "Step 19 -- lanes on the two entities that ALREADY EXIST on chain. \
@@ -2156,28 +2203,30 @@
             \ BOTH IDS ARE PASSED IN, NOT DERIVED: they were created in earlier transactions on \
             \ chain and `UDC_Makeid` appends the block hash, so recomputing them here yields \
             \ names that do not exist and the links go nowhere, silently."
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                    (bar:string (ref-U|CT::CT_BAR))
-                )
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                    (AQP-FVT.UR_FVT|OwnerKonto ouro-lp-farm-id)
-                    ouro-lp-farm-id [vesta-id] false bar false)
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                    (AQP-FVT.UR_FVT|OwnerKonto stoicism-vault-id)
-                    stoicism-vault-id [vesta-id] false bar false)
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                    (AQP-FVT.UR_FVT|OwnerKonto stoicism-vault-id)
-                    stoicism-vault-id [unity-dptf-id] false bar false)
-                (format "AQP-BOOT Step 19 done. vesta={} lanes on [ouro-lp-farm={} (27%%) stoicism-vault={} (20%%)], plus a unity={} lane on the stoicism vault. NEXT=Step20:CC_SplitVestaEmission."
-                    [vesta-id ouro-lp-farm-id stoicism-vault-id unity-dptf-id]
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+            (with-capability (GOV|AQP_BOOT_ADMIN)
+                (let
+                    (
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                        (bar:string (ref-U|CT::CT_BAR))
+                    )
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                        (ref-FVT::UR_FVT|OwnerKonto ouro-lp-farm-id)
+                        ouro-lp-farm-id [vesta-id] false bar false)
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                        (ref-FVT::UR_FVT|OwnerKonto stoicism-vault-id)
+                        stoicism-vault-id [vesta-id] false bar false)
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                        (ref-FVT::UR_FVT|OwnerKonto stoicism-vault-id)
+                        stoicism-vault-id [unity-dptf-id] false bar false)
+                    (format "AQP-BOOT Step 19 done. vesta={} lanes on [ouro-lp-farm={} (27%%) stoicism-vault={} (20%%)], plus a unity={} lane on the stoicism vault. NEXT=Step20:CC_SplitVestaEmission."
+                        [vesta-id ouro-lp-farm-id stoicism-vault-id unity-dptf-id]
+                    )
                 )
             )
-        )
-    )
+        
+        ))
     (defun CC_Step20_SplitVestaEmission:string
         (patron:string executor:string unity-vault-id:string vesta-maker-id:string stoicism-vault-id:string ouro-lp-farm-id:string silver-lp-farm-id:string vesta-id:string amount:decimal)
         @doc "Step 20 -- inject <amount> of Vesta across the five earners at 6/13/20/27/34. \
@@ -2205,8 +2254,8 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 )
                 (let
                     (
@@ -2248,8 +2297,10 @@
         ;;into ONE collection. Single-collection billing is a Talos concern, not a citizen one, and
         ;;putting it there also makes the operation a public client feature rather than something
         ;;only the AQP-BOOT admin can reach.
-        (TS02-C3.AQP-FVT|C_IssueGenericEarningVault
-            patron owner-konto vault-name stake-dptf-id reward-dptf-id)
-    )
+        (let ((ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3))
+            (ref-TS02-C3::AQP-FVT|C_IssueGenericEarningVault
+                patron owner-konto vault-name stake-dptf-id reward-dptf-id)
+        
+        ))
 
 )

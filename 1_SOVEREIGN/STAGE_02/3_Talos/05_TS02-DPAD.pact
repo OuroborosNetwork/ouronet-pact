@@ -105,7 +105,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -124,7 +124,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no executor Functions can be executed")
@@ -139,7 +139,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -320,7 +320,7 @@
             (let
                 (
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-DPDC:module{DpdcV3} DPDC)
+                    (ref-DPDC:module{DpdcV4} DPDC)
                     (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                     (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
                     (tf:[bool] [true true])
@@ -362,7 +362,7 @@
         (with-capability (P|TALOS-SUMMONER)
             (let
                 (
-                    (ref-DALOS-G:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
                     (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 )
                 ;;GASLESS admin path: this Talos A_ wrapper takes no patron, so the core's patron
@@ -378,7 +378,7 @@
         (with-capability (P|TALOS-SUMMONER)
             (let
                 (
-                    (ref-DALOS-G:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
                     (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 )
                 ;;GASLESS admin path: this Talos A_ wrapper takes no patron, so the core's patron
@@ -394,7 +394,7 @@
         (with-capability (P|TALOS-SUMMONER)
             (let
                 (
-                    (ref-DALOS-G:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
                     (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 )
                 ;;GASLESS admin path: this Talos A_ wrapper takes no patron, so the core's patron
@@ -435,7 +435,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                     (retrieval-amount:decimal (ref-DEMIPAD::URv_Funds asset-id type))

@@ -114,8 +114,8 @@
     (
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
     )
     (ref-TS02-C1::DPSF|C_MakeFragments anhd anhd dhoc 1 50)   ; bronze whole 1 -> -1  (50000 frags -> q 50)
     (ref-TS02-C1::DPSF|C_MakeFragments anhd anhd dhoc 2 50)   ; silver whole 2 -> -2  (50000 frags -> q 500)
@@ -152,7 +152,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -214,8 +214,8 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -232,10 +232,10 @@
                         (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-1 -2 -3])) ]))
             (map print
               [ (expect "<<TX-P3-03>> agency operator recorded" anhd (AQP-DSA.UR_DSA-AGN|Operator fvt-id triplet-id))
-                (expect "<<TX-P3-03>> member flagged as delegation" true (AQP-FVT.UR_FVT-SEL|Delegation fvt-id triplet-id))
+                (expect "<<TX-P3-03>> member flagged as delegation" true (RPS.UR_FVT-SEL|Delegation fvt-id triplet-id))
                 (expect "<<TX-P3-03>> agency quintessence Q1 = 3550" 3550.0 (AQP-DSA.URC_AgencyQuintessence triplet-id))
                 ;; capture is still 0 — no oracle has reported nodes yet (nodes 0 => min(Q/us, 0) = 0)
-                (expect "<<TX-P3-03>> capture-units 0 before oracle" 0.0 (AQP-FVT.UR_FVT-SEL|CaptureUnits fvt-id triplet-id)) ])
+                (expect "<<TX-P3-03>> capture-units 0 before oracle" 0.0 (RPS.UR_FVT-SEL|CaptureUnits fvt-id triplet-id)) ])
         )
     )
 )
@@ -266,8 +266,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -283,8 +283,8 @@
             (ref-TS02-C3::AQP-DSA|C_OracleWrite anhd fvt-id triplet-id 10 1000)
             (map print
               [ (expect "<<TX-P3-04>> oracle-on armed" true (AQP-FVT.UR_FVT|OracleOn fvt-id))
-                (expect "<<TX-P3-04>> capture-units = 1 (3550/2000 capped by 10 nodes)" 1.0 (AQP-FVT.UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
-                (expect "<<TX-P3-04>> capture-weight = 1.0 (1 unit x 1000/1000)" 1.0 (AQP-FVT.UR_FVT-SEL|CaptureWeight fvt-id triplet-id)) ])
+                (expect "<<TX-P3-04>> capture-units = 1 (3550/2000 capped by 10 nodes)" 1.0 (RPS.UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
+                (expect "<<TX-P3-04>> capture-weight = 1.0 (1 unit x 1000/1000)" 1.0 (RPS.UR_FVT-SEL|CaptureWeight fvt-id triplet-id)) ])
         )
     )
 )
@@ -314,10 +314,10 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -328,7 +328,7 @@
             (gold-sid:string   (ref-U|DALOS::UDC_Makeid (concat ["P3capAgency" "Golden"])))
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bronze-sid silver-sid gold-sid)))
-            (let ((ts-before:time (ref-FVT::UR_FVT-SEL|OracleTs fvt-id triplet-id)))
+            (let ((ts-before:time (ouronet-ns.RPS.UR_FVT-SEL|OracleTs fvt-id triplet-id)))
                 ;; fragment a second batch + stake it into the (now admitted, stake-ready) triplet -> Q -> 7100
                 (ref-TS02-C1::DPSF|C_MakeFragments anhd anhd dhoc 1 50)
                 (ref-TS02-C1::DPSF|C_MakeFragments anhd anhd dhoc 2 50)
@@ -340,10 +340,10 @@
                 (map print
                   [ (expect "<<TX-P3-05>> Q grew to 7100" 7100.0 (AQP-DSA.URC_AgencyQuintessence triplet-id))
                     ;; capture-units = min(7100/2000, 10) = min(3,10) = 3 ; weight = 3 x 1000/1000 = 3
-                    (expect "<<TX-P3-05>> recompute -> capture-units 3" 3.0 (ref-FVT::UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
-                    (expect "<<TX-P3-05>> recompute -> capture-weight 3.0" 3.0 (ref-FVT::UR_FVT-SEL|CaptureWeight fvt-id triplet-id))
+                    (expect "<<TX-P3-05>> recompute -> capture-units 3" 3.0 (ouronet-ns.RPS.UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
+                    (expect "<<TX-P3-05>> recompute -> capture-weight 3.0" 3.0 (ouronet-ns.RPS.UR_FVT-SEL|CaptureWeight fvt-id triplet-id))
                     ;; a stake recompute must NOT refresh oracle freshness — oracle-ts is preserved
-                    (expect "<<TX-P3-05>> oracle-ts preserved by the stake recompute" ts-before (ref-FVT::UR_FVT-SEL|OracleTs fvt-id triplet-id)) ])
+                    (expect "<<TX-P3-05>> oracle-ts preserved by the stake recompute" ts-before (ouronet-ns.RPS.UR_FVT-SEL|OracleTs fvt-id triplet-id)) ])
             )
         )
     )
@@ -375,9 +375,9 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -389,15 +389,15 @@
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bronze-sid silver-sid gold-sid)))
             ;; nodes 2 < 7100/2000=3 => the NODE CAP binds: capture-units = 2
             (ref-TS02-C3::AQP-DSA|C_OracleWrite anhd fvt-id triplet-id 2 1000)
-            (let ((cu-cap:decimal (ref-FVT::UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
-                  (cw-cap:decimal (ref-FVT::UR_FVT-SEL|CaptureWeight fvt-id triplet-id)))
+            (let ((cu-cap:decimal (ouronet-ns.RPS.UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
+                  (cw-cap:decimal (ouronet-ns.RPS.UR_FVT-SEL|CaptureWeight fvt-id triplet-id)))
                 ;; nodes 10, uptime 500per-mille => capture-units 3, weight = 3 x 500/1000 = 1.5
                 (ref-TS02-C3::AQP-DSA|C_OracleWrite anhd fvt-id triplet-id 10 500)
                 (map print
                   [ (expect "<<TX-P3-06>> node cap binds -> capture-units 2" 2.0 cu-cap)
                     (expect "<<TX-P3-06>> node cap -> capture-weight 2.0" 2.0 cw-cap)
-                    (expect "<<TX-P3-06>> uptime scaling -> capture-units 3" 3.0 (ref-FVT::UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
-                    (expect "<<TX-P3-06>> uptime 500per-mille -> capture-weight 1.5" 1.5 (ref-FVT::UR_FVT-SEL|CaptureWeight fvt-id triplet-id)) ]))
+                    (expect "<<TX-P3-06>> uptime scaling -> capture-units 3" 3.0 (ouronet-ns.RPS.UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
+                    (expect "<<TX-P3-06>> uptime 500per-mille -> capture-weight 1.5" 1.5 (ouronet-ns.RPS.UR_FVT-SEL|CaptureWeight fvt-id triplet-id)) ]))
         )
     )
 )
@@ -421,8 +421,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
     )
     (let
         (
@@ -434,7 +434,7 @@
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bronze-sid silver-sid gold-sid)))
             (map print
               [ ;; 22h after the oracle write (< 25h) — effective capture == stored capture-weight (1.5)
-                (expect "<<TX-P3-07>> effective capture fresh (22h) = 1.5" 1.5 (ref-FVT::URC_MemberEffectiveCapture fvt-id triplet-id)) ]))
+                (expect "<<TX-P3-07>> effective capture fresh (22h) = 1.5" 1.5 (ouronet-ns.RPS.URC_MemberEffectiveCapture fvt-id triplet-id)) ]))
     )
 )
 (commit-tx)
@@ -455,8 +455,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
     )
     (let
         (
@@ -468,9 +468,9 @@
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bronze-sid silver-sid gold-sid)))
             (map print
               [ ;; 27h after the oracle write (> 25h) — effective capture is 0 (stale oracle captures nothing)
-                (expect "<<TX-P3-08>> effective capture EXPIRED (27h) = 0" 0.0 (ref-FVT::URC_MemberEffectiveCapture fvt-id triplet-id))
+                (expect "<<TX-P3-08>> effective capture EXPIRED (27h) = 0" 0.0 (ouronet-ns.RPS.URC_MemberEffectiveCapture fvt-id triplet-id))
                 ;; the STORED capture-weight is untouched — only the effective (inject-time) read decays
-                (expect "<<TX-P3-08>> stored capture-weight untouched = 1.5" 1.5 (ref-FVT::UR_FVT-SEL|CaptureWeight fvt-id triplet-id)) ]))
+                (expect "<<TX-P3-08>> stored capture-weight untouched = 1.5" 1.5 (ouronet-ns.RPS.UR_FVT-SEL|CaptureWeight fvt-id triplet-id)) ]))
     )
 )
 (commit-tx)
@@ -497,8 +497,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -545,10 +545,10 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -561,9 +561,9 @@
             (ref-TS02-C3::AQP-DSA|C_OracleWrite anhd fvt-id triplet-id 10 500)
             (print (format "<(ANHD OURO balance)> => {}" [(ref-DPTF::UR_AccountSupply "OURO-98c486052a51" anhd)]))
             (map print
-              [ (expect "<<TX-P3-10>> capture-units 3 (fresh)" 3.0 (ref-FVT::UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
-                (expect "<<TX-P3-10>> capture-weight 1.5 (uptime 500)" 1.5 (ref-FVT::UR_FVT-SEL|CaptureWeight fvt-id triplet-id))
-                (expect "<<TX-P3-10>> effective capture fresh = 1.5" 1.5 (ref-FVT::URC_MemberEffectiveCapture fvt-id triplet-id)) ]))
+              [ (expect "<<TX-P3-10>> capture-units 3 (fresh)" 3.0 (ouronet-ns.RPS.UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
+                (expect "<<TX-P3-10>> capture-weight 1.5 (uptime 500)" 1.5 (ouronet-ns.RPS.UR_FVT-SEL|CaptureWeight fvt-id triplet-id))
+                (expect "<<TX-P3-10>> effective capture fresh = 1.5" 1.5 (ouronet-ns.RPS.URC_MemberEffectiveCapture fvt-id triplet-id)) ]))
     )
 )
 (env-sigs [])
@@ -592,9 +592,9 @@
         (anhd:string KST.ANHD)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -607,10 +607,10 @@
             (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 1000.0)
             (let
                 (
-                    (roy:decimal (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro))
+                    (roy:decimal (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro))
                     (glob:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro))
                     (memv:decimal (ref-FVT::UR_FVT-MV|AvailableRewards fvt-id triplet-id ouro))
-                    (zomb:decimal (ref-FVT::UR_FVT-RG|ZombieRewards fvt-id ouro))
+                    (zomb:decimal (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards fvt-id ouro))
                 )
                 (print (format "<(royalty/global/member/zombie)> => {} / {} / {} / {}" [roy glob memv zomb]))
                 (map print
@@ -653,10 +653,10 @@
         (anhd:string KST.ANHD)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -673,7 +673,7 @@
                     (map print
                       [ ;; sole staker sweeps the live Tier-1 pool (500); royalty stays custodied (not paid at collect)
                         (expect "<<TX-P3-12>> operator collected the live share = 500" 500.0 payout)
-                        (expect "<<TX-P3-12>> royalty pool untouched by collect = 500" 500.0 (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro))
+                        (expect "<<TX-P3-12>> royalty pool untouched by collect = 500" 500.0 (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro))
                         (expect "<<TX-P3-12>> global available drained to 0" 0.0 (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro)) ])))
         )
     )
@@ -706,9 +706,9 @@
         (anhd:string KST.ANHD)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -718,14 +718,14 @@
             (gold-sid:string   (ref-U|DALOS::UDC_Makeid (concat ["P3capAgency" "Golden"])))
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bronze-sid silver-sid gold-sid)))
-            (let ((roy-before:decimal (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro)))
+            (let ((roy-before:decimal (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro)))
                 ;; effective capture is 0 (oracle > 25h stale) but capture-units (divisor) is still 3
-                (expect "<<TX-P3-13>> effective capture expired = 0" 0.0 (ref-FVT::URC_MemberEffectiveCapture fvt-id triplet-id))
+                (expect "<<TX-P3-13>> effective capture expired = 0" 0.0 (ouronet-ns.RPS.URC_MemberEffectiveCapture fvt-id triplet-id))
                 (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 200.0)
                 (map print
                   [ ;; whole 200 confiscated to royalty (ideal 3 − effective 0, over S=3) — NOT escrowed
-                    (expect "<<TX-P3-13>> inject confiscated to royalty (+200 → 700)" (+ roy-before 200.0) (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro))
-                    (expect "<<TX-P3-13>> zombie stays 0 (divisor was live)" 0.0 (ref-FVT::UR_FVT-RG|ZombieRewards fvt-id ouro))
+                    (expect "<<TX-P3-13>> inject confiscated to royalty (+200 → 700)" (+ roy-before 200.0) (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro))
+                    (expect "<<TX-P3-13>> zombie stays 0 (divisor was live)" 0.0 (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards fvt-id ouro))
                     (expect "<<TX-P3-13>> global available still 0 (nothing live)" 0.0 (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro)) ]))
         )
     )
@@ -759,9 +759,9 @@
         (anhd:string KST.ANHD)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -771,14 +771,14 @@
             (gold-sid:string   (ref-U|DALOS::UDC_Makeid (concat ["P3capAgency" "Golden"])))
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bronze-sid silver-sid gold-sid)))
-            (let ((roy-before:decimal (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro)))
+            (let ((roy-before:decimal (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro)))
                 ;; fresh oracle, 0 nodes → capture-units 0 → divisor 0
                 (ref-TS02-C3::AQP-DSA|C_OracleWrite anhd fvt-id triplet-id 0 1000)
-                (expect "<<TX-P3-14>> zero nodes → capture-units 0" 0.0 (ref-FVT::UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
+                (expect "<<TX-P3-14>> zero nodes → capture-units 0" 0.0 (ouronet-ns.RPS.UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
                 (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 300.0)
                 (map print
-                  [ (expect "<<TX-P3-14>> inject escrowed to zombie = 300" 300.0 (ref-FVT::UR_FVT-RG|ZombieRewards fvt-id ouro))
-                    (expect "<<TX-P3-14>> royalty pool unchanged by escrow" roy-before (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro))
+                  [ (expect "<<TX-P3-14>> inject escrowed to zombie = 300" 300.0 (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards fvt-id ouro))
+                    (expect "<<TX-P3-14>> royalty pool unchanged by escrow" roy-before (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro))
                     (expect "<<TX-P3-14>> global available still 0" 0.0 (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro)) ]))
         )
     )
@@ -810,9 +810,9 @@
         (anhd:string KST.ANHD)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -820,7 +820,7 @@
         )
         (let
             (
-                (roy-before:decimal (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro))
+                (roy-before:decimal (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro))
                 (bal-before:decimal (ref-DPTF::UR_AccountSupply ouro anhd))
             )
             (print (format "<(royalty pool before withdraw)> => {}" [roy-before]))
@@ -829,7 +829,7 @@
                 (map print
                   [ ;; the whole accrued royalty (700 = 500 + 200) landed on the owner
                     (expect "<<TX-P3-15>> owner received the whole royalty pool" roy-before received)
-                    (expect "<<TX-P3-15>> royalty pool zeroed after withdraw" 0.0 (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro))
+                    (expect "<<TX-P3-15>> royalty pool zeroed after withdraw" 0.0 (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro))
                     ;; sanity: it was the 700 accrued across the two shortfall/expiry injects
                     (expect "<<TX-P3-15>> withdrawn royalty = 700" 700.0 received) ]))
         )
@@ -860,7 +860,7 @@
     (
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let ((fvt-id:string (ref-U|DALOS::UDC_Makeid "P3DelegationVault")))
         (map print
@@ -897,9 +897,9 @@
         (anhd:string KST.ANHD)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -914,8 +914,8 @@
             ;; eff = 400 + 300 = 700 ; royalty = floor(700·(3-1.5)/3) = 350 ; member = 350 ; zombie → 0.
             (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 400.0)
             (map print
-              [ (expect "<<TX-P3-17>> royalty accrued = 350 (400 inject + 300 zombie flush, uptime-500 shortfall)" 350.0 (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro))
-                (expect "<<TX-P3-17>> zombie flushed to 0 by the live inject" 0.0 (ref-FVT::UR_FVT-RG|ZombieRewards fvt-id ouro)) ]))
+              [ (expect "<<TX-P3-17>> royalty accrued = 350 (400 inject + 300 zombie flush, uptime-500 shortfall)" 350.0 (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro))
+                (expect "<<TX-P3-17>> zombie flushed to 0 by the live inject" 0.0 (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards fvt-id ouro)) ]))
     )
 )
 (env-sigs [])
@@ -944,14 +944,14 @@
         (anhd:string KST.ANHD)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let ((fvt-id:string (ref-U|DALOS::UDC_Makeid "P3DelegationVault")))
         (let
             (
-                (roy-before:decimal (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro))
+                (roy-before:decimal (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro))
                 (supply-before:decimal (ref-DPTF::UR_Supply ouro))
             )
             ;;FUNCTION COVERAGE (G6) — `INFO_AQP-DSA|BurnRoyalty`, per the owner's spec. Template:
@@ -975,7 +975,7 @@
                     ;; the whole royalty (350) was burned — OURO total supply dropped by exactly that
                     (expect "<<TX-P3-18>> total OURO supply dropped by the royalty" roy-before burned)
                     (expect "<<TX-P3-18>> burned exactly 350" 350.0 burned)
-                    (expect "<<TX-P3-18>> royalty pool zeroed after burn" 0.0 (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro)) ])))
+                    (expect "<<TX-P3-18>> royalty pool zeroed after burn" 0.0 (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro)) ])))
         )
     )
 )
@@ -1008,9 +1008,9 @@
         (anhd:string KST.ANHD)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -1023,7 +1023,7 @@
             (ref-TS02-C3::AQP-DSA|C_OracleWrite anhd fvt-id triplet-id 10 500)
             (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 400.0)
             (map print
-              [ (expect "<<TX-P3-19>> royalty accrued = 200 (uptime-500 shortfall)" 200.0 (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro)) ]))
+              [ (expect "<<TX-P3-19>> royalty accrued = 200 (uptime-500 shortfall)" 200.0 (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro)) ]))
     )
 )
 (env-sigs [])
@@ -1053,15 +1053,15 @@
         (ouro:string "OURO-98c486052a51")
         (swpair:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let ((fvt-id:string (ref-U|DALOS::UDC_Makeid "P3DelegationVault")))
         (let
             (
-                (roy-before:decimal (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro))
+                (roy-before:decimal (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro))
                 (reserves-before:decimal (fold (+) 0.0 (ref-SWP::UR_PoolTokenSupplies swpair)))
                 (lp-supply-before:decimal (ref-DPTF::UR_Supply (ref-SWP::UR_TokenLP swpair)))
             )
@@ -1077,7 +1077,7 @@
                     (expect "<<TX-P3-20>> reserves rose by exactly 200" 200.0 reserves-added)
                     ;; NO LP was minted — fueling boosts LP value, it does not issue LP
                     (expect "<<TX-P3-20>> LP total supply unchanged (no LP minted)" lp-supply-before lp-supply-after)
-                    (expect "<<TX-P3-20>> royalty pool zeroed after fuel" 0.0 (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id ouro)) ]))
+                    (expect "<<TX-P3-20>> royalty pool zeroed after fuel" 0.0 (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro)) ]))
         )
     )
 )
@@ -1102,10 +1102,10 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
     )
     (let
         (
@@ -1116,7 +1116,7 @@
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bronze-sid silver-sid gold-sid)))
             ;; at the DEFAULT validity (25h) a 2h-old oracle is fresh → effective = stored weight (1.5)
-            (expect "<<TX-P3-21>> 2h-old oracle fresh at default validity → 1.5" 1.5 (ref-FVT::URC_MemberEffectiveCapture fvt-id triplet-id))
+            (expect "<<TX-P3-21>> 2h-old oracle fresh at default validity → 1.5" 1.5 (ouronet-ns.RPS.URC_MemberEffectiveCapture fvt-id triplet-id))
             ;; shrink validity to 1h (via the Talos GOV wrapper) → the same 2h-old oracle is now expired → effective 0
             ;;FUNCTION COVERAGE (G6) — `INFO_AQP-DSA|SetOracleValidity`, per the owner's spec.
             ;;
@@ -1146,8 +1146,8 @@
                     0.0 (at "stoa-need" (at "stoa" quote-obj)))
                 (expect "<<TX-P3-21>> ...and the GOV switch really charged nobody"
                     0.0 (- gas-pre (ref-DPTF::UR_AccountSupply "GAS-98c486052a51" KST.ANHD)))
-                (expect "<<TX-P3-21>> oracle-validity set to 3600s (Talos wrapper)" 3600 (ref-FVT::UR_OracleValidity))
-                (expect "<<TX-P3-21>> 2h-old oracle EXPIRED at 1h validity → 0" 0.0 (ref-FVT::URC_MemberEffectiveCapture fvt-id triplet-id)) ])
+                (expect "<<TX-P3-21>> oracle-validity set to 3600s (Talos wrapper)" 3600 (ouronet-ns.RPS.UR_OracleValidity))
+                (expect "<<TX-P3-21>> 2h-old oracle EXPIRED at 1h validity → 0" 0.0 (ouronet-ns.RPS.URC_MemberEffectiveCapture fvt-id triplet-id)) ])
             ;; restore the default window for the switch tests
             (ref-TS02-C3::AQP-DSA|A_SetOracleValidity KST.ANHD KST.ANHD 90000)
             ""
@@ -1175,9 +1175,9 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -1188,11 +1188,11 @@
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bronze-sid silver-sid gold-sid)))
             ;; oracle ON, 29h-stale → effective 0
-            (expect "<<TX-P3-22>> stale oracle (ON) → 0" 0.0 (ref-FVT::URC_MemberEffectiveCapture fvt-id triplet-id))
+            (expect "<<TX-P3-22>> stale oracle (ON) → 0" 0.0 (ouronet-ns.RPS.URC_MemberEffectiveCapture fvt-id triplet-id))
             ;; flip the GLOBAL external-oracle OFF via the Talos GOV wrapper
             (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle KST.ANHD KST.ANHD false)
             (map print
-              [ (expect "<<TX-P3-22>> external-oracle switched OFF" false (ref-FVT::UR_ExternalOracle))
+              [ (expect "<<TX-P3-22>> external-oracle switched OFF" false (ouronet-ns.RPS.UR_ExternalOracle))
                 ;; PureV41: oracle OFF no longer trusts the STORED weight -- it derives
                 ;; floor(Q / unit-score) from the score. This line used to read "stored capture
                 ;; trusted = 1.5", which is the behaviour the round removed: nothing refreshed
@@ -1202,9 +1202,9 @@
                 (expect "<<TX-P3-22>> oracle OFF → capture is DERIVED from the score"
                     (floor (/ (RPS.URC_DelegationQuintessence triplet-id)
                               (dec (RPS.UR_FVT|DsaUnitScore fvt-id))) 0)
-                    (ref-FVT::URC_MemberEffectiveCapture fvt-id triplet-id))
+                    (ouronet-ns.RPS.URC_MemberEffectiveCapture fvt-id triplet-id))
                 (expect "<<TX-P3-22>> ...and it is NOT the stored 1.5 it used to return"
-                    false (= 1.5 (ref-FVT::URC_MemberEffectiveCapture fvt-id triplet-id))) ])
+                    false (= 1.5 (ouronet-ns.RPS.URC_MemberEffectiveCapture fvt-id triplet-id))) ])
             ""
         )
     )
@@ -1229,9 +1229,9 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -1243,8 +1243,8 @@
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bronze-sid silver-sid gold-sid)))
             (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle KST.ANHD KST.ANHD true)
             (map print
-              [ (expect "<<TX-P3-23>> external-oracle switched back ON" true (ref-FVT::UR_ExternalOracle))
-                (expect "<<TX-P3-23>> oracle ON → stale member captures 0 again" 0.0 (ref-FVT::URC_MemberEffectiveCapture fvt-id triplet-id)) ])
+              [ (expect "<<TX-P3-23>> external-oracle switched back ON" true (ouronet-ns.RPS.UR_ExternalOracle))
+                (expect "<<TX-P3-23>> oracle ON → stale member captures 0 again" 0.0 (ouronet-ns.RPS.URC_MemberEffectiveCapture fvt-id triplet-id)) ])
             ""
         )
     )
@@ -1280,9 +1280,9 @@
         (gas:string "GAS-98c486052a51")
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -1298,7 +1298,7 @@
             ;; inject 400 IGNIS → member 200, royalty 200 (uptime-500 shortfall)
             (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id gas 400.0)
             (map print
-              [ (expect "<<TX-P3-24>> IGNIS royalty accrued = 200" 200.0 (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id gas)) ]))
+              [ (expect "<<TX-P3-24>> IGNIS royalty accrued = 200" 200.0 (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id gas)) ]))
     )
 )
 (env-sigs [])
@@ -1329,9 +1329,9 @@
         (gas:string "GAS-98c486052a51")
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let ((fvt-id:string (ref-U|DALOS::UDC_Makeid "P3DelegationVault")))
         (let ((ouro-before:decimal (ref-DPTF::UR_AccountSupply ouro anhd)))
@@ -1341,7 +1341,7 @@
                 (map print
                   [ ;; 200 IGNIS → floor(200/100)=2 OURO × 98.5% = 1.97 OURO to the owner
                     (expect "<<TX-P3-25>> IGNIS royalty compressed to 1.97 OURO on the owner" 1.97 ouro-received)
-                    (expect "<<TX-P3-25>> IGNIS royalty pool zeroed" 0.0 (ref-FVT::UR_FVT-RG|RoyaltyRewards fvt-id gas)) ]))
+                    (expect "<<TX-P3-25>> IGNIS royalty pool zeroed" 0.0 (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id gas)) ]))
         )
     )
 )
@@ -1380,8 +1380,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
     )
     (let
         (
@@ -1415,7 +1415,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -1450,7 +1450,7 @@
 (let
     (
         (anhd:string KST.ANHD)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle anhd anhd true))
 (env-sigs [])

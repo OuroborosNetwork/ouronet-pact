@@ -34,10 +34,10 @@
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (score-name:string "TfStakeScore")
         (boost-class-name:string "TfStakeBoost")
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "TfStakeAnchor"))
@@ -117,12 +117,12 @@
         (fvt-name:string "TfStakeVault")
         (pool-name:string "TfStakePool")
         (fvt-class:integer 1)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -159,8 +159,8 @@
             (fvt-link:string (ref-SCR::UR_SCR|ScoreFvtLink score-id))
             (pool-class:integer (ref-AQP::UR_AQP|PoolAqpClass pool-id))
             (pool-score:string (ref-AQP::UR_AQP|PoolScorePrimary pool-id))
-            (sl-enabled:bool (ref-FVT::UR_FVT-SEL|Enabled fvt-id score-id))
-            (reward-count:integer (ref-FVT::UR_FVT|EnabledRewardCount fvt-id))
+            (sl-enabled:bool (ouronet-ns.RPS.UR_FVT-SEL|Enabled fvt-id score-id))
+            (reward-count:integer (ouronet-ns.RPS.UR_FVT|EnabledRewardCount fvt-id))
             (fvt-ready:bool (ref-FVT::URC_PoolEmployedScoresFvtStakeReady pool-id))
         )
         (map print
@@ -220,11 +220,11 @@
         (pool-name:string "TfStakePool")
         (stake-amount:decimal 100.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
@@ -247,11 +247,11 @@
             (rollup-bal:decimal (ref-AQP::UR_AQP|BenDptfTotalBalance beneficiary-id ouro-id))
             (deb-user:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore beneficiary-id pool-id score-id))
             (base-user:decimal (ref-SCR::UR_U-SCR|UserScoreBaseScore beneficiary-id pool-id score-id))
-            (last-rps:decimal (ref-FVT::UR_FVT-RU|LastRps beneficiary-id fvt-id score-id ouro-id))
-            (member-li:decimal (ref-FVT::UR_FVT-RM|MemberDebRps fvt-id score-id ouro-id))
+            (last-rps:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps beneficiary-id fvt-id score-id ouro-id))
+            (member-li:decimal (ouronet-ns.RPS.UR_FVT-RM|MemberDebRps fvt-id score-id ouro-id))
             (post-ouro:decimal (ref-DPTF::UR_AccountSupply ouro-id owner-id))
             (sync-count:integer (ref-AQP::UR_AQP|BenDptfLastAnkSyncCount beneficiary-id ouro-id))
-            (unclaimed:integer (ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id ouro-id))
+            (unclaimed:integer (ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id ouro-id))
         )
         (map print
             [
@@ -286,7 +286,7 @@
                 ;;WHAT IS ASSERTED INSTEAD IS BOTH HALVES, because either alone would pass against a
                 ;;broken implementation: the leg IS registered as EARNING (so the next accrual will
                 ;;restore it), and it is NOT yet counted as claimable.
-                (expect (format "<<TX-FVT-03 expect>> a stake registers an EARNING leg got={} expected=1" [(ref-FVT::UR_FVT|EarningLegCount fvt-id)]) 1 (ref-FVT::UR_FVT|EarningLegCount fvt-id))
+                (expect (format "<<TX-FVT-03 expect>> a stake registers an EARNING leg got={} expected=1" [(ouronet-ns.RPS.UR_FVT|EarningLegCount fvt-id)]) 1 (ouronet-ns.RPS.UR_FVT|EarningLegCount fvt-id))
                 (expect (format "<<TX-FVT-03 expect>> ...but NOT a claimable one -- no accrual has happened yet got={} expected=0" [unclaimed]) 0 unclaimed)
                 (expect (format "<<TX-FVT-03 expect>> need-sync false after stake got={}" [(ref-AQP::URC_BenDptfAnchorsNeedSync beneficiary-id ouro-id)]) false (ref-AQP::URC_BenDptfAnchorsNeedSync beneficiary-id ouro-id))
                 (expect (format "<<TX-FVT-03 expect>> sync-count==anchors-active got={} expected={}" [sync-count (ref-ANK::UR_AA|AnchorsActive ouro-id)]) (ref-ANK::UR_AA|AnchorsActive ouro-id) sync-count)
@@ -321,8 +321,8 @@
         (score-name:string "TfStakeScore")
         (fvt-name:string "TfStakeVault")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
     )
@@ -333,7 +333,7 @@
     (print "--- [TX-FVT-04 · 02 · post-toggle reads + expect] ---")
     (let
         (
-            (sl-off:bool (ref-FVT::UR_FVT-SEL|Enabled fvt-id score-id))
+            (sl-off:bool (ouronet-ns.RPS.UR_FVT-SEL|Enabled fvt-id score-id))
         )
         (map print
             [
@@ -380,16 +380,16 @@
         (pool-name:string "TfStakePool")
         (inject-amt:decimal 50.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
         (ouro-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id patron))
         (ar-pre:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro-id))
-        (g-pre:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id ouro-id))
+        (g-pre:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
     )
     (print "--- [TX-FVT-05 · 01 · inject OURO into vault] ---")
     (enforce (>= ouro-pre inject-amt) "TX-FVT-05: patron needs OURO for inject")
@@ -399,7 +399,7 @@
     ]))
     (let
         (
-            (g-post:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id ouro-id))
+            (g-post:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
             (ar-post:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro-id))
             (ouro-after-inject:decimal (ref-DPTF::UR_AccountSupply ouro-id patron))
         )
@@ -422,7 +422,7 @@
                 (predicted:decimal
                     (at "ignis-need"
                         (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
-                            (AQP-FVT.URCi_CollectFull patron patron fvt-id 1 score-id ouro-id))))
+                            (AQP-RPSC.URCi_CollectFull patron patron fvt-id 1 score-id ouro-id))))
                 (pre-gas:decimal (ref-DPTF::UR_AccountSupply "GAS-98c486052a51" patron))
             )
             (print (format "<(URCi_CollectFull plain→ignis-need)> = {} ; patron pre-gas = {}" [predicted pre-gas]))
@@ -439,9 +439,9 @@
             (
                 (ouro-after-collect:decimal (ref-DPTF::UR_AccountSupply ouro-id patron))
                 (payout:decimal (- ouro-after-collect ouro-after-inject))
-                (pending:decimal (ref-FVT::UR_FVT-RU|PendingRewards beneficiary-id fvt-id score-id ouro-id))
-                (last-rps:decimal (ref-FVT::UR_FVT-RU|LastRps beneficiary-id fvt-id score-id ouro-id))
-                (g-now:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id ouro-id))
+                (pending:decimal (ouronet-ns.RPS.UR_FVT-RU|PendingRewards beneficiary-id fvt-id score-id ouro-id))
+                (last-rps:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps beneficiary-id fvt-id score-id ouro-id))
+                (g-now:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
                 (ar-after:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro-id))
                 (deb-user:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore beneficiary-id pool-id score-id))
                 (deb-total:decimal (ref-SCR::UR_SCR|ScoreTotalDebScore score-id))
@@ -546,7 +546,7 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
     )
@@ -612,8 +612,8 @@
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "TfStakePool"))
@@ -626,10 +626,10 @@
     (let ((ouro-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id patron)))
         (print (format "<(AQP-FVT|CC_InjectStream)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)]))
         (map print
-            [ (expect "<<05b>> stream-count = 1 after inject" 1 (AQP-FVT.UR_FVT-RG|StreamCount fvt-id ouro-id))
-              (expect "<<05b>> stream-unreleased = 240 after inject" 240.0 (AQP-FVT.UR_FVT-RG|StreamUnreleased fvt-id ouro-id))
-              (expect "<<05b>> URC_StreamStatus active-count = 1" 1 (at "active-count" (AQP-FVT.URC_StreamStatus fvt-id ouro-id)))
-              (expect "<<05b>> URC_StreamStatus unreleased = 240" 240.0 (at "unreleased" (AQP-FVT.URC_StreamStatus fvt-id ouro-id)))
+            [ (expect "<<05b>> stream-count = 1 after inject" 1 (RPS.UR_FVT-RG|StreamCount fvt-id ouro-id))
+              (expect "<<05b>> stream-unreleased = 240 after inject" 240.0 (RPS.UR_FVT-RG|StreamUnreleased fvt-id ouro-id))
+              (expect "<<05b>> URC_StreamStatus active-count = 1" 1 (at "active-count" (AQP-RPSC.URC_StreamStatus fvt-id ouro-id)))
+              (expect "<<05b>> URC_StreamStatus unreleased = 240" 240.0 (at "unreleased" (AQP-RPSC.URC_StreamStatus fvt-id ouro-id)))
               (expect (format "<<05b>> inject debited 240 got={}" [(- ouro-pre (ref-DPTF::UR_AccountSupply ouro-id patron))]) 240.0 (- ouro-pre (ref-DPTF::UR_AccountSupply ouro-id patron))) ]))
     (env-sigs [])
     ;;==== TX-FVT-05b · 02 · collect at T0+12h → ~half (120) released to sole staker ====
@@ -637,7 +637,7 @@
     (env-chain-data { "block-time": (add-time t0 43200) })
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
     ;; URC_LiveClaimable must PROJECT ~120 (pre-collect, read-only) and match the actual collect payout below
-    (let ((live:decimal (AQP-FVT.URC_LiveClaimable patron fvt-id pool-id 1 score-id ouro-id)))
+    (let ((live:decimal (RPS.URC_LiveClaimable patron fvt-id pool-id 1 score-id ouro-id)))
         (map print
             [ (format "<<05b>> URC_LiveClaimable @12h (pre-collect) = {}" [live])
               (expect (format "<<05b>> URC_LiveClaimable projects ~120 @12h got={}" [live]) true (and (> live 119.99) (< live 120.01))) ]))
@@ -647,7 +647,7 @@
             (map print
                 [ (format "<<05b>> payout @12h = {}" [payout])
                   (expect (format "<<05b>> ~half (120) released @12h got={}" [payout]) true (and (> payout 119.99) (< payout 120.01)))
-                  (expect "<<05b>> stream still active @12h" 1 (AQP-FVT.UR_FVT-RG|StreamCount fvt-id ouro-id)) ])))
+                  (expect "<<05b>> stream still active @12h" 1 (RPS.UR_FVT-RG|StreamCount fvt-id ouro-id)) ])))
     (env-sigs [])
     ;;==== TX-FVT-05b · 03 · collect at T0+24h (finish) → remaining ~120, stream pruned ====
     (print "--- [TX-FVT-05b · 03 · collect @ T0+24h (finish) → ~120 + prune] ---")
@@ -658,12 +658,12 @@
         (let
             (
                 (payout:decimal (- (ref-DPTF::UR_AccountSupply ouro-id patron) ouro-pre))
-                (unreleased:decimal (AQP-FVT.UR_FVT-RG|StreamUnreleased fvt-id ouro-id))
+                (unreleased:decimal (RPS.UR_FVT-RG|StreamUnreleased fvt-id ouro-id))
             )
             (map print
                 [ (format "<<05b>> payout @24h = {} ; stream-unreleased = {}" [payout unreleased])
                   (expect (format "<<05b>> remaining ~120 released @24h got={}" [payout]) true (and (> payout 119.99) (< payout 120.01)))
-                  (expect "<<05b>> stream pruned @24h (count 0)" 0 (AQP-FVT.UR_FVT-RG|StreamCount fvt-id ouro-id))
+                  (expect "<<05b>> stream pruned @24h (count 0)" 0 (RPS.UR_FVT-RG|StreamCount fvt-id ouro-id))
                   (expect (format "<<05b>> stream-unreleased flushed to ~0 got={}" [unreleased]) true (< unreleased 0.0000001)) ])))
     (env-sigs [])
 )
@@ -691,10 +691,10 @@
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (boost-class-name:string "TfStakeBoost2")
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (anchor2-id:string (ref-U|DALOS::UDC_Makeid "TfStakeAnchor2"))
         (sync-needed-pre:bool (ref-AQP::URC_BenDptfAnchorsNeedSync beneficiary-id ouro-id))
@@ -739,7 +739,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DPTF2:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF2:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (predicted:decimal
                     (at "ignis-need"
                         (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
@@ -805,17 +805,17 @@
         (pool-name:string "TfStakePool")
         (partial-amt:decimal 40.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
         (tracker-pre:decimal (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id beneficiary-id))
         (ouro-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id owner-id))
-        (unclaimed-pre:integer (ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id ouro-id))
+        (unclaimed-pre:integer (ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id ouro-id))
     )
     (print "--- [TX-FVT-07 · 01 · partial unstake 40] ---")
     (enforce (>= tracker-pre 100.0) "TX-FVT-07 expects ≥100 staked from TX-FVT-03")
@@ -829,8 +829,8 @@
             (rollup-mid:decimal (ref-AQP::UR_AQP|BenDptfTotalBalance beneficiary-id ouro-id))
             (deb-mid:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore beneficiary-id pool-id score-id))
             (base-mid:decimal (ref-SCR::UR_U-SCR|UserScoreBaseScore beneficiary-id pool-id score-id))
-            (last-rps-mid:decimal (ref-FVT::UR_FVT-RU|LastRps beneficiary-id fvt-id score-id ouro-id))
-            (g-mid:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id ouro-id))
+            (last-rps-mid:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps beneficiary-id fvt-id score-id ouro-id))
+            (g-mid:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
             (ouro-mid:decimal (ref-DPTF::UR_AccountSupply ouro-id owner-id))
             (remain:decimal (- tracker-pre partial-amt))
         )
@@ -856,10 +856,10 @@
                 (deb-z:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore beneficiary-id pool-id score-id))
                 (base-z:decimal (ref-SCR::UR_U-SCR|UserScoreBaseScore beneficiary-id pool-id score-id))
                 (total-deb-z:decimal (ref-SCR::UR_SCR|ScoreTotalDebScore score-id))
-                (unclaimed-z:integer (ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id ouro-id))
+                (unclaimed-z:integer (ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id ouro-id))
                 (ouro-z:decimal (ref-DPTF::UR_AccountSupply ouro-id owner-id))
-                (last-rps-z:decimal (ref-FVT::UR_FVT-RU|LastRps beneficiary-id fvt-id score-id ouro-id))
-                (g-z:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id ouro-id))
+                (last-rps-z:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps beneficiary-id fvt-id score-id ouro-id))
+                (g-z:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
             )
             (map print
                 [
@@ -881,7 +881,7 @@
                     ;;`unclaimed-count` must NOT fall, or `= 1` would fire while this account is
                     ;;still owed and the sweeper would take its rewards. That is the exact failure
                     ;;the canonical `coin` vault removed its `nzs` reset to avoid.
-                    (expect (format "<<TX-FVT-07>> a full exit drops the EARNING leg got={}" [(ref-FVT::UR_FVT|EarningLegCount fvt-id)]) 0 (ref-FVT::UR_FVT|EarningLegCount fvt-id))
+                    (expect (format "<<TX-FVT-07>> a full exit drops the EARNING leg got={}" [(ouronet-ns.RPS.UR_FVT|EarningLegCount fvt-id)]) 0 (ouronet-ns.RPS.UR_FVT|EarningLegCount fvt-id))
                     (expect (format "<<TX-FVT-07>> ...and the claimant count is preserved while anything is still owed got={} pre={}" [unclaimed-z unclaimed-pre]) true (<= unclaimed-z unclaimed-pre))
                     (expect (format "<<TX-FVT-07>> full OURO restored got={} expected={}" [ouro-z (+ ouro-pre tracker-pre)]) (+ ouro-pre tracker-pre) ouro-z)
                 ]
@@ -919,11 +919,11 @@
         (score-name:string "TfMosaicScore")
         (fvt-name:string "TfMosaicVault")
         (pool-name:string "TfMosaicPool")
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -1043,11 +1043,11 @@
         (stake-e:decimal 40.0)
         (inject-amt:decimal 100.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -1167,10 +1167,10 @@
         (pool-name:string "TfStakePool")
         (stake-amount:decimal 50.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
         ;; Deltas (robust to FVT-09's ANHD self-stake leftover in TfStakePool):
@@ -1244,10 +1244,10 @@
         (stake-amount:decimal 100.0)
         (move-amount:decimal 40.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
         ;; DELTAS THROUGHOUT (robust to FVT-09's ANHD self-stake leftover in TfStakePool, same
@@ -1382,3 +1382,63 @@
 ;;FULL>   [6.4]_AQP-EXHAUSTIVE-PREP.repl · -RPS.repl · -COLLECT.repl · -FVT-ADMIN.repl
 ;;FULL>   [6.4]_AQP-TRIPLET-COLLECT.repl   (farm MULTIPLET golden)
 (print "")
+
+;;|| NEXT > ======================================================================================
+;;||
+;;|| ==============================================================================================
+(begin-tx "TX-CTRW — the WEIGHT choke point: every stake/unstake books its own transition")
+(namespace "ouronet-ns")
+;;==== TX-CTRW · 01 · env-sigs (caps) ==== ========================================================
+(print "--- [TX-CTRW · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== TX-CTRW · 02 · mirror coverage and counter truth after staking ==== ========================
+(print "--- [TX-CTRW · 02 · mirror coverage and counter truth after staking] ---")
+;;
+;; THIS IS THE HALF [6.2.18] CANNOT PROVE. That suite injects, collects and evicts but never
+;; stakes, so `WU_RpsUser|Weight` -- the second choke point -- never fires there and its legs stay
+;; legitimately unmirrored. This file stakes fourteen times, so by the time control reaches here
+;; every leg has been through a weight mutation and MUST carry a mirror.
+;;
+;; WHAT THE THREE ASSERTIONS SEPARATE, which is the whole reason there are three:
+;;   coverage  -- `unmirrored` 0: no weight moved without WU_RpsUser|Weight writing the side-car.
+;;   agreement -- `mirror-drift` 0: no STORED weight disagrees with the LIVE one. This is the
+;;                bypass detector, and it is the assertion a caller-passed weight could never
+;;                have supported -- there would have been nothing persisted to compare against.
+;;   truth     -- `coherent`: the three stored counters equal the three derived from the legs.
+;;
+;; Coverage without agreement would mean the mirror is written but wrong. Agreement without
+;; coverage would mean it is right where it exists and absent where it matters. Only all three
+;; together say the counters are maintained, rather than merely plausible.
+(let*
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+        (ouro-id:string "OURO-98c486052a51")
+        (co:object (ouronet-ns.RPS.URHC_LaneCountersCoherent fvt-id ouro-id))
+    )
+    (map print
+        [
+        (expect (format "<<CTRW-01>> every leg mirrored after staking -- {} unmirrored of {} legs"
+                    [(at "unmirrored" co) (at "legs" co)])
+            0 (at "unmirrored" co))
+        (expect (format "<<CTRW-02>> no weight moved outside WU_RpsUser|Weight -- drift={} of {} legs"
+                    [(at "mirror-drift" co) (at "legs" co)])
+            0 (at "mirror-drift" co))
+        (expect (format "<<CTRW-03>> counters true after the stake lifecycle -- stored u/e/d = {}/{}/{}, derived = {}/{}/{}"
+                    [(at "stored-unclaimed" co) (at "stored-earning" co) (at "stored-dormant" co)
+                     (at "derived-unclaimed" co) (at "derived-earning" co) (at "derived-dormant" co)])
+            true (at "coherent" co))
+        ;;<<CTRW-04>> THE SWEEP IS REACHABLE. The failure this whole change exists to remove was
+        ;;            `unclaimed-count` sitting permanently ABOVE the number of legs with anything
+        ;;            to collect, so counting down never arrived at 1 and the dust was stranded.
+        ;;            Asserting equality is asserting that the `== 1` trigger can be reached.
+        (expect (format "<<CTRW-04>> unclaimed-count IS the claimable-leg count, so the dust sweep is reachable -- {} == {}"
+                    [(at "stored-unclaimed" co) (at "derived-unclaimed" co)])
+            (at "derived-unclaimed" co) (at "stored-unclaimed" co))
+        ])
+    ""
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "=== TX-CTRW complete ===========================================")

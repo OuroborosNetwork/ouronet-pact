@@ -6055,7 +6055,7 @@
    },
    {
     "name": "removable-nonces-obj",
-    "type": "object{DpdcManagementV3.RemovableNonces}"
+    "type": "object{DpdcManagementV4.RemovableNonces}"
    }
   ],
   "TS02-C1.DPSF|Cp_WipeSlice": [
@@ -6073,7 +6073,7 @@
    },
    {
     "name": "removable-nonces-obj",
-    "type": "object{DpdcManagementV3.RemovableNonces}"
+    "type": "object{DpdcManagementV4.RemovableNonces}"
    }
   ],
   "TS02-C2.DPNF|CC_WipeHeavy": [
@@ -7559,7 +7559,7 @@
    },
    {
     "name": "removable-nonces-obj",
-    "type": "object{DpdcManagementV3.RemovableNonces}"
+    "type": "object{DpdcManagementV4.RemovableNonces}"
    }
   ],
   "TS02-C2.DPNF|Cp_WipeSlice": [
@@ -7577,7 +7577,7 @@
    },
    {
     "name": "removable-nonces-obj",
-    "type": "object{DpdcManagementV3.RemovableNonces}"
+    "type": "object{DpdcManagementV4.RemovableNonces}"
    }
   ],
   "TS02-C3.AQP-ANK|C_IssueNonFungibleAnchor": [
@@ -8224,6 +8224,28 @@
     "type": "decimal"
    }
   ],
+  "TS02-C3.AQP-FVT|CC_InjectCurrent": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "reward-dptf-id",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
   "TS02-C3.AQP-FVT|CC_InjectFinalize": [
    {
     "name": "patron",
@@ -8611,10 +8633,6 @@
    },
    {
     "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "base-name",
     "type": "string"
    }
   ],
@@ -11125,6 +11143,24 @@
    }
   ],
   "AQP-INFO.INFO_AQP-FVT|Inject": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "reward-dptf-id",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-FVT|InjectCurrent": [
    {
     "name": "patron",
     "type": "string"
@@ -16381,7 +16417,7 @@
    },
    {
     "name": "plan",
-    "type": "object{DpdcManagementV3.DPDC-MNG|WipeSlicePlan}"
+    "type": "object{DpdcManagementV4.DPDC-MNG|WipeSlicePlan}"
    }
   ],
   "INFO-TWO.INFO_DPDC-MNG|WipeMulti": [
@@ -16399,7 +16435,7 @@
    },
    {
     "name": "obj",
-    "type": "object{DpdcManagementV3.RemovableNonces}"
+    "type": "object{DpdcManagementV4.RemovableNonces}"
    },
    {
     "name": "label",
@@ -17931,7 +17967,7 @@
    },
    {
     "name": "plan",
-    "type": "object{DpdcManagementV3.DPDC-MNG|WipeSlicePlan}"
+    "type": "object{DpdcManagementV4.DPDC-MNG|WipeSlicePlan}"
    }
   ],
   "INFO-TWO.INFO_DPNF|WipeHeavy": [
@@ -17981,7 +18017,7 @@
    },
    {
     "name": "removable-nonces-obj",
-    "type": "object{DpdcManagementV3.RemovableNonces}"
+    "type": "object{DpdcManagementV4.RemovableNonces}"
    }
   ],
   "INFO-TWO.INFO_DPNF|WipeSlice": [
@@ -17999,7 +18035,7 @@
    },
    {
     "name": "removable-nonces-obj",
-    "type": "object{DpdcManagementV3.RemovableNonces}"
+    "type": "object{DpdcManagementV4.RemovableNonces}"
    }
   ],
   "INFO-TWO.INFO_DPSF|AddQuantity": [
@@ -19535,7 +19571,7 @@
    },
    {
     "name": "plan",
-    "type": "object{DpdcManagementV3.DPDC-MNG|WipeSlicePlan}"
+    "type": "object{DpdcManagementV4.DPDC-MNG|WipeSlicePlan}"
    }
   ],
   "INFO-TWO.INFO_DPSF|WipeHeavy": [
@@ -19607,7 +19643,7 @@
    },
    {
     "name": "removable-nonces-obj",
-    "type": "object{DpdcManagementV3.RemovableNonces}"
+    "type": "object{DpdcManagementV4.RemovableNonces}"
    }
   ],
   "INFO-TWO.INFO_DPSF|WipeSlice": [
@@ -19625,7 +19661,7 @@
    },
    {
     "name": "removable-nonces-obj",
-    "type": "object{DpdcManagementV3.RemovableNonces}"
+    "type": "object{DpdcManagementV4.RemovableNonces}"
    }
   ],
   "INFO-TWO.INFO_EQUITY|IssueCompany": [
@@ -20102,6 +20138,7 @@
   "TS02-C3.AQP-FVT|CC_ClearPoolSweep": "AQP-INFO.INFO_AQP-FVT|ClearPoolSweep",
   "TS02-C3.AQP-FVT|CC_Collect": "AQP-INFO.INFO_AQP-FVT|Collect",
   "TS02-C3.AQP-FVT|CC_Inject": "AQP-INFO.INFO_AQP-FVT|Inject",
+  "TS02-C3.AQP-FVT|CC_InjectCurrent": "AQP-INFO.INFO_AQP-FVT|InjectCurrent",
   "TS02-C3.AQP-FVT|CC_InjectFinalize": "AQP-INFO.INFO_AQP-FVT|InjectFinalize",
   "TS02-C3.AQP-FVT|CC_InjectStream": "AQP-INFO.INFO_AQP-FVT|InjectStream",
   "TS02-C3.AQP-FVT|CC_LatchFarmTemplate": "AQP-INFO.INFO_AQP-FVT|LatchFarmTemplate",
@@ -20198,5 +20235,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "20a5ac3c5713200b"
+ "surfaceHash": "19c78dff8fe4ecf3"
 }

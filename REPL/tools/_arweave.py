@@ -943,9 +943,9 @@ def selftest_repl():
     A(";;  which is also what makes the migration observable rather than assumed.")
     A("(let")
     A("    (")
-    A("        (ref-DPDC:module{DpdcV3} DPDC)")
+    A("        (ref-DPDC:module{DpdcV4} DPDC)")
     A("        (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)")
-    A("        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)")
+    A("        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)")
     A("        (owner:string KST.ANHD)")
     A("        (b:string \"|\")")
     A("    )")
@@ -1129,8 +1129,8 @@ def selftest_repl():
     A(";;  way round rather than the other.")
     A("(let")
     A("    (")
-    A("        (ref-DPDC:module{DpdcV3} DPDC)")
-    A("        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)")
+    A("        (ref-DPDC:module{DpdcV4} DPDC)")
+    A("        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)")
     A('        (id:string "ARWQ-98c486052a51")')
     A("        (owner:string KST.ANHD)")
     A("    )")
@@ -1217,7 +1217,7 @@ def selftest_repl():
     A('(print "--- [ARW-SHAPE-03 · 02 · issue SFT ARWS] ---")')
     A("(let")
     A("    (")
-    A("        (ref-DPDC:module{DpdcV3} DPDC)")
+    A("        (ref-DPDC:module{DpdcV4} DPDC)")
     A("        (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)")
     # THE INTERFACE VERSION IS EMITTED FROM HERE, so an interface cascade that sweeps `.pact`
     # and `.repl` files does NOT reach it. The Blessed <B|> cascade (2026-11-18) bumped
@@ -1228,7 +1228,7 @@ def selftest_repl():
     # THE SIGNATURE IS WHY IT IS WORTH A COMMENT: all nine reported `BROKEN` with a failure count
     # of ZERO, because a load-time abort is not an assertion failure, and the detail section was
     # empty for every one of them. Reading the `fail` column alone, the run looks fine.
-    A("        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)")
+    A("        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)")
     A("        (owner:string KST.ANHD)")
     A('        (b:string "|")')
     A("    )")

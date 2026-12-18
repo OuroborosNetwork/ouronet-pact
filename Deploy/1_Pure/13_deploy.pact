@@ -1119,7 +1119,7 @@
         (with-capability (DSA|C>SET-ORACLE-AUTH patron executor fvt-id)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                 )
@@ -1564,7 +1564,7 @@
         )
     )
     (defun URHC_BuildEvictPlans:[object] (fvt-id:string)
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
             (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
                 (let
                     (
@@ -1638,7 +1638,7 @@
             )
         ))
     (defun URHC_EvictPage:object (fvt-id:string slot:integer after-user:string limit:integer)
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
             (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
                 (let*
                     (
@@ -1793,7 +1793,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (ladder:[object]
                         (filter (lambda (leg:object)
                                     (ref-FVT::URC_EvictLegMustNotBulk fvt-id
@@ -1845,7 +1845,7 @@
         (require-capability (P|EVCT|RECIPE))
         (let
             (
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 (paid:[object]
                     (fold
                         (lambda (acc:[object] leg:object)
@@ -1887,7 +1887,7 @@
     (defun CCp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
             (P|UEV_IMC)
             (with-capability
                 (EVCT|C>EVICT-MULTI evictor fvt-id beneficiaries score-entity-types score-entity-ids reward-dptf-ids)
@@ -1917,7 +1917,7 @@
     (defun CC_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
             (P|UEV_IMC)
             (with-capability (EVCT|C>EVICT-SINGLE evictor fvt-id)
                 (let

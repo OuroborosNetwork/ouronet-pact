@@ -91,14 +91,35 @@ PLACEHOLDER = re.compile(r'<[^>\n]{2,}>|\bTODO\b|\bFIXME\b|\bXXX\b|\.\.\.$')
 
 
 def rounds_shipping_coin():
+    """Which rounds declare `(module coin ...)` in any transaction they ship.
+
+    WALKS THE ROUND RECURSIVELY, AND THAT IS NOT A TIDY-UP. This used `os.listdir(round)` and so
+    only ever saw `.pact` files sitting flat in the round directory. PureV69 splits its
+    transactions into `mainnet/` and `homunculus/` subfolders -- so the listing returned two
+    directory names and a `.md`, matched no `.pact` at all, and `--presend` answered:
+
+        mocknet --presend: PureV69 does not ship `coin` -- no mocknet run is required.
+
+    about a round whose files 02 and 05 are BOTH `coin`. The one check standing between a coin
+    upgrade and mainnet waved it through, with exit 0, on the grounds that it had found nothing.
+
+    That is the third time this shape has appeared: `_liveinterfaces.py` globbed `*_deploy.pact`
+    at the round root and reported "emits 0 interface(s)"; its tree scan omitted `0_Stoa/` and so
+    held no `stoa-ns` interface to compare against. An empty scan is not a clean verdict, and a
+    tool that cannot tell them apart is worse than no tool -- it answers the question it was
+    asked, confidently, having never looked.
+    """
     out = []
     for d in sorted(os.listdir(DEPLOY)):
         p = os.path.join(DEPLOY, d)
         if not os.path.isdir(p):
             continue
-        for f in sorted(os.listdir(p)):
-            if not f.endswith(".pact"):
-                continue
+        pacts = []
+        for root, _dirs, files in os.walk(p):
+            for f in files:
+                if f.endswith(".pact"):
+                    pacts.append(os.path.relpath(os.path.join(root, f), p))
+        for f in sorted(pacts):
             try:
                 src = io.open(os.path.join(p, f), encoding="utf8", errors="replace").read()
             except OSError:

@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `DPAkmT4LFLgh_9hhHCaDTzGzzzVDSH1M_pYIrsa3fT8` |
-| deployed size | 75,096 characters |
-| implements | `OuronetPolicyV2`, `EquityV6` |
+| module hash | `y7xfY20YcBvrWwGqgpOUrbJByfopMjMJwPJLcaqYkJ4` |
+| deployed size | 40,751 characters |
+| implements | `OuronetPolicyV2`, `EquityV7` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact` |
 
 **Tables it owns** — 2

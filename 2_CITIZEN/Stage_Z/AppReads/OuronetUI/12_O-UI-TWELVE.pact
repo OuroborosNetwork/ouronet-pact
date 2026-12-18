@@ -75,7 +75,7 @@
     (defcap GOV ()                          (compose-capability (GOV|O_UI_TWELVE_ADMIN)))
     (defcap GOV|O_UI_TWELVE_ADMIN ()           (enforce-guard GOV|MD_O-UI-TWELVE))
     (defun GOV|Demiurgoi ()
-        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)) (ref-DALOS::GOV|Demiurgoi))
     )
 
     ;;{5}  FUNCTIONS
@@ -253,7 +253,7 @@
             \ on top of everything the public dashboard shows. Supplies are floored to each \
             \ token's own precision here, which the public panel does not do."
         (let*
-            ( (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+            ( (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
               (ref-SWP:module{SwapperV5} SWP)
               (core:object (URC_PoolCore swpair))
               (raw:[decimal] (at "pool-token-supplies" core))
@@ -302,8 +302,8 @@
         @doc "What the account holds of each of this pool's tokens, plus its virtual OURO and \
             \ resident IGNIS -- everything the add-liquidity form needs to bound its inputs."
         (let*
-            ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+            ( (ref-DALOS:module{OuronetDalosV4} DALOS)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
               (ref-TFT:module{TrueFungibleTransferV4} TFT)
               (ref-SWP:module{SwapperV5} SWP)
               (tokens:[string] (ref-SWP::UR_PoolTokens swpair)) )
@@ -321,7 +321,7 @@
         @doc "The management panel: ownership, toggles, and the frozen/sleeping links of the LP \
             \ token and every pool token."
         (let*
-            ( (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+            ( (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
               (ref-SWP:module{SwapperV5} SWP)
               (ref-SWPI:module{SwapperIssueV5} SWPI)
               (lp-id:string (ref-SWP::UR_TokenLP swpair))
@@ -358,7 +358,7 @@
             \ See this file's header. It is a decision-feeding number -- it bounds what the UI \
             \ lets a user add -- so it is fixed rather than ported faithfully."
         (let*
-            ( (ref-DALOS:module{OuronetDalosV3} DALOS)
+            ( (ref-DALOS:module{OuronetDalosV4} DALOS)
               (ref-SWP:module{SwapperV5} SWP)
               (owner:string (ref-SWP::UR_OwnerKonto swpair))
               (total:decimal (ref-SWP::URC_PoolTotalFee swpair))
@@ -482,7 +482,7 @@
             \ ADVISORY, NOT A GUARANTEE. It bounds the FIELD, not the trade: the pool's own \
             \ refusal is the real limit, and this number does not consult it. A UI that treats \
             \ it as a promise will let a user submit a swap that the contract still declines."
-        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
               (ref-SWP:module{SwapperV5} SWP))
             (floor (* (/ promille 1000.0) (ref-SWP::UR_PoolTokenSupply swpair output-id))
                    (ref-DPTF::UR_Decimals output-id))

@@ -19,9 +19,9 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (sub-treasury-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (coding-treasury-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
         (snakes-treasury-id:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
@@ -33,7 +33,7 @@
         (pool-coding-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
         (pool-company-id:string (ref-U|DALOS::UDC_Makeid "DHCompany"))
         (auryn-id:string "AURYN-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
         (ouroboros-id:string (ref-DALOS::UR_OuroborosID))
     )
@@ -48,7 +48,7 @@
             (expect (format "<<TX-AQP-C01>> company pool fvt-ready got={} expected=true" [(ref-FVT::URC_PoolEmployedScoresFvtStakeReady pool-company-id)]) true (ref-FVT::URC_PoolEmployedScoresFvtStakeReady pool-company-id))
             (expect (format "<<TX-AQP-C01>> coding reward-enabled Wstoa got={} expected=true" [(ref-FVT::UR_FVT-RG|RewardEnabled coding-treasury-id wstoa-id)]) true (ref-FVT::UR_FVT-RG|RewardEnabled coding-treasury-id wstoa-id))
             (expect (format "<<TX-AQP-C01>> shares reward-enabled Ouroboros got={} expected=true" [(ref-FVT::UR_FVT-RG|RewardEnabled shares-treasury-id ouroboros-id)]) true (ref-FVT::UR_FVT-RG|RewardEnabled shares-treasury-id ouroboros-id))
-            (expect (format "<<TX-AQP-C01>> sub-treasury enabled-reward-count got={} expected=1" [(ref-FVT::UR_FVT|EnabledRewardCount sub-treasury-id)]) 1 (ref-FVT::UR_FVT|EnabledRewardCount sub-treasury-id))
+            (expect (format "<<TX-AQP-C01>> sub-treasury enabled-reward-count got={} expected=1" [(ouronet-ns.RPS.UR_FVT|EnabledRewardCount sub-treasury-id)]) 1 (ouronet-ns.RPS.UR_FVT|EnabledRewardCount sub-treasury-id))
         ]
     )
 )
@@ -76,13 +76,13 @@
         (beneficiary-id:string KST.ANHD)
         (dpsf-id:string "DHCD-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
@@ -103,8 +103,8 @@
     (let
         (
             (deb-user:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore beneficiary-id pool-id score-id))
-            (g-pre:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id wstoa-id))
-            (last-rps-pre:decimal (ref-FVT::UR_FVT-RU|LastRps beneficiary-id fvt-id score-id wstoa-id))
+            (g-pre:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id wstoa-id))
+            (last-rps-pre:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps beneficiary-id fvt-id score-id wstoa-id))
         )
         (map print
             [
@@ -119,7 +119,7 @@
     (let
         (
             (wstoa-after-inject:decimal (ref-DPTF::UR_AccountSupply wstoa-id beneficiary-id))
-            (g-post:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id wstoa-id))
+            (g-post:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id wstoa-id))
             (ar-post:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id wstoa-id))
         )
         (map print
@@ -139,7 +139,7 @@
     )
     (let
         (
-            (g-post:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id wstoa-id))
+            (g-post:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id wstoa-id))
             (wstoa-after-inject:decimal (ref-DPTF::UR_AccountSupply wstoa-id beneficiary-id))
         )
         (print (format "<(TS02-C3.AQP-FVT|CC_Collect Wstoa)> => \"{}\"" [
@@ -149,8 +149,8 @@
             (
                 (post-wstoa:decimal (ref-DPTF::UR_AccountSupply wstoa-id beneficiary-id))
                 (payout:decimal (- post-wstoa wstoa-after-inject))
-                (pending-after:decimal (ref-FVT::UR_FVT-RU|PendingRewards beneficiary-id fvt-id score-id wstoa-id))
-                (last-rps-post:decimal (ref-FVT::UR_FVT-RU|LastRps beneficiary-id fvt-id score-id wstoa-id))
+                (pending-after:decimal (ouronet-ns.RPS.UR_FVT-RU|PendingRewards beneficiary-id fvt-id score-id wstoa-id))
+                (last-rps-post:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps beneficiary-id fvt-id score-id wstoa-id))
                 (deb-user:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore beneficiary-id pool-id score-id))
                 (deb-total:decimal (ref-SCR::UR_SCR|ScoreTotalDebScore score-id))
                 (expected-payout:decimal (floor (* deb-user (/ inject-amount deb-total)) 6))
@@ -231,12 +231,12 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
@@ -264,7 +264,7 @@
             ;; WHAT THE READER QUOTES WHILE THE ROW IS STILL ABSENT -- the figure the preview
             ;; showed the user, computed entirely from the with-default-read default.
             (quoted:decimal
-                (ref-FVT::URC_UserTier1AvailableRewards patron fvt-id score-id late-id
+                (ouronet-ns.RPS.URC_UserTier1AvailableRewards patron fvt-id score-id late-id
                     (ref-RPS::URC_ScoreEntityUserWeight patron fvt-id pool-id 1 score-id)))
             (bal-pre:decimal (ref-DPTF::UR_AccountSupply late-id patron))
         )
@@ -344,12 +344,12 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (dpsf-id:string "DHCD-98c486052a51")
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
@@ -373,7 +373,7 @@
     (let
         (
             (quoted:decimal
-                (ref-FVT::URC_UserTier1AvailableRewards patron fvt-id score-id late-id
+                (ouronet-ns.RPS.URC_UserTier1AvailableRewards patron fvt-id score-id late-id
                     (ref-RPS::URC_ScoreEntityUserWeight patron fvt-id pool-id 1 score-id)))
         )
         (map print
@@ -429,9 +429,9 @@
         (owner-id:string KST.ANHD)
         (beneficiary-id:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (pool-company:string (ref-U|DALOS::UDC_Makeid "DHCompany"))
         (pool-wondercoach:string (ref-U|DALOS::UDC_Makeid "DHWonderCoach"))
         (score-wc:string (ref-U|DALOS::UDC_Makeid "SubsidiaryWonderCoach"))
@@ -489,15 +489,15 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "DemiourgosSnakes"))
         (auryn-id:string "AURYN-98c486052a51")
         (inject-amount:decimal 50.0)
         (total-deb:decimal (ref-SCR::UR_SCR|ScoreTotalDebScore score-id))
-        (sl-enabled:bool (ref-FVT::UR_FVT-SEL|Enabled fvt-id score-id))
+        (sl-enabled:bool (ouronet-ns.RPS.UR_FVT-SEL|Enabled fvt-id score-id))
     )
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
     (map print
@@ -509,14 +509,14 @@
     (if (> total-deb 0.0)
         (let
             (
-                (g-pre:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id auryn-id))
+                (g-pre:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id auryn-id))
             )
             (print (format "<(TS02-C3.AQP-FVT|CC_Inject Auryn Auryn {})> => \"{}\"" [inject-amount
                 (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id auryn-id inject-amount)
             ]))
             (let
                 (
-                    (g-post:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id auryn-id))
+                    (g-post:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id auryn-id))
                 )
                 (expect (format "<<TX-AQP-C03 expect>> G increased got={} pre={}" [g-post g-pre]) true (> g-post g-pre))
             )
@@ -543,8 +543,8 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (sub-coding-score-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryCodingDivision"))
         (auryn-id:string "AURYN-98c486052a51")
@@ -560,9 +560,9 @@
     ]))
     (let
         (
-            (reward-count:integer (ref-FVT::UR_FVT|EnabledRewardCount fvt-id))
+            (reward-count:integer (ouronet-ns.RPS.UR_FVT|EnabledRewardCount fvt-id))
             (ar:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id auryn-id))
-            (sl-enabled:bool (ref-FVT::UR_FVT-SEL|Enabled fvt-id sub-coding-score-id))
+            (sl-enabled:bool (ouronet-ns.RPS.UR_FVT-SEL|Enabled fvt-id sub-coding-score-id))
         )
         (map print
             [
@@ -593,18 +593,18 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCompany"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
         (shares-score-id:string (ref-U|DALOS::UDC_Makeid "DemiourgosShareholder"))
         (ouroboros-id:string (ref-DALOS::UR_OuroborosID))
         (inject-amount:decimal 100.0)
         (total-deb:decimal (ref-SCR::UR_SCR|ScoreTotalDebScore shares-score-id))
-        (sl-enabled:bool (ref-FVT::UR_FVT-SEL|Enabled fvt-id shares-score-id))
+        (sl-enabled:bool (ouronet-ns.RPS.UR_FVT-SEL|Enabled fvt-id shares-score-id))
     )
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
     (map print
@@ -623,12 +623,12 @@
             ]))
             (let
                 (
-                    (g-post:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id ouroboros-id))
+                    (g-post:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouroboros-id))
                     ;; #12a: patron is BOTH injector and collector here, so measure the collect payout from the
                     ;; POST-INJECT balance (mirror TX-AQP-C02) — measuring from pre-inject would net the −100 inject
                     ;; debit and read a spurious negative "payout". claimable is already read post-inject below.
                     (bal-after-inject:decimal (ref-DPTF::UR_AccountSupply ouroboros-id patron))
-                    (claimable:decimal (ref-FVT::URC_UserTier1AvailableRewards patron fvt-id shares-score-id ouroboros-id
+                    (claimable:decimal (ouronet-ns.RPS.URC_UserTier1AvailableRewards patron fvt-id shares-score-id ouroboros-id
                         (ref-SCR::UR_U-SCR|UserScoreDebScore patron pool-id shares-score-id)
                     ))
                 )
@@ -639,7 +639,7 @@
                     (
                         (post-bal:decimal (ref-DPTF::UR_AccountSupply ouroboros-id patron))
                         (payout:decimal (- post-bal bal-after-inject))
-                        (last-rps:decimal (ref-FVT::UR_FVT-RU|LastRps patron fvt-id shares-score-id ouroboros-id))
+                        (last-rps:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps patron fvt-id shares-score-id ouroboros-id))
                     )
                     (map print
                         [

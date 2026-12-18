@@ -271,7 +271,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -306,7 +306,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -585,7 +585,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (iz-type:bool (contains type [0 1 2 3]))
                 (iz-registered:bool (UR_CheckRegistration asset-id))
                 (ofb:bool (UR_OpenForBusiness asset-id))
@@ -646,7 +646,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (iz-type:bool (contains type [1 2 3]))
             )
             ;;Validate <type> to be either 1, 2 or 3, and that the required Token Deposit is on.
@@ -1010,8 +1010,8 @@
         (let
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 ;;
                 (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
@@ -1098,7 +1098,7 @@
         (UEV_DepositDollarAmount amount-in-dollars)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
@@ -1227,9 +1227,9 @@
         (let
             (
                 (fungibility:[bool] (UR_Fungibility asset-id))
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (cond
                 ((= fungibility TF) (ref-DPTF::CAP_Owner asset-id))
@@ -1355,7 +1355,7 @@
         (let
             (
                 (ref-coin:module{stoa-ns.stoic-fungible-v1} coin)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
                 (donor-stoa:string (ref-DALOS::UR_AccountStoa donor))
             )
@@ -1451,7 +1451,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
         )
@@ -1474,7 +1474,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
         )
@@ -1496,7 +1496,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
         )
@@ -1518,7 +1518,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
         )
@@ -1556,7 +1556,7 @@
         (with-capability (DEMIPAD|C>DEPOSIT executor asset-id amount-in-dollars type direct-injection max-cost)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
@@ -1643,7 +1643,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS-X:module{OuronetDalosV3} DALOS)
+                (ref-DALOS-X:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS-X::CAP_EnforceAccountOwnership executor)
         )
@@ -1654,7 +1654,7 @@
             (with-capability (DEMIPAD|C>WITHDRAW asset-id type retrieval-amount destination)
                 (let
                     (
-                        (ref-DALOS:module{OuronetDalosV3} DALOS)
+                        (ref-DALOS:module{OuronetDalosV4} DALOS)
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                         (working-id:string
                             (if (= type 1)

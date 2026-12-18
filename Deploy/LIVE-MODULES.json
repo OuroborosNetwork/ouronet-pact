@@ -3,12 +3,12 @@
  "modules": {
   "AOZ": {
    "deployed": true,
-   "hash": "p_uf-2vOyfjPw-qyzCQYFjGWmXkYP96OsNyX-a3aEwI",
+   "hash": "w4Wx-03MvFMxkzl50_j21zk4pty0iWMM9odIXQwie5M",
    "repoPath": "2_CITIZEN/1_AOZ/01_AOZ+.pact",
    "interfaces": [
     "ouronet-ns.AgeOfZalmoxis"
    ],
-   "chars": 14340,
+   "chars": 11873,
    "shapes": {
     "schemas": [
      "AOZ|AssetCounter",
@@ -92,13 +92,13 @@
   },
   "AQP-ANK": {
    "deployed": true,
-   "hash": "CIEerZQ1y2OITrreKKlK-a6cuJHhiyheWNLXpYPg4ho",
+   "hash": "FZdWImH5L2CKquW66JYqf6OS2zPeX5aYk-g-YK4pvPs",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.AcquisitionAnchorsV4"
    ],
-   "chars": 129198,
+   "chars": 79853,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -281,12 +281,12 @@
   },
   "AQP-BOOT": {
    "deployed": true,
-   "hash": "yP6IrA7z2j3ARlhmLmLqfw1YgGF0WPrpLgm1tRPbx6k",
+   "hash": "t4eg5j1scOfnCM6D2hjcLFJsC5cdkl3EDSQph-c3LYc",
    "repoPath": "2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact",
    "interfaces": [
     "ouronet-ns.AcquisitionPoolBootV4"
    ],
-   "chars": 86953,
+   "chars": 68092,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -395,13 +395,13 @@
   },
   "AQP-DSA": {
    "deployed": true,
-   "hash": "fA56VfeTPoJmkaoZciHqGVdHCrDbi8pWGjLwpMkwKBY",
+   "hash": "iXPFKHcPaw-NHuU4TZGuj86YUxWLxb_w_LA3x769tNE",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.DsaV9"
+    "ouronet-ns.DsaV10"
    ],
-   "chars": 118682,
+   "chars": 62393,
    "shapes": {
     "schemas": [
      "DSA|AgencyAdmin"
@@ -564,13 +564,13 @@
   },
   "AQP-FVT": {
    "deployed": true,
-   "hash": "ps8k6TDFXL-Cr3OytfUj0IA3qUYT02a_n0qo6Bd1v9k",
+   "hash": "h2Bb8Eh2Amo2sLsm7hGwJrLFKvo04u6VEuvvag62igY",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.AcquisitionFarmsVaultsTreasuriesV12"
+    "ouronet-ns.AcquisitionFarmsVaultsTreasuriesV14"
    ],
-   "chars": 276345,
+   "chars": 164389,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -686,10 +686,7 @@
      "P|UR",
      "P|UR_IMP",
      "UC_EmptyOc",
-     "UCk_RpsGlobal",
-     "UCk_RpsMember",
-     "UCk_RpsUser",
-     "UCk_ScoreEntityLink",
+     "UC_NameFromScoreId",
      "UDC_FVT|RewardAggregate",
      "UDC_FVT|Schema",
      "UEV_AddScoreEntityContext",
@@ -712,25 +709,14 @@
      "UEV_StreamParams",
      "URC_CollectClaimableRewards",
      "URC_CollectPoolId",
-     "URC_EvictLegIsLadder",
+     "URC_EvictLegMustNotBulk",
      "URC_FarmTemplateBoostShape",
      "URC_FarmTemplateBuildable",
-     "URC_FvtUserStillPresent",
-     "URC_InjectDenominator",
-     "URC_LiveClaimable",
-     "URC_MaxStreamLanes",
-     "URC_MemberEffectiveCapture",
-     "URC_MemberLevel2Weight",
      "URC_PoolEmployedScoresFvtStakeReady",
      "URC_ResolvePoolScoreId",
      "URC_ResolveScoreEntitySwpair",
      "URC_ScoreClassMatchesFvtClass",
-     "URC_ScoreEntityUserWeight",
-     "URC_StakeScoreDeltaSum",
-     "URC_StreamStatus",
-     "URC_UserTier1AvailableRewards",
      "URCi_ClearPoolSweep",
-     "URCi_CollectFull",
      "URCi_Issue",
      "URCi_IssueMultipletFamily",
      "URCi_IssueStoa",
@@ -744,44 +730,16 @@
      "URH_FvtEnabledScoreEntityIdsForFvt",
      "URH_FvtPresentUsers",
      "URH_FvtStalePresentUsers",
-     "UR_ExternalOracle",
      "UR_FVT-FFC|Count",
      "UR_FVT-MV|AvailableRewards",
-     "UR_FVT-MV|DormantClaimCount",
-     "UR_FVT-QS|BronzeSplit",
-     "UR_FVT-QS|GoldSplit",
-     "UR_FVT-QS|Mode",
      "UR_FVT-RG|AvailableRewards",
-     "UR_FVT-RG|CurrentRps",
-     "UR_FVT-RG|DormantClaimCount",
      "UR_FVT-RG|MinInjectAmount",
      "UR_FVT-RG|RewardEnabled",
      "UR_FVT-RG|RewardKind",
-     "UR_FVT-RG|RoyaltyRewards",
-     "UR_FVT-RG|StreamCount",
-     "UR_FVT-RG|StreamUnreleased",
-     "UR_FVT-RG|UnclaimedCount",
-     "UR_FVT-RG|ZombieRewards",
-     "UR_FVT-RM|LastFarmRpsG",
-     "UR_FVT-RM|MemberDebRps",
-     "UR_FVT-RU|LastRps",
-     "UR_FVT-RU|PendingRewards",
-     "UR_FVT-SEL|CaptureUnits",
-     "UR_FVT-SEL|CaptureWeight",
-     "UR_FVT-SEL|Delegation",
-     "UR_FVT-SEL|EarningUserCount",
-     "UR_FVT-SEL|Enabled",
-     "UR_FVT-SEL|GhostTvlWeight",
-     "UR_FVT-SEL|OracleTs",
      "UR_FVT-SEL|ScoreEntityType",
-     "UR_FVT-SEL|Swpair",
-     "UR_FVT-SEL|TotalLaneWeight",
-     "UR_FVT-UP|IsPresent",
      "UR_FVT|CanChangeOwner",
      "UR_FVT|CanUpgrade",
      "UR_FVT|CommonDenominator",
-     "UR_FVT|EarningLegCount",
-     "UR_FVT|EnabledRewardCount",
      "UR_FVT|Fvt",
      "UR_FVT|FvtClass",
      "UR_FVT|FvtId",
@@ -789,14 +747,10 @@
      "UR_FVT|Mosaic",
      "UR_FVT|OracleOn",
      "UR_FVT|OwnerKonto",
-     "UR_FVT|SplitMode",
      "UR_FVT|StreamEligible",
      "UR_FVT|SweepActive",
      "UR_FVT|SweepProgress",
-     "UR_FVT|TotalDebScore",
-     "UR_FVT|TotalGhostTvlWeight",
      "UR_FVT|VacateFrozen",
-     "UR_OracleValidity",
      "WI_Fvt",
      "WU2_Fvt|Control",
      "WU_FvtSweepProgress",
@@ -886,10 +840,10 @@
   },
   "AQP-INFO": {
    "deployed": true,
-   "hash": "NZOcdPkxbhY5F__37p_A5xGni1foP3zMMgRoo3-TxTE",
+   "hash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
    "interfaces": [],
-   "chars": 143297,
+   "chars": 123667,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -945,6 +899,7 @@
      "INFO_AQP-FVT|IssueMultipletFamily",
      "INFO_AQP-FVT|LatchFarmTemplate",
      "INFO_AQP-FVT|LatchStreamEligible",
+     "INFO_AQP-FVT|LightInject",
      "INFO_AQP-FVT|RecomputeMemberCounts",
      "INFO_AQP-FVT|RegisterScoreEntity",
      "INFO_AQP-FVT|RejectScoreEntity",
@@ -1032,13 +987,13 @@
   },
   "AQP-POOL": {
    "deployed": true,
-   "hash": "qnfZqNngV99gYtJqlmUEIuGPeX0LpYJpYorwBi57Fis",
+   "hash": "taRghHkpLeHdhDVhcQ-l39iX7l9Og3I9L0-2NcajEak",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.AcquisitionPoolsV5"
+    "ouronet-ns.AcquisitionPoolsV6"
    ],
-   "chars": 226154,
+   "chars": 140721,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -1101,6 +1056,7 @@
      "C_SyncCollectableAnchors",
      "C_SyncTrueFungibleAnchors",
      "Cp_DrainScoreSlice",
+     "GOV|AQP|GUARD",
      "GOV|Demiurgoi",
      "P|A_Add",
      "P|A_AddIMP",
@@ -1361,13 +1317,13 @@
   },
   "AQP-SCORE": {
    "deployed": true,
-   "hash": "kO1I7iI3NW4ivrDPAUZp5GnXpMZjM8qylOtYrSAkkv8",
+   "hash": "SsUyprNfQL5STOx17n1nvZITrxKXsqrVNK3RT2FP3tw",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.AcquisitionScoresV15"
+    "ouronet-ns.AcquisitionScoresV16"
    ],
-   "chars": 274304,
+   "chars": 163747,
    "shapes": {
     "schemas": [
      "SCR|SleepStake"
@@ -1733,13 +1689,13 @@
   },
   "AQP-VCT": {
    "deployed": true,
-   "hash": "o4Zsvy2BgOiQ7UmYSKGwTz2o0yDdzi26QkFIGxd3bIU",
+   "hash": "2ux8GQSVHjsTrSOtzixrFQZeSPbNJNNDw4DzTejHFec",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.AcquisitionVacateV12"
+    "ouronet-ns.AcquisitionVacateV13"
    ],
-   "chars": 166624,
+   "chars": 125735,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -1933,7 +1889,7 @@
   },
   "ATS": {
    "deployed": true,
-   "hash": "17bsfRYpJHbA8r17xbH4m00VKqGA_BqItRVg0vnjEpY",
+   "hash": "4EIbLKJRbqBLniN80nzSC4eaeUYnDGOhcIdsMZhXpjQ",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/08_ATS.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
@@ -1941,7 +1897,7 @@
     "ouronet-ns.AutostakeV4",
     "ouronet-ns.AutostakeComputerV3"
    ],
-   "chars": 131117,
+   "chars": 103902,
    "shapes": {
     "schemas": [
      "ATS|BalanceSchemaV2",
@@ -2214,13 +2170,13 @@
   },
   "ATSU": {
    "deployed": true,
-   "hash": "cYL8hBF4I7zLgqWyFoi6ififyGQ3qdgs5TsSDiqSs_o",
+   "hash": "UkEEgybq0dqNlWPtF_jVd4BU74EJidNWCrH6Vl_RV6k",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/10_ATSU.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.AutostakeUsageV5"
    ],
-   "chars": 123079,
+   "chars": 90511,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -2777,13 +2733,13 @@
   },
   "BRD": {
    "deployed": true,
-   "hash": "c9MBQPTQyREnXFgDaLzQwBXYod8kbwZ2IeuRi-HBDyI",
+   "hash": "ZtKEqWTkJ08o7M9Hz_yRd7rzr2QZHnS8hTYNGB1VQx0",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/04_BRD.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.BrandingV3"
    ],
-   "chars": 24498,
+   "chars": 14820,
    "shapes": {
     "schemas": [
      "BRD|PropertiesSchema"
@@ -2855,13 +2811,13 @@
   },
   "CODEX": {
    "deployed": true,
-   "hash": "UDYm_qH6lloV8_6QgiyOlIYR_BtL6_FO4aBVZibw43g",
+   "hash": "BcydwY9w35KRr9BViemgGIn5hW_m_O6JUplEvso6ANo",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/21_CODEX.pact",
    "interfaces": [
     "ouronet-ns.CodexV5",
     "ouronet-ns.OuronetPolicyV2"
    ],
-   "chars": 47550,
+   "chars": 31314,
    "shapes": {
     "schemas": [
      "CODEX|S|ArweaveTracker",
@@ -2989,15 +2945,15 @@
   },
   "DALOS": {
    "deployed": true,
-   "hash": "wfuEsVG8tTeouuGhmSUFWWN6Yd9q66Gg9acPgdoPE90",
+   "hash": "W84DAxNRZDoJrEK0kE2PejJwnHysWpeTDCyzw4lNmv4",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact",
    "interfaces": [
     "stoa-ns.gas-payer-v1",
     "stoa-ns.StoaAccountReaderV1",
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.OuronetDalosV3"
+    "ouronet-ns.OuronetDalosV4"
    ],
-   "chars": 91638,
+   "chars": 60698,
    "shapes": {
     "schemas": [
      "DALOS|AccountSchemaV2",
@@ -3084,9 +3040,11 @@
      "GOV|LIQUID|PBL",
      "GOV|LIQUID|SC_NAME",
      "GOV|LiquidKey",
+     "GOV|MD_DALOS|GUARD",
      "GOV|OUROBOROS|PBL",
      "GOV|OUROBOROS|SC_NAME",
      "GOV|OuroborosKey",
+     "GOV|SC_DALOS|GUARD",
      "GOV|SWP|PBL",
      "GOV|SWP|SC_NAME",
      "GOV|SwapKey",
@@ -3124,7 +3082,9 @@
      "URC_SplitSTOAPricesFull",
      "URC_StoaGasDiscount",
      "URC_Transferability",
+     "URH_AccountCount",
      "URH_AccountCounter",
+     "URH_AccountKeys",
      "UR_AccountCreationStoa",
      "UR_AccountGovernor",
      "UR_AccountGuard",
@@ -3221,13 +3181,13 @@
   },
   "DEMIPAD": {
    "deployed": true,
-   "hash": "ZuBk0J_HQhRTOxlWw87q-5WaOdpLyPZns1w32l-__KA",
+   "hash": "A8VvZKQEwaWme7XLGcWs8ZPv0s2N_gV3BDpmCO9Hc5c",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.DemiourgosLaunchpadV3"
    ],
-   "chars": 76570,
+   "chars": 46939,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -3373,13 +3333,13 @@
   },
   "DEMIPAD-CUSTODIANS": {
    "deployed": true,
-   "hash": "ZhqIa49YbA9Qn038IADgcR6Lljo1Obhs8wjmmtdcNw8",
+   "hash": "d0ns9syseKRTF5dRNOZCNRzmfurned7ciwnXBrP0p48",
    "repoPath": "2_CITIZEN/7_Launchpad/3_Custodians/03_Custodians.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.SaleCustodiansV4"
    ],
-   "chars": 22054,
+   "chars": 14414,
    "shapes": {
     "schemas": [
      "CUSTODIANS|PropertiesSchema"
@@ -3441,13 +3401,13 @@
   },
   "DEMIPAD-SNAKES": {
    "deployed": true,
-   "hash": "aW-fBn_ptsageqVfaBxyaNr-hAl_O8fwTKMG_J_Qe6U",
+   "hash": "rgK7YNuSmA1k9JF9_wRRj1jfPTjUbesQEFgCHE6SMmU",
    "repoPath": "2_CITIZEN/7_Launchpad/2_Snakes/02_Snakes.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.SaleSnakesV4"
    ],
-   "chars": 22323,
+   "chars": 14321,
    "shapes": {
     "schemas": [
      "SNAKES|PropertiesSchema"
@@ -3508,13 +3468,13 @@
   },
   "DEMIPAD-SPARK": {
    "deployed": true,
-   "hash": "mSgvPbj2beFzdX3SM9P61eF3J1es7c3Wu6Zl7uIgg3U",
+   "hash": "W7K3ifal2cpPLlkG0bom0euk731l_ZuPZ7tVYzCXdx8",
    "repoPath": "2_CITIZEN/7_Launchpad/1_Spark/01_Spark.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.SparksV4"
    ],
-   "chars": 32823,
+   "chars": 26310,
    "shapes": {
     "schemas": [
      "SPARK|PropertiesSchema"
@@ -3587,13 +3547,13 @@
   },
   "DEMIPAD-STOICPAY": {
    "deployed": true,
-   "hash": "NinyuNmi7w5lnZ4L_7oj8VzlocpqoOuM4Glutd-YgQg",
+   "hash": "w44J2mStyM8E96FMIzAodXSwvz-fTRGZzca_UgOGFHc",
    "repoPath": "2_CITIZEN/7_Launchpad/4_StoicPay/04_STOICPAY.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.StoicPayV5"
    ],
-   "chars": 25109,
+   "chars": 18179,
    "shapes": {
     "schemas": [
      "KPAY|PropertiesSchema"
@@ -3657,14 +3617,14 @@
   },
   "DPDC": {
    "deployed": true,
-   "hash": "RbkzwQHVZBKjTa4l7f7FNfCtZoyJcbIdKPsUhDGEh4M",
+   "hash": "5C4eTZ-r5ydj3TeCdO3xqBAd3shMnmmcbnYTrQH3wfI",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/02_DPDC.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.BrandingUsageTertiaryV4",
-    "ouronet-ns.DpdcV3"
+    "ouronet-ns.DpdcV4"
    ],
-   "chars": 70519,
+   "chars": 55709,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -3758,6 +3718,10 @@
      "URH_AS-Keys",
      "URH_AccountNonces",
      "URH_AccountNoncesWithSupplies",
+     "URH_DpnfNoncesCount",
+     "URH_DpnfPropertiesCount",
+     "URH_DpsfNoncesCount",
+     "URH_DpsfPropertiesCount",
      "URH_ExistingCollectables",
      "URH_HeldCollectables",
      "URH_OwnedCollectables",
@@ -3879,13 +3843,13 @@
   },
   "DPDC-C": {
    "deployed": true,
-   "hash": "abba699CDIBmyqqawBVtdA7U8gJkd3bdt7Bg4P_VUUk",
+   "hash": "XfPNEmgLQ7v-KWvDxLt-fskHlpZDqc-m6teuJevaIRo",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/03_DPDC-C.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.DpdcCreateV3"
+    "ouronet-ns.DpdcCreateV4"
    ],
-   "chars": 60632,
+   "chars": 40107,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -3999,13 +3963,13 @@
   },
   "DPDC-F": {
    "deployed": true,
-   "hash": "jPWLANSA-4-ojIa4T3_aMBAzj9P5-QBHZhqINPiQHJs",
+   "hash": "B60rl9cMhql5dKAN93ARaIRc9brEsU_p7zB4t2Rwe3c",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/09_DPDC-F.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.DpdcFragmentsV4"
    ],
-   "chars": 27966,
+   "chars": 16292,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -4058,13 +4022,13 @@
   },
   "DPDC-I": {
    "deployed": true,
-   "hash": "VberhMFvE_q8DNBtCHn20BqUEL6O53gYelbHuQvDaVw",
+   "hash": "Z-tsDSMwroCPKOdOYR8KPYQp85WvhPciRLj4WvLejiQ",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/04_DPDC-I.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.DpdcIssueV4"
    ],
-   "chars": 23598,
+   "chars": 15338,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -4107,13 +4071,13 @@
   },
   "DPDC-MNG": {
    "deployed": true,
-   "hash": "jr8E5Ww-WygbczRy2gtONFmBY8PukNx6sl8HVbXo4Po",
+   "hash": "kJ7r0RMbobSODJHWyj9qRAsmHnHiHLHDyU5yQcr4DMM",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/06_DPDC-MNG.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.DpdcManagementV3"
+    "ouronet-ns.DpdcManagementV4"
    ],
-   "chars": 62805,
+   "chars": 33646,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -4205,13 +4169,13 @@
   },
   "DPDC-N": {
    "deployed": true,
-   "hash": "jrutqlghY3PtuH8CqvCFxjaovEd6-kPHycq3DKsmfxo",
+   "hash": "ht5nusg-jH5i2m8mnQM-93lUfk55s6jj_lDXkYImOqE",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/10_DPDC-N.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.DpdcNonceV3"
    ],
-   "chars": 39058,
+   "chars": 23120,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -4282,13 +4246,13 @@
   },
   "DPDC-R": {
    "deployed": true,
-   "hash": "qxRRzRUHNRoEJKbj1prF0dzGcov6dBQ6kZr1WhvJmh4",
+   "hash": "bJ8Pj1SOHrpahHv09-JO8EASAY-_4FZYDl6EQrNeALM",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/05_DPDC-R.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.DpdcRolesV3"
    ],
-   "chars": 39844,
+   "chars": 27283,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -4370,13 +4334,13 @@
   },
   "DPDC-S": {
    "deployed": true,
-   "hash": "BPlRunipbLSqIauANIjivZSnIFWzvcRAN9z3ikIer1w",
+   "hash": "PUxK_wayy2qnhFzaLs0rCYHER0BXKWdDiDG-B9imuPw",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/08_DPDC-S.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.DpdcSetsV3"
    ],
-   "chars": 80114,
+   "chars": 54264,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -4490,13 +4454,13 @@
   },
   "DPDC-T": {
    "deployed": true,
-   "hash": "FB9MKoF5NVLatkHPmisPsC_n0fYaLzIB37lW2-4RG80",
+   "hash": "qY3HFzFLnEcFxbuukbd7wTPbEtpFq6_6Q4QLSj2iIgk",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/07_DPDC-T.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.DpdcTransferV3"
    ],
-   "chars": 47216,
+   "chars": 32904,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -4562,13 +4526,13 @@
   },
   "DPDC-UDC": {
    "deployed": true,
-   "hash": "Cttb_sDHOq4sCmjNQNKH3-RO8zFP6L_ydL3EZwuFPs8",
+   "hash": "2USbCandlTDX7RBIshnGEHPLirG401i9rGkoOHe3y_8",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/01_DPDC-UDC.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.DpdcUdcV2"
    ],
-   "chars": 15430,
+   "chars": 11386,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -4656,14 +4620,14 @@
   },
   "DPOF": {
    "deployed": true,
-   "hash": "reIOjIaWuyeDlS1daXNV9pS4faplbJRKYLDStbTqzO0",
+   "hash": "aUEogspc7iQjrqpGd2uXbpO6T2bwsdsBUcL1ZpP4wt4",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/06_DPOF.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.BrandingUsagePrimaryV4",
-    "ouronet-ns.DemiourgosPactOrtoFungibleV3"
+    "ouronet-ns.DemiourgosPactOrtoFungibleV4"
    ],
-   "chars": 128815,
+   "chars": 95284,
    "shapes": {
     "schemas": [
      "TransmitData"
@@ -4833,7 +4797,9 @@
      "URH_AccountNonces",
      "URH_ExistingOrtoFungibles",
      "URH_HeldOrtoFungibles",
+     "URH_NoncesCount",
      "URH_OwnedOrtoFungibles",
+     "URH_PropertiesCount",
      "UR_AccountSupply",
      "UR_CanAddSpecialRole",
      "UR_CanChangeOwner",
@@ -4929,14 +4895,14 @@
   },
   "DPTF": {
    "deployed": true,
-   "hash": "6SI4ophbjBNT4VsN7aWJiHcCuHMhBtWVZjwRmg3kc88",
+   "hash": "AIDWQpw9QwXInP8Ypt7ZIxcPAO1NgiiSFzaiiV0PvLE",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.BrandingUsagePrimaryV4",
-    "ouronet-ns.DemiourgosPactTrueFungibleV4"
+    "ouronet-ns.DemiourgosPactTrueFungibleV5"
    ],
-   "chars": 133242,
+   "chars": 97318,
    "shapes": {
     "schemas": [
      "DPTF|PropertiesSchema",
@@ -5111,6 +5077,7 @@
      "URH_ExistingTrueFungibles",
      "URH_HeldTrueFungibles",
      "URH_OwnedTrueFungibles",
+     "URH_PropertiesCount",
      "URU_UpgradeTruefungibleToV2",
      "UR_AccountFrozenState",
      "UR_AccountRoleBurn",
@@ -5214,13 +5181,13 @@
   },
   "DSP": {
    "deployed": true,
-   "hash": "rThXb6ziNEJoGJKXdENuejv3GgijCLORnmUtzJFl-s4",
+   "hash": "xFcwcbeD3h-vNhSpGRW4sju1he5zHpQyFDXX25crHXo",
    "repoPath": "2_CITIZEN/Stage_Z/03_DSP+.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.DispenserV11"
+    "ouronet-ns.DispenserV13"
    ],
-   "chars": 164953,
+   "chars": 112132,
    "shapes": {
     "schemas": [
      "EmissionLeg|Schema",
@@ -5354,6 +5321,7 @@
      "URC_IgnisDistributionLastSettled",
      "URC_IgnisDistributionLegExecuted",
      "URC_IgnisDistributionOutstanding",
+     "URC_IgnisDistributionRecorded",
      "URC_IgnisDistributionSettled",
      "URC_OuroEmissionDue",
      "URC_OuroEmissionFirstUnsettled",
@@ -5361,6 +5329,7 @@
      "URC_OuroEmissionLastSettled",
      "URC_OuroEmissionLegExecuted",
      "URC_OuroEmissionOutstanding",
+     "URC_OuroEmissionRecorded",
      "URC_OuroEmissionSettled",
      "URC_VestaEmissionFirstUnsettled",
      "URC_VestaEmissionLastRecorded",
@@ -5368,6 +5337,7 @@
      "URC_VestaEmissionLegExecuted",
      "URC_VestaEmissionLegExists",
      "URC_VestaEmissionOutstanding",
+     "URC_VestaEmissionRecorded",
      "URC_VestaEmissionSettled",
      "URC_VestaForgeIds",
      "URC_VestaForgeInputBurned",
@@ -5478,13 +5448,13 @@
   },
   "ELITE": {
    "deployed": true,
-   "hash": "iVIibagcFUiP6-Y9SM3EWZQetTzICob7MI3g966E5ZA",
+   "hash": "QgRIQP0gM828A1-6xgoplr1GQLAm3Xe4su0DXsAS4pM",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.EliteV2"
    ],
-   "chars": 12832,
+   "chars": 8857,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -5526,13 +5496,13 @@
   },
   "EQUITY": {
    "deployed": true,
-   "hash": "DPAkmT4LFLgh_9hhHCaDTzGzzzVDSH1M_pYIrsa3fT8",
+   "hash": "y7xfY20YcBvrWwGqgpOUrbJByfopMjMJwPJLcaqYkJ4",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.EquityV6"
+    "ouronet-ns.EquityV7"
    ],
-   "chars": 75096,
+   "chars": 40751,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -5653,14 +5623,14 @@
   },
   "IGNIS": {
    "deployed": true,
-   "hash": "4Yni-guNfVPY5iTJOPnPQKYtNki_xP8kVrIhFpAhp4Y",
+   "hash": "ylAYt8Qvp1cj5CgcCDBNHitdLRNZMhaTOItZNbp-72c",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.IgnisCollectorV4",
     "ouronet-ns.OuronetInfoV4"
    ],
-   "chars": 100093,
+   "chars": 68870,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -5766,7 +5736,6 @@
      "BAR",
      "DALOS|SC_NAME",
      "EMPTY_CC",
-     "GASLESS-PATRON",
      "GAS_EXCEPTION",
      "GAS_QUARTER",
      "GOV|MD_IGNIS",
@@ -5782,12 +5751,12 @@
   },
   "INFO-ONE": {
    "deployed": true,
-   "hash": "2-yutIcs2nZ9aDh2Hs_8aFDip359k__q_24prPaHHNA",
+   "hash": "rOqStZCYIfsgXs4kBv91dsLsRY9PVCz43BuUz0sURW4",
    "repoPath": "1_SOVEREIGN/STAGE_01/Z_Reads/02_INFO-ONE+.pact",
    "interfaces": [
     "ouronet-ns.InfoOneV6"
    ],
-   "chars": 227572,
+   "chars": 211149,
    "shapes": {
     "schemas": [
      "HibernatedNoncesView"
@@ -6004,10 +5973,10 @@
   },
   "INFO-TWO": {
    "deployed": true,
-   "hash": "vWhoc0l9Iq6xaXnzy2u4rWybore4hbIC_xklo_u0jHI",
+   "hash": "BwQD-derZIuftCJyuTDQSM6mcO2N7BWK2zeRTgo9BA0",
    "repoPath": "1_SOVEREIGN/STAGE_02/Z_Reads/01_INFO-TWO.pact",
    "interfaces": [],
-   "chars": 80191,
+   "chars": 72805,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -6188,10 +6157,10 @@
   },
   "INFO-ZERO": {
    "deployed": true,
-   "hash": "bBnrYKcWrxNCMyjyGJjiRI1sB5Ty463-bG3kQfk_-ps",
+   "hash": "4mzaIaGCypsr8VWgeNSCNNYJ1-myEULE6aKW10nDSeE",
    "repoPath": "1_SOVEREIGN/STAGE_01/Z_Reads/01_INFO-ZERO.pact",
    "interfaces": [],
-   "chars": 1854,
+   "chars": 386,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -6209,10 +6178,12 @@
   },
   "KBN": {
    "deployed": true,
-   "hash": "pQQChv5WPxgMVODFTw2KCIUPlfkKqp0zlDHn37ZsMrk",
+   "hash": "YmEsc9xpNWeMdm4Pji5P0I6mV9ih4OKJDZZEib7dEWg",
    "repoPath": "2_CITIZEN/4_BunniesMinter/02_KBunnies.pact",
-   "interfaces": [],
-   "chars": 13651,
+   "interfaces": [
+    "ouronet-ns.KBunniesV1"
+   ],
+   "chars": 10099,
    "shapes": {
     "schemas": [
      "BunnyMetaData"
@@ -6266,13 +6237,13 @@
   },
   "LIQUID": {
    "deployed": true,
-   "hash": "MRkpqa1WF1273e5JAtWRMcAhkniPeqVtnn4wONZI7WU",
+   "hash": "A3HX2We3OB8BWuI9FCsTRJ1XN2drua6Cwv15gdy5KUM",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/12_LIQUID.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.StoaLiquidStakingV5"
    ],
-   "chars": 40096,
+   "chars": 24957,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -6347,13 +6318,13 @@
   },
   "MTX-AQP": {
    "deployed": true,
-   "hash": "-2vURZ6BdBihAsiBECZRXz6bFwcjtUJmGotG5KtQJeI",
+   "hash": "txop8tlz7Dnylm02qMr9Xw52qKPA7LNpC_U_xZJ8ya8",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.AqpMtxV2"
    ],
-   "chars": 21808,
+   "chars": 16600,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -6405,13 +6376,13 @@
   },
   "MTX-SWP": {
    "deployed": true,
-   "hash": "xYzchP1pskwvMugg39-ecvHTJElLytvj-XPp-qTem6U",
+   "hash": "FuJTVVJhkZPvJpjomm0MO4ui_ATJRx8lRlQwRJ0tCTs",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.SwapperMtxV6"
    ],
-   "chars": 58471,
+   "chars": 38654,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -6840,12 +6811,12 @@
   },
   "O-UI-TWO": {
    "deployed": true,
-   "hash": "AVjkbp63s1NHuXCqBDj5ww37pxIs2r62JdczrwnsbpY",
+   "hash": "3ZbPCZtJuXG5YANIs-mL-ezYaeZxvoD7Tpns5tIoHLM",
    "repoPath": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/02_O-UI-TWO.pact",
    "interfaces": [
     "ouronet-ns.OUiTwoV1"
    ],
-   "chars": 36018,
+   "chars": 33337,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -6883,13 +6854,13 @@
   },
   "OUROBOROS": {
    "deployed": true,
-   "hash": "sPv9WXcaN323FfA7NZgtYIPAWJouUrqm-2tXptgeGqE",
+   "hash": "ShDde9wNhHgQaw3hVBWXTmp2MHPgL1elxOC7E81r6Gw",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/13_OUROBOROS.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.OuroborosV4"
    ],
-   "chars": 40369,
+   "chars": 28357,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -6987,14 +6958,14 @@
   },
   "PYTHIA": {
    "deployed": true,
-   "hash": "vVDkDUyqh-HU29vCgauAnsDyRMTt4qqw7v3NlmDk_zU",
+   "hash": "orAwuAfWBMh2A79ApFWbJuLQ3DNdjdvEDRlGborWBTg",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/22_PYTHIA.pact",
    "interfaces": [
     "ouronet-ns.PythiaV7",
     "ouronet-ns.PythiaLedgerV4",
     "ouronet-ns.OuronetPolicyV2"
    ],
-   "chars": 75194,
+   "chars": 50886,
    "shapes": {
     "schemas": [
      "PYTHIA|S|ApiKey",
@@ -7169,15 +7140,17 @@
   },
   "RPS": {
    "deployed": true,
-   "hash": "RU9Bv0VmM1lIiuOudHi1REvll1BhBb-v4owgeLC6Ty4",
+   "hash": "5mdNwBlQQfSkyds1Jotud-c66Rvq6jfYqHGpCiv_UY8",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.AcquisitionRewardPerShareV16"
+    "ouronet-ns.AcquisitionRewardPerShareV17"
    ],
-   "chars": 311232,
+   "chars": 225091,
    "shapes": {
-    "schemas": [],
+    "schemas": [
+     "FVT|RPS|LegWeight"
+    ],
     "tables": [
      "FVT|T|AgencyFee",
      "FVT|T|DsaOracleConfig",
@@ -7190,6 +7163,7 @@
      "FVT|T|PendingMember",
      "FVT|T|QualitySplit",
      "FVT|T|RPS|Global",
+     "FVT|T|RPS|LegWeight",
      "FVT|T|RPS|Member",
      "FVT|T|RPS|Stream",
      "FVT|T|RPS|User",
@@ -7209,6 +7183,7 @@
      "P|RPS|CALLER",
      "P|RPS|REMOTE-GOV",
      "P|SECURE-CALLER",
+     "RPS|FEE>UNSTALED",
      "RPS|XE>WRITE",
      "SECURE"
     ],
@@ -7226,10 +7201,13 @@
      "P|UEV_IMC",
      "P|UR",
      "P|UR_IMP",
+     "UC_AgencyEliteIndex",
+     "UC_AgencyFeeLegalValue",
      "UC_CapToPot",
      "UC_ComputeInjectGainedRps",
      "UC_EmptyOc",
      "UC_GasPrice",
+     "UC_LegClaimBits",
      "UC_PerMilleRow",
      "UCk_FarmPending",
      "UCk_ForcedFixCount",
@@ -7324,6 +7302,7 @@
      "URHC_BelowShareOfPayout",
      "URHC_BuildInjectScorePlans",
      "URHC_BuildStakeSettleBundle",
+     "URHC_LaneCountersCoherent",
      "URH_FVT-RG|EnabledRewardRows",
      "URH_FVT|SettleFvtRewardBundle",
      "URH_FvtEnabledScoreEntityIdsForFvt",
@@ -7389,6 +7368,7 @@
      "UR_FVT-RU|FvtId",
      "UR_FVT-RU|LastEpoch",
      "UR_FVT-RU|LastRps",
+     "UR_FVT-RU|MirroredWeight",
      "UR_FVT-RU|PendingRewards",
      "UR_FVT-RU|RpsUser",
      "UR_FVT-RU|ScoreEntityId",
@@ -7471,6 +7451,7 @@
      "WU_RpsUser|BelowSettle",
      "WU_RpsUser|LastRps",
      "WU_RpsUser|PendingRewards",
+     "WU_RpsUser|Weight",
      "WU_SEL|EarningUserCount",
      "WU_ScoreEntityLink|Capture",
      "WU_ScoreEntityLink|Delegation",
@@ -7539,21 +7520,19 @@
      "XI_1|BankScorePendingRewards",
      "XI_1|BookCollectUnclaimed",
      "XI_1|BookUnclaimedForFvtRewardLine",
-     "XI_1|DominanceSplitPay",
      "XI_1|EnsureScoreRewardRows",
      "XI_1|FarmSplitInject",
      "XI_1|HeterogeneousLaneRoute",
      "XI_1|SyncFarmGhostTvlForEmployedScores",
+     "XI_2|AdoptLegWeight",
      "XI_2|BankUserTier1Pending",
-     "XI_2|BumpFvtEarningLegs",
-     "XI_2|BumpMemberVaultDormant",
-     "XI_2|BumpRpsGlobalDormant",
-     "XI_2|BumpRpsGlobalUnclaimed",
      "XI_2|BumpSelEarningUsers",
      "XI_2|EnsureRpsMemberRow",
+     "XI_2|ReclassifyLeg",
      "XI_2|RestoreMemberUnclaimedFromCounts",
      "XI_2|RestoreUnclaimedFromCounts",
      "XI_2|SettleMemberTier2",
+     "XI_2|UnstaleAgencyFees",
      "XI_AddRewardLink",
      "XI_AddScoreEntity",
      "XI_BookCollectUnclaimed",
@@ -7597,6 +7576,11 @@
      "XI_ToggleRewardLink",
      "XI_ToggleScoreEntityLink",
      "XI_TransferRewardDptfFromVault",
+     "XIv_1|DominanceSplitPay",
+     "XIv_2|BumpFvtEarningLegs",
+     "XIv_2|BumpMemberVaultDormant",
+     "XIv_2|BumpRpsGlobalDormant",
+     "XIv_2|BumpRpsGlobalUnclaimed",
      "XIv_FvtAddStream"
     ],
     "pacts": [],
@@ -7606,6 +7590,9 @@
      "CT_DEFAULT_MIN_INJECT",
      "CT_DOM_FARM_FLOOR",
      "CT_DOM_NO_POINT",
+     "CT_DSA_FEE_FLOOR_BASE",
+     "CT_DSA_FEE_MAX",
+     "CT_DSA_FEE_MIN",
      "CT_DSA_FLAT",
      "CT_FORCED_FIX_RATE",
      "CT_FVT_RPS_PREC",
@@ -7622,6 +7609,7 @@
      "CT_SCORE_ENTITY_TRIPLET",
      "CT_SPLIT_MODE_STAKED",
      "CT_SPLIT_MODE_TVL",
+     "CT_WEIGHT_UNMIRRORED",
      "DSA_ORACLE_TTL",
      "FVT|DSA-ORACLE-KEY",
      "GAS|ADD-REWARD-LINK",
@@ -7645,12 +7633,13 @@
   },
   "STOAICO": {
    "deployed": true,
-   "hash": "g23YrUZAzpwKPAe7Nm7XLAyxmFppiViQXxFomeZWRJA",
+   "hash": "MMpHRTCt7hmIRiwJ3fIC_q5oraGGhkhoJIhFp1xpA2I",
    "repoPath": "2_CITIZEN/7_Launchpad/5_StoicIco/05_STOAICO.pact",
    "interfaces": [
-    "ouronet-ns.OuronetPolicyV2"
+    "ouronet-ns.OuronetPolicyV2",
+    "ouronet-ns.StoicIcoV1"
    ],
-   "chars": 51729,
+   "chars": 33274,
    "shapes": {
     "schemas": [
      "GeneralContributionSchema",
@@ -7759,14 +7748,14 @@
   },
   "SWP": {
    "deployed": true,
-   "hash": "f7R1T0selmFY07niq8DsYUqVIQvzEgDEFZLa9hc3-qQ",
+   "hash": "NVSjuwz1ZMgFP10CG--Zf6zf-dTlzDBrhcWBgIcfYcQ",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/15_SWP.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.BrandingUsagePrimaryV4",
     "ouronet-ns.SwapperV5"
    ],
-   "chars": 100439,
+   "chars": 74446,
    "shapes": {
     "schemas": [
      "SWP|AsymmetrySchema",
@@ -7975,13 +7964,13 @@
   },
   "SWPI": {
    "deployed": true,
-   "hash": "__efUvW3lx47M3RDW7HtwEb5L34hFLytCsVFCYt4-L8",
+   "hash": "A_82jusmHvFEfGr2iNGYytdY4rLnVqi4EZ2rxhh8ix8",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/16_SWPI.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.SwapperIssueV5"
    ],
-   "chars": 137423,
+   "chars": 81396,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -8091,13 +8080,13 @@
   },
   "SWPL": {
    "deployed": true,
-   "hash": "evtkV9B9r2RriyPxFnHDDNdoe-L-CCCRbtzFQaobe3Q",
+   "hash": "Gvg1e-3qxljc47UZmikJJLFpraHxyOgInUallxyPkvM",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/17_SWPL.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.SwapperLiquidityV4"
    ],
-   "chars": 96884,
+   "chars": 72121,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -8179,14 +8168,14 @@
   },
   "SWPLC": {
    "deployed": true,
-   "hash": "Afc1Vt1GVwuND_CWt68Hlmg-W1NYiH_G9SzjcH2HgYY",
+   "hash": "YwC7tHrCOQopqzkxO2DOP3tVNZpkkuF2elaBdUjQTfs",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/18_SWPLC.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.BrandingUsageSecondaryV4",
     "ouronet-ns.SwapperLiquidityClientV4"
    ],
-   "chars": 74171,
+   "chars": 51327,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -8275,13 +8264,13 @@
   },
   "SWPT": {
    "deployed": true,
-   "hash": "wyaH8_JL4kr9DFwEvDdB_gYdX_mMdSvLblFMmwAf_lo",
+   "hash": "aZXC39NPGCDzic-bPnOsLhzuzl-4cqQDEiYFxLG71_E",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/14_SWPT.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.SwapTracerV4"
    ],
-   "chars": 60726,
+   "chars": 30939,
    "shapes": {
     "schemas": [
      "SWPT|GraphSchema"
@@ -8359,13 +8348,13 @@
   },
   "SWPU": {
    "deployed": true,
-   "hash": "Qv4cZwm7ZsQkg0p9OcGIOL1PJt_RfX54Na5O7FrhFxY",
+   "hash": "rblZyjwQnXBa07JuPkFgR-W4tZRjfNgYJhDa_-MPjT0",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/19_SWPU.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.SwapperUsageV4"
    ],
-   "chars": 132722,
+   "chars": 87127,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -8461,13 +8450,13 @@
   },
   "TFT": {
    "deployed": true,
-   "hash": "ZgX0MSOt1c0J2JOidRREV57AzKQTrAzrlBFPPyVYFfs",
+   "hash": "aXWEFC6GUaFdI0Md4YVSujERk4RvCZg5BOxXplshYlQ",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/09_TFT.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.TrueFungibleTransferV4"
    ],
-   "chars": 93008,
+   "chars": 70621,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -8595,13 +8584,13 @@
   },
   "TS01-A": {
    "deployed": true,
-   "hash": "lkmglqCfIbslRK8C-8KoekwchPyooXmQMfbeq6lvkyM",
+   "hash": "A4NLh3Yz2nxgFEAsFo3JyYjoqly9YexHoPr5J4k4Gpw",
    "repoPath": "1_SOVEREIGN/STAGE_01/3_Talos/01_TS01-A.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.TalosStageOne_AdminV2"
    ],
-   "chars": 40677,
+   "chars": 19573,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -8672,13 +8661,13 @@
   },
   "TS01-C1": {
    "deployed": true,
-   "hash": "ybvZ7IlwhE0OoteNf6zdgtC2eFgEBpJNtqDkdRhIXak",
+   "hash": "xExdaquLULAOEM-3k_4T_O016mRJR634sx1imdaCGzE",
    "repoPath": "1_SOVEREIGN/STAGE_01/3_Talos/02_TS01-C1.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.TalosStageOne_ClientOneV4"
    ],
-   "chars": 74137,
+   "chars": 51017,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -8776,13 +8765,13 @@
   },
   "TS01-C2": {
    "deployed": true,
-   "hash": "-Rbn4PJiTh7crtgQAq1LoXrk1x6LikywwhpjF_Zi6AY",
+   "hash": "rcjazDRjwICMV04lYYQpaqKjHCqimKDtPmpJ92iGB_M",
    "repoPath": "1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.TalosStageOne_ClientTwoV6"
    ],
-   "chars": 88175,
+   "chars": 66569,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -8901,13 +8890,13 @@
   },
   "TS01-C3": {
    "deployed": true,
-   "hash": "ToxMiI6eCFw2ajEPYb7Q4T2bJGAbQdwy0Lu9BSjFu8A",
+   "hash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
    "repoPath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.TalosStageOne_ClientThreeV6"
    ],
-   "chars": 62865,
+   "chars": 42379,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -8978,13 +8967,13 @@
   },
   "TS01-C4": {
    "deployed": true,
-   "hash": "JQ4GAWP7AQmK0Hhm86Zk6ILAul2NGD1v3JVTel2liJY",
+   "hash": "BSliQXdjtho1GadJJ3Lc0mWM97vL8yEuODEi_JB2mTM",
    "repoPath": "1_SOVEREIGN/STAGE_01/3_Talos/06_TS01-C4.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.TalosStageOne_ClientFourV10"
    ],
-   "chars": 18713,
+   "chars": 13712,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -9035,13 +9024,13 @@
   },
   "TS01-CP": {
    "deployed": true,
-   "hash": "6fQ8peDRgE040hT5qWGWfoPF7-jmDvl9dF2gatNs1IA",
+   "hash": "kPXKsgfuXoSUdyDyakvHj5XOkaEk7XnNpJpbeOH6ofY",
    "repoPath": "1_SOVEREIGN/STAGE_01/3_Talos/05_TS01-P.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.TalosStageOne_ClientPactsV6"
    ],
-   "chars": 12269,
+   "chars": 8259,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -9084,13 +9073,13 @@
   },
   "TS02-C1": {
    "deployed": true,
-   "hash": "lxC3t2FlOFAxK-AsE0vcWzUr4mCyG92yQ6EeEnyouPg",
+   "hash": "rk-bjl_pBTtYG16BSOMX86vSf1XTRUWUYEsQQVp6qiY",
    "repoPath": "1_SOVEREIGN/STAGE_02/3_Talos/01_TS02-C1.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.TalosStageTwo_ClientOneV6"
+    "ouronet-ns.TalosStageTwo_ClientOneV7"
    ],
-   "chars": 80655,
+   "chars": 59335,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -9198,13 +9187,13 @@
   },
   "TS02-C2": {
    "deployed": true,
-   "hash": "UYhddffHKtkXDj4JiHJyEyH4K8ggAvoM4K6UKusxVlA",
+   "hash": "PCR1cZKNZSi1xpHy71WiLSdfVOHsEl-TBdxvebUT-Gg",
    "repoPath": "1_SOVEREIGN/STAGE_02/3_Talos/02_TS02-C2.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.TalosStageTwo_ClientTwoV3"
+    "ouronet-ns.TalosStageTwo_ClientTwoV4"
    ],
-   "chars": 59678,
+   "chars": 46693,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -9300,13 +9289,13 @@
   },
   "TS02-C3": {
    "deployed": true,
-   "hash": "G_xcoDtslqBnSNUBy79y1Yoem3IG0bBrrjIfQMqoWX0",
+   "hash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
    "repoPath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.TalosStageTwo_ClientThreeV18"
+    "ouronet-ns.TalosStageTwo_ClientThreeV20"
    ],
-   "chars": 188755,
+   "chars": 125227,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -9377,6 +9366,7 @@
      "AQP-FVT|CC_ClearPoolSweep",
      "AQP-FVT|CC_Collect",
      "AQP-FVT|CC_Inject",
+     "AQP-FVT|CC_InjectCurrent",
      "AQP-FVT|CC_InjectFinalize",
      "AQP-FVT|CC_InjectStream",
      "AQP-FVT|CC_LatchFarmTemplate",
@@ -9508,13 +9498,13 @@
   },
   "TS02-CPAD": {
    "deployed": true,
-   "hash": "7OEd_6sPii9jA5KA85Bx0Jw88diIV-H5TekjzGsGa-M",
+   "hash": "jiV-MD_U5aH8fuk4RBG0e7HmLvQeF9vHo72g34ZbQnA",
    "repoPath": "2_CITIZEN/7_Launchpad/99_TS02-CPAD.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.CitizenLaunchpadTalosV1"
    ],
-   "chars": 12333,
+   "chars": 8072,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -9557,13 +9547,13 @@
   },
   "TS02-DPAD": {
    "deployed": true,
-   "hash": "sXkBR25xDW7ylhHl9XdGpV8D_5y41vnrUyzBDRQJqTs",
+   "hash": "1PZkBUfatkb6rtuvOTxbKk2XvM-LHOnYl3aEuyq_Si8",
    "repoPath": "1_SOVEREIGN/STAGE_02/3_Talos/05_TS02-DPAD.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.TalosStageTwo_DemiPadV4"
    ],
-   "chars": 23258,
+   "chars": 15248,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -9891,12 +9881,12 @@
   },
   "U|DPTF": {
    "deployed": true,
-   "hash": "3o23KcKGZrJa7obju9cSBglhBr8CeqtAIeR20uioJwI",
+   "hash": "BTPP0FKN5bPVYRu6BTfsUYx6pq_gp_t8_LcUTe2ZNF0",
    "repoPath": "1_SOVEREIGN/STAGE_01/1_Utilities/10_U_DPTF.pact",
    "interfaces": [
     "ouronet-ns.UtilityDptfV2"
    ],
-   "chars": 7017,
+   "chars": 9008,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -9914,7 +9904,10 @@
      "UDC_EmptyDispo"
     ],
     "pacts": [],
-    "constants": []
+    "constants": [
+     "VTT|RESCALE-FLOOR",
+     "VTT|RESCALE-SCALE"
+    ]
    }
   },
   "U|G": {
@@ -10166,13 +10159,13 @@
   },
   "VST": {
    "deployed": true,
-   "hash": "SHNFEZTtklqelr8KAPMy4CNk5_1BeObAI2GNHyamS2o",
+   "hash": "eZLuVH90f-NoIyJEqkVkMjA8VhfH_OOfPfy7Led2KlE",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/11_VST.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.VestingV5"
    ],
-   "chars": 136701,
+   "chars": 96299,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -10332,12 +10325,12 @@
   },
   "O-UI-FOURTEEN": {
    "deployed": true,
-   "hash": "YGnc8oFj88FZFnXhuj_lexp32vUfRag-tXabPa9STvE",
+   "hash": "xQLhmeFkcdkSXau8zf9HIDUeKLFqwilZI6z3_x-PMwQ",
    "repoPath": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact",
    "interfaces": [
     "ouronet-ns.OUiFourteenV3"
    ],
-   "chars": 23747,
+   "chars": 13286,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -10407,13 +10400,13 @@
   },
   "AQP-EVCT": {
    "deployed": true,
-   "hash": "lhSPJIOAhYYf05l604r1A4dPQioZcX3s7gkM5eRx9E8",
+   "hash": "KbKP-gHiKMrJiVtvMwywJOqEJEZuztfwOQqxcSS_6Ks",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.AcquisitionRewardEvictionV4"
+    "ouronet-ns.AcquisitionRewardEvictionV5"
    ],
-   "chars": 48546,
+   "chars": 26144,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -10474,12 +10467,12 @@
   },
   "AQP-RPSC": {
    "deployed": true,
-   "hash": "3JL3MapYekmyRleEN8HHZv6mDre1H3ma0W76Hu3sZPY",
+   "hash": "NrgeN4pQXgVxYXeFA2WrnU4pgMqntKWfBorpsvgb9cs",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact",
    "interfaces": [
-    "ouronet-ns.AcquisitionRewardCostsV4"
+    "ouronet-ns.AcquisitionRewardCostsV5"
    ],
-   "chars": 54193,
+   "chars": 48108,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -10546,7 +10539,7 @@
   },
   "UNITY": {
    "deployed": true,
-   "hash": "Gs9S3tzD1EZvrcFNpAdUel4devrytWjC6ivhneWBAO8",
+   "hash": "4oaKHL4elsEgUydfbgYzf1zWvF9eZNSiceRYuGqiAYM",
    "repoPath": "0_Stoa/unity/01_UNITY.pact",
    "interfaces": [
     "stoa-ns.StoaPolicyV1",
@@ -10554,19 +10547,22 @@
     "stoa-ns.fungible-xchain-v1",
     "stoa-ns.stoic-fungible-v1",
     "stoa-ns.stoic-bulk-fungible-v2",
-    "stoa-ns.UnityMakerV1",
+    "stoa-ns.UnityMakerV2",
     "stoa-ns.UnityVestaVaultV1",
     "stoa-ns.UnityWrapV1"
    ],
-   "chars": 197198,
+   "chars": 182327,
    "shapes": {
     "schemas": [
      "UVV|DalosSchema",
      "UVV|EpochSchema",
      "UVV|UserSchema",
      "UVV|VaultSchema",
+     "UnityDepartureSchema",
      "UnityFeeTallySchema",
+     "UnityFreeMoveSchema",
      "UnitySealSchema",
+     "UnitySubsidySchema",
      "coin-schema",
      "crosschain-schema"
     ],
@@ -10576,6 +10572,7 @@
      "P|T",
      "UNITY|CriticalIMP",
      "UNITY|FeeTally",
+     "UNITY|FreeMove",
      "UNITY|SealTable",
      "UVV|Dalos",
      "UVV|Epoch",
@@ -10601,6 +10598,8 @@
      "TRANSMIT",
      "TRANSMIT_BULK",
      "UNITY|ESCROW",
+     "UNITY|ESCROW_SWEPT",
+     "UNITY|FEE",
      "UNITY|WRAP",
      "UNITY|XE>MINT",
      "UPDATE-LOCAL-SUPPLY",
@@ -10650,6 +10649,7 @@
      "UC_Try",
      "UC_UnityBlockTotal",
      "UC_UnityBulkFees",
+     "UC_UnityDepartureSays",
      "UC_UnityEmission",
      "UC_UnityEraDust",
      "UC_UnityEraIndex",
@@ -10672,6 +10672,8 @@
      "UDC_AcrossData",
      "UDC_UVV|UserData",
      "UDC_UVV|VaultData",
+     "UDC_UnityDeparture",
+     "UDC_UnitySubsidy",
      "UEV_Account",
      "UEV_AcrossChainID",
      "UEV_Amount",
@@ -10691,18 +10693,23 @@
      "UEV_SenderWithReceiver",
      "UEV_SufficientBalance",
      "UEV_UVV|ChainZero",
+     "UEV_UnitySubsidyAnew",
      "URC_Emissions",
      "URC_UVV|CeilingRps",
      "URC_UVV|Claimable",
      "URC_UVV|ClaimableExact",
+     "URC_UnityFreeMoveReady",
+     "URC_UnityIzStationPaying",
      "URH_UVV|ScoreAudit",
      "URH_UnitySupplyAudit",
      "UR_Balance",
      "UR_BulkHybridTotal",
      "UR_BulkTotal",
+     "UR_ChainIds",
      "UR_CriticalImpSealed",
      "UR_Details",
      "UR_Guard",
+     "UR_GuardOrSupplied",
      "UR_LocalCoinSupply",
      "UR_Precision",
      "UR_UVV|Dalos",
@@ -10721,6 +10728,7 @@
      "UR_UnityEscrowBalance",
      "UR_UnityFeeInjected",
      "UR_UnityFeeTally",
+     "UR_UnityFreeMoveAt",
      "WI_CoinTable",
      "WU_CoinTable|Balance",
      "WU_CoinTable|Guard",
@@ -10733,8 +10741,10 @@
      "WW_UVV|Epoch",
      "WW_UVV|User",
      "WW_UVV|Vault",
+     "WW_UnityFreeMove",
      "XB_UVV|Sync",
      "XE_Mint",
+     "XE_MintBlock",
      "XE_SettleWrappedFee",
      "XE_UVV|LinkScore",
      "XE_UnwrapWithdraw",
@@ -10745,15 +10755,18 @@
      "XI_BulkSpendHybrid",
      "XI_Credit",
      "XI_Debit",
+     "XI_MintTo",
      "XI_UVV|Inject",
      "XI_UVV|Receive",
      "XI_UVV|SetScore",
      "XI_UVV|Settle",
+     "XI_UnityBulkSubsidy",
      "XI_UnityDepart",
      "XI_UnityEscrowAccrue",
      "XI_UnityEscrowDrain",
      "XI_UnitySettleFee",
      "XI_UnitySpend",
+     "XI_UnitySubsidy",
      "X_UpdateLocalSupply",
      "create-account",
      "details",
@@ -10796,6 +10809,7 @@
      "UNITY|ESCROW-GUARD",
      "UNITY|ESCROW-POOL",
      "UNITY|FOUNDATION",
+     "UNITY|GAS-STATION",
      "UNITY|GENESIS-STOA-HEIGHT",
      "UNITY|HOME-CHAIN",
      "UNITY|PEAK-BLOCK",
@@ -10807,6 +10821,11 @@
      "UNITY|RUNS",
      "UNITY|SPAN",
      "UNITY|START-BR",
+     "UNITY|SUBSIDY-ANEW-FLOOR",
+     "UNITY|SUBSIDY-COOLDOWN",
+     "UNITY|SUBSIDY-MIN",
+     "UNITY|VTT-RESCALE-FLOOR",
+     "UNITY|VTT-RESCALE-SCALE",
      "UNITY|WEDGE-RISE",
      "UNITY|WRAP-GUARD",
      "UNITY|WRAP-KONTO",
@@ -10820,12 +10839,12 @@
   },
   "O-UI-FIFTEEN": {
    "deployed": true,
-   "hash": "BzvBwB1QxHQnAXtNl41NaCt4LCXeiDufPtCgZjPsQVE",
+   "hash": "4cG0Oz9D-smaoKUsWqwAv_Anwsqstn0ho_FKPY7J0bQ",
    "repoPath": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact",
    "interfaces": [
     "ouronet-ns.OUiFifteenV2"
    ],
-   "chars": 9267,
+   "chars": 5377,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -10853,13 +10872,13 @@
   },
   "AQP-DOM": {
    "deployed": true,
-   "hash": "zB-5_MzL9mCL9td6DYwX1zPF-6zcheJoECL5205vKAQ",
+   "hash": "nL1QeJJlkJoY8iHft3jTJLuYxcdY05GsQKqHyfpK_ng",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.AcquisitionDominanceV3"
    ],
-   "chars": 52899,
+   "chars": 21758,
    "shapes": {
     "schemas": [],
     "tables": [

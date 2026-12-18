@@ -1245,14 +1245,662 @@ with 4 steps, grows to 5 when the upfront ticker is also set, neither mixed into
 own total). `tsc`/`eslint`/`knip` (zero new entries)/targeted `vitest` (123 passing across 7
 files) all clean. Bumped to **2.126.0**.
 
+## 3t. "Simulate Farm Registration" — a real, chained, signed dry run, built (2026-12-09, same day)
+
+Owner, in response to being told per-step "Verify without sending" already exists for Farm
+Registration: *"the thing is i want to make sure the chained transactions work before i release
+them to the chain, and i want also a simulation how much IGNIS and STOA the registration also
+cost. Thats the idea. Thats why we simulate first. Thats what i want to add."*
+
+**§4's own "not yet built" item, built.** The blocker recorded there — `AQP-POOL|C_Issue`/
+`AQP-SCR|C_IssueLiquidityScore` return a sentence, not a bare list, and Pact cannot search a
+string for a marker — turned out NOT to require sentence-parsing at all, once researched properly
+rather than assumed defeated. Both ids are minted via `U|DALOS::UDC_Makeid` (`08_U_DALOS.pact:
+232-255`):
+
+```pact
+(defun UDC_Makeid (ticker) (concat [ticker "-" (take 12 (at "prev-block-hash" (chain-data)))]))
+```
+
+`prev-block-hash` is a per-BLOCK fact — identical for every call inside the SAME transaction — so
+calling `UDC_Makeid` a SECOND time with the SAME ticker, in the SAME transaction, reproduces the
+EXACT byte-identical id the real issue call is about to mint. This is not a new trick:
+`04_TS02-C3.pact`'s own `AQP-DSA|CC_IssueAgency` (~line 4337) already does precisely this
+internally. New `src/lib/aqp/simulateFarmQueue.ts` does the same thing from OUTSIDE a module (a
+plain qualified call, `ouronet-ns.U|DALOS.UDC_Makeid`, never `::`) — precompute `pool-id`/
+`score-id` via `let*`, thread them as real bound symbols into `employ-score`/`offer`/`admit`,
+wrap in the same gas-sponsor-door 3-form shape `simulateIssueQueue.ts` already found and fixed.
+
+**Handles resuming correctly, not just the clean-slate case.** The caller supplies
+`ctxPoolId`/`ctxScoreId` — non-null when that id is ALREADY real (a prior partial run, or an
+existing unlinked score reused as-is via `chooseScore`), null when THIS payload will mint it — and
+the module threads a literal quoted id in the first case, a `UDC_Makeid`-computed symbol in the
+second, independently per id. A new test pins the asymmetric case `chooseScore({kind:
+"existing"})` actually produces: a brand-new pool paired with an already-owned score reused as-is.
+
+**Wired into `FarmRegistrationFlow.tsx`'s own "review" screen** (not the main wizard — this flow
+already holds every piece of context (`matchedFarm`, `farmOwnerGuard`, codex/manual-key
+resolution) a combined simulate needs, so building it here avoided duplicating all of that into
+the wizard). Offered only once `matchedFarm` is known in advance (the free `fvt-id` select case
+genuinely cannot be pre-simulated — which farm is chosen isn't decided until the real "offer"
+screen). New inputs collect whatever the resolved queue actually needs minting (pool name; score
+name/precision/multipliers) — asked here ONLY for the simulation, same fields still asked for
+real on their own later screens. "Simulate Farm Registration" then runs the SAME k/N-prefix,
+real-signed-preflight mechanic `IssuePoolWizard.tsx`'s own Simulate uses (§3p): one combined
+payload per prefix of the queue, genuine "k of N" progress, a refusal pinned to the exact failing
+step, the farm owner's own guard threaded in as an extra signer once "admit" enters the prefix.
+
+**Verified:** `simulateFarmQueue.test.ts` (new, 6 tests, against the REAL registry — the
+UDC_Makeid-precompute shape, the resuming/asymmetric-id cases, the gas-sponsor door, admit's own
+signer). `FarmRegistrationFlow.render.test.tsx` grew to 19 (not-offered-without-a-matched-farm,
+full-chain real progress to success, and failure pinned to the exact step — `useCFMStrategy`/
+`preflightSigned` mocked the same way `IssuePoolWizard.render.test.tsx` already mocks its own
+identical feature). `tsc`/`eslint`/`knip` (zero new entries)/targeted `vitest` (132 passing across
+8 files) all clean. Bumped to **2.127.0**.
+
+**Known, stated gap:** per-step IGNIS/STOA cost preview (the `INFO_` reads, mirroring
+`previewQueueCosts.ts`) is still not attempted for Farm Registration's own steps — the combined
+Simulate's own `.gas` figure (Chainweb compute units) is reported, which answers "would this
+work" and gives a cost PROXY, but not the IGNIS/STOA token breakdown the owner also asked for.
+These `INFO_` readers have the identical bare-read problem `previewQueueCosts.ts` already solved
+for SWP's pool-scoped steps (a real existing pool/score stood in for the cost call only); the same
+fix applies here but needs `usePoolCatalogue`/`useScoreCatalogue` rows as stand-ins, not yet wired
+for this purpose.
+
+## 3u. The combined, whole-chain Simulate — IssuePoolWizard's OWN Review screen now proves the Farm Registration tail too, before Start (2026-12-09, same day as §3t)
+
+Owner, looking at the Review screen (not `FarmRegistrationFlow`'s own one §3t just built):
+*"only the initial 7 transactions simulated, the other 5 there is no button to simulate those."*
+Then, once that was explained as architecturally blocked (§3t's own Simulate needs a REAL LP
+token, a matched farm, and real pool/score names — none of which exist before "Start" at all):
+*"so do that please bro."*
+
+**Two of the three apparent blockers turned out not to be real, found by checking rather than
+assuming defeated — the same discipline §3t's own `UDC_Makeid` trick came from.**
+
+1. **The farm match does not need the LP token.** `FarmRegistrationFlow.tsx` matches a farm by
+   `denominator === principalTokenId` (`farmRows.find(...)`), and `principalTokenId` is just one
+   of the tokens the wizard's OWN Tokens step already picked — not anything the chain mints. So
+   the match can be resolved on `IssuePoolWizard`'s own Review screen too, before Start, with the
+   identical `useFvtCatalogue` read and filter.
+
+2. **The LP token id does not need to be real either.** `simulateIssueQueue.ts` (§3e) already
+   threads the main issue call's own REAL return (`lp = (at 1 r1)`) as a live Pact symbol into
+   every later step, inside the SAME simulated transaction. The farm tail's `issue-pool` call
+   just needs its `asset-id` bound to that same symbol instead of a quoted guess — no formula, no
+   placeholder, the genuine value this exact payload is about to mint.
+
+3. **The two new ids the farm tail itself mints are still derivable without a real run** — same
+   `U|DALOS::UDC_Makeid(ticker)` fact §3t already established, recomputed INLINE wherever
+   `pool-id`/`score-id` is needed (idempotent within one transaction, so no extra binding is
+   needed to use it correctly — simpler than §3t's own `let*`-bound version, because this module
+   needs it per-PREFIX, not once for a whole fixed queue).
+
+**What remained genuinely missing: pool-name/score-name/precision/multipliers.** These are real
+user choices the main wizard never asks for (Farm Registration's own later screens ask for them).
+Solved the same way §3t solved it for its own screen: small SIMULATE-ONLY text fields — not the
+user's real final values, just enough to exercise a real, syntactically complete call.
+
+**New `src/lib/swp/simulateFullChainQueue.ts`** builds the combined payload. `issueStepCode`/
+`restStepCode` were exported from `simulateIssueQueue.ts` (pure additions, zero behavior change)
+so the new module could reuse the EXACT same main-queue forms rather than re-deriving them a
+second way. When there is no farm tail in a given prefix (farm is `null`, or the prefix has not
+yet reached it), `buildFullChainSimulateCode` delegates to `buildSimulateCode` and returns a
+BYTE-IDENTICAL string — proven by a test that checks this for every prefix — so the plain 7-step
+case is provably unchanged by this round, not just "should still work."
+
+**`IssuePoolWizard.tsx` itself now resolves the farm match directly** (`useFvtCatalogue`, the
+same class-0/non-delegation filter + denominator match `FarmRegistrationFlow.tsx` uses) plus the
+farm owner's real guard (`ownerGuardsCode`/`analyzeGuard`, the same codex/manual-key mechanism
+every other foreign-owner check in this wizard already uses) for the optional "accept
+immediately" case. `handleSimulate` now runs ONE combined, signed preflight PER PREFIX of the
+UNIFIED queue (main steps, then farm-tail steps) — the same "k of N" mechanic §3o/§3t already
+established, now spanning up to 12 steps instead of 7 when a farm matches. The Simulate button's
+own label is now genuinely dynamic (`Simulate All N Transactions`), and is disabled until the
+simulate-only pool/score name fields are filled whenever a farm tail is in scope.
+
+**When no farm currently matches the chosen tokens, nothing is silently skipped** — the Review
+screen says so plainly (a farm genuinely has not been issued for this pair yet, or the catalogue
+read is still in flight) and Simulate stays scoped to the pool's own setup, exactly as before this
+round. The static Pact-code preview panel (§3s) is unchanged in shape, just reworded to say
+whether Simulate below now actually covers what it shows.
+
+**Verified:** `simulateFullChainQueue.test.ts` (new, 10 tests against the REAL
+`@ouronet/talos-registry` registry — byte-identical delegation with no farm tail, the `lp`-symbol
+threading into `issue-pool`, the four inline `UDC_Makeid` recomputations, the main/farm prefix
+boundary, the farm owner as `admit`'s real executor, the 3-form gas-sponsor door preserved). One
+new `IssuePoolWizard.render.test.tsx` case walks the whole thing end to end: a matched farm
+fixture, filling the two simulate-only fields, the dynamic "Simulate All 5 Transactions" label,
+and a successful combined run asserting exactly 5 real `preflightSigned` calls (one per prefix).
+All 38 existing cases in that file still pass unmodified bar one dynamic-label regex update.
+Found and deleted one genuinely dead export along the way (`FARM_SIM_STEP_LABEL` in §3t's own
+`simulateFarmQueue.ts` — written for symmetry, never imported anywhere, `FarmRegistrationFlow.tsx`
+uses its own local `STEP_LABEL` instead). `tsc`/`eslint` clean, `check:dead` back to the exact
+baseline (289 exports), targeted `vitest` (85 passing across 5 files) and a full repo-wide
+`vitest run` + `vite build` both run as the final check. Bumped to **2.128.0**.
+
+**Known, stated gap, unchanged from §3t:** no per-step IGNIS/STOA cost breakdown for the farm
+tail — Simulate proves the chain composes and (once it succeeds) reports total gas for the whole
+combined run, which is a real cost signal, but not the token-level Ignis/Stoa split the main
+queue's own Preview panel already gives. Still separate, further work (§4's own line, unchanged).
+
+## 3v. The real wiring was wrong for a TRIPLET farm — fixed; plus default names (2026-12-10)
+
+Owner, looking at Farm Registration against `OuroLpFarm`: *"for Ouro based Pools, 3 scores must
+be issued, and they must be unified in a true triplet ... look up how the OuroLPFarm employed
+scores are, and thats what the UI would have to do, the current implementation isnt correct."*
+
+**This was the real-money bug, not a cosmetic one — §3o-§3u all built and tested against the
+SINGLE-score shape only, and every one of them inherited a hardcoded `score-entity-type: 1`.**
+Checked directly against the Pact source rather than guessed:
+
+- A farm's own LATCHED template (`RPS::URC_FarmTemplateFields`) carries `score-entity-type` 1
+  (single) or 3 (triplet). `UEV_FarmMembershipOk`'s admission gate is plain OBJECT EQUALITY
+  against it — a single score offered at type 1 to a triplet-templated farm like `OuroLpFarm` is
+  refused outright, not silently accepted wrong. The bug is "it does not work", which is exactly
+  what was reported.
+- `AQP-FVT|C_IssueScoreFromLatchedTemplate` (shipped 2026-12-04, confirmed never wired into this
+  app before now — `aqp-surface-coverage.test.ts`'s own `wired: 29` count proves it) builds
+  EITHER shape in ONE transaction, reading precision/multipliers/boost-class/boost-link/deb-boost
+  from the farm's own latch: *"THE CALLER SUPPLIES A NAME AND NOTHING ELSE."* For a triplet it
+  appends "Bronze"/"Silver"/"Golden" to the SAME base name (suffix, not prefix — the two existing
+  live exemplar names predate this entrypoint and used the opposite convention by hand).
+- Its real Talos return is a FIXED SENTENCE naming the farm, never the id(s) it built — unlike
+  every other dependent step in this flow. New `resolveBuiltScoreEntity`
+  (`src/lib/aqp/scoreTemplateNames.ts`) reads the id(s) back from the score catalogue after the
+  write, matched by the EXACT names the call was known in advance to build
+  (`computeTemplateScoreNames`) — deterministic, not parsed, not guessed. A new `resolving-score`
+  phase retries (bounded, 10 attempts / ~30s) while the catalogue catches up, forcing a fresh
+  read each attempt (`scoreCode.catalogue()`'s own `.refresh()`, read a second time in this file
+  purely for that handle — `useScoreCatalogue`'s shared `Read<T>` return does not carry one, and
+  widening it risks every other consumer).
+- `employ-score` is now however many REAL steps the shape needs: 1 for single, 3 for a triplet —
+  one real transaction per rung, since `AQP-POOL|C_AddScore` has no batch form (confirmed against
+  `04_AQP-BOOT.pact`'s own boot wiring, which calls it three times for `OuroLpFarm`). `StepKind`
+  carries a `slot` (which of `ctxRungIds` to employ) and a `rungLabel` (display only; which rung
+  is bronze/silver/golden does not matter to the chain call at all).
+- `offer`'s `score-entity-type` is now `scoreEntityType` — the farm's own resolved shape — never
+  a literal `1`. `choose-score` (the resume path for an already-owned, unlinked candidate) is now
+  shape-aware too: groups scores sharing one `tripletId` into complete-triplet candidates for a
+  triplet farm, ordinary loose scores for a single one.
+
+**Default names, the same round — owner: *"We offer default name, with the option to rename it.
+The Pool default name is OuroborosVestaLpPool ... for Score the user really doesn't have to set
+anything."*** New `src/lib/aqp/wizardNameDefaults.ts` maps a known handful of tickers (OURO ->
+"Ouroboros", VST -> "Vesta" — the owner's own words this session, not invented) to a readable
+name, concatenated + "LpPool" for the acquisition pool's default (computed in
+`IssuePoolWizard.tsx`, which knows the pool's own tokens, and threaded down as `defaultPoolName`
+— `FarmRegistrationFlow` itself only ever sees the already-issued LP token id). Precision and the
+frozen/sleeping multipliers are GONE from the UI entirely for the real run (the farm's latch
+supplies them now) — the single remaining field is the score's own base name, shown back live as
+the computed name(s) before sending. Both `poolName`/`baseName` are now asked ONCE, on Review, and
+drive Simulate too (where still available) rather than being asked twice.
+
+**Scoped out, honestly, not silently** — Simulate is DECLINED OUTRIGHT (with the reason stated on
+screen) for a triplet-shaped farm: `simulateFarmQueue.ts`'s own builder still calls
+`AQP-SCR|C_IssueLiquidityScore` directly rather than the fused entrypoint, so simulating a triplet
+farm today would prove the WRONG transaction. Fixing that — and the matching gap in
+`IssuePoolWizard.tsx`'s own combined full-chain Simulate (§3u), which inherits the identical
+hardcoded-single assumption — is separate, further work, deliberately not attempted in the same
+round as the real-execution fix. Also found, NOT fixed (out of scope, flagged for whoever's turn
+it is): `URC_14|LpFarmJoinProgress` (`2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact`)
+collapses a triplet to its `T|...` id for step-1 detection but step-3's membership test
+(`URC_PoolActiveScoreIds`) only ever contains bare score ids — so that specific resume-probe
+reader can never report step 3/4 done for a triplet farm. This flow does not depend on that
+reader (it re-derives the same facts from `usePoolCatalogue`/`useScoreCatalogue` directly), so the
+bug does not reach this UI, but it is a real chain-side defect for whatever DOES call it.
+
+**A genuine process gap, found and corrected mid-round:** this whole session's "tsc clean" claims
+were produced by a bare `npx tsc --noEmit -p .`, which `OuronetUI/CLAUDE.md` already documents
+(dated 2026-10-31) as checking NOTHING in this repo — `tsconfig.json` is `"files": []` with
+project references, so the bare form compiles an empty program and exits 0 regardless of real
+errors. `npm run typecheck` is the only command that actually type-checks; it immediately
+surfaced the in-progress edit's real errors (undefined names, a `StepKind` shape mismatch) that
+the bare form had been silently passing through all session. Every verification from this point
+forward in this round used `npm run typecheck`; the final state is confirmed genuinely clean by
+it, not by the vacuous command.
+
+**Also found, mid-round, unrelated to this change:** the working tree carries uncommitted edits
+to files this round (and this session) never touched — `App.tsx`, `sparkBuy.ts`,
+`useTransactionBuilder.ts`, `HomunculusBanner.tsx`, `useHomunculus.ts`, `mainnetOverrides.ts`,
+`main-layout.tsx`, several others — consistent with a second, concurrent process editing the same
+working tree. `dead-code-baseline.json` was deliberately NOT re-written against this round's own
+`check:dead` growth (exports 290->~295+, moving while this was written), because the growth
+traces to those untouched files, and blessing someone else's in-flight drift as accepted debt
+under this round's own commit would misattribute it. Whoever owns that other work should
+re-baseline it from their own side.
+
+**Verified:** `src/lib/aqp/scoreTemplateNames.ts` (new, 14 tests — shape mapping, triplet-vs-
+single name generation, the catalogue-resolution function including the "not all three rungs
+agree on one id yet" refusal) and `src/lib/aqp/wizardNameDefaults.ts` (new, 5 tests — the ticker
+map, the owner's own OURO/VST example verbatim) both pass. `FarmRegistrationFlow.render.test.tsx`
+grew to 22 (19 existing, re-pointed at the new `useFvtFarmTemplate` mock and the renamed
+simulate-field placeholder with ZERO behavioral changes needed for the single-farm path — the
+legacy/no-match path is provably untouched; 3 new triplet-specific cases: the 6-step fresh-slate
+queue with correct rung labels, Simulate's honest decline, and the fused-entrypoint build +
+catalogue resolution + per-rung employ + the triplet offer at type 3). `IssuePoolWizard.render.
+test.tsx` (38, unchanged). `npm run typecheck` (the REAL command — see above) clean, `eslint`
+clean (pre-existing warnings only), targeted `vitest` (171 across `src/lib/aqp/__tests__` +
+`src/components/cfm/__tests__`) all pass, `vite build` succeeds.
+
+**A full repo-wide `vitest run` caught what the targeted suites could not see:** the new
+`ISSUE_SCORE_FROM_LATCHED_TEMPLATE` spec is the FIRST entry in `fvtOwnerSpecs.tsx` with no cost
+preview, which `fvt-owner-specs.test.ts`'s blanket "every spec has a preview" assertion had never
+needed an exemption mechanism for before. Fixed by registering it in a new `NO_COST_PREVIEW_YET`
+map (same rot-checked-registry shape `SPECCED_BUT_NOT_MOUNTED` already uses, just above it in the
+same file) rather than weakening the assertion itself — the other 26 specs still have no excuse
+to lose their preview silently. Also updated: the hardcoded entrypoint-count assertion (26->27),
+and `base-name` added to `NAMES_NOTHING_THAT_EXISTS_YET` (identical `UDC_Makeid` same-block
+argument `vault-name`'s own entry already makes). `src/routes/logged-in/__tests__/changelog.test.tsx`
+timed out in the same run — confirmed PRE-EXISTING and unrelated: the changelog data carries two
+genuine duplicate `version` keys among its OWN pre-1.0 entries (`"0.17.6w"`×2, `"0.10.2"`×2,
+nothing to do with this round's `2.129.0`, which appears exactly once), and the test's own
+in-source comment already names the real fix as "should not render every entry" rather than
+something this round touched. Flagged, not fixed, here. Bumped to **2.129.0**.
+
+## 3w. §3v only reached HALF the wizard — the pre-Start preview and the "farm" step were still wrong (2026-12-10, same day)
+
+Owner, retesting §3v's fix, looking at the Review screen's own Preview panel (not
+`FarmRegistrationFlow.tsx`, which §3v actually fixed): *"the engine issues a single score, but it
+has to be issuing the 3 scores and set them up in a such a manner that they become a triplet.
+this doesnt seem to be done properly. also on the register the lp to a farm ticker, we should be
+presented with the field to rename the pool, and be shown hey this is an ouro based pool, we are
+registering 3 scores as a triplet, on that page."*
+
+**Correct — §3v fixed the REAL execution flow (reached after Start) but never touched the two
+earlier, PRE-Start surfaces that show the same construction:**
+
+1. **`previewFarmQueueCode.ts`** — the static Pact-code preview block on Review — still built
+   `farmQueue`/`farmQueueStepCode` with NO notion of shape at all: always 4-5 flat steps, always
+   the raw `AQP-SCR|C_IssueLiquidityScore`, always `score-entity-type: 1` on offer. Now takes the
+   matched farm's resolved `ScoreEntityShape` (`null` | `"single"` | `"triplet"`) and renders the
+   REAL steps: the fused `C_IssueScoreFromLatchedTemplate` once a farm is known (never the raw
+   entrypoint for a known shape), one `employ-score` per rung — `{kind:"employ-score", slot,
+   rungLabel}`, not a flat string — labelled Bronze/Silver/Golden for a triplet, and the real
+   `score-entity-type` on `offer`. `FarmStepKind` changing shape (a union member becomes an
+   object) is the SAME discipline §3v's `StepKind` already went through in
+   `FarmRegistrationFlow.tsx`; `FARM_STEP_LABEL`'s flat `Record` could not survive it, so it is
+   now `farmStepLabel()`, a function (the old `Record` is kept, `@deprecated`, for the four flat
+   kinds only).
+
+2. **`IssuePoolWizard.tsx`'s combined full-chain Simulate** — still happily offered to fold the
+   (wrong) single-score farm tail into "Simulate All 10 Transactions" regardless of the matched
+   farm's real shape, because it never read that shape at all. Fixed the same way §3v scoped
+   `FarmRegistrationFlow.tsx`'s own Simulate: `useFvtFarmTemplate` added here too, and
+   `farmTailReady` (the flag that gates whether the farm tail is folded into Simulate) now
+   requires `scoreShape === "single"` — a triplet farm is declined outright, with the reason
+   stated on screen, rather than silently simulating a transaction the real run would not
+   actually send. `simulateFullChainQueue.ts` itself is UNCHANGED (still single-score-only), which
+   is now honestly true rather than quietly wrong, exactly as left for "separate, further work" at
+   the end of §3v.
+
+3. **The "Register to a farm?" step itself** — the actual feature ask, and the one the owner named
+   directly. It now resolves `matchedFarm`'s shape the SAME way `FarmRegistrationFlow.tsx` does
+   (not re-derived — same `useFvtFarmTemplate` call, same `shapeOfScoreEntityType`) and states it
+   plainly: *"admits a single liquidity score"* or *"requires THREE scores unified into a
+   Bronze/Silver/Golden triplet"* — with a spinner while the template read is in flight, and an
+   honest "no farm matches this pair yet" when there genuinely is nothing to report. The pool-name
+   field (auto-defaulted from the chosen tokens' own display names — `defaultAcquisitionPoolName`,
+   unchanged from §3u) and a NEW score base-name field (showing the real computed name(s) live —
+   `"SnakePower"` → `"SnakePowerBronze / SnakePowerSilver / SnakePowerGolden"` for a triplet) both
+   moved HERE from Review, asked exactly once. `FarmRegistrationFlow.tsx` gained a matching
+   `defaultBaseName` prop alongside its existing `defaultPoolName`, and the wizard now passes its
+   OWN state into both — the earlier choice carries through to that flow's later screen as its
+   real starting value, rather than the prop being silently recomputed from scratch and the
+   earlier edit thrown away (a real bug this round's own first pass would have shipped, caught
+   before committing: `defaultPoolName` was still wired to a freshly-recomputed
+   `defaultAcquisitionPoolName(...)` call rather than the user's own `simFarmPoolName`).
+
+**Verified:** `previewFarmQueueCode.test.ts` rewritten for the shape-aware API (14 tests — the
+legacy/single/triplet queue shapes, the fused-vs-raw entrypoint choice, rung labelling, the
+offer's real type). `IssuePoolWizard.render.test.tsx` grew to 39 (38 existing — one relocated
+test updated for the moved fields, zero other behavioral changes needed; one new triplet case
+pinning the "farm" step's own messaging/field/live-preview, Simulate's honest decline on Review,
+and the static preview's real 6-step triplet shape). `npm run typecheck` (the real command)
+clean, `eslint` clean, 258 targeted tests across `src/lib/aqp`, `src/lib/swp`,
+`src/components/cfm` all pass, `check:dead` shows no NEW growth beyond what was already present
+before this round (verified by name, not just by count — the two newly-flagged type exports in
+`previewFarmQueueCode.ts` are the SAME pre-existing baselined entries, just now describing a
+wider type), `vite build` succeeds. Bumped to **2.130.0**.
+
+**Still honestly open, same as §3v named it:** `simulateFullChainQueue.ts` and
+`simulateFarmQueue.ts` remain single-score-only; a triplet farm's Simulate is declined everywhere
+rather than attempted. Extending the combined-simulate machinery to thread the fused entrypoint
+and per-rung employs through a SIMULATED (not real) transaction — recomputing ids inline via
+`UDC_Makeid`/`format`, same trick already proven in `simulateFullChainQueue.ts`'s own main-queue
+threading — is the concrete next step if that coverage is wanted.
+
+## 3x. §3v/§3w's whole design was built on a wrong assumption — score names are LOCKED, not typed (2026-12-10, same day)
+
+Owner, retesting §3w's fix — screenshot of the "Register to a farm?" step showing the triplet
+messaging, an editable "Score name (shared stem — Bronze/Silver/Golden are appended)" field
+defaulting to "MyFarmScore", and a live preview "Will build: MyFarmScoreBronze / ... /
+...Golden": *"No the names for Ouro triplet scores are always BronzeSnakePower SilverSnakePower
+GoldenSnakePower no way to use other name. For the score when SSTOA is used SStoaLpPower ... the
+block hash would append a different id onlyh the Pool Name is changeable Score are prename and
+are locked in. This means here (in the screenshot), thre scores should appear, that we are
+generating, and they will be linked as triplet. so the UI still is incomplete"*
+
+**This invalidates §3v/§3w's whole premise, not just their UI.** Both rounds assumed a score's
+name was a free user choice — the chain either took it verbatim (single) or appended
+Bronze/Silver/Golden to a user-typed stem (triplet, via `C_IssueScoreFromLatchedTemplate`). The
+owner's correction is stronger: the name(s) are FIXED PER FARM, chain-wide, and no client ever
+gets to choose them — only the acquisition POOL's own name is a real choice.
+
+**Checked directly against the Pact source, and the problem goes deeper than UI wording.**
+`C_IssueScoreFromLatchedTemplate`'s own `names` binding (`05_FVT.pact:3433-3439`) is SUFFIX
+concatenation — `(+ base-name "Bronze")` — while the real, already-live exemplar triplet reads
+PREFIX form ("BronzeSnakePower"). No `base-name` a client could supply reproduces that: the fused
+entrypoint is structurally the wrong shape for a farm with an established naming convention, and
+both live farms (`OuroLpFarm`, `SilverStoaLpFarm`) are exactly that. So this round does not just
+hide the input field — it REPLACES the construction mechanism entirely.
+
+**The fix, in three layers:**
+
+1. **New `scoreBuildRecipe.ts`** (pure module, no chain dependency) — given the exemplar's own
+   per-rung shape (`RungTemplate`: `name`, `boostClassId`, `isHub`, `debBoostEnabled`), produces
+   the ordered list of REAL ops: one `issue` per rung (slot order), then a `boost-class-link` for
+   any rung whose exemplar carries one (class IDENTITY copied verbatim — a shared anchor class is
+   the right interpretation, since `FvtFarmTemplateRow`'s own doc says identity is deliberately
+   NOT gate-enforced, "two operators may legitimately carry different classes" — but this product
+   clearly intends every triplet of this farm to share the SAME branded anchor classes, not a
+   fresh one per issuer), then a `boost-link` for every non-hub rung (pointing at THIS RUN's own
+   just-issued hub id, never the exemplar's — a boost link names another SCORE, and the
+   exemplar's own silver is not this run's silver), then a `deb-boost` per rung that has it, then
+   — triplet only — `issue-triplet`. A farm whose exemplar has no boost wiring at all (`isHub:
+   true` on every rung, meaning every `boostLinkScoreId` is BAR — not even a "chain", let alone a
+   "true triplet") costs exactly 4 ops (3 issues + unify); a fully-wired triplet (3 classes, 2
+   links, 2 deb-boosts) costs 11.
+
+2. **New shared hook `useFarmRungTemplates`** (`useScoreReads.ts`) — reads the exemplar's
+   `ScoreEntityDetail` (`rungs`, `name`, `boostClassId`, `boostLinkScoreId`, `debBoostEnabled` —
+   all already-decoded fields, never the raw template-comparison object the codebase's own docs
+   warn against reusing for anything but admission equality) and, for a triplet, the three rungs'
+   own details. ONE function, used by BOTH `FarmRegistrationFlow.tsx` (which builds the recipe
+   from it) and `IssuePoolWizard.tsx` (which only needs to SHOW it, before that flow has even
+   opened) — a second copy of this derivation is exactly the "one quantity, several readers" shape
+   this subsystem's own documentation already warns about (V37/V41/V42).
+   `FvtFarmTemplateRow.precision`/`mxFrozen`/`mxSleeping` (already read via `useFvtFarmTemplate`,
+   no new read needed) supply the identical-across-rungs multiplier values the Pact source itself
+   measures on the real exemplar.
+
+3. **`FarmRegistrationFlow.tsx`'s real run** replaced its single `{kind:"build-score", op}`-free
+   `"issue-score"` step with however many `{kind:"build-score", op}` steps the recipe produces —
+   `ISSUE_LIQUIDITY_SCORE` per issue (name/precision/lp-denominator/multipliers all `supplied`,
+   nothing typed), `CREATE_SCORE_BOOST_CLASS_LINK`/`CREATE_SCORE_BOOST_LINK`/`ENABLE_DEB_BOOST` for
+   the wiring ops (all pre-existing specs, mounted via `supplied` overriding their `kind:"subject"`
+   fields — confirmed `RegistryOpCFMModal`'s own rule that a page-supplied value wins "whatever
+   the field's declared kind", so no dedicated `subject` prop was needed), `ISSUE_TRIPLET` to
+   bundle. This DELETED the entire "resolving-score" catalogue-polling phase from last round: every
+   `ISSUE_LIQUIDITY_SCORE` call's own Talos sentence embeds its new id cleanly
+   (`parseScoreIssueResult`, unchanged), so there is nothing left to resolve by re-reading the
+   catalogue — and the triplet id itself needs no lookup either, since
+   `computeTripletId(bronze, silver, golden)` is a pure string join of three ALREADY-KNOWN ids, not
+   a new mint. `MAX_RESOLVE_ATTEMPTS`/`RESOLVE_RETRY_MS`/the whole retry `useEffect` are gone.
+
+**The "farm" step and both static previews now DISPLAY the locked name(s), never ask for them.**
+`IssuePoolWizard.tsx`'s "farm" step and `FarmRegistrationFlow.tsx`'s own review screen both show
+"This will issue the score:" / "three scores ... linked as triplet:" followed by the real
+name(s) (Bronze:/Silver:/Golden: labelled for a triplet), with a spinner while the exemplar read
+is still in flight — no input field anywhere. `previewFarmQueueCode.ts`'s collapsed "issue-score"
+preview line now shows the real name(s) when known (`lockedNames` ctx field, new) and real
+precision/multipliers as NUMBERS (`buildCall` type-checks against the declared param types, so a
+placeholder STRING like `"<precision>"` throws — a real bug caught by `previewFarmQueueCode.test.ts`
+itself failing with `RegistryError: Expected an integer`), falling back to readable placeholders
+only when the farm/shape is not yet known.
+
+**`AQP-FVT|C_IssueScoreFromLatchedTemplate` is no longer called anywhere in this wizard.** Kept
+specced (not deleted — it is still correct chain code) and registered in
+`fvt-owner-specs.test.ts`'s `SPECCED_BUT_NOT_MOUNTED` with the reason spelled out: suffix-only
+naming cannot reproduce a prefix-locked convention, so it is wrong for any farm with an
+established naming convention, and that is the only kind of farm either live deployment is. The
+`ISSUE_SCORE_FROM_LATCHED_TEMPLATE` OpSpec itself stays in `fvtOwnerSpecs.tsx`, doc updated to
+explain why it is unused here and what case would still want it (a brand-new farm with no
+convention to copy yet — nothing in this tree reaches that case today).
+
+**Simulate's own scope narrowed further, honestly.** `FarmRegistrationFlow.tsx`'s
+`simulateEligible` (new) is true ONLY for a matched single-score farm whose exemplar carries NO
+boost wiring at all — `buildFarmSimulateCode` still assumes a bare `C_IssueLiquidityScore` call,
+the one shape it has ever actually proven. A single farm WITH boost wiring, or any triplet, is
+declined with the specific reason stated on screen rather than silently simulating the wrong
+chain. `IssuePoolWizard.tsx`'s combined full-chain `farmTailReady` gained the identical
+`!!lockedScoreNames` requirement (so Simulate never starts before the real name is actually
+known) and now feeds the farm's own real precision/multipliers into `FarmTailState` rather than
+hardcoded `"6"`/`"1.0"`/`"1.0"` constants, for the same honesty reason.
+
+**One latent bug fixed in passing, found while reasoning about `ready`'s own gate:** the exemplar
+read requirement (`rungTemplates !== null`) was unconditional on `farmShapeKnown`, even when the
+entity was ALREADY employed and no `issue`/`build-score` op would ever run. A farm whose exemplar
+happened to be slow or unreadable would strand a user on "Checking…" forever for a read the run
+genuinely does not need. Fixed: `ready`'s own clause is now `(!farmShapeKnown || rungTemplates
+!== null || !!employedEntity)` — skip the wait when there is nothing left to build.
+
+**Verified:** `scoreBuildRecipe.ts` has its own 14-test file (recipe shape for both single/triplet,
+hub detection, op keying/labelling). `scoreTemplateNames.ts` shrank to the three things still
+true (`shapeOfScoreEntityType`, `TRIPLET_RUNGS`, `computeTripletId`) — `computeTemplateScoreNames`
+and `resolveBuiltScoreEntity`/`ScoreRowForResolution` deleted outright, both genuinely dead once
+the catalogue-polling path was removed. `FarmRegistrationFlow.render.test.tsx` grew to 24 (new
+boost-wiring triplet case, locked-names-not-editable assertion, the granular step-by-step flow
+with real names/ids at every `supplied` check) — all 22 PRE-existing tests needed zero behavioral
+changes beyond dropping the now-gone "MyFarmScore" field interaction. `IssuePoolWizard.
+render.test.tsx` stays at 39, same count, rewritten triplet/single-with-farm assertions.
+`previewFarmQueueCode.test.ts` rewritten for the collapsed-recipe display (18 tests). `npm run
+typecheck` (the real command) clean, `eslint` clean (one real `exhaustive-deps` warning fixed —
+`rungLabels` moved inside the `useCallback` it was only ever used by, rather than recomputed as a
+fresh array every render), 268 targeted tests across `src/lib/aqp`, `src/lib/swp`,
+`src/components/cfm` and the two FVT-owner-spec suites all pass, `vite build` succeeds.
+`check:dead` growth (295/277/27 vs the 290/276/26 baseline) verified via `git stash` on exactly
+this round's own files (new files moved out, tracked files stashed) — the SAME growth is present
+with every one of this round's changes entirely absent, proving it is 100% the pre-existing,
+unrelated concurrent-process drift this handoff's own earlier sections already declined to
+re-baseline over, and zero of it is this round's. Bumped to **2.131.0**.
+
+**Still honestly open:** the boosted-triplet/boosted-single recipe paths (boost-class copied
+verbatim, boost-link wired to this run's own hub) are built and tested against synthetic fixtures
+but not yet exercised against a REAL boosted exemplar on chain — `OuroLpFarm`'s own exemplar is
+known to carry "three distinct anchor classes" per earlier research in this same handoff, so that
+is the next real-chain case to verify once reachable. Simulate remains narrowed to the single
+case with no boost wiring at all; extending it to the granular recipe (any shape, any wiring) is
+separate, further work, same scoping decision made every round this flow has had a Simulate panel.
+
+## 3y. §3x's own fix never got past its first chain read — live-testing, same day
+
+User, live-testing §3x within the hour: "i think now its stuck at making the scores", screenshot
+showing step 7 of 8 permanently on "Reading this farm's locked name(s)…" for `OuroLpFarm`
+(triplet).
+
+**Root cause, found by reading the Pact source rather than trusting the TypeScript assumption.**
+`useFarmRungTemplates` (§3x) called `useScoreDefinition(exemplarId)` and read `.rungs` off the
+result for the triplet case. Two independent reasons that can never work: (1) `URC_14
+|ScoreDefinition` (what `useScoreDefinition` calls) never computes a `rungs` field at all, for
+ANY input — every other reader that attaches one (`URH_14|AllScoreEntities`,
+`URC_14|MyScoreInPool`) glues it on itself by calling a SEPARATE reader
+(`URC_14|TripletRungs(triplet-id)`), keyed off a score's own `triplet-id` field; (2) a TRIPLET id
+is not even a valid `score-id` — `SCR|T|Score` has no row keyed by `"T|bronze|silver|golden"`, so
+the read was a genuine chain-level failure, not a miss. And a SECOND, compounding defect: the hook
+only read `.data` off each underlying `Read<>`, never `.error`, so a definite chain refusal and
+"still in flight" were indistinguishable — both rendered as perpetual `null`, which is exactly
+the infinite spinner with no cause ever shown.
+
+**Fix:** new `scoreCode.tripletRungs` (`URC_14|TripletRungs`, the correct dedicated reader) and a
+private `useTripletRungIds` hook resolve the triplet's three rung ids directly from its own id,
+never through `useScoreDefinition`. `useFarmRungTemplates` now returns a real `Read<RungTemplate[]>`
+(not a bare array) so a genuine future chain failure shows an honest error message
+("Could not read this farm's locked name(s): …") on both screens instead of spinning forever.
+
+**Verified:** `npm run typecheck` clean, `eslint` clean, 428 targeted tests pass (render-test
+mocks updated to the new `{data, loading, error}` return shape), `vite build` succeeds,
+`check:dead` growth unchanged from §3x (295/277/27 — still 100% the pre-existing unrelated
+drift). Bumped to **2.131.1**.
+
+## 3z. The REAL run was correct; the STATIC PREVIEW never got the memo — same day
+
+Owner, screenshot of Review's own Pact-code preview panel still showing one collapsed "Issue a
+liquidity score" card for `OuroLpFarm`: *"arent we missing a transaction to make the scores act
+like a triplet? Also issuing the score must be within their separate transaction, so 3
+transactions for issuing, otherwise the gas station cant pay for the transactions... remember,
+the triplet must be a true triplet, this means bronze and golde score must use no base of their
+own and must use the base of the silver score as base. this means the silver score must be
+issued first, and then the bronze and the golden score and these score would need the score-id
+of the silver score so i dont think you are setting them up properly."*
+
+**The concern was entirely correct to raise, and entirely about the PREVIEW, not the real run.**
+`FarmRegistrationFlow.tsx` (§3x) already does every one of these things: three separate
+`C_IssueLiquidityScore` transactions (the gas station genuinely cannot batch them), and
+`C_CreateScoreBoostLink` wiring bronze/golden's `boost-link` at silver — the chain's own
+mechanism for "this score's base computes as zero, its promille applies against the hub's base
+instead", which IS the true-triplet requirement verbatim. Verified directly against the owner's
+own screenshot of the real, live `SilverSnakePower` row: `boost-link: |` (BAR — confirmed hub,
+never wired to point at anything) and its own `boost-class-link` set — exactly the shape
+`scoreBuildRecipe.ts` already reads per rung and replicates. "Silver issued first" is satisfied
+in substance rather than literally: the recipe issues all three rungs before any boost-link step
+runs, so by the time a boost-link needs silver's real id, it already exists — order AMONG the
+three issues themselves does not matter, only that boost-link waits for all of them, which it
+already did.
+
+**What was genuinely wrong: `previewFarmQueueCode.ts`, the STATIC display shown on Review before
+Start is even a button.** It still built its own hand-maintained flat step list — one collapsed
+`"issue-score"` card with a footnote mentioning wiring and the unify step, never shown as real,
+separate, numbered transactions. `farmQueue` now calls `buildScoreRecipe` DIRECTLY — the same
+pure function the real run builds its own queue from, not a second copy of the rule — whenever
+`rungTemplates` (the exemplar's real per-rung shape) is supplied, so the preview's step count,
+order and labels are now provably identical to what Simulate/Start will actually send: one issue
+per rung as its own card, `boost-class-link`/`boost-link`/`deb-boost` cards only for the wiring
+the exemplar actually carries, and a separate "Unify the three scores into one triplet" card.
+
+**One real scope gap closed in passing.** `IssuePoolWizard.tsx`'s own combined-Simulate gate
+(`farmTailReady`) only checked for single shape, not for boost wiring on a single farm —
+`FarmRegistrationFlow.tsx`'s own `simulateEligible` (§3x) already narrowed to "single AND
+unboosted", and this wizard's gate had not been brought in line. Fixed, with the on-screen
+decline message now naming the real reason (triplet vs. boost wiring) rather than assuming
+triplet is the only case Simulate cannot cover.
+
+**Verified:** `npm run typecheck` clean, `eslint` clean, 432 targeted tests pass (new fixtures
+distinguishing a "bundle" — `C_IssueTriplet` with no boost-link chain at all, not a true triplet —
+from a real true-triplet's own boost-link wiring, and a fully-wired case), `vite build` succeeds,
+`check:dead` growth unchanged (295/277/27, still 100% pre-existing unrelated drift). Bumped to
+**2.131.2**.
+
+## 3aa. Two follow-up questions, same day — one already answered, one a real (non-functional) fix
+
+**"Is there an extra transaction needed that links the 3 scores together in the triplet?"**
+Owner, screenshot of the real on-chain `SilverSnakePower` row showing `triplet: true` /
+`triplet-id: T|Bronze...|Silver...|Golden...` and "3 scores boosting through SilverSnakePower
+[true triplet] a registered triplet — the three are ONE aggregator member." No — already
+covered: `buildScoreRecipe`'s unconditional last op for a triplet shape is `issue-triplet`,
+mounted as its own real transaction ("Unify the three scores into one triplet",
+`AQP-SCR|C_IssueTriplet(bronze-id, silver-id, golden-id)`), which is exactly what produces that
+`triplet-id`/`triplet: true` state. No code change — answered directly.
+
+**"Shouldnt we issue the Silver Score first, becuase the Bronse and golden score must reference
+the silver score id when it comes to how the score is computed?"** Checked: functionally this was
+already safe — `buildScoreRecipe` deferred every `boost-link` op until after all three rungs were
+issued, regardless of which of the three happened first, so Bronze/Golden's link to Silver was
+never at risk of referencing an id that did not exist yet. But the real step list, read top to
+bottom in Bronze/Silver/Golden slot order, required trusting that aside rather than seeing it —
+reading like the hub might not exist yet when a satellite references it. Fixed as a readability
+improvement, not a bug fix: `buildScoreRecipe` now issues the rung with no foreign `boost-link`
+(the hub) FIRST, then the remaining rungs in slot order — Silver, Bronze, Golden for the common
+case. A "bundle" with no real hub at all (every rung's own `boostLinkScoreId` is BAR — not a true
+triplet, `C_IssueTriplet` still unifies them but none borrows another's base) keeps the original
+slot order, since there is nothing to prefer.
+
+**Verified:** `npm run typecheck` clean (one PRE-EXISTING error in `auth-context.tsx`, confirmed
+via `git status`/`git diff` to belong to the unrelated concurrent-process drift this handoff's own
+earlier sections already named, not touched this round), `eslint` clean, 432 targeted tests pass
+(the recipe's own unit test updated for the new issue order; a `FarmRegistrationFlow.render.
+test.tsx` triplet case rewritten end to end with a genuine hub/satellite exemplar — not the
+describe-level "bundle" default, which happened to leave order unchanged and would not have caught
+a regression here — pinning Silver issued first, then the two `boost-link` ops each referencing
+Silver's own real minted id), `vite build` succeeds. `check:dead` isolated via the same `git
+stash`-on-exactly-this-round's-files technique as every prior round: with this round's changes
+entirely removed, the count was HIGHER (300/281/27/1-unresolved) than with them applied
+(299/279/27) — proof this round is net-negative on the ratchet, and the remaining growth since
+§3z's own 295/277/27 measurement is new accumulation from the same pre-existing unrelated drift,
+not this round's doing. Bumped to **2.131.3**.
+
+## 3bb. Does the chain actually verify a new triplet matches the latch, rung by rung? Traced — no, anchor-only
+
+**UPDATE, 2026-12-14 (PureV70):** the OTHER gap this handoff's own memory note pointed at —
+`C_IssueScoreFromLatchedTemplate`'s naming bug — is now FIXED on chain (new 3-arg signature, one
+fused transaction, names read off the exemplar). `FarmRegistrationFlow.tsx` was rewritten to call
+it again, replacing the granular recipe described below. **Everything in THIS section (3bb) is
+still accurate as of the same date** — re-confirmed directly against current `05_FVT.pact`/
+`04_RPS.pact` source: the admission gate is unchanged, still anchor-only (Silver), still never
+reads bronze/golden individually. See
+`HANDOFF-farm-template-score-construction-and-admission-gaps.md`'s own top-of-file update for the
+full current status of both gaps. Do not register a real triplet to `OuroLpFarm` based on the
+PureV70 fix alone — it closes construction, not admission.
+
+Owner, before launching the real pool: *"do we have enforcements at the pact level that the
+employed triplet is exactly the shape of the latched score, which is the existing triplet? thats
+the verification that needs to pass in order to add triplets that are of same shape to the farm,
+otherwise the scores arent similar to each other, which busts the farm math."* Also asked,
+separately, whether `C_IssueScoreFromLatchedTemplate` should have been used instead of building
+the score(s) by hand — see this handoff's own dated memory note,
+`OuronetInformational/memories/2026-12-10-issue-score-from-latched-template-suffix-gap.md`, for
+that answer (deferred by the owner, a known gap, fix later).
+
+**Traced the real admission gate directly** (`05_FVT.pact`/`04_RPS.pact`/`02_SCORE.pact`) rather
+than assumed. `UEV_FarmMembershipOk` enforces exactly one object equality:
+`URC_FarmTemplateFields(fvt-id) = URC_ScoreEntityTemplateFields(score-entity-type,
+score-entity-id)` — seven fields each (`score-entity-type`, `precision`, `mx-frozen`,
+`mx-sleeping`, `mx-hibernated`, `boosted`, `deb-boost`).
+
+**For a triplet candidate, both sides resolve to ONE anchor id — always SILVER — via
+`URC_ScoreEntityAnchorId`.** Every one of the seven fields is read off that single id. Bronze's
+and golden's own precision/multipliers/boost-class/deb-boost are **never read by this comparison
+at all**. The module's own doc states this is deliberate: *"per-rung divergence cannot reach the
+between-member split, which is denominated in STOA value rather than in score... Rung-level
+comparison is therefore a v1 omission with a reason, not an oversight."*
+
+**True-triplet WIRING (hub has no boost-link, satellites point at it) is not part of this gate
+either.** It is checked, conditionally, by a SEPARATE gate
+(`UEV_AddScoreEntityTripletContextFor`'s membership-mode clause) — but only on a non-mosaic farm
+whose `membership-mode` already locked (from its OWN first admission — ordinarily the exemplar
+itself) to require true-triplet shape. `OuroLpFarm`'s real exemplar is a confirmed true triplet
+(owner's own screenshot: Silver's `boost-link: |`, `true triplet` badge), so its mode is already
+locked to require one — which this flow's own recipe satisfies by construction, since it only
+ever wires bronze/golden's `boost-link` to silver when the EXEMPLAR itself has that wiring.
+
+**So the honest answer is: PARTIAL enforcement, by design, not a bug to fix here.** The chain
+protects against a candidate whose SILVER doesn't match the exemplar's silver, and (on a
+non-mosaic, mode-locked farm) against a candidate that isn't wired as a true triplet at all. It
+does **not** protect against bronze or golden individually drifting from the exemplar — that is
+entirely this client's own responsibility.
+
+**Hardened accordingly, same round.** `RungTemplate`/`ScoreBuildOp`'s `issue` variant gained their
+own `precision: number`, read per rung (free — already fetched by `useFarmRungTemplates`'s own
+per-rung `ScoreEntityDetail` read, just not previously captured) rather than applying the farm
+template's single (silver-only) value to all three rungs. Correct in practice either way today
+(OuroLpFarm's own three rungs are measured identical in precision and multipliers — see
+`URC_FarmTemplateBoostShape`'s own doc, §3x), but this removes the reliance on that assumption for
+the one field that was free to fix. `mx-frozen`/`mx-sleeping` stay farm-template-level (silver's
+value, applied to all three) — not yet exposed per rung without an additional raw-stats read, and
+confirmed uniform across OuroLpFarm's real rungs today; flagged as the next thing to tighten if a
+future farm's rungs ever genuinely diverge.
+
+**Verified:** `npm run typecheck` clean (one pre-existing, unrelated error in `auth-context.tsx`
+confirmed via `git diff` to belong to the concurrent drift this handoff already names, not touched
+here), `eslint` clean, 432 tests pass, `vite build` succeeds, `check:dead` unchanged from prior
+rounds (299/279/27, same pre-existing drift). Bumped to **2.131.4**.
+
+**CORRECTED 2026-12-11 — this said "Verdict for the real launch: ready", and the owner overruled
+it on exactly the basis this section itself names.** *"this means i cant make the pool and
+registe its lp until this hole is fixed."* Reasoning in the paragraph above was sound (the UI's
+own construction is correct, and is what actually protects the new triplet's integrity) but the
+conclusion was wrong: "the UI is correct" is not the same bar as "it is safe to rely on a chain
+gate that the source itself documents as not checking two-thirds of the rungs." The owner's own
+bar is that the CHAIN must verify this, not just the client being careful. **Status: BLOCKING, not
+ready** — see
+[`HANDOFF-farm-template-score-construction-and-admission-gaps.md`](HANDOFF-farm-template-score-construction-and-admission-gaps.md)
+for the combined spec (this gap plus the `C_IssueScoreFromLatchedTemplate` naming gap, deferred
+earlier the same day) that needs to land before a real triplet is registered to a live farm.
+
 ## 4. Still not done (the pool-issuance wizard's own scope, from §1-2)
 
-- **The "complete and utter simulation" covering BOTH the pool-issuance queue AND Farm
-  Registration's own chain, with real signed verification against real live state** — scoped in
-  §3r, not yet built. Requires threading `pool-id`/`score-id` (from `parsePoolIssueResult`/
-  `parseScoreIssueResult`) through a combined payload the same way `simulateIssueQueue.ts` already
-  threads `sp`/`lp`, across TWO previously-separate modules (SWP's pool issuance, AQP's farm
-  registration) that have never been combined into one simulated transaction before.
+- **Per-step IGNIS/STOA cost preview for Farm Registration's own steps** — see §3t's own stated
+  gap, immediately above.
 
 - The owned-tokens hint on the Issue step is a read-only LIST, not a picker wired into the
   `pool-tokens` structured-array fields — those remain free-text `token-id` entries inside

@@ -49,10 +49,10 @@
 (print "--- [DPDC-F-G2 - DPDC-F|C>ENABLE-FRAGMENTATION is not idempotent · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPDC:module{DpdcV3} DPDC)
+        (ref-DPDC:module{DpdcV4} DPDC)
         (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
         (ref-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (frg:string "TFRG-98c486052a51")
     )
     (map print
@@ -103,7 +103,7 @@
 (print "--- [DPDC-F-G3 - DPDC-MNG|C>REMOVE-CLASS-ZERO-NONCES protects fragment collateral · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPDC:module{DpdcV3} DPDC)
+        (ref-DPDC:module{DpdcV4} DPDC)
         (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
         (frg:string "TFRG-98c486052a51")
     )
@@ -154,8 +154,8 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (fr:string "TFRG-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -195,8 +195,8 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (fr:string "TFRG-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -241,8 +241,8 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (fr:string "TFRG-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -286,8 +286,8 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (fr:string "TFRG-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)

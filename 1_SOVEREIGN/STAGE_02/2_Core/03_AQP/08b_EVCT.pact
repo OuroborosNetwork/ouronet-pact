@@ -100,7 +100,7 @@
 ;; partial run returns only what is left.
 ;; ==============================================================================
 
-(interface AcquisitionRewardEvictionV4
+(interface AcquisitionRewardEvictionV5
     @doc "Reward eviction for an FVT: the owner collects on behalf of every staker with a \
         \ positive claimable. Plan readers, the slice partitioner, cost readers and THREE \
         \ owner-gated client entrypoints that differ only in how many legs one transaction \
@@ -140,6 +140,13 @@
         (patron:string evictor:string fvt-id:string beneficiary:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
     (defun CC_FullEvictRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string))
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ())
 )
 
 (module AQP-EVCT GOV
@@ -150,7 +157,7 @@
 
     ;;{0}  IMPLEMENTERS
     (implements OuronetPolicyV2)
-    (implements AcquisitionRewardEvictionV4)
+    (implements AcquisitionRewardEvictionV5)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -165,7 +172,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -200,7 +207,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -483,57 +490,61 @@
             \ this, slices it and fires the slices in parallel. Being a LIVE read, a re-read after a \
             \ partial run returns only what is left -- the same property AQP-VCT's inventory readers \
             \ rely on."
-        (let
-            (
-                (users:[string] (RPS.URH_FvtPresentUsers fvt-id))
-                (plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}]
-                    (RPS.URHC_BuildInjectScorePlans fvt-id))
-            )
-            (filter
-                (lambda (leg:object) (> (at "claimable" leg) 0.0))
-                (fold
-                    (lambda (acc:[object] plan:object{AcquisitionSchemasV10.FVT|SettleScorePlan})
-                        (+ acc
-                           (let
-                               (
-                                   (set-type:integer (at "score-entity-type" plan))
-                                   (set-id:string    (at "score-entity-id" plan))
-                                   (lanes:[string]   (at "reward-dptf-ids" plan))
-                               )
-                               (let
-                                   (
-                                       (pool-id:string (AQP-FVT.URC_CollectPoolId set-type set-id))
-                                   )
-                                   (fold
-                                       (lambda (inner:[object] lane:string)
-                                           (+ inner
-                                              (map
-                                                  (lambda (u:string)
-                                                      {"beneficiary"       : u
-                                                      ,"score-entity-type" : set-type
-                                                      ,"score-entity-id"   : set-id
-                                                      ,"reward-dptf-id"    : lane
-                                                      ,"pool-id"           : pool-id
-                                                      ,"claimable"         :
-                                                          (RPS.URC_LiveClaimable u fvt-id pool-id set-type set-id lane)}
-                                                  )
-                                                  users
-                                              )
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+                (let
+                    (
+                        (users:[string] (ref-RPS::URH_FvtPresentUsers fvt-id))
+                        (plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}]
+                            (ref-RPS::URHC_BuildInjectScorePlans fvt-id))
+                    )
+                    (filter
+                        (lambda (leg:object) (> (at "claimable" leg) 0.0))
+                        (fold
+                            (lambda (acc:[object] plan:object{AcquisitionSchemasV10.FVT|SettleScorePlan})
+                                (+ acc
+                                   (let
+                                       (
+                                           (set-type:integer (at "score-entity-type" plan))
+                                           (set-id:string    (at "score-entity-id" plan))
+                                           (lanes:[string]   (at "reward-dptf-ids" plan))
+                                       )
+                                       (let
+                                           (
+                                               (pool-id:string (ref-FVT::URC_CollectPoolId set-type set-id))
+                                           )
+                                           (fold
+                                               (lambda (inner:[object] lane:string)
+                                                   (+ inner
+                                                      (map
+                                                          (lambda (u:string)
+                                                              {"beneficiary"       : u
+                                                              ,"score-entity-type" : set-type
+                                                              ,"score-entity-id"   : set-id
+                                                              ,"reward-dptf-id"    : lane
+                                                              ,"pool-id"           : pool-id
+                                                              ,"claimable"         :
+                                                                  (ref-RPS::URC_LiveClaimable u fvt-id pool-id set-type set-id lane)}
+                                                          )
+                                                          users
+                                                      )
+                                                   )
+                                               )
+                                               []
+                                               lanes
                                            )
                                        )
-                                       []
-                                       lanes
                                    )
-                               )
-                           )
+                                )
+                            )
+                            []
+                            plans
                         )
                     )
-                    []
-                    plans
                 )
+            
             )
-        )
-    )
+        ))
     (defun UC_EvictSlots:[object] (plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}])
         @doc "THE SLOTS OF AN FVT: every (score-entity, reward-lane) pair, flattened and ordered. \
             \ \
@@ -575,9 +586,13 @@
             \ offer it cheaply. What this gives a caller is the denominator: how many candidates \
             \ must be walked, hence how many pages at a given limit, hence a progress bar that is \
             \ honest about what it is measuring."
-        (* (length (RPS.URH_FvtPresentUsers fvt-id))
-           (length (UC_EvictSlots (RPS.URHC_BuildInjectScorePlans fvt-id))))
-    )
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+                (* (length (ref-RPS::URH_FvtPresentUsers fvt-id))
+                   (length (UC_EvictSlots (ref-RPS::URHC_BuildInjectScorePlans fvt-id))))
+            
+            )
+        ))
 
     (defun URHC_EvictPage:object (fvt-id:string slot:integer after-user:string limit:integer)
         @doc "ONE BOUNDED WINDOW of eviction legs. Compute is O(limit), not O(FVT). \
@@ -615,51 +630,55 @@
             \ `done: true`; an exhausted slot with slots remaining advances and returns \
             \ `done: false`. An FVT with no slots at all is `done: true` with no legs -- never a \
             \ silent false done that leaves a tail unwalked."
-        (let*
-            (
-                (users:[string] (sort (RPS.URH_FvtPresentUsers fvt-id)))
-                (slots:[object] (UC_EvictSlots (RPS.URHC_BuildInjectScorePlans fvt-id)))
-                (slot-count:integer (length slots))
-                (past-end:bool (or (<= slot-count 0) (>= slot slot-count)))
-                ;;THE USERS THIS PAGE MAY STILL VISIT IN THIS SLOT. `after-user` is a VALUE, so a
-                ;;user who left is simply absent and one who arrived below the cursor is passed
-                ;;over -- which is what makes the walk churn-safe rather than merely ordered.
-                (pending:[string]
-                    (if (= after-user "") users (filter (lambda (u:string) (> u after-user)) users)))
-                (batch:[string] (if past-end [] (take limit pending)))
-                (exhausted:bool (<= (length pending) (length batch)))
-                (last-slot:bool (>= (+ slot 1) slot-count))
-            )
-            (if past-end
-                {"legs": [], "next-slot": slot, "next-after-user": "", "done": true, "scanned": 0}
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
                 (let*
                     (
-                        (s:object (at slot slots))
-                        (set-type:integer (at "score-entity-type" s))
-                        (set-id:string (at "score-entity-id" s))
-                        (lane:string (at "reward-dptf-id" s))
-                        ;;ONCE PER PAGE, not once per user -- the pool is a property of the SLOT.
-                        (pool-id:string (AQP-FVT.URC_CollectPoolId set-type set-id))
+                        (users:[string] (sort (ref-RPS::URH_FvtPresentUsers fvt-id)))
+                        (slots:[object] (UC_EvictSlots (ref-RPS::URHC_BuildInjectScorePlans fvt-id)))
+                        (slot-count:integer (length slots))
+                        (past-end:bool (or (<= slot-count 0) (>= slot slot-count)))
+                        ;;THE USERS THIS PAGE MAY STILL VISIT IN THIS SLOT. `after-user` is a VALUE, so a
+                        ;;user who left is simply absent and one who arrived below the cursor is passed
+                        ;;over -- which is what makes the walk churn-safe rather than merely ordered.
+                        (pending:[string]
+                            (if (= after-user "") users (filter (lambda (u:string) (> u after-user)) users)))
+                        (batch:[string] (if past-end [] (take limit pending)))
+                        (exhausted:bool (<= (length pending) (length batch)))
+                        (last-slot:bool (>= (+ slot 1) slot-count))
                     )
-                    {"legs":
-                        (filter (lambda (leg:object) (> (at "claimable" leg) 0.0))
-                            (map (lambda (u:string)
-                                   {"beneficiary"       : u
-                                   ,"score-entity-type" : set-type
-                                   ,"score-entity-id"   : set-id
-                                   ,"reward-dptf-id"    : lane
-                                   ,"pool-id"           : pool-id
-                                   ,"claimable"         :
-                                       (RPS.URC_LiveClaimable u fvt-id pool-id set-type set-id lane)})
-                                 batch))
-                    ,"next-slot"       : (if exhausted (+ slot 1) slot)
-                    ,"next-after-user" : (if exhausted "" (at (- (length batch) 1) batch))
-                    ,"done"            : (and exhausted last-slot)
-                    ,"scanned"         : (length batch)}
+                    (if past-end
+                        {"legs": [], "next-slot": slot, "next-after-user": "", "done": true, "scanned": 0}
+                        (let*
+                            (
+                                (s:object (at slot slots))
+                                (set-type:integer (at "score-entity-type" s))
+                                (set-id:string (at "score-entity-id" s))
+                                (lane:string (at "reward-dptf-id" s))
+                                ;;ONCE PER PAGE, not once per user -- the pool is a property of the SLOT.
+                                (pool-id:string (ref-FVT::URC_CollectPoolId set-type set-id))
+                            )
+                            {"legs":
+                                (filter (lambda (leg:object) (> (at "claimable" leg) 0.0))
+                                    (map (lambda (u:string)
+                                           {"beneficiary"       : u
+                                           ,"score-entity-type" : set-type
+                                           ,"score-entity-id"   : set-id
+                                           ,"reward-dptf-id"    : lane
+                                           ,"pool-id"           : pool-id
+                                           ,"claimable"         :
+                                               (ref-RPS::URC_LiveClaimable u fvt-id pool-id set-type set-id lane)})
+                                         batch))
+                            ,"next-slot"       : (if exhausted (+ slot 1) slot)
+                            ,"next-after-user" : (if exhausted "" (at (- (length batch) 1) batch))
+                            ,"done"            : (and exhausted last-slot)
+                            ,"scanned"         : (length batch)}
+                        )
+                    )
                 )
+            
             )
-        )
-    )
+        ))
 
     (defun URHC_EvictLegCount:integer (fvt-id:string)
         @doc "HEAVY. How many legs an eviction of this FVT would run -- the UI's preflight for sizing \
@@ -730,7 +749,7 @@
             \ live stream, since the payout is read pre-drip. An eviction slice inherits that per leg."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
             )
             (fold (+) 0.0
                 (map
@@ -765,7 +784,7 @@
             \ pre-drip."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
             )
             (ref-RPSC::URCi_CollectFull patron beneficiary fvt-id
                 score-entity-type score-entity-id reward-dptf-id)
@@ -816,8 +835,8 @@
             \ konto the same way."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         )
@@ -845,19 +864,26 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-                    ;;LADDER LEGS CANNOT BE BULKED -- they MINT through ATS hops rather than
-                    ;;transferring, with per-beneficiary split amounts, so no receiver list
-                    ;;expresses them. The predicate lives in AQP-FVT beside the branch it
-                    ;;mirrors; see URC_EvictLegIsLadder.
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                    ;;SOME LEGS CANNOT BE BULKED -- they MINT rather than transfer, with
+                    ;;per-beneficiary amounts, so no receiver list expresses them. LADDER legs
+                    ;;mint through ATS hops; DOMINANCE_SPLIT legs burn the lane token and mint
+                    ;;TWO splitees each scaled by the collector's own elite multiplier.
+                    ;;
+                    ;;THE SECOND CASE WAS MISSED UNTIL 2026-12-06 and cost 74.5 PVESTA paid into
+                    ;;user wallets as the raw lane token. The predicate used to be called
+                    ;;`URC_EvictLegIsLadder` and answered a NARROWER question than this call site
+                    ;;asks; it is now named for the question actually being asked. The binding
+                    ;;below keeps the local name `ladder` because the two lists still mean
+                    ;;"pay individually" and "safe to bulk".
                     (ladder:[object]
                         (filter (lambda (leg:object)
-                                    (ref-FVT::URC_EvictLegIsLadder fvt-id
+                                    (ref-FVT::URC_EvictLegMustNotBulk fvt-id
                                         (at "score-entity-type" leg) (at "reward-dptf-id" leg)))
                                 legs))
                     (plain:[object]
                         (filter (lambda (leg:object)
-                                    (not (ref-FVT::URC_EvictLegIsLadder fvt-id
+                                    (not (ref-FVT::URC_EvictLegMustNotBulk fvt-id
                                         (at "score-entity-type" leg) (at "reward-dptf-id" leg))))
                                 legs))
                 )
@@ -943,7 +969,7 @@
                 ;;NO `ref-IGNIS` HERE. It was bound and never used once the cumulator
                 ;;concatenation moved up into `XI_EvictLegs` -- a resolved modref read by nothing,
                 ;;which `_conformance.py`'s dead-modref-binding rule is there to catch.
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 (paid:[object]
                     (fold
                         (lambda (acc:[object] leg:object)
@@ -1040,34 +1066,36 @@
             \ there is nothing to collect'. If a leg has been collected between the read and the send, \
             \ the whole slice aborts and the client re-reads -- which is recoverable and auditable, \
             \ where a silent skip is neither."
-        (P|UEV_IMC)
-        (with-capability
-            (EVCT|C>EVICT-MULTI evictor fvt-id beneficiaries score-entity-types score-entity-ids reward-dptf-ids)
-            (let
-                (
-                    (legs:[object]
-                        (UC_EvictLegsFromParallelArrays beneficiaries score-entity-types score-entity-ids reward-dptf-ids))
-                )
-                (enforce
-                    (fold (and) true
-                        (map
-                            (lambda (leg:object)
-                                (> (RPS.URC_LiveClaimable (at "beneficiary" leg) fvt-id
-                                        (AQP-FVT.URC_CollectPoolId (at "score-entity-type" leg) (at "score-entity-id" leg))
-                                        (at "score-entity-type" leg) (at "score-entity-id" leg) (at "reward-dptf-id" leg))
-                                    0.0)
-                            )
-                            legs
-                        )
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (P|UEV_IMC)
+            (with-capability
+                (EVCT|C>EVICT-MULTI evictor fvt-id beneficiaries score-entity-types score-entity-ids reward-dptf-ids)
+                (let
+                    (
+                        (legs:[object]
+                            (UC_EvictLegsFromParallelArrays beneficiaries score-entity-types score-entity-ids reward-dptf-ids))
                     )
-                    "Nothing to evict on at least one leg of this slice: re-read the plan and re-slice"
+                    (enforce
+                        (fold (and) true
+                            (map
+                                (lambda (leg:object)
+                                    (> (ref-RPS::URC_LiveClaimable (at "beneficiary" leg) fvt-id
+                                            (ref-FVT::URC_CollectPoolId (at "score-entity-type" leg) (at "score-entity-id" leg))
+                                            (at "score-entity-type" leg) (at "score-entity-id" leg) (at "reward-dptf-id" leg))
+                                        0.0)
+                                )
+                                legs
+                            )
+                        )
+                        "Nothing to evict on at least one leg of this slice: re-read the plan and re-slice"
+                    )
+                    ;;A SLICE, so NO dust sweep: this run cannot know whether a leg it does
+                    ;;not carry is still owed, and zeroing a lane there would delete a share.
+                    (XI_EvictLegs patron evictor fvt-id legs)
                 )
-                ;;A SLICE, so NO dust sweep: this run cannot know whether a leg it does
-                ;;not carry is still owed, and zeroing a lane there would delete a share.
-                (XI_EvictLegs patron evictor fvt-id legs)
             )
-        )
-    )
+        
+        ))
     (defun CC_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
@@ -1095,32 +1123,34 @@
             \ between the read and the send refuses; nothing moves, and a re-read returns only what \
             \ is left. Firing N at once must expect some to bounce -- that is the safety property, \
             \ not a failure of the campaign."
-        (P|UEV_IMC)
-        (with-capability (EVCT|C>EVICT-SINGLE evictor fvt-id)
-            (let
-                (
-                    ;;THE SAME PROJECTION THE MULTI PATH REFUSES ON, and it must be: a streamed lane
-                    ;;reads zero before its drip, so refusing on the pre-drip figure would reject
-                    ;;exactly the streamed evictions that are legitimate.
-                    (claimable:decimal
-                        (RPS.URC_LiveClaimable beneficiary fvt-id
-                            (AQP-FVT.URC_CollectPoolId score-entity-type score-entity-id)
-                            score-entity-type score-entity-id reward-dptf-id))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+            (P|UEV_IMC)
+            (with-capability (EVCT|C>EVICT-SINGLE evictor fvt-id)
+                (let
+                    (
+                        ;;THE SAME PROJECTION THE MULTI PATH REFUSES ON, and it must be: a streamed lane
+                        ;;reads zero before its drip, so refusing on the pre-drip figure would reject
+                        ;;exactly the streamed evictions that are legitimate.
+                        (claimable:decimal
+                            (ref-RPS::URC_LiveClaimable beneficiary fvt-id
+                                (ref-FVT::URC_CollectPoolId score-entity-type score-entity-id)
+                                score-entity-type score-entity-id reward-dptf-id))
+                    )
+                    (enforce (> claimable 0.0)
+                        "Nothing to evict on this leg: it has already been collected, or never accrued")
+                    ;;ONE LEG THROUGH THE SAME CONSUMER the other two use. XI_EvictLegs already handles
+                    ;;a one-element list, and its per-leg re-read is what makes a single-leg fan-out
+                    ;;correct -- every leg recomputes its payout from live state, so N transactions on
+                    ;;one lane each see what the previous one left.
+                    (XI_EvictLegs patron evictor fvt-id
+                        [ { "beneficiary"       : beneficiary
+                          , "score-entity-type" : score-entity-type
+                          , "score-entity-id"   : score-entity-id
+                          , "reward-dptf-id"    : reward-dptf-id } ])
                 )
-                (enforce (> claimable 0.0)
-                    "Nothing to evict on this leg: it has already been collected, or never accrued")
-                ;;ONE LEG THROUGH THE SAME CONSUMER the other two use. XI_EvictLegs already handles
-                ;;a one-element list, and its per-leg re-read is what makes a single-leg fan-out
-                ;;correct -- every leg recomputes its payout from live state, so N transactions on
-                ;;one lane each see what the previous one left.
-                (XI_EvictLegs patron evictor fvt-id
-                    [ { "beneficiary"       : beneficiary
-                      , "score-entity-type" : score-entity-type
-                      , "score-entity-id"   : score-entity-id
-                      , "reward-dptf-id"    : reward-dptf-id } ])
             )
-        )
-    )
+        
+        ))
     (defun CC_FullEvictRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string)
         @doc "WHOLE-FVT eviction in ONE transaction, scanning its own legs. The convenience path for a \

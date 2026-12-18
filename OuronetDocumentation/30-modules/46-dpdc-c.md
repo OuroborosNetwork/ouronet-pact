@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `abba699CDIBmyqqawBVtdA7U8gJkd3bdt7Bg4P_VUUk` |
-| deployed size | 60,632 characters |
-| implements | `OuronetPolicyV2`, `DpdcCreateV3` |
+| module hash | `XfPNEmgLQ7v-KWvDxLt-fskHlpZDqc-m6teuJevaIRo` |
+| deployed size | 40,107 characters |
+| implements | `OuronetPolicyV2`, `DpdcCreateV4` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/03_DPDC-C.pact` |
 
 **Tables it owns** — 2

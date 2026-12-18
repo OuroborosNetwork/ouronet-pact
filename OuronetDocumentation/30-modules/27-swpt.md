@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `wyaH8_JL4kr9DFwEvDdB_gYdX_mMdSvLblFMmwAf_lo` |
-| deployed size | 60,726 characters |
+| module hash | `aZXC39NPGCDzic-bPnOsLhzuzl-4cqQDEiYFxLG71_E` |
+| deployed size | 30,939 characters |
 | implements | `OuronetPolicyV2`, `SwapTracerV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/14_SWPT.pact` |
 

@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `qnfZqNngV99gYtJqlmUEIuGPeX0LpYJpYorwBi57Fis` |
-| deployed size | 226,154 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionPoolsV5` |
+| module hash | `taRghHkpLeHdhDVhcQ-l39iX7l9Og3I9L0-2NcajEak` |
+| deployed size | 140,721 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionPoolsV6` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact` |
 
 **Tables it owns** — 13
@@ -32,7 +32,7 @@ _To be written._
 
 `AQP|C>ADD-SCORE`, `AQP|C>BACKFILL-SCORE-SLICE`, `AQP|C>BEGIN-SCORE-REVOKE`, `AQP|C>DISABLE-POOL-STAKE`, `AQP|C>DRAIN-SCORE-SLICE`, `AQP|C>ENABLE-POOL-STAKE`, `AQP|C>FINALIZE-SCORE-REVOKE`, `AQP|C>ISSUE-POOL`, `AQP|C>REVOKE-SCORE`, `AQP|C>SYNC-COLLECTABLE-ANCHORS`, `AQP|C>SYNC-TF-ANCHORS`, `AQP|C>UPDATE-SCORE-MULTIPLIERS`, `AQP|GOV`, `AQP|XE>COLLECTABLE-POOL-CUSTODY`, `AQP|XE>ORTO-FUNGIBLE-POOL-CUSTODY`, `AQP|XE>SET-BEN-COLLECTABLE-ANK-SYNC`, `AQP|XE>SET-BENEFICIARY-DPTF-ANK-SYNC`, `AQP|XE>TRUE-FUNGIBLE-POOL-CUSTODY`, `GOV`, `GOV|AQP_ADMIN`, `P|AQP|CALLER`, `P|AQP|REMOTE-GOV`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** — 259, grouped by what their prefix promises
+**Functions** — 260, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
@@ -52,7 +52,7 @@ _To be written._
 | `Cp_` client recipe | 1 | multi-transaction | `Cp_DrainScoreSlice` |
 | `C_` client | 8 | reached via Talos, never called directly | `C_AddScore`, `C_BeginScoreRevoke`, `C_DisablePoolStake`, `C_EnablePoolStake`, `C_Issue`, `C_RevokeScore` …+2 |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
-| *(unclassified)* | 137 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `CT_EmptyCumulator`, `GOV|Demiurgoi`, `UC_AQP|BackfillNoncePairsForBeneficiary`, `UC_AQP|BackfillRowsForBeneficiary` …+131 |
+| *(unclassified)* | 138 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `CT_EmptyCumulator`, `GOV|AQP|GUARD`, `GOV|Demiurgoi`, `UC_AQP|BackfillNoncePairsForBeneficiary` …+132 |
 
 > Repository and chain agree on every declared shape.
 
@@ -60,7 +60,7 @@ _To be written._
 
 `AQP|C>ADD-SCORE`, `AQP|C>BACKFILL-SCORE-SLICE`, `AQP|C>BEGIN-SCORE-REVOKE`, `AQP|C>DISABLE-POOL-STAKE`, `AQP|C>DRAIN-SCORE-SLICE`, `AQP|C>ENABLE-POOL-STAKE`, `AQP|C>FINALIZE-SCORE-REVOKE`, `AQP|C>ISSUE-POOL`, `AQP|C>REVOKE-SCORE`, `AQP|C>SYNC-COLLECTABLE-ANCHORS`, `AQP|C>SYNC-TF-ANCHORS`, `AQP|C>UPDATE-SCORE-MULTIPLIERS`, `AQP|GOV`, `AQP|XE>COLLECTABLE-POOL-CUSTODY`, `AQP|XE>ORTO-FUNGIBLE-POOL-CUSTODY`, `AQP|XE>SET-BEN-COLLECTABLE-ANK-SYNC`, `AQP|XE>SET-BENEFICIARY-DPTF-ANK-SYNC`, `AQP|XE>TRUE-FUNGIBLE-POOL-CUSTODY`, `GOV`, `GOV|AQP_ADMIN`, `P|AQP|CALLER`, `P|AQP|REMOTE-GOV`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** -- 259, grouped by what the prefix promises
+**Functions** -- 260, grouped by what the prefix promises
 
 *Cost readers* (14) — price an operation; the exec path and the preview both call these
 
@@ -134,9 +134,9 @@ _To be written._
 
 `P|Info`, `P|UR`
 
-*Governance* (1) — keysets and protocol constants
+*Governance* (2) — keysets and protocol constants
 
-`GOV|Demiurgoi`
+`GOV|AQP|GUARD`, `GOV|Demiurgoi`
 
 *Unclassified* (35) — no known prefix -- worth asking why
 

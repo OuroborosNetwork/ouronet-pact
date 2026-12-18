@@ -46,11 +46,24 @@ every field, so a fresh row can never be missing one). Moving the repair out of 
 moving the tests onto the artefact would have turned 9 assertions into untested code that runs
 once, with admin rights, on ten chains.
 """
+import hashlib
 import io, os, re, sys, textwrap
 
 ROOT     = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 COIN     = os.path.join(ROOT, "00_StoaSandbox", "coin.pact")
-ROUND    = os.path.join(ROOT, "Deploy", "PureV69")
+ROUND_ROOT = os.path.join(ROOT, "Deploy", "PureV69")
+#
+# TWO DESTINATIONS, TWO FOLDERS, AND THE SEPARATION IS THE POINT (owner, 2026-12-09).
+#
+#   Deploy/PureV69/mainnet/      what ships to StoaChain
+#   Deploy/PureV69/homunculus/   the same round with ONE constant lowered, for the mocknet
+#
+# They are byte-identical except for UNITY's `UNITY|GENESIS-STOA-HEIGHT`, which is exactly what
+# makes mixing them so easy and so expensive: six of the seven files are the same bytes, so a
+# folder is the only thing distinguishing a transaction bound for a throwaway clone from one
+# bound for the real chain. The filenames already carry the CHAIN scope; the folder carries the
+# NETWORK. Nothing in a file's own name tells you which it is, and nothing should have to.
+ROUND    = os.path.join(ROUND_ROOT, "mainnet")
 #
 # ── ONE ROUND, NUMBERED FROM 01, WITH THE CHAIN SCOPE IN THE FILENAME ───────────────────────
 #
@@ -82,7 +95,46 @@ ROUND    = os.path.join(ROOT, "Deploy", "PureV69")
 # leave it aborting with `hash not blessed` again. A dot-pinned caller must be reshipped after
 # the LAST deploy of what it pins, so the closure moved from the middle of the round to the end.
 # As two separate rounds that ordering was invisible; the renumbering is what exposed it.
-IFACE_OUT      = os.path.join(ROUND, "01_ALLCHAINS_interfaces.pact")
+IFACE_NAME     = "01_ALLCHAINS_interfaces.pact"
+
+
+def iface_out():
+    """Where file 01's TRANSACTION would sit in `mainnet/` -- a path that must NOT exist.
+
+    DELIBERATELY A FUNCTION AND NOT A CONSTANT. `_toolpaths.py` resolves every module-level path
+    literal in every tool and is fatal on one that points at nothing; it is right to, because an
+    import-time constant naming a missing file leaves the tool importable and failing at use. But
+    this path's ABSENCE is the invariant -- the two interfaces are on mainnet and re-sending them
+    aborts -- so a constant here would be a standing assertion of exactly the wrong thing."""
+    return os.path.join(ROUND, IFACE_NAME)
+
+# ── FILE 01 IS ALREADY ON MAINNET, AND IT WAS NOT MEANT TO BE (2026-12-09) ───────────────
+#
+# It was sent to all ten mainnet chains while the operator believed they were sending it to the
+# Homunculus mocknet. They were not: the Homunculus toggle existed only as uncommitted files on
+# one workstation, so the build in use had no such mode and routed to the real node, as it was
+# built to. The two interfaces landed -- byte-identical to this generator's output, verified
+# against `(at "code" (describe-module ...))` on chain 0.
+#
+# NOTHING IS BROKEN BY IT. Neither interface is implemented by anything on mainnet: `coin` still
+# implements its original five and `stoa-ns.UNITY` still implements `UnityMakerV1`. All ten chains
+# kept producing blocks throughout. An interface nobody implements is inert.
+#
+# BUT PACT CANNOT UPGRADE AN INTERFACE, EVEN TO AN IDENTICAL BODY. So this transaction can never
+# be sent to mainnet again -- re-sending it aborts and deploys nothing, taking the rest of the
+# round's numbering with it if it is sent as a batch. The mainnet round therefore starts at 02,
+# and file 01 is emitted as a RECORD (`.md`) rather than a transaction (`.pact`), so that it
+# cannot be opened in the wallet's deploy editor and sent by reflex.
+#
+# The mocknet round still needs it: Homunculus never received it. `write_mock` emits the real
+# `.pact` into `homunculus/` from the same `build_interfaces()`, so the two cannot drift.
+#
+# AND THE BODIES ARE NOW FROZEN. If anyone edits `StoaChainIdsV1` or `UnityMakerV2` in the tree,
+# mainnet silently stops matching the tree and no round can ever fix it -- the only remedy is a
+# NEW version (`StoaChainIdsV2`, `UnityMakerV3`) and a consumer cascade. `--check` therefore
+# hashes `build_interfaces()` against the value recorded below and is FATAL on any difference.
+IFACE_LANDED   = os.path.join(ROUND, "01_ALLCHAINS_interfaces.LANDED-ON-MAINNET.md")
+IFACE_FROZEN_SHA = "33f351f1dbd428f760a81d138479c4a5bed1e70460d74ce52fb8535a9e328e9b"   # sha256 of build_interfaces(), as it stands on mainnet
 ARTEFACT       = os.path.join(ROUND, "02_ALLCHAINS_coin.pact")
 UNITY_OUT      = os.path.join(ROUND, "03_ALLCHAINS_unity.pact")
 COIN_UNITY_OUT = os.path.join(ROUND, "05_ALLCHAINS_coin-coinbase-mint.pact")
@@ -174,6 +226,17 @@ COIN_DOT_CALLERS = {
         "`C_RotateAccount`, which DO write coin's tables and so would abort under a stale pin -- "
         "but both accounts already exist and nothing is pending. If one is ever needed, redeploy "
         "`stoic-xchain` first; it is a 206-line module and the redeploy is cheap."),
+    "00_StoaSandbox/stoa-ns/modules/stoic-xchainV4.pact": (
+        "stoa-ns.stoic-xchain", "aborts",
+        "THE NEXT LIVE BODY -- raises the gas-station gas-limit ceiling 850 -> 2,000,000 so the "
+        "Unity subsidy can pay for a cross-chain depart (1,244 gas). AND SOMETHING IS NOW "
+        "PENDING, which is exactly the condition the V3 entry below said to watch for: the "
+        "ROTATION. `update-xchain-gas-account` dot-calls `coin.C_RotateAccount`, which WRITES "
+        "coin's tables, so a copy pinned to a pre-upgrade coin aborts with `hash not blessed` -- "
+        "and that reads like a permissions problem, not a pin. So the ordering is hard: this "
+        "module must be deployed AFTER FILE 05, the LAST coin deploy in the round, and the "
+        "rotation after that. RESHIPPED AS FILE 08 (all ten chains) BY `_vttround.py`, not by "
+        "this tool's auto-closure -- see CLOSURE_SHIPPED_ELSEWHERE."),
     "00_StoaSandbox/stoa-ns/modules/stoic-xchainV2.pact": (
         "stoa-ns.stoic-xchain", "pure",
         "SUPERSEDED SOURCE of the live module, not a module of its own. Kept for history; "
@@ -198,6 +261,21 @@ COIN_DOT_CALLERS = {
         "SUPERSEDED SOURCE -- the original genesis body, 62 lines and one function. Its "
         "`enforce-below-or-at-gas-price` froze the ceiling at guard-creation time, which is the "
         "defect V3's argument-free reader exists to fix. Holds no pin."),
+}
+#
+# RESHIPPED, BUT NOT BY THIS TOOL. A caller marked `aborts` normally gets an auto-generated
+# closure transaction from `closure_files()` below -- `NN_CHAIN0_<slug>.pact`. That shape is wrong
+# for two of them, and emitting it anyway would put a SECOND transaction for the same module in
+# the round, which is how the wrong one gets sent.
+#
+# `stoic-xchain` is wrong on BOTH counts: it is deployed to ALL TEN CHAINS (a gas station exists
+# on each), not chain 0, and it ships with the guard ROTATION that has to follow it -- two
+# transactions in a fixed order that the auto-closure has no way to express. `_vttround.py` emits
+# both, and its `--check` diffs them against the source, so this exclusion is backed by a check
+# rather than by a comment.
+CLOSURE_SHIPPED_ELSEWHERE = {
+    "00_StoaSandbox/stoa-ns/modules/stoic-xchainV4.pact":
+        "file 08 (module) + file 09 (rotation), ALL TEN CHAINS, emitted by `_vttround.py`",
 }
 #
 # TWO GAPS IN THIS SCAN, BOTH FOUND BY IT MISSING SOMETHING -- 2026-12-09.
@@ -410,7 +488,7 @@ def build():
     if re.search(r'^\(namespace', coin, re.M):
         sys.exit("coin deploy: coin.pact carries a `(namespace ...)` line. `coin` is a ROOT "
                  "namespace module; shipping one would deploy it somewhere else entirely.")
-    return HEADER + coin.rstrip("\n") + "\n" + REPAIR
+    return strip_comments(HEADER + coin.rstrip("\n") + "\n" + REPAIR)
 
 
 CLOSURE_HEADER = """;; ---------------------------------------------------------------------------
@@ -428,7 +506,7 @@ CLOSURE_HEADER = """;; ---------------------------------------------------------
 ;;  WHY. {why}
 ;;
 ;;  A dot call records coin's dependency closure -- carrying COIN'S HASH -- inside
-;;  this module at ITS deploy time. After file 00 lands, that pinned copy touches a
+;;  this module at ITS deploy time. After file 02 lands, that pinned copy touches a
 ;;  coin table, Pact demands the superseded hash be blessed, `coin.pact` blesses
 ;;  nothing, and the call aborts with:
 ;;      Execution aborted, hash not blessed for module: coin
@@ -505,20 +583,65 @@ def build_unity():
         sys.exit("coin deploy: 01_UNITY.pact declares no top-level `(create-table ...)`. The "
                  "upgrade-mode comment-out has nothing to act on, which means the file's shape "
                  "changed -- refusing to guess.")
+    # ── ONLY THE TABLES THAT ARE ALREADY ON CHAIN MAY BE COMMENTED OUT ──────────────────────
+    #
+    # This used to comment out EVERY `create-table`, unconditionally. That is right for an
+    # upgrade of a module whose tables all exist -- `create-table` ABORTS when the table is
+    # there -- and it is CATASTROPHICALLY WRONG the first time the module gains a NEW one: the
+    # new table is silently commented out, never created, and every read or write against it
+    # aborts at RUNTIME with `no such table`. The deploy succeeds. The failure arrives later,
+    # on a path nobody is watching, with no diagnosis pointing back here.
+    #
+    # So the live set is declared, and anything NOT in it is emitted LIVE. Two guards keep the
+    # declaration honest:
+    #   * a name in UNITY_LIVE_TABLES that the source no longer declares  -> fatal (stale entry)
+    #   * a name in the source that is not in the set                     -> emitted uncommented,
+    #                                                                        and REPORTED, so a
+    #                                                                        new table is a thing
+    #                                                                        you SEE in the build
+    UNITY_LIVE_TABLES = {
+        "coin-table", "LocalSupply", "P|MT", "P|T",
+        "UNITY|CriticalIMP", "UNITY|FeeTally", "UNITY|SealTable",
+        "UVV|Dalos", "UVV|Epoch", "UVV|Vault", "UVV|VaultUser",
+    }
+    stale = UNITY_LIVE_TABLES - set(tables)
+    if stale:
+        sys.exit("coin deploy: UNITY_LIVE_TABLES names table(s) the source no longer declares: "
+                 + ", ".join(sorted(stale)) + ". A stale entry would comment out a create-table "
+                 "for a table that does not exist. Refusing to guess.")
+    fresh = [t for t in tables if t not in UNITY_LIVE_TABLES]
+
     body = mod[m.start():]
     body = re.sub(r'^\(create-table\s+([\w|\-]+)\)',
-                  r';;UPGRADE MODE -- the table already exists on chain:  (create-table \1)',
+                  lambda mm: ("(create-table %s)" % mm.group(1)) if mm.group(1) in fresh
+                  else ";;UPGRADE MODE -- the table already exists on chain:  (create-table %s)"
+                       % mm.group(1),
                   body, flags=re.M)
+    if fresh:
+        print("coin deploy: *** NEW TABLE(S) EMITTED LIVE: %s ***" % ", ".join(fresh))
+        print("             they do not exist on chain and MUST be created by this round.")
 
-    note = (f";;  TABLES COMMENTED FOR UPGRADE ({len(tables)}): "
-            + ", ".join(tables) + "\n;; ---------------------------------------------------------------------------\n\n")
-    return (UNITY_HEADER.rstrip("\n") + "\n" + note
+    # THE HEADER MUST SPLIT THE TWO LISTS, because it is the one place an operator looks to
+    # confirm whether a round creates a table -- and until 2026-12-10 it printed EVERY table
+    # under "COMMENTED FOR UPGRADE" even when one had just been emitted LIVE. The emission was
+    # correct and the header contradicted it: file 03 both ran `(create-table UNITY|FreeMove)`
+    # and announced that FreeMove was commented. A header that disagrees with its own body is
+    # worse than no header, because the body is 4,000 lines down and the header is believed.
+    commented = [t for t in tables if t not in fresh]
+    note = (f";;  TABLES COMMENTED FOR UPGRADE ({len(commented)}): "
+            + ", ".join(commented) + "\n")
+    if fresh:
+        note += (f";;  *** TABLES CREATED LIVE BY THIS ROUND ({len(fresh)}): "
+                 + ", ".join(fresh) + " ***\n"
+                 ";;  They do not exist on chain. Their `create-table` is EMITTED, not commented.\n")
+    note += ";; ---------------------------------------------------------------------------\n\n"
+    return strip_comments(UNITY_HEADER.rstrip("\n") + "\n" + note
             + '(namespace "stoa-ns")\n\n'
             + body.rstrip("\n") + "\n")
 
 
 IFACE_HEADER = """;; ---------------------------------------------------------------------------
-;;  OURONET DEPLOY -- coin upgrade round, file 00
+;;  OURONET DEPLOY -- PureV69, file 01 of 06  ·  ALL TEN CHAINS
 ;;  stoa-ns.StoaChainIdsV1 + stoa-ns.UnityMakerV2   -- TWO NEW INTERFACES
 ;;  SEND TO ALL TEN CHAINS (0-9), one transaction each.  SEND THIS FIRST.
 ;;
@@ -567,12 +690,39 @@ def build_interfaces():
     return "\n".join(out)
 
 
+def check_shipped_elsewhere():
+    """An exclusion is a written excuse bound to a path -- so it must still describe a real one.
+
+    The `_patronslots.py` lesson: five entries there outlived their sites and the tool went on
+    reporting that every slot was accounted for. An entry here that names a path which is no
+    longer registered `aborts` would silently suppress nothing, and the next thing to reuse that
+    path would inherit the suppression."""
+    for rel, where in sorted(CLOSURE_SHIPPED_ELSEWHERE.items()):
+        if rel not in COIN_DOT_CALLERS:
+            sys.exit(f"coin closure: CLOSURE_SHIPPED_ELSEWHERE names `{rel}`, which is not in "
+                     f"COIN_DOT_CALLERS at all. A stale exclusion suppresses a reship nobody "
+                     f"is tracking. Remove it, or register the caller.")
+        if COIN_DOT_CALLERS[rel][1] != "aborts":
+            sys.exit(f"coin closure: CLOSURE_SHIPPED_ELSEWHERE names `{rel}`, but it is "
+                     f"registered `{COIN_DOT_CALLERS[rel][1]}`, not `aborts` -- so it was never "
+                     f"going to be auto-emitted and the exclusion is dead. Remove it.")
+        if not os.path.exists(os.path.join(ROOT, rel)):
+            sys.exit(f"coin closure: CLOSURE_SHIPPED_ELSEWHERE names `{rel}`, which does not "
+                     f"exist. The reship it claims to cover ({where}) cannot be built.")
+
+
 def closure_files():
     """-> [(abs path, index, module, iface, why, source rel)] for every caller that MUST reship."""
     out, idx = [], CLOSURE_FIRST_INDEX
     for rel in sorted(COIN_DOT_CALLERS):
         mod, sev, why = COIN_DOT_CALLERS[rel]
         if sev != "aborts":
+            continue
+        if rel in CLOSURE_SHIPPED_ELSEWHERE:
+            # PRINTED, NOT SILENT. A reship this tool does not emit is still a reship the round
+            # owes, and a skip nobody sees is indistinguishable from a caller nobody registered.
+            print("coin closure: %s reships ELSEWHERE -- %s"
+                  % (mod, CLOSURE_SHIPPED_ELSEWHERE[rel]))
             continue
         src = io.open(os.path.join(ROOT, rel), encoding="utf8").read()
         m = re.search(r'^\s*\(implements\s+([\w.]+)', src, re.M)
@@ -617,7 +767,7 @@ def build_closure(idx, mod, iface, why, rel):
     strip_note = (f"stripped {len(ifaces)} embedded interface declaration(s): "
                   f"{', '.join(ifaces)} -- LIVE, and Pact cannot re-send one"
                   if ifaces else "the source embeds no interface")
-    return (CLOSURE_HEADER.format(idx=f"{idx:02d}", mod=mod, iface=iface, why=wrapped,
+    return strip_comments(CLOSURE_HEADER.format(idx=f"{idx:02d}", mod=mod, iface=iface, why=wrapped,
                                   src=rel, strip=strip_note)
             + ns[0] + "\n\n" + body)
 
@@ -643,6 +793,7 @@ def scan_dot_callers():
 
 def check_closure():
     """-> (rc, lines). Unregistered caller fatal; registered-but-gone fatal."""
+    check_shipped_elsewhere()
     found = scan_dot_callers()
     reg   = set(COIN_DOT_CALLERS)
     lines, rc = [], 0
@@ -716,6 +867,148 @@ MOCK_NOTE = """;; ==============================================================
 """
 
 
+# ── EVERY MOCK FILE MUST SAY SO, NOT JUST THE ONE THAT DIFFERS ──────────────────────────────
+#
+# `MOCK_NOTE` above went only onto the UNITY transaction, because that is the only file the mock
+# CHANGES. That is the wrong criterion. The other five are byte-identical copies, and byte-identical
+# is exactly what makes them dangerous: an operator with `homunculus/` open can send
+# `02_ALLCHAINS_coin.pact` to mainnet and nothing in the file, the filename or the wallet says a
+# word. File 02 is the `coin` upgrade. File 05 is the irreversible coinbase mint.
+#
+# On 2026-12-09 file 01 went to mainnet in precisely that way -- the operator believed the UI was
+# pointed at Homunculus and it was not. The interfaces were inert so it cost nothing. The same
+# mistake with `homunculus/03` would have set mainnet's Unity genesis to 816,950 and started native
+# emission ~183,000 blocks early, on the live chain, irreversibly.
+#
+# So the banner is a property of the FOLDER, not of the diff. Every mock transaction carries it,
+# which also gives the wallet something mechanical to refuse on -- see OuronetUI
+# `assertRoundTargetMatches`, which greps for this exact line and will not submit a MOCK-stamped
+# transaction unless the active network is `homunculus`.
+MOCK_STAMP = ";;  *** HOMUNCULUS MOCKNET TRANSACTION -- DO NOT SEND TO MAINNET ***"
+
+MOCK_BANNER = """;; ===========================================================================
+""" + MOCK_STAMP + """
+;;
+;;  This is the MOCK round. It is aimed at the Homunculus mocknet
+;;  (networkId `homunculus`, node http://localhost:19848), NOT at StoaChain.
+;;  Generated by `_coindeploy.py --mock`; the only difference from the real
+;;  round is UNITY's genesis height -- see MOCK.md beside this file.
+;;
+;;  The wallet refuses to submit a transaction carrying this line unless
+;;  Homunculus mode is active. If you are reading it in a mainnet context,
+;;  you have the wrong folder open.
+;; ===========================================================================
+
+"""
+
+MAINNET_STAMP = ";;  *** MAINNET TRANSACTION -- StoaChain, networkId `stoa` ***"
+
+MAINNET_BANNER = """;; ===========================================================================
+""" + MAINNET_STAMP + """
+;;
+;;  This is the REAL round. Target: StoaChain, networkId `stoa`.
+;;  The mocknet counterpart lives in `../homunculus/` and is NOT this file.
+;;
+;;  The wallet refuses to submit a transaction carrying this line while
+;;  Homunculus mode is active.
+;; ===========================================================================
+
+"""
+
+
+def strip_comments(t):
+    """Remove every `;` comment from an emitted module body. String-aware, idempotent.
+
+    ── WHY THE ARTEFACTS ARE STRIPPED AND THE SOURCES ARE NOT ───────────────────────────────
+    Owner ruling, 2026-12-12. The comments in `01_UNITY.pact` and `coin.pact` are how those
+    modules stay maintainable -- several of them are the only record of an incident -- but they
+    do not need to be ON CHAIN, and on StoaChain they are not free: the size charge grows as the
+    SEVENTH POWER of transaction size. Measured on this round:
+
+        mainnet/03 UNITY      248,889 -> 182,385 B  (26.7% off)   size-gas 66,223 -> 7,514
+        mainnet/02 coin       120,762 ->  86,371 B  (28.5% off)   size-gas    419 ->    40
+        mainnet/05 coinbase   114,071 ->  84,991 B  (25.5% off)   size-gas    281 ->    36
+
+    A ninefold cut in UNITY's size charge. The module's own `@doc` survives untouched -- it is a
+    STRING, not a comment -- so the one block of prose that ships is the one the owner asked to
+    keep.
+
+    ── IT MUST BE STRING-AWARE, AND THE NAIVE VERSION IS NOT ────────────────────────────────
+    `;` is an ordinary character inside a Pact string, and these modules' `@doc`s are full of
+    them. Dropping from `;` to end-of-line without tracking string state truncates `@doc`
+    bodies -- and the dangerous outcome is not a parse error, it is a doc that still parses
+    while saying half of what it said.
+
+    TWO DEFECTS WERE CAUGHT BUILDING THIS, both of which would have shipped silently:
+
+      1. A verifier that counted "semicolons inside strings" was itself not comment-aware, so
+         quotes appearing INSIDE comments flipped its string state and its answer was noise.
+         The sound test is to extract the LIST of string literals with one tokenizer that knows
+         both constructs, and require it byte-identical before and after.
+
+      2. That test then failed: an `rstrip()` applied per line was eating a trailing space
+         INSIDE a multi-line `@doc` continuation. Whitespace tidying now happens only outside
+         string literals, which is why the newline handling below is inline rather than a
+         tempting `"\n".join(l.rstrip() for l in ...)`.
+
+    INTERFACES ARE NEVER PASSED THROUGH THIS. `build_interfaces()` is hashed against
+    `IFACE_FROZEN_SHA` and is already deployed on all ten mainnet chains, where Pact cannot
+    upgrade an interface even to an identical body. Stripping it would break the frozen hash and
+    describe bytes that can never be sent again."""
+    out = []
+    i, n, instr = 0, len(t), False
+    while i < n:
+        c = t[i]
+        if instr:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(t[i + 1]); i += 2; continue
+            if c == '"':
+                instr = False
+            i += 1; continue
+        if c == '"':
+            instr = True; out.append(c); i += 1; continue
+        if c == ";":
+            while i < n and t[i] != "\n":
+                i += 1
+            continue
+        if c == "\n":
+            while out and out[-1] in " \t":
+                out.pop()
+            if len(out) >= 2 and out[-1] == "\n" and out[-2] == "\n":
+                i += 1; continue
+            out.append(c); i += 1; continue
+        out.append(c); i += 1
+    # LEADING NEWLINES MUST GO, or this is not idempotent against `strip_banner`. The file
+    # HEADERS are themselves comment blocks, so stripping them leaves the body starting with
+    # blank lines -- which `strip_banner`'s own `lstrip("\n")` then removes on read-back,
+    # making `--check` report a permanent 2-byte staleness that `--write` could never clear.
+    return "".join(out).lstrip("\n")
+
+
+def strip_banner(t):
+    """Remove a leading MAINNET/MOCK routing banner, if present. Idempotent.
+
+    THE BANNER IS NOT PART OF THE ARTEFACT and must not be part of any comparison. `--check`
+    diffs the on-disk transaction against a fresh build, and `--mock` diffs the mock against the
+    real one line for line; a banner folded into either side would make both of those compare a
+    routing label rather than a module body. So every comparison strips first, and the banner's
+    PRESENCE is checked separately."""
+    if not t.startswith(";; ====="):
+        return t
+    end = t.find("\n;; =====", 1)
+    if end < 0 or not (MOCK_STAMP in t[:end] or MAINNET_STAMP in t[:end]):
+        return t
+    nl = t.find("\n", end + 1)
+    rest = t[nl + 1:] if nl >= 0 else ""
+    return rest.lstrip("\n")
+
+
+def with_banner(t, banner):
+    """`banner` + body, with any existing banner replaced rather than stacked."""
+    return banner + strip_banner(t)
+
+
 def _genesis_literal(src):
     m = re.search(r'^(\s*\(defconst\s+UNITY\|GENESIS-STOA-HEIGHT:integer\s+)(\d+)(\))\s*$',
                   src, re.M)
@@ -746,7 +1039,7 @@ def build_mock_unity(height):
     if not os.path.exists(UNITY_OUT):
         sys.exit("coin deploy --mock: " + os.path.relpath(UNITY_OUT, ROOT) + " does not exist, "
                  "so there is nothing to prove the mock equal to. Run --write first.")
-    real = io.open(UNITY_OUT, encoding="utf8").read()
+    real = strip_banner(io.open(UNITY_OUT, encoding="utf8").read())
     fresh = build_unity()
     if real != fresh:
         sys.exit("coin deploy --mock: " + os.path.relpath(UNITY_OUT, ROOT) + " is STALE against "
@@ -778,6 +1071,113 @@ def build_mock_unity(height):
     return note + mock, (n, a.strip(), b.strip(), m.group(2))
 
 
+def balanced_at(t, i):
+    """Index just past the form starting at `i`. Paren-counting, string- and comment-aware."""
+    d = 0
+    j = i
+    while j < len(t):
+        c = t[j]
+        if c == '"':
+            j += 1
+            while j < len(t) and t[j] != '"':
+                j += 2 if t[j] == "\\" else 1
+        elif c == ";":
+            while j < len(t) and t[j] != "\n":
+                j += 1
+        elif c == "(":
+            d += 1
+        elif c == ")":
+            d -= 1
+            if d == 0:
+                return j + 1
+        j += 1
+    return len(t)
+
+
+def frozen_iface_digest():
+    """sha256 over the `(interface ...)` FORMS ONLY -- not the transaction header around them.
+
+    WHAT IS FROZEN IS THE CONTRACT, NOT THE COMMENT. These two interfaces are on mainnet and Pact
+    cannot upgrade an interface, so an edit to either BODY can never be reconciled by any round.
+    That is what must be fatal.
+
+    The first version hashed the whole emitted file, and it fired the same day -- on a stale
+    `file 00` in this generator's own header, which is a comment in a transaction that will never
+    be sent to mainnet again. A guard that cannot tell a typo in a banner from an unfixable
+    contract change is a guard that gets switched off, and then the real case walks through.
+
+    Comments INSIDE an interface still count: they are part of the deployed `code`, and the point
+    of comparing against the chain is to notice when the tree and the chain stop agreeing."""
+    text = build_interfaces()
+    out = [text[m.start():balanced_at(text, m.start())]
+           for m in re.finditer(r'^\(interface\s+[A-Za-z0-9_]+', text, re.M)]
+    if not out:
+        sys.exit("coin deploy: no `(interface ...)` form found in the emitted interfaces file.")
+    return hashlib.sha256("\n".join(out).encode("utf8")).hexdigest()
+
+
+def landed_record(iface_text):
+    """File 01's replacement in `mainnet/`: a record of what is already on chain.
+
+    IT IS DELIBERATELY NOT A `.pact`. The wallet's deploy editor opens `.pact` files and sends
+    them; the whole reason this file exists is that sending it again is guaranteed to abort. A
+    record cannot be mistaken for a transaction, and the numbering stays 01..06 so the mainnet
+    and homunculus folders still correspond file for file."""
+    return """# 01 -- ALLCHAINS -- interfaces: **ALREADY ON MAINNET, DO NOT SEND**
+
+> GENERATED by `REPL/tools/_coindeploy.py --write`. Do not edit.
+
+`stoa-ns.StoaChainIdsV1` and `stoa-ns.UnityMakerV2` were deployed to **all ten mainnet chains on
+2026-12-09**, byte-identical to this generator's output, while the operator believed the target
+was the Homunculus mocknet. It was not: the Homunculus toggle existed only as uncommitted files on
+one workstation, so the build in use had no such mode and routed to the real node.
+
+## Nothing is broken
+
+| | |
+|---|---|
+| implemented by anything on mainnet | **no** -- `coin` implements its original five, `stoa-ns.UNITY` implements `UnityMakerV1` |
+| mainnet block production | **unaffected** -- all ten chains advancing, verified either side of the send |
+| rest of the round | **did not land** -- `coin` has no `GOV|UNITY|GUARD`, `UNITY` has no `XE_MintBlock` |
+
+An interface nobody implements is inert. The round's remaining transactions are what give these
+two any effect, and they are still unsent.
+
+## Why this is a record and not a transaction
+
+**Pact cannot upgrade an interface, even to an identical body.** Re-sending this file aborts and
+deploys nothing. Sent as part of a batch it takes the rest of the round's ordering with it. So the
+mainnet round **starts at 02**, and file 01 is emitted as `.md` so it cannot be opened in a deploy
+editor and sent by reflex.
+
+`homunculus/01_ALLCHAINS_interfaces.pact` **is still a real transaction and still must be sent** --
+Homunculus never received this.
+
+## The bodies are now frozen
+
+sha256 of the interface transaction as it stands on mainnet:
+
+```
+%s
+```
+
+`--check` rebuilds the two interfaces from the tree and compares. Any edit to `StoaChainIdsV1` or
+`UnityMakerV2` is now **unfixable by any round** -- mainnet holds the old body forever. The only
+remedy would be a new version (`StoaChainIdsV2` / `UnityMakerV3`) and a consumer cascade. The
+check is fatal for that reason.
+
+## What the chain was asked, and answered
+
+```
+chains 0-9    stoa-ns.StoaChainIdsV1   PRESENT
+chains 0-9    stoa-ns.UnityMakerV2     PRESENT
+chain 0       live code == this generator's output, both interfaces, normalised
+chain 0       coin.UR_ValidChainIds    Module coin has no such member
+chain 0       UNITY.XE_MintBlock       Module stoa-ns.UNITY has no such member
+```
+""" % frozen_iface_digest()
+
+
 def write_mock(height):
     """The round, verbatim, with ONE file replaced by its lowered-height variant.
 
@@ -787,7 +1187,7 @@ def write_mock(height):
     first version listed the files it knew about and emitted three of six under the old numbering,
     which is exactly how a mock stops being the thing under test.
     """
-    out = os.path.join(ROUND, "MOCK-%d" % height)
+    out = os.path.join(ROUND_ROOT, "homunculus")
     os.makedirs(out, exist_ok=True)
     mock_unity, (n, real_line, mock_line, real_h) = build_mock_unity(height)
 
@@ -797,13 +1197,22 @@ def write_mock(height):
         if not (name.endswith(".pact") and os.path.isfile(src)):
             continue
         if os.path.abspath(src) == os.path.abspath(UNITY_OUT):
-            io.open(os.path.join(out, name), "w", encoding="utf8").write(mock_unity)
+            io.open(os.path.join(out, name), "w",
+                    encoding="utf8").write(with_banner(mock_unity, MOCK_BANNER))
             written.append((name, len(mock_unity), "MOCK -- genesis height lowered"))
         else:
-            t = io.open(src, encoding="utf8").read()
+            t = with_banner(io.open(src, encoding="utf8").read(), MOCK_BANNER)
             io.open(os.path.join(out, name), "w", encoding="utf8").write(t)
             written.append((name, len(t), "verbatim"))
             copied.append(name)
+
+    # HOMUNCULUS STILL NEEDS FILE 01 -- it never received it. The mainnet folder no longer
+    # carries the transaction (see IFACE_LANDED), so the copy loop above cannot have picked it up;
+    # emit it here from the same builder, which is what keeps the two from drifting.
+    it = with_banner(build_interfaces(), MOCK_BANNER)
+    io.open(os.path.join(out, IFACE_NAME), "w", encoding="utf8").write(it)
+    written.append((IFACE_NAME, len(it), "interfaces -- NOT on Homunculus, still required here"))
+    written.sort()
 
     if not any(w[2].startswith("MOCK") for w in written):
         sys.exit("coin deploy --mock: the UNITY transaction (%s) is not in the round folder, so "
@@ -848,6 +1257,33 @@ line %d
 
 Every other file is **byte-identical** to the real round and keeps its name, chain scope and all:
 %s
+
+## FILE 01 IS A FREE ROUTING ORACLE -- SEND IT FIRST, AND BELIEVE IT
+
+Owner, 2026-12-09, on the mainnet mis-deploy that created this: *"we at least get to see if the
+deploy is routing correctly through the homunculus, because if it does it would simulate
+correctly, if not it say interface cannot be upgraded."*
+
+`stoa-ns.StoaChainIdsV1` and `stoa-ns.UnityMakerV2` are **on mainnet and not on Homunculus**. That
+asymmetry makes file `01` the one transaction in this round whose two outcomes cannot be confused:
+
+| it actually landed on | what you see |
+|---|---|
+| **Homunculus** -- routing correct | **success** -- neither interface is there |
+| **mainnet** -- routing leaked | **abort: `Interface cannot be upgraded`** -- deploys nothing |
+
+A wrong route cannot look like a right one, and a wrong route costs nothing but gas. **No other
+file has this property.** File `02` is a `coin` upgrade and would SUCCEED on mainnet; `03` would
+set the live chain's Unity genesis to the mock height; `05` is the irreversible coinbase mint.
+Their failure mode is silent success on the wrong chain.
+
+So: **send `01`, read the result, and send nothing else until it is green.** It is a ONE-SHOT test
+-- once `01` lands on Homunculus the asymmetry is spent and the oracle is gone. Do not waste it by
+sending `01` and `02` together.
+
+This supplements rather than replaces the four cheap reads in the mocknet handoff (the gas-price
+read, the one cheap transaction, the explorer tip, the tip comparison). Those are repeatable and
+cost nothing; this one is definitive about **this exact artefact on this exact path**.
 
 ## Send order is the real round's
 
@@ -1031,7 +1467,7 @@ def build_coin_unity():
     if strip_code(out).count("ref-UNITY::XE_MintBlock") != 1:
         sys.exit("coin deploy: the composed coin does not contain exactly one "
                  "`ref-UNITY::XE_MintBlock` in code. Refusing to emit.")
-    return COIN_UNITY_HEADER + out.rstrip("\n") + "\n"
+    return strip_comments(COIN_UNITY_HEADER + out.rstrip("\n") + "\n")
 
 
 def main():
@@ -1049,23 +1485,26 @@ def main():
     if "--write" in sys.argv:
         os.makedirs(ROUND, exist_ok=True)
         it = build_interfaces()
-        io.open(IFACE_OUT, "w", encoding="utf8").write(it)
-        print(f"coin deploy: wrote {os.path.relpath(IFACE_OUT, ROOT)} ({len(it):,} bytes) "
-              f"-- StoaChainIdsV1 + UnityMakerV2")
-        io.open(ARTEFACT, "w", encoding="utf8").write(text)
+        if os.path.exists(iface_out()):
+            os.remove(iface_out())
+            print(f"coin deploy: REMOVED {os.path.relpath(iface_out(), ROOT)} -- already on mainnet")
+        io.open(IFACE_LANDED, "w", encoding="utf8").write(landed_record(it))
+        print(f"coin deploy: wrote {os.path.relpath(IFACE_LANDED, ROOT)} -- file 01 is a RECORD, "
+              f"not a transaction; it is already on all ten mainnet chains")
+        io.open(ARTEFACT, "w", encoding="utf8").write(with_banner(text, MAINNET_BANNER))
         print(f"coin deploy: wrote {os.path.relpath(ARTEFACT, ROOT)} ({len(text):,} bytes)")
         ut = build_unity()
-        io.open(UNITY_OUT, "w", encoding="utf8").write(ut)
+        io.open(UNITY_OUT, "w", encoding="utf8").write(with_banner(ut, MAINNET_BANNER))
         print(f"coin deploy: wrote {os.path.relpath(UNITY_OUT, ROOT)} ({len(ut):,} bytes) "
               f"-- file 03, UNITY module-only")
         os.makedirs(os.path.dirname(COIN_UNITY_OUT), exist_ok=True)
         cu = build_coin_unity()
-        io.open(COIN_UNITY_OUT, "w", encoding="utf8").write(cu)
+        io.open(COIN_UNITY_OUT, "w", encoding="utf8").write(with_banner(cu, MAINNET_BANNER))
         print("coin deploy: wrote %s (%s bytes) -- file 05, the coinbase mint"
               % (os.path.relpath(COIN_UNITY_OUT, ROOT), format(len(cu), ",")))
         for path, idx, mod, iface, why, rel in closure_files():
             t = build_closure(idx, mod, iface, why, rel)
-            io.open(path, "w", encoding="utf8").write(t)
+            io.open(path, "w", encoding="utf8").write(with_banner(t, MAINNET_BANNER))
             print(f"coin deploy: wrote {os.path.relpath(path, ROOT)} ({len(t):,} bytes) "
                   f"-- dot-pin closure, {mod}")
         rc, lines = check_closure()
@@ -1076,7 +1515,7 @@ def main():
         if not os.path.exists(ARTEFACT):
             print(f"coin deploy: {os.path.relpath(ARTEFACT, ROOT)} is MISSING. Run --write.")
             return 1
-        have = io.open(ARTEFACT, encoding="utf8").read()
+        have = strip_banner(io.open(ARTEFACT, encoding="utf8").read())
         if have != text:
             print(f"coin deploy: {os.path.relpath(ARTEFACT, ROOT)} is STALE against "
                   f"00_StoaSandbox/coin.pact ({len(have):,} bytes on disk, {len(text):,} "
@@ -1087,24 +1526,35 @@ def main():
         print(f"coin deploy: clean -- 02_ALLCHAINS_coin.pact is coin.pact verbatim plus the repair "
               f"({len(text):,} bytes)")
         want_i = build_interfaces()
-        if not os.path.exists(IFACE_OUT):
-            print(f"coin deploy: {os.path.relpath(IFACE_OUT, ROOT)} is MISSING (interfaces). "
-                  f"Run --write.")
+        got_sha = frozen_iface_digest()
+        if os.path.exists(iface_out()):
+            print(f"coin deploy: {os.path.relpath(iface_out(), ROOT)} EXISTS and must not -- those "
+                  f"two interfaces are already on all ten mainnet chains (2026-12-09) and Pact "
+                  f"cannot upgrade an interface. Re-sending it aborts. Run --write.")
             rc = 1
-        elif io.open(IFACE_OUT, encoding="utf8").read() != want_i:
-            print(f"coin deploy: {os.path.relpath(IFACE_OUT, ROOT)} is STALE against its "
-                  f"interface sources.")
+        elif not os.path.exists(IFACE_LANDED):
+            print(f"coin deploy: {os.path.relpath(IFACE_LANDED, ROOT)} is MISSING -- the record "
+                  f"of what landed on mainnet. Run --write.")
+            rc = 1
+        elif got_sha != IFACE_FROZEN_SHA:
+            print(f"coin deploy: *** StoaChainIdsV1 / UnityMakerV2 HAVE BEEN EDITED ***")
+            print(f"  recorded on mainnet: {IFACE_FROZEN_SHA}")
+            print(f"  built from the tree: {got_sha}")
+            print("  Those bodies are FROZEN -- they are deployed, and Pact cannot upgrade an")
+            print("  interface even to an identical body. The tree now disagrees with mainnet and")
+            print("  NO round can reconcile it. The only remedy is a NEW version (StoaChainIdsV2 /")
+            print("  UnityMakerV3) plus the consumer cascade. Revert the edit or bump.")
             rc = 1
         else:
-            print(f"coin deploy: clean -- {os.path.relpath(IFACE_OUT, ROOT)} is StoaChainIdsV1 + "
-                  f"UnityMakerV2 ({len(want_i):,} bytes)")
+            print(f"coin deploy: clean -- file 01 is a LANDED RECORD; StoaChainIdsV1 + "
+                  f"UnityMakerV2 are on all ten mainnet chains and unchanged in the tree")
 
         want_u = build_unity()
         if not os.path.exists(UNITY_OUT):
             print(f"coin deploy: {os.path.relpath(UNITY_OUT, ROOT)} is MISSING (UNITY upgrade). "
                   f"Run --write.")
             rc = 1
-        elif io.open(UNITY_OUT, encoding="utf8").read() != want_u:
+        elif strip_banner(io.open(UNITY_OUT, encoding="utf8").read()) != want_u:
             print(f"coin deploy: {os.path.relpath(UNITY_OUT, ROOT)} is STALE against "
                   f"0_Stoa/unity/01_UNITY.pact or its V2 interface.")
             rc = 1
@@ -1122,7 +1572,7 @@ def main():
                       f"Run --write.")
                 rc = 1
                 continue
-            if io.open(path, encoding="utf8").read() != want:
+            if strip_banner(io.open(path, encoding="utf8").read()) != want:
                 print(f"coin deploy: {os.path.relpath(path, ROOT)} is STALE against {rel}.")
                 rc = 1
                 continue
@@ -1133,7 +1583,7 @@ def main():
             print("coin deploy: %s is MISSING (file 05, the coinbase mint). Run --write."
                   % os.path.relpath(COIN_UNITY_OUT, ROOT))
             rc = 1
-        elif io.open(COIN_UNITY_OUT, encoding="utf8").read() != want_cu:
+        elif strip_banner(io.open(COIN_UNITY_OUT, encoding="utf8").read()) != want_cu:
             print("coin deploy: %s is STALE against 00_StoaSandbox/coin.pact."
                   % os.path.relpath(COIN_UNITY_OUT, ROOT))
             rc = 1

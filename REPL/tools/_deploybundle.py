@@ -4586,6 +4586,294 @@ ROUNDS["2026-12-v68-leg-classifier"] = {
     }
 }
 
+ROUNDS["2026-12-v70-latched-score-names"] = {
+    "why": "THE FUNCTION THAT WAS SUPPOSED TO REMOVE A GUESS WAS MAKING ONE. "
+           "`AQP-FVT::C_IssueScoreFromLatchedTemplate` exists so a pool owner does not have to "
+           "work out what kind of score a farm will admit -- it reads the farm's latched "
+           "template and builds the score. Everything about the result came from the latch "
+           "EXCEPT the names, which were built by CONCATENATION from a caller-supplied "
+           "`base-name`: `base + \"Bronze\"`, `base + \"Silver\"`, `base + \"Golden\"`. Owner, "
+           "2026-12-14: *\"thats the idea behind the function, not a fucking string "
+           "concatenator.\"* "
+           "\n\n"
+           "AND IT WAS ORIENTED THE WRONG WAY FOR THE ONLY TRIPLET FARM IN PRODUCTION. The old "
+           "@doc justified the suffix convention by citing a measured exemplar, "
+           "`T|AncientHoldingsBronze-zYrSXr1F0TUa|...`, and generalised from that ONE sample. "
+           "Mainnet's `OuroLpFarm-x_P-KU2bWWt9` latches "
+           "`T|BronzeSnakePower--Q8MUmoWxOGW|SilverSnakePower-...|GoldenSnakePower-...` -- a "
+           "PREFIX. No `base-name` could ever have produced it, so the farm the function was "
+           "written to serve was the one farm it could never build an admissible score for. "
+           "A naming convention inferred from a single example, carried in a docstring that "
+           "made it look measured. "
+           "\n\n"
+           "THE NAMES ARE NOW READ OFF THE EXEMPLAR. `UR_FVT-TPL|ExemplarId` gives the member "
+           "the template was taken from; for a triplet that id IS the triplet id, so the three "
+           "rung ids come from `UR_SCR|TripletBronze/Silver/GoldenScoreId` rather than from "
+           "splitting the composite string -- AQP-SCORE owns that format and a split here would "
+           "be a second opinion about it. `UC_NameFromScoreId` strips the `-` plus 12-character "
+           "block hash `UDC_Makeid` appends; the idiom already existed at `09_U_ATS.pact:594` "
+           "and was copied rather than reinvented. Splitting on `-` would mangle both live "
+           "shapes: `BronzeSnakePower--Q8MUmoWxOGW` has a hash that STARTS with a dash, and "
+           "`OURO-8Nh-JO8JO4F5` one that CONTAINS one. "
+           "\n\n"
+           "`base-name` IS GONE -- from the signature, the capability, the Talos wrapper and the "
+           "`(enforce (!= base-name \"\"))` that validated it. That is what costs the two bumps: "
+           "`AcquisitionFarmsVaultsTreasuriesV13 -> V14` and `TalosStageTwo_ClientThreeV18 -> "
+           "V19`, both confirmed as `highest live + 1` by polling EVERY version on chain (V1..V13 "
+           "and V1..V18 all answer). Keeping the parameter and ignoring it would have cost "
+           "nothing to ship and left a lie in the signature, which is the worse of the two. "
+           "\n\n"
+           "THE IDS NOW COME BACK, AND UNTIL THIS ROUND THEY DID NOT. The core built them, wrote "
+           "them, put the entity id in the cumulator's `output` -- and the Talos wrapper returned "
+           "the sentence \"Built a score entity for farm {} from its latched template.\", "
+           "discarding it. A caller then had to go and FIND what it had just created. Owner: the "
+           "ids *\"must be outputed, such that they can then be added to a pool and to a fvt\"*. "
+           "`output` now carries, ENTITY FIRST: triplet -> [triplet-id, bronze, silver, golden]; "
+           "single -> [score-id]. Position 0 is always what `C_RegisterScoreEntity` takes, for "
+           "either shape; the rungs follow because `AQP-POOL|C_AddScore` takes ONE score, so a "
+           "triplet is added to a pool rung by rung. The wrapper returns `[string]`, which is "
+           "the `TS02-C1` precedent (`(at 0 (at \"output\" ico))`) rather than the `AQP-ANK` one "
+           "(ids formatted into prose) -- a programmatic caller should not have to parse a "
+           "sentence. PRICE-NEUTRAL: `XE_CollectIgnis` bills off `cumulator-chain` and never "
+           "reads `output`. "
+           "\n\n"
+           "THE TRIPLET PATH HAD NO TEST AT ALL, AND IT IS THE ONLY ONE IN PRODUCTION. Every "
+           "existing assertion builds from a SINGLE-score farm, whose `output` is one id before "
+           "and after this change -- so none of them could see the triplet branch. "
+           "`farm-mixed-scores.repl` gains `TX-FT-TRIPLET`: three prefixed rungs, satellite "
+           "boost links so SILVER is the hub as on mainnet, admitted, latched, then built by a "
+           "STRANGER. <<FT-34>>..<<FT-40>>. "
+           "\n\n"
+           "THE FIXTURE'S FIRST CUT LATCHED A SHAPE PRODUCTION DOES NOT HAVE, and that is worth "
+           "recording because the contract permits it. `hub-slot` is DERIVED as \"the first slot "
+           "whose boost-link is BAR\", so a triplet with NO links answers 0 and names bronze the "
+           "hub of nothing. The builder then points slots 1 and 2 at slot 0, MANUFACTURING a hub "
+           "relationship the exemplar lacks -- and <<FT-39>>, the farm's own template "
+           "comparison, PASSES anyway, because `URC_ScoreEntityTemplateFields` does not compare "
+           "the link shape. Linking bronze and golden at silver leaves exactly one BAR and makes "
+           "the derivation unambiguous. Not fixed in this round; the ambiguity is latent, needs "
+           "an owner ruling on whether an unlinked triplet is a legal exemplar at all, and the "
+           "two live farms are both unambiguous. "
+           "\n\n"
+           "NO DOT-PIN CASCADE, for the first time in this series of rounds: `_dotpin.py "
+           "--check` reports ZERO cross-module dot calls in module source, so the `::` sweep is "
+           "complete and the interface cascade is the whole round. Closed to FIXPOINT "
+           "mechanically -- 104 interface families, no current interface naming a superseded "
+           "version -- and the only interface-level references to the two bumped names are their "
+           "own self-declarations, so there is no second-order bump. ELEVEN modules: eight in "
+           "the deploy chain, plus AQP-INFO and the two AppReads as `extra`. "
+           "\n\n"
+           "THE ROUND NUMBER 70 HAS BEEN USED ONCE BEFORE AND NEVER SHIPPED. `Deploy/PureV70/` "
+           "briefly held the coinbase round (commit 26ecde87) and was FOLDED INTO PureV69 by "
+           "a7601899, so `git log -- Deploy/PureV70` shows two unrelated bodies of work. Nothing "
+           "was ever sent as V70. "
+           "\n\n"
+           "NO SCHEMA OR TABLE WORK. No new table, no new field, no backfill -- the names are "
+           "read from rows that already exist, so the two live farms are buildable with NO "
+           "RE-LATCH.",
+    "interfaces": ["AcquisitionFarmsVaultsTreasuriesV14", "TalosStageTwo_ClientThreeV19"],
+    "also": [],
+    "new": [],
+    # THREE MODULES IN NO DEPLOY CHAIN, each of which MUST ship because it names a bumped
+    # interface -- the same three as V63, for the same reasons. AQP-INFO is anchored AFTER Talos
+    # because it references TS02-C3 directly; the two AppReads reference only already-placed
+    # modules, so `None` is right for them.
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", "04_TS02-C3.pact"),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact", None),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact", None)],
+    "init": [],
+    # INHERITED FROM V63, NOT FROM V68, AND THE DIFFERENCE IS LOAD-BEARING. V68's `excluded`
+    # carries `15_O-UI-FIFTEEN.pact` with the note "CONFIRMED UNCHANGED for this round" -- true
+    # of V68 and FALSE here, where it names `AcquisitionFarmsVaultsTreasuriesV14` and must ship.
+    # Inheriting the most RECENT dict would have silently dropped a cascade module from the
+    # round, which is the one error class this whole file exists to prevent.
+    "excluded": dict(ROUNDS["2026-12-v63-lp-farm-join"]["excluded"]),
+}
+
+
+ROUNDS["2026-12-v71-light-inject"] = {
+    "why": "A VAULT BROKE BY GAINING USERS, AND NOTHING IN IT WAS WRONG. "
+           "Every transaction touching `CustodiansVault-ps_bB-76OYCJ` was rejected at "
+           "simulation from 2026-12-07, needing 2,027,604 gas against a 2,000,000 block-gas "
+           "ceiling, and the figure climbed ~27,000 a week. Two cronotons died on it -- "
+           "`CustodiansDrain` and `OuroMinterStageTwo`'s CUSTODIANS leg -- and the hub paused "
+           "both. The other six emission legs settled normally in the same run. "
+           "\n\n"
+           "THE COST IS A FRESHNESS PROOF, NOT THE WORK. `CC_Inject` opens on "
+           "`RPS.URH_FvtStalePresentUsers`, which filters EVERY present user against EVERY "
+           "enabled member -- `fold (or) false (map ...)`, so no short-circuit -- and pays that "
+           "whether or not anything is stale. MEASURED LIVE 2026-12-14: 69 users x 8 members = "
+           "552 probes = 1,838,819 gas to establish that ZERO users were stale. One more staker "
+           "is 8 more probes = ~26,648 gas, against an observed weekly climb of 27,535. That is "
+           "the whole mechanism: the vault was killed by ~45 new users, and `aqp-unstall` could "
+           "never help because it clears the FIX, not the SCAN. "
+           "\n\n"
+           "AND EVERY REACHABLE INJECT PAID IT. `CC_InjectFinalize` re-proves with the same "
+           "scan; `MTX|2|C_Inject`'s step 0 scans before deciding how to page. So the design's "
+           "own prescribed sequence -- read the stale set, fan `CCp_FvtFixSlice`, then finalize "
+           "-- threw away the off-chain read it had just done. "
+           "\n\n"
+           "WHAT SHIPS: ONE TALOS WRAPPER. `AQP-FVT|CC_InjectCurrent` routes to `XB_FvtInject`, which "
+           "was ALREADY LIVE on `AcquisitionFarmsVaultsTreasuriesV14` and already the defpact's "
+           "terminal step -- so no AQP core module changes, and `04_RPS.pact` and `05_FVT.pact` "
+           "are untouched. IT IS STILL `CC_`: the first cut named it `C_` and `_heavy.py` refused "
+           "that -- the core still reaches `URHC_SumMemberBoostedScores`. What goes away is "
+           "the O(users x members) FRESHNESS PROOF, not every heavy read; what remains is "
+           "bounded by MEMBER count (8 here), which was never the problem. The scan moves to the "
+           "caller, which runs it at /local where the ceiling is 100,000,000 rather than "
+           "2,000,000 -- free today and still free at ten times the users. "
+           "\n\n"
+           "DSP's FOUR SETTLE ENTRYPOINTS GAIN `fresh:bool`. One body each rather than twins, "
+           "because a twin is a thing that drifts: `AA_OuroMinterStageTwoLeg`, "
+           "`AA_CustodiansDrainStep`, `AA_IgnisDistributorLeg`, `AA_VestaMinterLeg`. They stay "
+           "`AA_` -- the prefix states the WORST case, and `false` still reaches a heavy scan. "
+           "`AA_IgnisDistributorLeg` is included because its 70% share lands in the SAME vault: "
+           "it has not failed yet and is on the identical path. "
+           "\n\n"
+           "TWO INTERFACES BUMP, both self-declared and neither named by any other interface, "
+           "so the cascade stops at first order: `TalosStageTwo_ClientThreeV19->V20` (four "
+           "modules) and `DispenserV12->V13` (DSP alone). "
+           "\n\n"
+           "NO SCHEMA OR TABLE WORK -- no new table, no new field, no backfill. "
+           "\n\n"
+           "INDEPENDENT OF THE IN-FLIGHT PureV69: that round is `coin`/UNITY/homunculus and "
+           "carries none of these four modules, so the two do not interact.",
+    "interfaces": ["TalosStageTwo_ClientThreeV20", "DispenserV13"],
+    "also": [],
+    "new": [],
+    # AQP-INFO IS IN NO LOADER BLOCK, so `round_modules` finds it but cannot PLACE it.
+    # Anchored after Talos because it references TS02-C3 directly. The two AppReads that V70
+    # carried are NOT here: they name `AcquisitionFarmsVaultsTreasuriesV14`, which this round
+    # does not bump -- checked rather than inherited.
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", "04_TS02-C3.pact")],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-12-v70-latched-score-names"]["excluded"]),
+}
+
+
+ROUNDS["2026-12-v72-inject-preview-name"] = {
+    "why": "A PREVIEW THAT EXISTS, IS CORRECT, AND READS AS ABSENT. PureV71 shipped "
+           "`AQP-FVT|CC_InjectCurrent` together with its cost reader -- but the reader was named "
+           "`INFO_AQP-FVT|LightInject`, and the registry pairs an entrypoint to its preview BY "
+           "NAME. `LightInject` is not `InjectCurrent`, so the pair never formed and the round "
+           "landed with an entrypoint the registry reports as unpaired. "
+           "\n\n"
+           "THE CAUSE IS A LATE RENAME. The Talos entrypoint was `C_Inject` when the reader was "
+           "written; `_heavy.py` refused the single prefix (the core still reaches "
+           "`URHC_SumMemberBoostedScores`), the entrypoint became `CC_InjectCurrent`, and the "
+           "`INFO_` did not move with it. Nothing in the round could catch that -- the figure "
+           "that did is `_chapterfigures.py`, after the deploy. "
+           "\n\n"
+           "ONE MODULE, NO CASCADE. `09_AQP-INFO.pact` implements no interface at all (checked: "
+           "`describe-module` reports `[]`), so renaming a reader inside it bumps nothing and "
+           "drags nobody. It is in no deploy chain either, which is why it rides as `extra`. "
+           "\n\n"
+           "NOTHING IS MISPRICED IN THE MEANTIME. `INFO_AQP-FVT|LightInject` answers correctly "
+           "on chain today -- 12.0 IGNIS, measured -- and the entrypoint's only callers are the "
+           "DSP cronotons, which do not read previews. This round makes the registry able to "
+           "FIND the figure, it does not create one. "
+           "\n\n"
+           "NO INTERFACE, NO SCHEMA, NO TABLE WORK.",
+    "interfaces": [],
+    "also": [],
+    "new": [],
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-12-v71-light-inject"]["excluded"]),
+}
+
+ROUNDS["2026-12-v73-triplet-rung-admission"] = {
+    "why": "THE FARM ADMISSION GATE CHECKED ONE RUNG OF THREE, FOR EVERY FARM, BY EVERY PATH. "
+           "`UEV_FarmMembershipOk` compared `RPS::URC_ScoreEntityTemplateFields`, which resolves "
+           "a triplet through `URC_ScoreEntityAnchorId` to SILVER ALONE -- so a candidate whose "
+           "BRONZE or GOLDEN diverged arbitrarily from the farm's exemplar was admitted exactly "
+           "as readily as one that matched. Owner ruling, 2026-12-15: *\"bro of course the "
+           "admission must check all the score within a triplet that they are correct.\" "
+           "\n\n"
+           "NOTHING ELSE COVERED IT, which is why the gap survived review. "
+           "`UEV_AddScoreEntityTripletContextFor` checks the WIRING shape (true-triplet vs "
+           "standard) and not one field. `SCR|C>ISSUE-TRIPLET` checks owner, class, "
+           "distinctness, category and (class 0) lp-denominator -- and its own docstring says "
+           "the quiet part: *any three distinct scores of the same score-class and owner may "
+           "bundle*. So a divergent triplet is ISSUABLE by design, and was ADMISSIBLE by "
+           "accident. The source named the omission as deliberate v1 scope (*rung-level "
+           "comparison is a v1 omission with a reason*); deliberate-and-incomplete is still the "
+           "hole the owner asked to close. "
+           "\n\n"
+           "MEASURED, NOT ARGUED. `Kursan/farm-mixed-scores.repl` <<FT-44>>/<<FT-45>> issue two "
+           "triplets that diverge in two DIFFERENT fields and two DIFFERENT slots -- bronze by "
+           "precision, golden by mx-frozen -- and both are now refused. Run against the "
+           "anchor-only comparison the same two assertions report `expected failure, got "
+           "result: true`: the old gate ADMITTED both. <<FT-41>> takes the measurement that "
+           "names the gap, in the same run and with the UNTOUCHED anchor reader -- silver "
+           "matches the latch for BOTH candidates, which is exactly why the old comparison saw "
+           "nothing wrong. Without that clause the refusals would prove only that something "
+           "refuses them. "
+           "\n\n"
+           "NO SCHEMA CHANGE, AND THAT IS THE DESIGN DECISION, NOT AN OMISSION. The obvious fix "
+           "is to widen `FVT|FarmTemplate` to hold three rungs' fields. The owner has already "
+           "ruled against exactly that shape, on PureV63's first cut of the boost half: *\"we "
+           "dont need a new table for this ... only a single new field in the fvt properties\"*, "
+           "and recorded there is the consequence that decided it -- under the table design "
+           "*both live farms read as NOT BUILDABLE until their owners re-latched*. A new COLUMN "
+           "is worse again: `_newcolumnsafety.py` exists because a column newer than its rows "
+           "took chain 0 down for ~16h on 2026-11-09, and its guard is permanent by doctrine "
+           "(*the rows without it stay forever*). "
+           "\n\n"
+           "SO THE SNAPSHOT STAYS ONE SHAPE AND EVERY RUNG IS HELD TO IT. That is only coherent "
+           "if the exemplar itself is uniform, so `UEV_FarmTemplateExemplarUniform` refuses a "
+           "divergent exemplar AT THE LATCH -- the one moment the condition is both knowable "
+           "and fixable. Without it such a farm would brick: its OWN exemplar would fail its "
+           "own template, and it could admit nothing and re-enable nothing. The shape is "
+           "`UEV_DriftLockedScoreEntity`'s, two functions above it in the same file, for the "
+           "same stated reason: *for a TRIPLET it is all THREE legs, because a triplet member's "
+           "weight is the sum of its legs and one drifting leg moves the whole member*. "
+           "\n\n"
+           "NEITHER LIVE FARM NEEDS RE-LATCHING, MEASURED AGAINST MAINNET 2026-12-15 rather than "
+           "assumed from the handoff. Enumerating every FVT that carries a score-entity gives "
+           "THREE of class 0: `CustodiansVault-ps_bB-76OYCJ` is a DELEGATION vault "
+           "(`dsa-family-id != BAR`, and unlatched) which this gate returns early on and never "
+           "consults a farm template for; `SilverStoaLpFarm-TauC554dYjI9` is a SINGLE score, one "
+           "rung, compared once; and `OuroLpFarm-x_P-KU2bWWt9`'s three rungs are IDENTICAL on "
+           "all six compared fields -- precision 6, mx 2.998 / 1.999 / 1.0, boosted, deb-boost. "
+           "Tiering on that farm is expressed through three DISTINCT boost CLASSES "
+           "(Bronze/Silver/GoldenSnakePower), which the template reads as PRESENCE and not "
+           "identity. So the widened rule admits exactly what the old one did on both farms, and "
+           "refuses what it should always have refused. "
+           "\n\n"
+           "RPS IS DELIBERATELY NOT IN THIS ROUND, for two independent reasons. The per-rung "
+           "reader sits in AQP-FVT rather than beside its stored counterpart in RPS because a "
+           "modref call resolves THROUGH the interface -- putting it in RPS means declaring it "
+           "on `AcquisitionRewardPerShareV17` and bumping it, which drags the tree's largest "
+           "module (304 KB, 377K load gas) and the ten-module V18 cascade into a change that "
+           "needs neither. It reads only AQP-SCORE, which AQP-FVT already binds. And RPS has its "
+           "own in-flight divergence from chain right now (six functions, a schema, a table and "
+           "a capability), so shipping it would carry somebody else's unfinished work. "
+           "\n\n"
+           "`AcquisitionFarmsVaultsTreasuriesV14 -> V15` for the two new declarations, and the "
+           "cascade is the eleven modules that name it. `_ifacecascade.py` reports NO "
+           "second-order bump: no interface declares a member typed on this one. "
+           "\n\n"
+           "IT SUBSUMES PureV72, WHICH MUST NOT NOW BE SENT AFTER IT. That round renames "
+           "`INFO_AQP-FVT|LightInject` -> `INFO_AQP-FVT|InjectCurrent` in `09_AQP-INFO.pact`, "
+           "which this round re-emits from the same source and therefore carries. Sent "
+           "AFTERWARDS it would re-deploy an AQP-INFO that names "
+           "`AcquisitionFarmsVaultsTreasuriesV14`, an interface its modref can no longer bind "
+           "-- so the folder is dropped rather than left as an ordering trap.",
+    "interfaces": ["AcquisitionFarmsVaultsTreasuriesV15"],
+    "also": [],
+    "new": [],
+    # THREE MODULES IN NO DEPLOY CHAIN, each of which MUST ship because it names the bumped
+    # interface. AQP-INFO reads across the whole AQP family and is anchored after Talos (it
+    # calls TS02-C3 by DIRECT module reference, which resolves at DEPLOY time); the two
+    # AppReads reference only already-placed modules, so `None` is correct for them.
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", "04_TS02-C3.pact"),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact", None),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-12-v72-inject-preview-name"]["excluded"]),
+}
+
 
 def round_modules(rnd):
     """Modules that must redeploy this round: those naming any bumped interface."""
@@ -5668,6 +5956,32 @@ LIVE_INTERFACES = {
     # its files are excluded from the round (mint-only, job done), so it was not redeployed --
     # pinning the tree's hash would ship modules against a contract the chain does not have,
     # which is what `strip_live_interfaces` warns against in its own refusal message.
+    # PINNED 2026-12-14 by PureV70, and it is the V62 failure caught one round earlier. DSP+ is
+    # in this round because it names BOTH bumped interfaces, and it CO-HOSTS DispenserV12 -- which
+    # PureV55 put on chain. Unpinned, the round emitted it again and `_liveinterfaces.py` refused
+    # the round: Pact cannot upgrade an interface even to an identical body, so transaction 03
+    # would have ABORTED and deployed nothing -- losing AQP-INFO, AQP-BOOT, DSP+ and both
+    # AppReads with it. The hash is of the TREE block, not of chain bytes: the live copy is 4,924B
+    # against the tree's 7,578B because V65 stripped `@doc` at emit, and the signatures match.
+    "DispenserV12": "45aed69cf61ab69f63db151d2627d1e1",
+    # PINNED 2026-12-15 by PureV73, and it is the SAME miss one round later -- V71 sealed both
+    # of these and nothing pinned them, so the first round to CO-HOST them emitted them again
+    # and `_liveinterfaces.py` refused it: transaction 02 and 03 would have ABORTED and deployed
+    # NOTHING, losing TS02-C3, AQP-DSA, AQP-EVCT, AQP-INFO, AQP-BOOT, DSP+ and both AppReads.
+    # CHECKED BEFORE PINNING, because a pin is a claim that nothing in the block CHANGED: the
+    # round rewrote `AcquisitionFarmsVaultsTreasuriesV14 -> V15` tree-wide, and if either block
+    # declared a member typed on it, the live copy would no longer match its implementor and a
+    # bump -- not a pin -- would be the answer. Asked the chain: the live text of BOTH contains
+    # ZERO references to that interface, so neither signature moved and stripping is correct.
+    #
+    # AND THE HASH IS OF THE *EMITTED* BLOCK, NOT THE TREE BLOCK -- the DispenserV12 note
+    # above says tree and it is wrong, which cost a cut: the tree md5s are
+    # b9667438../cf5cdd80.. and the tool demanded 8a5e2456../bd31dbe0.., which are the md5s
+    # of the CHAIN text. Emit strips the `;;` banners and `@doc`, so tree-with-comments and
+    # chain-without agree after emit. Take the value from the tool's own refusal message.
+    # ZERO references to that interface, so neither signature moved and stripping is correct.
+    "TalosStageTwo_ClientThreeV20": "8a5e24568074e0a6e7aa505fdf16bd1f",
+    "DispenserV13": "bd31dbe0579d9d7e68df1e7bf74f37a1",
     "AcquisitionFarmsVaultsTreasuriesV13": "3d303e9fa61e9fbcb0f18b9bd04c5d9c",
     "AcquisitionPoolsV6": "65ead8eebdd7a26e2b214ca03a49b614",
     "AcquisitionRewardCostsV5": "c26dc998296cd4184700093b9aee7fb1",

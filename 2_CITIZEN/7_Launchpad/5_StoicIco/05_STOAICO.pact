@@ -1,3 +1,15 @@
+(interface StoicIcoV1
+    @doc "Interface for the StoicIco citizen sale. AUTHORED 2026-12-05 so its CALLERS can reach it with `::`. Two were dot-calling it: `04_O-UI-FOUR.pact` reads the six global/user counters for the dashboard, and `99_TS02-CPAD.pact` -- the citizen launchpad Talos, the sole gas-funded path -- drives `C_Collect`. Both edges PIN STOAICO's compiled code into the caller, and STOAICO OWNS TABLES, so this is the aborting class: upgrading STOAICO alone would kill the sale's collect path and the dashboard with \"hash not blessed\". Citizen modules shape their own functions freely (owner ruling 2026-09-26); what is NOT free is being called by dot."
+
+    (defun C_Collect (patron:string account:string))
+    (defun UR_Global1:decimal ())
+    (defun UR_Global2:integer ())
+    (defun UR_Global3:integer ())
+    (defun UR_Global4:decimal ())
+    (defun UR_User1:decimal (account:string))
+    (defun UR_User2:integer (account:string))
+)
+;;
 (module STOAICO GOV
 
 
@@ -9,6 +21,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
+    (implements StoicIcoV1)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -24,7 +37,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -61,7 +74,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -243,7 +256,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership account)
             (compose-capability (STOAICO|ADMIN))
@@ -253,8 +266,8 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (v-usd-id:string (UR_Global10))
             )
             (ref-DALOS::UEV_EnforceAccountExists account)
@@ -267,7 +280,7 @@
         (compose-capability (STOAICO|ADMIN))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (v-usd-id:string (UR_Global10))
                 (user-score:decimal (UR_User1 account))
             )
@@ -282,7 +295,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (iz-account:bool (UR_IzAccount account))
             )
             (ref-DALOS::CAP_EnforceAccountOwnership account)
@@ -539,7 +552,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (wSTOA-supply:decimal (URC_ClaimableRewards account))
                 (urSTOA-supply:decimal (dec (UR_User2 account)))
@@ -902,44 +915,46 @@
     ;;
     (defun A_InitialiseDistributionVault (account:string)
         @doc "Initialises the Distribuition Vault by creating and filling all necesary prerequisites"
-        (with-capability (INIT-ICO-DISTRIBUTION)
-            (let
-                (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (dptf-ids:list 
-                        (ref-TS01-C1::DPTF|C_Issue account account
-                            ["WrappedUrStoa" "VirtualIcoDollars"]
-                            ["WURSTOA" "VUSDC"]
-                            [3 2]
-                            [true true]
-                            [true true]
-                            [true true]
-                            [false false]
-                            [false false]
-                            [false false]
+        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF))
+            (with-capability (INIT-ICO-DISTRIBUTION)
+                (let
+                    (
+                        (ref-DALOS:module{OuronetDalosV4} DALOS)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (dptf-ids:list 
+                            (ref-TS01-C1::DPTF|C_Issue account account
+                                ["WrappedUrStoa" "VirtualIcoDollars"]
+                                ["WURSTOA" "VUSDC"]
+                                [3 2]
+                                [true true]
+                                [true true]
+                                [true true]
+                                [false false]
+                                [false false]
+                                [false false]
+                            )
                         )
+                        (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                        (wurstoa-id:string (at 0 dptf-ids))
+                        (vusd-id:string (at 1 dptf-ids))
                     )
-                    (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                    (wurstoa-id:string (at 0 dptf-ids))
-                    (vusd-id:string (at 1 dptf-ids))
+                    ;;1]Issue wURSTOA as DPTF
+                    ;;2]Issue vUSD as mockup virtual Dollarz
+                    ;;3]Toggle mint and burn roles
+                    (ref-TS01-C1::DPTF|C_ToggleMintRole account (ref-DPTF::UR_Konto vusd-id) DEMIPAD|SC_NAME vusd-id true)
+                    (ref-TS01-C1::DPTF|C_ToggleBurnRole account (ref-DPTF::UR_Konto vusd-id) DEMIPAD|SC_NAME vusd-id true)
+                    (ref-TS01-C1::DPTF|C_ToggleMintRole account (ref-DPTF::UR_Konto wstoa-id) account wstoa-id true)
+                    (ref-TS01-C1::DPTF|C_ToggleMintRole account (ref-DPTF::UR_Konto wurstoa-id) DEMIPAD|SC_NAME wurstoa-id true)
+                    ;;4]Mint 10 mil wSTOA (injection will follow after ICO concludes)    
+                    (ref-TS01-C1::DPTF|C_Mint account account wstoa-id 10000000.0 true)
+                    ;;5]Initialises the distribution Vault
+                    (XI_InitialiseDistributionVault [wstoa-id wurstoa-id vusd-id])
+                    ;;6]Output Message
+                    [wurstoa-id vusd-id]
                 )
-                ;;1]Issue wURSTOA as DPTF
-                ;;2]Issue vUSD as mockup virtual Dollarz
-                ;;3]Toggle mint and burn roles
-                (ref-TS01-C1::DPTF|C_ToggleMintRole account (DPTF.UR_Konto vusd-id) DEMIPAD|SC_NAME vusd-id true)
-                (ref-TS01-C1::DPTF|C_ToggleBurnRole account (DPTF.UR_Konto vusd-id) DEMIPAD|SC_NAME vusd-id true)
-                (ref-TS01-C1::DPTF|C_ToggleMintRole account (DPTF.UR_Konto wstoa-id) account wstoa-id true)
-                (ref-TS01-C1::DPTF|C_ToggleMintRole account (DPTF.UR_Konto wurstoa-id) DEMIPAD|SC_NAME wurstoa-id true)
-                ;;4]Mint 10 mil wSTOA (injection will follow after ICO concludes)    
-                (ref-TS01-C1::DPTF|C_Mint account account wstoa-id 10000000.0 true)
-                ;;5]Initialises the distribution Vault
-                (XI_InitialiseDistributionVault [wstoa-id wurstoa-id vusd-id])
-                ;;6]Output Message
-                [wurstoa-id vusd-id]
             )
-        )
-    )
+        
+        ))
     (defun A_Inject (patron:string account:string wstoa-amount:decimal)
         @doc "Injects the ICO wSTOA amount into the Distribution-Vault (D-Vault); \
             \ the 10 mil from the ICO sale, from <account> \

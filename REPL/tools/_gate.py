@@ -932,7 +932,7 @@ def main():
         print(_cs.stderr, end="")
         sys.exit("GATE FAILED: a newly-added schema field is read on the COINBASE path.")
 
-    # THE COIN DEPLOY ARTEFACT. `Deploy/PureV69/01_deploy.pact` was hand-assembled until
+    # THE COIN DEPLOY ARTEFACT. `Deploy/PureV69/mainnet/02_ALLCHAINS_coin.pact` was hand-assembled until
     # 2026-11-09 -- the one file in Deploy/ that nothing diffed against its source, which is
     # exactly the gap `_deploybundle.py --check` closes for every other deploy file. It now
     # carries the vault repair as a TOP-LEVEL BLOCK rather than a module function (owner ruling:
@@ -945,6 +945,28 @@ def main():
     if _cd.returncode != 0:
         print(_cd.stderr, end="")
         sys.exit("GATE FAILED: the coin deploy artefact is stale against 00_StoaSandbox/coin.pact.")
+
+    # THE SAME ARGUMENT, FOR THE ROUND'S FOLLOW-UP TRANSACTIONS. `_vttround.py` owns four files
+    # that `_coindeploy.py` does not: the `U|DPTF` volumetric redeploy (mainnet 07 / mock 22) and
+    # `stoic-xchain` V4 plus its guard rotation (mainnet 08+09 / mock 23+24). Each is a module
+    # body copied out of a source file with a banner on top -- exactly the shape that drifts the
+    # first time somebody edits the source and forgets, which is the gap `_coindeploy.py --check`
+    # was added to close for `coin`.
+    #
+    # ADDED 2026-12-10, AFTER IT COST SOMETHING. These artefacts were generated and then left
+    # unchecked, and the omission hid a real hazard for most of an evening: `stoic-xchainV4.pact`
+    # dot-calls `coin`, so a coin upgrade pins it -- and the module ships WITH the rotation that
+    # calls `coin.C_RotateAccount`, which writes coin's tables and would have aborted with
+    # `hash not blessed`. `_coindeploy.py`'s closure scan is what eventually caught it, by
+    # noticing an UNREGISTERED dot-caller. The generator's own check would have caught the
+    # drift; nothing was running it.
+    _vt = subprocess.run([sys.executable, "tools/_vttround.py", "--check"],
+                         capture_output=True, text=True)
+    print(_vt.stdout, end="")
+    if _vt.returncode != 0:
+        print(_vt.stderr, end="")
+        sys.exit("GATE FAILED: a PureV69 follow-up transaction is stale against its source "
+                 "-- see _vttround.py --check.")
 
     # THE UNITY MINT WIRING. Five definitions across three files whose removal or RENAME stops
     # block production permanently -- and Unity has NO KILL SWITCH by owner ruling, so the only

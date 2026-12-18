@@ -468,7 +468,7 @@ def _new_top_level_forms(live_text, local_text, pactlex):
 
     WHY NOT JUST USE THE ROUND'S OWN GENERATED `NN_deploy.pact` TEXT (tried first, and wrong):
     that file is the post-sweep module, so STOAICO's own typed modrefs already read e.g.
-    `module{OuronetDalosV3}` -- a name THIS SAME ROUND is what deploys, in transaction 1, not
+    `module{OuronetDalosV4}` -- a name THIS SAME ROUND is what deploys, in transaction 1, not
     something already live. Upgrading STOAICO standalone with that text fails immediately with
     "Cannot find module: ouronet-ns.OuronetDalosV3", for the exactly-correct reason that tx21
     genuinely cannot land before tx1 does -- confirmed the hard way, see git history on this

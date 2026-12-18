@@ -259,7 +259,7 @@
 (let
     (
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
@@ -414,7 +414,7 @@
         (ref-P|SWP:module{OuronetPolicyV2} SWP)
         ;;
         (ref-U|G:module{OuronetGuardsV2} U|G)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-VST:module{VestingV5} VST)
         (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
@@ -595,7 +595,7 @@
 (print "--- [TX-05 [4.1.5] - Dalos INIT [05]: Mint Primordial Tokens · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         ;;
         (patron:string KST.ANHD)
@@ -831,7 +831,7 @@
 (print "--- [TX-06 [4.1.6] - Dalos INIT [06]: Issue Vested Snake Tokens · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;;
         (patron:string KST.ANHD)
@@ -876,7 +876,7 @@
 (print "--- [TX-07 [4.1.7] - Dalos INIT [07]: Issue Primordial Autostake Pairs · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;;
         (patron:string KST.ANHD)
@@ -960,7 +960,7 @@
 (print "--- [TX-08 [4.1.8] - Dalos INIT [08]: Mint Ouroboros Token · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         ;;
         (patron:string KST.ANHD)
@@ -1047,7 +1047,7 @@
 (print "--- [TX-10 [4.1.10] - Dalos INIT [10]: Setup WSTOA and SSTOA · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         ;;
@@ -1155,7 +1155,7 @@
 (let
     (
         (ref-ur-coin:module{stoa-ns.ur-stoic-fungible-v1} coin)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
     )
     ;; create the liquid smart account's UrStoa account (WrapUrStoa transfers UrStoa into it)
@@ -1191,8 +1191,8 @@
 (let
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-ur-coin:module{stoa-ns.ur-stoic-fungible-v1} coin)
         (patron:string KST.ANHD)
     )
@@ -1248,8 +1248,8 @@
 (print "--- [TX-12 [4.1.12] - Dalos INIT [12]: Coil Wrapped Stoa · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;;
         (patron:string KST.ANHD)
@@ -1293,8 +1293,8 @@
 (print "--- [TX-13 [4.1.13] - Dalos INIT [13]: KickStart Auryndex · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;;
         (patron:string KST.ANHD)
@@ -1335,8 +1335,8 @@
 (print "--- [TX-14 [4.1.14] - Dalos INIT [14]: Kickstart EliteAuryndex · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;;
         (patron:string KST.ANHD)
@@ -1377,7 +1377,7 @@
 (print "--- [TX-15 [4.1.15] - Dalos INIT [15]: Transmute · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         ;;
         (patron:string KST.ANHD)
@@ -1417,7 +1417,7 @@
 (print "--- [TX-16 [4.1.16] - Dalos INIT [16]: Transfer · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (OuroID:string (ref-DALOS::UR_OuroborosID))
         ;;
@@ -1457,7 +1457,7 @@
 (print "--- [TX-17 [4.1.17] - Dalos INIT [17]: Issue Special Tokens · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
@@ -1482,7 +1482,7 @@
 
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;;
@@ -1628,7 +1628,7 @@
 (print "--- [TX-18 [4.1.19] - Dalos INIT [19]: SWP Setup 2 · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         ;;
@@ -1709,7 +1709,7 @@
 (print "--- [TX-20 [4.1.20] - Dalos INIT [20]: Pension, Liquid Wrap and ATS Fixtures · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
                 KST.ANHD
@@ -1742,7 +1742,7 @@
             ;;
             (ref-coin:module{stoa-ns.fungible-v1} coin)
 
-            (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+            (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
             (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
             (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
             (ref-ATS:module{AutostakeV4} ATS)

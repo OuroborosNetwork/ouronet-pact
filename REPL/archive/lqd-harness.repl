@@ -38,7 +38,7 @@
 (print "--- [TX-LQD-000 - deploy + register the Ouronet wrapped-UrStoa DPTF (boot gap fixture) · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (patron:string KST.ANHD)

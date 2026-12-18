@@ -16,8 +16,19 @@ over live state — tier discounts, fee toggles, per-pool settings, route length
 concatenation that exists nowhere outside its reader.
 
 So the only honest way to show a cost is to **ask the chain**, through the `INFO_` reader paired
-with the operation. The registry carries **478** of them, paired with **465 of the 466** client
+with the operation. The registry carries **479** of them, paired with **465 of the 467** client
 entrypoints.
+
+**TWO ARE UNPAIRED NOW, as of PureV71, and the second one is a NAMING MISTAKE rather than a
+missing reader.** `AQP-FVT|CC_InjectCurrent` shipped WITH a preview -- `INFO_AQP-FVT|InjectCurrent`
+answers on chain today -- but the registry pairs by name, and `LightInject` is not
+`InjectCurrent`. So a preview that exists, is correct and is reachable reads as absent. The
+entrypoint was renamed late in the round (`_heavy.py` refused the original `C_` prefix) and the
+`INFO_` was not renamed with it; the one thing that would have caught it is this figure, after
+the fact. The remedy is a one-module redeploy of AQP-INFO -- it implements no interface, so there
+is no cascade -- renaming the reader to `INFO_AQP-FVT|InjectCurrent`. Nothing is mispriced in the
+meantime: the entrypoint is called by the DSP cronotons, which do not read previews, and
+`INFO_AQP-FVT|InjectCurrent` remains callable by name for anyone who wants the figure.
 
 **ONE IS UNPAIRED AGAIN, as of PureV63, and the claim below is kept because being wrong is the
 point of it.** `AQP-FVT|C_IssueScoreFromLatchedTemplate` shipped with no `INFO_` reader. It is

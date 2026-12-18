@@ -72,7 +72,7 @@ TMPL = '''(let* ((f "%s")(t "%s")(us (ouronet-ns.RPS.URH_FvtPresentUsers f))(ps 
 def divisor_audit():
     print()
     print(f"{'FVT':<30}{'inject divisor':>20}{'claimable weight':>20}  verdict")
-    bad = 0
+    bad, farms = 0, []
     for f in q('(keys ouronet-ns.AQP-FVT.FVT|T)')["data"]:
         r = q('(let ((ms (ouronet-ns.RPS.URH_FvtEnabledScoreEntityIdsForFvt "%s")))'
               ' {"c":(ouronet-ns.RPS.UR_FVT|FvtClass "%s")'
@@ -86,8 +86,17 @@ def divisor_audit():
         cls, d, w = dec(r["data"]["c"]), dec(r["data"]["d"]), dec(r["data"]["w"])
         if cls == 0:
             # A farm divides by STOA VALUE, not deb weight -- a different quantity by design,
-            # so the equality does not apply. Its own basis check is per MEMBER (the Tier-2
-            # divisor against the member's user weights) and is asserted in RPS-SOLVENCY.repl.
+            # so THIS equality does not apply. The farm's own conservation law is per MEMBER and
+            # is checked by `farm_basis()` below, against the chain.
+            #
+            # IT USED TO SAY the per-member check "is asserted in RPS-SOLVENCY.repl" and stop
+            # there. That is a FIXTURE, and the lane this whole tool exists for --
+            # `OuroLpFarm`, which paid out 191.686907837766101012401524 OURO more than was ever
+            # injected -- is a class-0 FARM. So the one audit written in response to the
+            # incident skipped the only kind of FVT the incident happened on, and said so in a
+            # comment that reads like coverage. Measured 2026-12-05, first time ever run
+            # against mainnet: all 7 members of the 3 live farms are EXACT.
+            farms.append(f)
             continue
         if d == 0 and w == 0:
             v = "both zero"
@@ -99,6 +108,59 @@ def divisor_audit():
             bad += 1
         print(f"{f[:28]:<30}{d:>20,.4f}{w:>20,.4f}  {v}")
     print(f"\nvault/treasury lanes whose divisor != claim basis: {bad}")
+    farm_basis(farms)
+
+
+def farm_basis(farms):
+    """PER-MEMBER conservation on a class-0 farm, against the chain.
+
+    A farm pays in two tiers and they divide by DIFFERENT quantities, which is why one check
+    cannot cover both:
+
+      Tier 2 (pot -> member)  divisor = Sum over members of URC_MemberFarmWeight   (a STOA value)
+      Tier 1 (member -> user) divisor = the member's DEB weight
+
+    Tier 2 is self-consistent by construction -- the same function supplies both the divisor and
+    each member's share. Tier 1 is NOT: the member's index is advanced at INJECT against its DEB
+    weight, and users claim against THEIR deb at COLLECT. If the holder set moves in between,
+    Sum(paid) != allocated. `URC_ScoreEntityUserWeight`'s own doc states the law this asserts:
+
+        "Sum over holders of (Sum legs user-deb) = Sum legs total-deb = the divisor"
+
+    So this compares, per member, `URC_ScoreEntityMemberDebWeight` against the sum of
+    `URC_ScoreEntityUserWeight` over the FVT's present users. A mismatch is an over- or
+    under-credit waiting to be collected, and it is invisible to the lane-level solvency check
+    above until someone actually claims.
+    """
+    if not farms:
+        return
+    print(f"\n{'FARM':<26}{'member':<34}{'member DEB':>26}{'sum user DEB':>26}  verdict")
+    bad = 0
+    for f in farms:
+        r = q('(let ((ms (ouronet-ns.RPS.URH_FvtEnabledScoreEntityIdsForFvt "%s"))'
+              '      (us (ouronet-ns.RPS.URH_FvtPresentUsers "%s")))'
+              ' (map (lambda (mm:string)'
+              '   (let ((ty (ouronet-ns.RPS.UR_FVT-SEL|ScoreEntityType "%s" mm))'
+              '         (pid (ouronet-ns.AQP-FVT.URC_CollectPoolId'
+              '                 (ouronet-ns.RPS.UR_FVT-SEL|ScoreEntityType "%s" mm) mm)))'
+              '     {"m":mm'
+              '     ,"w":(ouronet-ns.RPS.URC_ScoreEntityMemberDebWeight ty mm)'
+              '     ,"u":(fold (+) 0.0 (map (lambda (uu:string)'
+              '            (ouronet-ns.RPS.URC_ScoreEntityUserWeight uu "%s" pid ty mm)) us))}))'
+              '  ms))' % (f, f, f, f, f))
+        if r.get("status") != "success":
+            print(f"  {f[:24]:<26}QUERY FAILED -- {str(r)[:90]}")
+            continue
+        for e in r["data"]:
+            w, u = dec(e["w"]), dec(e["u"])
+            d = w - u
+            if abs(d) <= D("0.000001"):
+                v = "OK  exact"
+            else:
+                v = f"<<< DRIFT  member - users = {d}"
+                bad += 1
+            print(f"{f[:24]:<26}{e['m'][:32]:<34}{str(w)[:24]:>26}{str(u)[:24]:>26}  {v}")
+    print(f"\nfarm members whose DEB weight != sum of user DEB: {bad}")
     return bad
 
 

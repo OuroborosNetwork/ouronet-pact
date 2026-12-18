@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `reIOjIaWuyeDlS1daXNV9pS4faplbJRKYLDStbTqzO0` |
-| deployed size | 128,815 characters |
-| implements | `OuronetPolicyV2`, `BrandingUsagePrimaryV4`, `DemiourgosPactOrtoFungibleV3` |
+| module hash | `aUEogspc7iQjrqpGd2uXbpO6T2bwsdsBUcL1ZpP4wt4` |
+| deployed size | 95,284 characters |
+| implements | `OuronetPolicyV2`, `BrandingUsagePrimaryV4`, `DemiourgosPactOrtoFungibleV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/06_DPOF.pact` |
 
 **Tables it owns** — 6
@@ -36,14 +36,14 @@ _To be written._
 
 `AHU`, `DPOF|C>ADD-QTY`, `DPOF|C>BULK-TRANSFER`, `DPOF|C>BURN`, `DPOF|C>CREDIT`, `DPOF|C>DEBIT`, `DPOF|C>FREEZE`, `DPOF|C>ISSUE`, `DPOF|C>MINT`, `DPOF|C>SWITCH-CREATE-ROLE`, `DPOF|C>TOGGLE-ADD-QUANTITY-ROLE`, `DPOF|C>TOGGLE-BURN-ROLE`, `DPOF|C>TOGGLE-TRANSFER-ROLE`, `DPOF|C>TRANSFER`, `DPOF|C>TRANSMIT`, `DPOF|C>UPDATE-BRD`, `DPOF|C>UPDATE-SPECIAL`, `DPOF|C>UPGRADE-BRD`, `DPOF|C>WIPE`, `DPOF|C>WIPE-SLIM`, `DPOF|C>X_WIPE`, `DPOF|S>BULK-MOVE`, `DPOF|S>CONTROL`, `DPOF|S>CREDIT-CONSECUTIVE`, `DPOF|S>CREDIT-SINGULAR`, `DPOF|S>MOVE`, `DPOF|S>PAUSE`, `DPOF|S>ROTATE-OWNERSHIP`, `DPOF|S>X_FREEZE`, `DPOF|S>X_SWITCH-CREATE-ROLE`, `DPOF|S>X_TOGGLE-ADD-QUANTITY-ROLE`, `DPOF|S>X_TOGGLE-BURN-ROLE`, `DPOF|S>X_TOGGLE-TRANSFER-ROLE`, `GOV`, `GOV|DPOF_ADMIN`, `P|DPOF|CALLER`, `P|SECURE-CALLER`, `SECURE`, `SECURE-ADMIN`
 
-**Functions** — 197, grouped by what their prefix promises
+**Functions** — 199, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
 | `URCi_` cost readers | 20 | returns what an operation will charge | `URCi_AddQuantity`, `URCi_Burn`, `URCi_Control`, `URCi_DeployAccount`, `URCi_IssueGas`, `URCi_IssueStoa` …+14 |
 | `URCv_` derived reads (validating) | 1 | read + derive, with an intrinsic guard | `URCv_Parent` |
 | `URHC_` heavy derived reads | 2 | a scan, then derivation | `URHC_BuildWipeSlicePlan`, `URHC_WipePure` |
-| `URH_` heavy reads | 4 | a scan -- expensive by construction | `URH_AccountNonces`, `URH_ExistingOrtoFungibles`, `URH_HeldOrtoFungibles`, `URH_OwnedOrtoFungibles` |
+| `URH_` heavy reads | 6 | a scan -- expensive by construction | `URH_AccountNonces`, `URH_ExistingOrtoFungibles`, `URH_HeldOrtoFungibles`, `URH_NoncesCount`, `URH_OwnedOrtoFungibles`, `URH_PropertiesCount` |
 | `URC_` derived reads | 6 | read and derive; no enforce | `URC_BrandingKonto`, `URC_HasHibernation`, `URC_HasSleeping`, `URC_HasVesting`, `URC_IzRBT`, `URC_IzRBTg` |
 | `UEV_` validators | 27 | read and enforce; may abort the transaction | `UEV_AccountAddQuantityState`, `UEV_AccountBurnState`, `UEV_AccountCreateState`, `UEV_AccountFreezeState`, `UEV_AccountTransferState`, `UEV_Amount` …+21 |
 | `UDC_` constructors | 5 | named object constructors | `UDC_AccountRoles`, `UDC_NonceElement`, `UDC_RemovableNonces`, `UDC_VerumRoles`, `UDC_WipeSlicePlan` |
@@ -68,7 +68,7 @@ _To be written._
 
 `AHU`, `DPOF|C>ADD-QTY`, `DPOF|C>BULK-TRANSFER`, `DPOF|C>BURN`, `DPOF|C>CREDIT`, `DPOF|C>DEBIT`, `DPOF|C>FREEZE`, `DPOF|C>ISSUE`, `DPOF|C>MINT`, `DPOF|C>SWITCH-CREATE-ROLE`, `DPOF|C>TOGGLE-ADD-QUANTITY-ROLE`, `DPOF|C>TOGGLE-BURN-ROLE`, `DPOF|C>TOGGLE-TRANSFER-ROLE`, `DPOF|C>TRANSFER`, `DPOF|C>TRANSMIT`, `DPOF|C>UPDATE-BRD`, `DPOF|C>UPDATE-SPECIAL`, `DPOF|C>UPGRADE-BRD`, `DPOF|C>WIPE`, `DPOF|C>WIPE-SLIM`, `DPOF|C>X_WIPE`, `DPOF|S>BULK-MOVE`, `DPOF|S>CONTROL`, `DPOF|S>CREDIT-CONSECUTIVE`, `DPOF|S>CREDIT-SINGULAR`, `DPOF|S>MOVE`, `DPOF|S>PAUSE`, `DPOF|S>ROTATE-OWNERSHIP`, `DPOF|S>X_FREEZE`, `DPOF|S>X_SWITCH-CREATE-ROLE`, `DPOF|S>X_TOGGLE-ADD-QUANTITY-ROLE`, `DPOF|S>X_TOGGLE-BURN-ROLE`, `DPOF|S>X_TOGGLE-TRANSFER-ROLE`, `GOV`, `GOV|DPOF_ADMIN`, `P|DPOF|CALLER`, `P|SECURE-CALLER`, `SECURE`, `SECURE-ADMIN`
 
-**Functions** -- 197, grouped by what the prefix promises
+**Functions** -- 199, grouped by what the prefix promises
 
 *Cost readers* (20) — price an operation; the exec path and the preview both call these
 
@@ -78,9 +78,9 @@ _To be written._
 
 `URHC_BuildWipeSlicePlan`, `URHC_WipePure`
 
-*Heavy reads* (4) — scan a table -- OFF the execution path, cost grows with data
+*Heavy reads* (6) — scan a table -- OFF the execution path, cost grows with data
 
-`URH_AccountNonces`, `URH_ExistingOrtoFungibles`, `URH_HeldOrtoFungibles`, `URH_OwnedOrtoFungibles`
+`URH_AccountNonces`, `URH_ExistingOrtoFungibles`, `URH_HeldOrtoFungibles`, `URH_NoncesCount`, `URH_OwnedOrtoFungibles`, `URH_PropertiesCount`
 
 *Derived reads* (6) — read and compute; no enforce
 

@@ -47,6 +47,35 @@ def _top_level_block(text, start):
     return text[start:nxt if nxt != -1 else len(text)]
 
 
+def _code_only(t):
+    """Blank out `;;` comments and string literals so the scan sees CODE.
+
+    ADDED 2026-12-05. Without this the scanner matched `ref-FVT::CT_` inside a COMMENT in
+    `04_AQP-BOOT.pact` and reported `CT_ is not defined in AQP-FVT` as a live class-B call. The
+    comment was documentation ABOUT modrefs, which is exactly the text most likely to spell one.
+
+    It had lain dormant because the alias has to RESOLVE before the member is checked, and that
+    file had no `ref-FVT` binding -- the modref sweep added one, and a two-year-old comment
+    became a gate failure with no code change behind it. A scanner that reads prose as code is
+    one binding away from a false positive at all times.
+    """
+    o, i, n = [], 0, len(t)
+    while i < n:
+        c = t[i]
+        if c == '"':
+            o.append(" "); i += 1
+            while i < n and t[i] != '"':
+                step = 2 if t[i] == "\\" else 1
+                o.append(" " * step); i += step
+            o.append(" "); i += 1
+        elif c == ";":
+            while i < n and t[i] != "\n":
+                o.append(" "); i += 1
+        else:
+            o.append(c); i += 1
+    return "".join(o)
+
+
 def scan():
     decl = collections.defaultdict(set)     # interface -> declared members
     implementer = {}                        # interface -> module implementing it
@@ -66,7 +95,7 @@ def scan():
 
     undeclared, dead = [], []
     for p in sources():
-        rel, t = os.path.relpath(p, ROOT), open(p, errors="ignore").read()
+        rel, t = os.path.relpath(p, ROOT), _code_only(open(p, errors="ignore").read())
         binds = {m.group(1): m.group(2).split(".")[0]
                  for m in re.finditer(r'\((ref-[A-Za-z0-9_|\-]+):module\{([A-Za-z0-9_.]+)\}', t)}
         for m in re.finditer(r'\((ref-[A-Za-z0-9_|\-]+)::([A-Za-z0-9_|>\-]+)', t):

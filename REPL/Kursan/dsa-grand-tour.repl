@@ -46,7 +46,7 @@
 (let
     (
         (patron:string KST.ANHD) (owner-konto:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (split-stoa:[decimal] (ref-DALOS::URC_SplitSTOAPrices patron (* 4.0 (ref-DALOS::UR_UsagePrice "smart"))))
     )
     (env-sigs
@@ -70,7 +70,7 @@
 (let
     (
         (patron:string KST.ANHD) (owner-konto:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (split-stoa:[decimal] (ref-DALOS::URC_SplitSTOAPrices patron (* 5.0 (ref-DALOS::UR_UsagePrice "smart"))))
     )
     (env-sigs
@@ -106,8 +106,8 @@
     (
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
     )
     (ref-TS02-C1::DPSF|C_MakeFragments anhd anhd dhoc 2 500)
     (ref-TS02-C1::DPSF|C_TransferNonce anhd anhd emma dhoc -2 200000 false)
@@ -142,9 +142,9 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ouro:string "OURO-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -209,8 +209,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (anhd:string KST.ANHD)
     )
     (let
@@ -292,8 +292,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (anhd:string KST.ANHD)
     )
     (let
@@ -362,8 +362,8 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -435,8 +435,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-DSA:module{DsaV9} AQP-DSA)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-DSA:module{DsaV10} AQP-DSA)
     )
     (let*
         (
@@ -510,8 +510,8 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -540,8 +540,8 @@
             (ref-TS02-C3::AQP-DSA|C_OracleWrite anhd fvt-id triplet-id 10 1000)
             (map print
               [ (expect "<<GT-04>> agency Q = 5000 (1000 op + 2000 + 2000)" 5000.0 (AQP-DSA.URC_AgencyQuintessence triplet-id))
-                (expect "<<GT-04>> capture-units = 2 (min(5000/2000,10))" 2.0 (AQP-FVT.UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
-                (expect "<<GT-04>> capture-weight = 2 (full uptime)" 2.0 (AQP-FVT.UR_FVT-SEL|CaptureWeight fvt-id triplet-id)) ]))
+                (expect "<<GT-04>> capture-units = 2 (min(5000/2000,10))" 2.0 (RPS.UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
+                (expect "<<GT-04>> capture-weight = 2 (full uptime)" 2.0 (RPS.UR_FVT-SEL|CaptureWeight fvt-id triplet-id)) ]))
     )
 )
 (env-sigs [])
@@ -582,8 +582,8 @@
         ;;nothing and nothing else flags it.
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (byta:string KST.BYTA)
         (dhoc:string "DHOC-98c486052a51")
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (map print
         [
@@ -647,10 +647,10 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -663,7 +663,7 @@
             ;; heterogeneous, every lane -> token-0 (OURO) raw: the MULTIPLET collect degenerates to a plain OURO
             ;; transfer, so the exact two-track fee amounts are assertable while the hetero branch is exercised.
             (ref-TS02-C3::AQP-FVT|C_SetQualitySplit anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id ouro "HETEROGENEOUS" [1000 0 0] [1000 0 0] [1000 0 0])
-            (expect "<<GT-05>> mode is HETEROGENEOUS on the agency reward" "HETEROGENEOUS" (ref-FVT::UR_FVT-QS|Mode fvt-id ouro))
+            (expect "<<GT-05>> mode is HETEROGENEOUS on the agency reward" "HETEROGENEOUS" (ouronet-ns.RPS.UR_FVT-QS|Mode fvt-id ouro))
             (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 5000.0)
             ;; OPERATOR collects FIRST, independently of any delegator
             (let ((op0:decimal (ref-DPTF::UR_AccountSupply ouro anhd)))
@@ -710,10 +710,10 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -781,9 +781,9 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -813,6 +813,10 @@
 )
 (env-sigs [])
 (commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 (print "")
 ;;
 ;;|| NEXT >
@@ -829,16 +833,16 @@
 (print "--- [GT-08 - global GOV oracle switches (Talos) · 02 · let / invocation] ---")
 (let
     (
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (ref-TS02-C3::AQP-DSA|A_SetOracleValidity KST.ANHD KST.ANHD 90000)
     (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle KST.ANHD KST.ANHD false)
     (map print
-      [ (expect "<<GT-08>> oracle-validity set to 90000s (Talos GOV wrapper)" 90000 (ref-FVT::UR_OracleValidity))
-        (expect "<<GT-08>> external-oracle switched OFF (Talos GOV wrapper)" false (ref-FVT::UR_ExternalOracle)) ])
+      [ (expect "<<GT-08>> oracle-validity set to 90000s (Talos GOV wrapper)" 90000 (ouronet-ns.RPS.UR_OracleValidity))
+        (expect "<<GT-08>> external-oracle switched OFF (Talos GOV wrapper)" false (ouronet-ns.RPS.UR_ExternalOracle)) ])
     (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle KST.ANHD KST.ANHD true)
-    (print (expect "<<GT-08>> external-oracle switched back ON" true (ref-FVT::UR_ExternalOracle))))
+    (print (expect "<<GT-08>> external-oracle switched back ON" true (ouronet-ns.RPS.UR_ExternalOracle))))
 (env-sigs [])
 (commit-tx)
 (print "")
@@ -864,8 +868,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ouro:string (DALOS.UR_OuroborosID))
@@ -887,8 +891,18 @@
             (expect-failure "<<GT-09>> only the owner may set the oracle authority"
                 "Only the FVT owner may set the oracle authority"
                 (ref-TS02-C3::AQP-DSA|C_SetOracleAuth emma emma fvt-id (read-keyset "dsa-oracle")))
-            (expect-failure "<<GT-09>> only the owner may change the agency fee"
-                "Only the FVT owner may change the agency fee"
+            ;;THE FEE LEFT THIS LIST ON 2026-12-06 and the assertion is kept, inverted, rather
+            ;;than deleted -- the owner is STILL refused here, for a different reason, and that
+            ;;difference is the thing worth pinning. Owner ruling: *"the operator is the one who
+            ;;has dominion over his fee"*, so `DSA|C>SET-AGENCY-FEE` now enforces
+            ;;`(= executor operator)`. EMMA is neither the operator NOR able to repair, because
+            ;;the fee here is not stale.
+            ;;
+            ;;NOTE WHAT THIS CAUGHT. The flip was made believing nothing pinned the old rule --
+            ;;a grep for the message was truncated and read as empty. This assertion is what
+            ;;proved otherwise, which is exactly its job.
+            (expect-failure "<<GT-09>> the fee is the OPERATOR's -- not even the vault owner may set it"
+                "Only the agency's own operator"
                 (ref-TS02-C3::AQP-DSA|C_SetAgencyFee emma emma fvt-id tid 100))
             (expect-failure "<<GT-09>> only the owner may burn the royalty pool"
                 "Only the FVT owner may burn royalty"
@@ -1030,7 +1044,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
         (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
@@ -1111,7 +1125,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
         (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
         (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
         (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Golden"])))
@@ -1294,7 +1308,7 @@
       [] } ])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (anhd:string KST.ANHD)
         (ouro:string (DALOS.UR_OuroborosID))
@@ -1406,8 +1420,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (ouro:string (DALOS.UR_OuroborosID))
         (pool:string "DHOuroLp-98c486052a51")
@@ -1525,8 +1539,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (ouro:string (DALOS.UR_OuroborosID))
         (auryn:string (DALOS.UR_AurynID))
@@ -1748,10 +1762,10 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-DSA:module{DsaV9} AQP-DSA)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-DSA:module{DsaV10} AQP-DSA)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -1802,8 +1816,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -1841,8 +1855,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
         (ref-SWP:module{SwapperV5} SWP)
         (ouro:string "OURO-98c486052a51")
     )
@@ -1993,9 +2007,9 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
         (ref-15:module{OUiFifteenV2} O-UI-FIFTEEN)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let*
         (
@@ -2115,6 +2129,304 @@
         (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle KST.ANHD KST.ANHD true)
     )
     ""
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;|| GT-STRAY — the counter repair and the inject-time stray fold (V67).
+;;|| LAST ON PURPOSE: it injects into the GT-07 lane and leaves the proceeds
+;;|| UNCLAIMED, which is state several later blocks read -- GT-09 reads the royalty
+;;|| pool it would inflate. Placed here it perturbs nothing.
+;;|| GT-STRAY — the counter repair and the inject-time stray fold (V67).
+
+(begin-tx "GT-STRAY - the lane-counter fixup form + the inject stray fold")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== GT-STRAY · 01 · env-sigs (Demiurgoi + account owner) ====
+(print "--- [GT-STRAY · 01 · env-sigs (Demiurgoi + account owner)] ---")
+;;THE DEMIURGOI KEYSET is what both repairs evaluate to:
+;;GOV|RPS_ADMIN -> enforce-guard GOV|MD_RPS = keyset-ref-guard (GOV|Demiurgoi). The same key
+;;owns KST.ANHD, which `CAP_EnforceAccountOwnership executor` additionally requires.
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Emma", "caps": [] }
+    { "key": "PK_Lumy", "caps": [] } ])
+;;MODULE ADMIN, for the direct table write below. Mainnet's equivalent is
+;;`(acquire-module-admin ouronet-ns.RPS)` carrying the GOV|MD_RPS keyset.
+(env-module-admin ouronet-ns.RPS)
+;;==== GT-STRAY · 02 · let / invocation ====
+(print "--- [GT-STRAY · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
+        (ouro:string "OURO-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (sc:string (AQP-ANK.GOV|AQP|SC_NAME))
+    )
+    (let
+        (
+            (fvt-id:string  (ref-U|DALOS::UDC_Makeid "GtVault"))
+            (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
+            (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
+            (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Golden"])))
+        )
+        (let ((tid:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid)))
+            ;;──────────────────────────────────────────────────────────────────────────────
+            ;;THE STATE GT-07 LEAVES: 5000 injected, 5000 collected, conservation exact. So
+            ;;NOBODY is owed -- and that is the precondition the whole V67 design turns on.
+            ;;──────────────────────────────────────────────────────────────────────────────
+            (map print
+              [ (expect "<<GT-STRAY>> after GT-07 nobody is owed on this lane"
+                    0.0
+                    (fold (+) 0.0
+                        (map (lambda (u:string)
+                            (RPS.URC_LiveClaimable u fvt-id
+                                (AQP-FVT.URC_CollectPoolId 3 tid) 3 tid ouro))
+                          [anhd emma lumy]))) ])
+            ;;──────────────────────────────────────────────────────────────────────────────
+            ;;THE COUNTER REPAIR, IN THE FORM IT IS ACTUALLY SENT -- a direct table write under
+            ;;module admin, NOT a function on the module. StoicSyntax-Prefixes.md 7.24, owner
+            ;;re-ruled 2026-12-01: *"migrating/backfilling must not be done by writing
+            ;;functions. because these function remain there forever filling the module space
+            ;;up ... migration always is done by aquiring module admin, and writing directly at
+            ;;the table level."* This line is byte-equivalent to what
+            ;;`Deploy/PureV67/02_MANUAL_fixup-lane-counters.pact` sends; the REPL grants the
+            ;;admin with `env-module-admin` at the top of this transaction, mainnet with
+            ;;`acquire-module-admin`.
+            ;;
+            ;;AN EARLIER CUT OF THIS ROUND HAD IT AS `A_RepairLaneCounters`, and the gate
+            ;;refused it. That was the right refusal twice over: besides the permanent dead
+            ;;surface 7.24 is about, the recompute DOES NOT FIT IN A BLOCK. Measured against
+            ;;mainnet 2026-12-06, one lane at a time: CustodiansVault|OURO costs 4,124,489 gas
+            ;;to walk its 85 legs, against a 2,000,000 limit. A repair function that cannot be
+            ;;called is worse than no function. The figure is derived off chain instead, which
+            ;;is what 7.24 assumes and why it demands the derivation be written down.
+            ;;
+            ;;MEASURED ON MAINNET 2026-12-06, all 30 live lanes: 18 store a positive
+            ;;`unclaimed-count` against ZERO legs with a positive claimable -- OuroLpFarm|OURO 1
+            ;;against 0, SubsidiaryTreasury|AURYN 33 against 0, BloodshedTreasury|AURYN 17
+            ;;against 0. The remaining 12 read 0 and are left alone. Here the true answer is
+            ;;likewise 0, because the assertion above has just proved nobody is owed.
+            ;;──────────────────────────────────────────────────────────────────────────────
+            (update RPS.FVT|T|RPS|Global (RPS.UCk_RpsGlobal fvt-id ouro)
+                {"unclaimed-count": 0})
+            (map print
+              [ (expect "<<GT-STRAY>> the repair sets unclaimed-count to the legs actually owed"
+                    0 (RPS.UR_FVT-RG|UnclaimedCount fvt-id ouro)) ])
+            ;;──────────────────────────────────────────────────────────────────────────────
+            ;;THE PHYSICAL CLAMP IS NOT TESTED HERE, and the reason is worth stating rather
+            ;;than leaving as a gap. Owner's rule: *"if we have stray 10 tokens, but the wallet
+            ;;only holds 4 tokens, 4 are folded in."* Reaching that case needs a lane whose BOOK
+            ;;exceeds the coins -- and the only door that can create book value without moving a
+            ;;token is `A_RepairLanePot`, which leaves the excess in the pot permanently: the
+            ;;clamp bounds what the INDEX takes on, it cannot un-invent the pot. So a test built
+            ;;that way asserts the wrong thing, which a first attempt here did.
+            ;;
+            ;;ON CHAIN THE CASE IS CURRENTLY UNREACHABLE: ledger and physical balance agree
+            ;;token for token across every lane (measured 2026-12-06, AQP|SC_NAME). The clamp is
+            ;;belt-and-braces against a future divergence, and it costs one read.
+            ;;──────────────────────────────────────────────────────────────────────────────
+            ;;──────────────────────────────────────────────────────────────────────────────
+            ;;THE FOLD ITSELF. A stray of 200 is placed in the book while nobody is owed; the
+            ;;next inject of 1000 must make 1200 claimable, not 1000.
+            ;;
+            ;;ASSERTED ON CLAIMABLE, NOT ON PAYOUTS, and deliberately: this lane is a class-0
+            ;;FARM carrying a MULTIPLET ladder (F|OURO|AURYN|ELITEAURYN) under a HETEROGENEOUS
+            ;;split matrix -- the most involved shape in the system. Driving three collects
+            ;;through it to read balance deltas tests the ladder and the split far more than it
+            ;;tests the fold, and an earlier attempt here did exactly that and measured nothing.
+            ;;`URC_LiveClaimable` is the quantity the fold moves, so it is the quantity asserted.
+            ;;
+            ;;THE INJECT'S OWN TRANSFER PROVIDES THE BACKING, which is why no pre-funding is
+            ;;needed: PHASE 1 moves the 1000 into AQP|SC_NAME BEFORE phase 2a reads the balance,
+            ;;so the clamp sees 1000 held against a 200 stray and folds the whole 200. That
+            ;;ordering is the clamp working, not a loophole in it.
+            ;;──────────────────────────────────────────────────────────────────────────────
+            ;;BACK THE STRAY WITH REAL TOKENS BEFORE BOOKING IT, and this line is the whole
+            ;;lesson of the first attempt. `A_RepairLanePot` MOVES NO TOKENS -- it rewrites book
+            ;;value only, which is exactly what it is for. A fixture that used it alone created
+            ;;200 of claimable with no coins behind it, the fold duly made 1200 claimable against
+            ;;1000 real tokens, and the EVICT then failed trying to debit a custody account that
+            ;;never held the difference. The failure was the fixture's, not the fold's.
+            ;;
+            ;;IT ALSO SHOWS WHAT THE CLAMP CANNOT DO, which is worth having in a test rather than
+            ;;only in a comment: `min(pot, held)` reads the SHARED custody balance, so at fold
+            ;;time `held` already included the 1000 being injected and the unbacked 200 passed
+            ;;the clamp. On chain a pot is backed because injects move real tokens, and the only
+            ;;door that can create unbacked book value is `A_RepairLanePot` itself -- an admin op
+            ;;whose job is to CORRECT a book. The clamp is not a defence against misuse of it.
+            (TS01-C1.DPTF|C_Transfer anhd anhd (AQP-ANK.GOV|AQP|SC_NAME) ouro 200.0 true)
+            (RPS.A_RepairLanePot anhd anhd fvt-id ouro 200.0)
+            (map print
+              [ (expect "<<GT-STRAY>> the 200 stray is claimable by NOBODY before the inject"
+                    0.0
+                    (fold (+) 0.0
+                        (map (lambda (u:string)
+                            (RPS.URC_LiveClaimable u fvt-id
+                                (AQP-FVT.URC_CollectPoolId 3 tid) 3 tid ouro))
+                          [anhd emma lumy]))) ])
+            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 1000.0)
+            (let
+                (
+                    (after:decimal
+                        (fold (+) 0.0
+                            (map (lambda (u:string)
+                                (RPS.URC_LiveClaimable u fvt-id
+                                    (AQP-FVT.URC_CollectPoolId 3 tid) 3 tid ouro))
+                              [anhd emma lumy])))
+                )
+                (print (format "<(stray 200 + injected 1000 => claimable {})>" [after]))
+                (map print
+                  [ (expect "<<GT-STRAY>> the stray folded in: 1200 claimable, not 1000"
+                        1200.0 after) ])
+                ;;──────────────────────────────────────────────────────────────────────────────
+                ;;AND NOW THE SWEEP TAKES IT TO ZERO. Owner requirement 3, verbatim: *"dust
+                ;;sweep must be absolute and functional. after an evict all lanes must remain
+                ;;with exactly 0.0 token on the ledger."*
+                ;;
+                ;;THIS CLOSES A REAL GAP IN THIS BLOCK. Until now <<GT-STRAY>> proved only that
+                ;;the fold makes the stray CLAIMABLE; it never collected or evicted afterwards,
+                ;;so the fold's interaction with the dust sweep was untested. The sweep itself
+                ;;is proven elsewhere -- `modules/S1-UNCLAIMED.repl` <<TX-S1-01>> for the
+                ;;last-claimant COLLECT, `[6.2.18]_AQP-EVICT.repl` <<TX-EVICT-01>> for the
+                ;;whole-FVT EVICT, both asserting exactly 0.0 -- but neither of those fixtures
+                ;;ever enters `unclaimed-count == 0`, which is the ONLY state in which the fold
+                ;;fires. So the two mechanisms had never been exercised in sequence.
+                ;;
+                ;;A WHOLE-FVT EVICT IS THE RIGHT INSTRUMENT, not a single collect: it pays EVERY
+                ;;leg, so the last claimant's sweep pays out the whole remaining pot. A one-leg
+                ;;self-collect cannot land a lane on zero and `[6.2.18]` says so explicitly.
+                ;;──────────────────────────────────────────────────────────────────────────────
+                (ref-TS02-C3::AQP-EVCT|CC_FullEvictRewards anhd anhd fvt-id)
+                (map print
+                  [ (expect "<<GT-STRAY>> after the evict the lane holds EXACTLY 0.0 -- fold and sweep compose"
+                        0.0 (RPS.UR_FVT-RG|AvailableRewards fvt-id ouro))
+                    ;;AND NOBODY IS LEFT OWED, which is the other half of "absolute": a lane at
+                    ;;0.0 with legs still claiming would be insolvent, not swept.
+                    (expect "<<GT-STRAY>> ...and no leg is left claiming against the emptied lane"
+                        0.0
+                        (fold (+) 0.0
+                            (map (lambda (u:string)
+                                (RPS.URC_LiveClaimable u fvt-id
+                                    (AQP-FVT.URC_CollectPoolId 3 tid) 3 tid ouro))
+                              [anhd emma lumy])))
+                    ;;THE ZOMBIE LANE MUST ALSO BE EMPTY. An escrowed balance is attributed to
+                    ;;the lane but belongs to nobody, so a non-zero zombie is dust wearing a
+                    ;;different field name.
+                    (expect "<<GT-STRAY>> ...and nothing was left escrowed as zombie either"
+                        0.0 (RPS.UR_FVT-RG|ZombieRewards fvt-id ouro)) ])))
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;|| GT-FEEAUTO — a stale agency fee is unstaled AUTOMATICALLY by the next inject (V67).
+;;|| AFTER GT-STRAY, AND THAT ORDER IS LOAD-BEARING: this block INJECTS, which makes legs
+;;|| owed again, and GT-STRAY's first assertion is that after GT-07 nobody is owed. Placed
+;;|| before it, this block would falsify that precondition rather than test anything.
+;;
+(begin-tx "GT-FEEAUTO - a stale agency fee is unstaled AUTOMATICALLY by the next inject")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== GT-FEEAUTO · 01 · env-sigs ====
+(print "--- [GT-FEEAUTO · 01 · env-sigs] ---")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Emma", "caps": [] }
+    { "key": "PK_Lumy", "caps": [] } ])
+;;MODULE ADMIN, to INDUCE the stale state by a direct table write -- the same honest device
+;;<<V60-04>> uses and for the same reason: `XE_SetAgencyFee` is the mirror's only writer and
+;;sits behind `P|UEV_IMC`, which the REPL cannot satisfy, and no PRODUCTION path can leave an
+;;out-of-range mirror either, because every DSA writer clamps first. A state today's code
+;;cannot reach can only be recreated by writing it, and what is under test is the REPAIR.
+(env-module-admin ouronet-ns.RPS)
+;;==== GT-FEEAUTO · 02 · let / invocation ====
+(print "--- [GT-FEEAUTO · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD)
+        (ouro:string "OURO-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+    )
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "GtVault"))
+            (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
+            (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
+            (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Golden"])))
+        )
+        (let*
+            (
+                (tid:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid))
+                (op:string (RPS.UR_FVT-AF|Operator fvt-id tid))
+                ;;THE FLOOR IS DERIVED, NOT HARDCODED. It comes from the OPERATOR's live Elite
+                ;;tier, so a fixture pinning a literal would start lying the moment that tier
+                ;;moved -- which is the very thing that makes a fee go stale.
+                (floor-pm:integer
+                    (AQP-DSA.UC_AgencyFeeFloor
+                        (AQP-DSA.UC_EliteIndex (DALOS.UR_Elite-Tier-Major op)
+                                               (DALOS.UR_Elite-Tier-Minor op))))
+            )
+            ;;──────────────────────────────────────────────────────────────────────────────────
+            ;;THE RULING THIS BLOCK EXISTS FOR. Owner, 2026-12-06: *"The fee can go stale, and
+            ;;has to be unstaled the same way a score goes stale, becuase the operator has no
+            ;;incentive to fix it, and i might forget or never realise there a fee that is
+            ;;stale."*
+            ;;
+            ;;A STALE SCORE is force-fixed by PHASE 0 of the inject: `CC_Inject` scans
+            ;;`URH_FvtStalePresentUsers` and maps `XE_FixUserFvtDeb*` over it before injecting,
+            ;;nobody asked and nothing signed. PHASE 0b of `XI_FvtInjectCore` now does the same
+            ;;for the fee. So what this block must prove is that NO REPAIR TRANSACTION IS SENT:
+            ;;the only call between the stale write and the healed read is an ORDINARY INJECT.
+            ;;──────────────────────────────────────────────────────────────────────────────────
+            (write ouronet-ns.RPS.FVT|T|AgencyFee (RPS.UCk_ScoreEntityLink fvt-id tid)
+                {"operator-konto": op, "fee-per-mille": 1})
+            (map print
+              [ (expect "<<GT-FEEAUTO>> the mirror is 1 per mille -- the state a fallen tier leaves"
+                    1 (RPS.UR_FVT-AF|FeePerMille fvt-id tid))
+                (expect "<<GT-FEEAUTO>> ...and 1 really is BELOW this operator's floor, so it IS stale"
+                    true (< 1 floor-pm)) ])
+            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 100.0)
+            (map print
+              [ (expect "<<GT-FEEAUTO>> the inject ALONE unstaled the fee -- clamped up to the floor"
+                    floor-pm (RPS.UR_FVT-AF|FeePerMille fvt-id tid))
+                (expect "<<GT-FEEAUTO>> ...and the operator on the row is untouched"
+                    op (RPS.UR_FVT-AF|Operator fvt-id tid)) ])
+            ;;A LEGAL FEE IS LEFT ALONE. The floor is a MINIMUM, not a target -- this assertion
+            ;;is what stops PHASE 0b from quietly dragging every agency onto its floor, which
+            ;;would be a far worse bug than the one it fixes.
+            (write ouronet-ns.RPS.FVT|T|AgencyFee (RPS.UCk_ScoreEntityLink fvt-id tid)
+                {"operator-konto": op, "fee-per-mille": (+ floor-pm 20)})
+            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 100.0)
+            (map print
+              [ (expect "<<GT-FEEAUTO>> a fee ABOVE its floor survives the inject UNTOUCHED"
+                    (+ floor-pm 20) (RPS.UR_FVT-AF|FeePerMille fvt-id tid)) ])
+            ;;AND THE CEILING, from the same sweep.
+            (write ouronet-ns.RPS.FVT|T|AgencyFee (RPS.UCk_ScoreEntityLink fvt-id tid)
+                {"operator-konto": op, "fee-per-mille": 900})
+            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 100.0)
+            (map print
+              [ (expect "<<GT-FEEAUTO>> a fee ABOVE the protocol ceiling is clamped DOWN to 500"
+                    500 (RPS.UR_FVT-AF|FeePerMille fvt-id tid)) ])
+        )
+    )
 )
 (env-sigs [])
 (commit-tx)

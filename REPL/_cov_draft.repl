@@ -16,7 +16,7 @@
 (namespace "ouronet-ns")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (aoz:string KST.AOZT)
         (split-kda:[decimal] (ref-DALOS::URC_SplitKDAPrices aoz (ref-DALOS::UR_UsagePrice "dpmf")))
     )
@@ -69,7 +69,7 @@
 (let
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (aoz:string KST.AOZT)
         (patron:string KST.ANHD)
         (ps:string "PlebeicStrength-98c486052a51")

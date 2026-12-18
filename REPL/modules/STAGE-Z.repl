@@ -156,10 +156,18 @@
         ;;blocker -- the admin-gated cross-module scan -- is untouched and is not a defect. So the
         ;;positive assertion needs `env-module-admin` to model the `/local` context a UI reader is
         ;;actually invoked in, and it belongs beside the block that explains that distinction.
-        (expect-failure "<<STAGEZ-02>> the landing page no longer dies on a MAINNET ID -- what \
-            \ refuses it now is the local-only scan, proved and then cleared in STAGEZ-04"
-            "Module admin necessary for operation but has not been acquired:ouronet-ns.DALOS"
-            (EXPLORER.URC_0001_LandingPage))
+        ;;CHANGED 2026-12-05 by the modref sweep, and this is a WIDENING, not a weakening.
+        ;;The admin gate was never about this reader -- it fired because the reader scanned
+        ;;ANOTHER module's table, and only the owning module may do that outside `/local`.
+        ;;That scan now lives in the owning module behind a `URH_*` reader reached by `::`,
+        ;;because a table CANNOT be named on an interface and so a foreign scan can never be
+        ;;expressed as `::`. The gate is therefore gone and the reader runs in a plain
+        ;;TRANSACTION, not just over `/local`. Asserted positively; the raw illegal form is
+        ;;still pinned directly by STAGEZ-05, which is untouched and still refuses.
+        (expect "<<STAGEZ-02>> the landing page runs on a MAINNET ID with NO module admin -- \
+            \ the account count now comes from DALOS::URH_AccountCount, inside DALOS"
+            28
+            (at "z3-v1" (EXPLORER.URC_0001_LandingPage)))
     ]
 )
 (commit-tx)
@@ -244,9 +252,11 @@
         ;;`let`, and the pair of assertions that separated the two blockers has collapsed to one.
         ;;What survives is the half that was never a defect: the cross-module scan. Canonical now
         ;;demonstrates it directly, which is what the variant was standing in for.
-        (expect-failure "<<STAGEZ-04>> canonical is LOCAL-ONLY: the cross-module scan is admin-gated"
-            "Module admin necessary for operation but has not been acquired:ouronet-ns.DALOS"
-            (EXPLORER.URC_0001_LandingPage))
+        ;;WAS "canonical is LOCAL-ONLY: the cross-module scan is admin-gated". It is no longer
+        ;;local-only -- see the STAGEZ-02 note. The scan moved into DALOS, so this runs here.
+        (expect "<<STAGEZ-04>> canonical needs NO module admin now that the scan sits in DALOS"
+            28
+            (at "z3-v1" (EXPLORER.URC_0001_LandingPage)))
     ]
 )
 ;;NOW GRANT THE ADMIN AND RUN IT. This models the `/local` context with --allowReadsInLocal, which
@@ -321,9 +331,12 @@
 ;;transactional caller, these tests are the record of what will happen.
 (map print
     [
-        (expect-failure "<<STAGEZ-06>> URC_0016_TruefungibleHeader scans DPTF's table"
-            "Module admin necessary for operation but has not been acquired:ouronet-ns.DPTF"
-            (O-UI-EIGHT.URH_01|Header KST.ANHD))
+        ;;WAS an admin refusal: the header scanned DPTF's table from outside DPTF. The count is
+        ;;now DPTF::URH_PropertiesCount, so the header runs without admin. Shape pinned, not value:
+        ;;the fixture's token count moves with other suites, the KEY does not.
+        (expect "<<STAGEZ-06>> URC_0016_TruefungibleHeader runs with NO admin -- DPTF owns its count"
+            true
+            (contains "total-true-fungible-number" (O-UI-EIGHT.URH_01|Header KST.ANHD)))
     ]
 )
 (commit-tx)
@@ -337,9 +350,9 @@
 (print "--- [STAGEZ-06b . 01 . ortofungible header] ---")
 (map print
     [
-        (expect-failure "<<STAGEZ-06>> URC_0018_OrtofungibleHeader scans DPOF's tables"
-            "Module admin necessary for operation but has not been acquired:ouronet-ns.DPOF"
-            (O-UI-NINE.URH_01|Header KST.ANHD))
+        (expect "<<STAGEZ-06>> URC_0018_OrtofungibleHeader runs with NO admin -- DPOF owns its counts"
+            true
+            (contains "total-orto-fungible-number" (O-UI-NINE.URH_01|Header KST.ANHD)))
     ]
 )
 (commit-tx)
@@ -353,9 +366,9 @@
 (print "--- [STAGEZ-06c . 01 . collectables header] ---")
 (map print
     [
-        (expect-failure "<<STAGEZ-06>> URC_0021_CollectablesHeader scans DPDC's tables"
-            "Module admin necessary for operation but has not been acquired:ouronet-ns.DPDC"
-            (O-UI-TEN.URH_01|Header KST.ANHD))
+        (expect "<<STAGEZ-06>> URC_0021_CollectablesHeader runs with NO admin -- DPDC owns its counts"
+            true
+            (contains "total-semi-fungible-number" (O-UI-TEN.URH_01|Header KST.ANHD)))
     ]
 )
 (commit-tx)
@@ -372,9 +385,11 @@
 ;;would do so on a fully populated chain too -- in a transaction. Over `/local` it runs.
 (map print
     [
-        (expect-failure "<<STAGEZ-06>> URC_0035_EliteAccountRichList scans DALOS's table"
-            "Module admin necessary for operation but has not been acquired:ouronet-ns.DALOS"
-            (O-UI-THREE.URH_02|RichList))
+        ;;WAS an admin refusal. The account KEY LIST is now DALOS::URH_AccountKeys -- a companion
+        ;;to URH_AccountCount, added because this caller needs the list, not its length.
+        (expect "<<STAGEZ-06>> URC_0035_EliteAccountRichList runs with NO admin -- DALOS owns the key scan"
+            true
+            (> (length (O-UI-THREE.URH_02|RichList)) 0))
     ]
 )
 (commit-tx)

@@ -52,7 +52,7 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (patron:string KST.ANHD)
         (receiver:string KST.EMMA)
         (ea-id:string "ELITEAURYN-98c486052a51")

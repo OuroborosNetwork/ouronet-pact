@@ -71,7 +71,7 @@
     (defcap GOV ()                          (compose-capability (GOV|O_UI_FOUR_ADMIN)))
     (defcap GOV|O_UI_FOUR_ADMIN ()          (enforce-guard GOV|MD_O-UI-FOUR))
     (defun GOV|Demiurgoi ()
-        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)) (ref-DALOS::GOV|Demiurgoi))
     )
 
     ;;{3}  CONSTANTS
@@ -107,36 +107,38 @@
             \ this account could redeem at that price. \
             \ \
             \ Replaces DPL-UR::URC_0013_StoaICO, key-for-key, with the div-by-zero fixed."
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                ;;
-                (dollarz-contributed:decimal (STOAICO.UR_User1 account))
-                (ico-dollarz-contributed:decimal (STOAICO.UR_Global1))
-            )
-            {"dollarz-contributed"  : dollarz-contributed
-            ,"ur-stoa-earned"       : (STOAICO.UR_User2 account)
-            ;;
-            ,"urstoa-left"          : (STOAICO.UR_Global2)
-            ,"ico-dollarz"          : ico-dollarz-contributed
-            ,"participants"         : (STOAICO.UR_Global3)
-            ;;
-            ,"vault-wstoa"          : (STOAICO.UR_Global4)
-            ,"ico-end"              : CT_IcoEnd
-            ,"price-discovery"      : (UC_Price (/ ico-dollarz-contributed CT_IcoAllocation))
-            ;;THE FIX. An empty ICO means an empty share, not an arithmetic exception that no
-            ;;caller's `try` can catch. See DEFECT 1 in the file header.
-            ,"stoa-for-redemption"  :
-                (if (= ico-dollarz-contributed 0.0)
-                    0.0
-                    (floor (* CT_IcoAllocation
-                              (/ dollarz-contributed ico-dollarz-contributed)) 12)
+        (let ((ref-P|STOAICO:module{StoicIcoV1} STOAICO))
+            (let
+                (
+                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;
+                    (dollarz-contributed:decimal (ref-P|STOAICO::UR_User1 account))
+                    (ico-dollarz-contributed:decimal (ref-P|STOAICO::UR_Global1))
                 )
-            ,"iz-activated"         :
-                (!= (ref-U|CT::CT_BAR)
-                    (try (ref-U|CT::CT_BAR) (ref-DALOS::UR_AccountPublicKey account)))
-            }
-        )
-    )
+                {"dollarz-contributed"  : dollarz-contributed
+                ,"ur-stoa-earned"       : (ref-P|STOAICO::UR_User2 account)
+                ;;
+                ,"urstoa-left"          : (ref-P|STOAICO::UR_Global2)
+                ,"ico-dollarz"          : ico-dollarz-contributed
+                ,"participants"         : (ref-P|STOAICO::UR_Global3)
+                ;;
+                ,"vault-wstoa"          : (ref-P|STOAICO::UR_Global4)
+                ,"ico-end"              : CT_IcoEnd
+                ,"price-discovery"      : (UC_Price (/ ico-dollarz-contributed CT_IcoAllocation))
+                ;;THE FIX. An empty ICO means an empty share, not an arithmetic exception that no
+                ;;caller's `try` can catch. See DEFECT 1 in the file header.
+                ,"stoa-for-redemption"  :
+                    (if (= ico-dollarz-contributed 0.0)
+                        0.0
+                        (floor (* CT_IcoAllocation
+                                  (/ dollarz-contributed ico-dollarz-contributed)) 12)
+                    )
+                ,"iz-activated"         :
+                    (!= (ref-U|CT::CT_BAR)
+                        (try (ref-U|CT::CT_BAR) (ref-DALOS::UR_AccountPublicKey account)))
+                }
+            )
+        
+        ))
 )

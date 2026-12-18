@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `cYL8hBF4I7zLgqWyFoi6ififyGQ3qdgs5TsSDiqSs_o` |
-| deployed size | 123,079 characters |
+| module hash | `UkEEgybq0dqNlWPtF_jVd4BU74EJidNWCrH6Vl_RV6k` |
+| deployed size | 90,511 characters |
 | implements | `OuronetPolicyV2`, `AutostakeUsageV5` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/10_ATSU.pact` |
 

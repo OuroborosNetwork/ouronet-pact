@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `UDYm_qH6lloV8_6QgiyOlIYR_BtL6_FO4aBVZibw43g` |
-| deployed size | 47,550 characters |
+| module hash | `BcydwY9w35KRr9BViemgGIn5hW_m_O6JUplEvso6ANo` |
+| deployed size | 31,314 characters |
 | implements | `CodexV5`, `OuronetPolicyV2` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/21_CODEX.pact` |
 

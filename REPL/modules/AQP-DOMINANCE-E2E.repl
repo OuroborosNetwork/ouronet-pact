@@ -189,7 +189,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (owner:string  (AQP-FVT.UR_FVT|OwnerKonto fvt-id))
         (lane:string   "DLN-98c486052a51")
@@ -238,7 +238,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (owner:string  (AQP-FVT.UR_FVT|OwnerKonto fvt-id))
         (x:string "AEUR-98c486052a51") (y:string "AUSD-98c486052a51") (z:string "BEUR-98c486052a51")
@@ -346,7 +346,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (ouro-id:string "DLN-98c486052a51")
         ;; the FVT VALUE the inject SHOULD stamp, computed independently of the inject itself.
@@ -418,7 +418,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (ouro-id:string "DLN-98c486052a51")
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
@@ -506,8 +506,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (ouro-id:string "DLN-98c486052a51")
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
@@ -629,9 +629,9 @@
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (stake-id:string "OURO-98c486052a51")
         (lane-id:string "DLN-98c486052a51")
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
@@ -768,8 +768,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
@@ -958,4 +958,181 @@
 (print "")
 (commit-tx)
 
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;|| DE2E-BULK — a BULK eviction of a DOMINANCE_SPLIT lane must still SPLIT.
+;;
+(begin-tx "DE2E-BULK - a bulked eviction of a DOMINANCE_SPLIT lane must still split")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== DE2E-BULK · 01 · env-sigs ====
+(print "--- [DE2E-BULK · 01 · env-sigs] ---")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Emma", "caps": [] } ])
+;;==== DE2E-BULK · 02 · let / invocation ====
+(print "--- [DE2E-BULK · 02 · let / invocation] ---")
+;;──────────────────────────────────────────────────────────────────────────────────────────────
+;;WHY THIS BLOCK EXISTS, AND WHY IT IS WRITTEN TO FAIL FIRST.
+;;
+;;`08b_EVCT.pact`'s own doc claims of the bulked path: *"THE TOTAL IS THEREFORE IDENTICAL to the
+;;per-leg path, leg for leg, sweep included."* That claim is FALSE for a DOMINANCE_SPLIT lane and
+;;had never been tested against one -- measured 2026-12-06: seven suites exercise dominance and
+;;NONE of them reach `EvictMulti` / `FullEvict` / `EvictPlainLegsBulked` / `EvictBulkPay`.
+;;
+;;THE MECHANISM. `XI_1|CollectPayCore` takes a `move` flag that gates ONLY phase 1. With
+;;`move = false` -- the bulked path -- `XE_TransferRewardDptfFromVault` never runs, and that is
+;;the function containing the branch
+;;    (if (= reward-kind CT_REWARD_KIND_DOMINANCE_SPLIT) (XI_1|DominanceSplitPay ...) (C_Transfer ...))
+;;so the split never fires. Every other phase still runs, so the lane's books close to zero
+;;exactly as if payment happened, and `XE_EvictBulkPay` then hands every beneficiary the LANE
+;;TOKEN in one `C_MultiBulkTransfer`.
+;;
+;;THE PARTITION THAT LETS IT HAPPEN is `URC_EvictLegIsLadder`, which excludes only
+;;MULTIPLET_BASE+TRIPLET from bulking and never mentions DOMINANCE_SPLIT. Confirmed against the
+;;LIVE chain, not just source: `URC_EvictLegIsLadder("OuroLpFarm-x_P-KU2bWWt9", 3, "PVESTA-...")`
+;;answers FALSE, i.e. "bulk me".
+;;
+;;WHAT IT COST ON MAINNET: 74.495309220488 PVESTA sitting in FIVE ordinary user wallets, which
+;;only this path can produce -- the correct path BURNS the lane token and mints the two splitees.
+;;Those holders were ALSO under-credited, because the elite multiplier M is applied only inside
+;;`XI_1|DominanceSplitPay`: they hold payout x 1, where they were owed payout x M (177.60 of
+;;R/CVESTA at their measured multipliers).
+;;
+;;THE INVARIANT, stated so it cannot regress: on a DOMINANCE_SPLIT lane NO account may ever
+;;receive the lane token. Not by collect, not by per-leg evict, not by bulk evict.
+;;──────────────────────────────────────────────────────────────────────────────────────────────
+(let*
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (anhd:string KST.ANHD)
+        (emma:string KST.EMMA)
+        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+        (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
+        (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
+        (lane-id:string "DLN-98c486052a51")
+        (below:string "DBL-98c486052a51")
+        (above:string "DAB-98c486052a51")
+        ;;BOTH STAKERS MUST BE OWED AT ONCE -- one plain leg is explicitly NOT bulked
+        ;;("ONE PLAIN LEG IS NOT WORTH A BULK"), so a single claimant would take the per-leg
+        ;;path and the bug would not reproduce. That threshold is why this went unseen.
+        (_i:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id lane-id 10.0)]))
+        (lane-a0:decimal (DPTF.UR_AccountSupply lane-id anhd))
+        (lane-e0:decimal (DPTF.UR_AccountSupply lane-id emma))
+        (below-a0:decimal (DPTF.UR_AccountSupply below anhd))
+        (above-a0:decimal (DPTF.UR_AccountSupply above anhd))
+        (legs:integer (AQP-EVCT.URHC_EvictLegCount fvt-id))
+    )
+    (map print
+      [ (expect "<<DE2E-BULK>> the fixture really has MORE THAN ONE evictable leg, so the bulk path is taken"
+            true (> legs 1)) ])
+    ;;THE WHOLE-FVT EVICTION -- the exact call the owner ran on mainnet.
+    (ref-TS02-C3::AQP-EVCT|CC_FullEvictRewards anhd anhd fvt-id)
+    (map print
+      [ ;;THE CORE INVARIANT. Before the fix these two FAIL: both stakers' lane-token balance
+        ;;rises by their payout.
+        (expect "<<DE2E-BULK>> ANHD received NO lane token from a bulked dominance eviction"
+            lane-a0 (DPTF.UR_AccountSupply lane-id anhd))
+        (expect "<<DE2E-BULK>> EMMA received NO lane token either"
+            lane-e0 (DPTF.UR_AccountSupply lane-id emma))
+        ;;AND THE SPLIT ACTUALLY PAID. Asserting only the absence above would also pass if the
+        ;;eviction silently paid nobody, which is a different bug wearing the same green tick.
+        (expect "<<DE2E-BULK>> ...and ANHD was paid in the SPLITEES instead"
+            true (> (+ (DPTF.UR_AccountSupply below anhd) (DPTF.UR_AccountSupply above anhd))
+                    (+ below-a0 above-a0)))
+        ;;THE LEDGER MUST HAVE RECORDED IT. `DOM|T|Mint.base-paid` is what reconciles against
+        ;;circulating supply; the bulked path never touched it, which is how 74.5 PVESTA went
+        ;;unaccounted for.
+        (expect "<<DE2E-BULK>> ...and the DOM mint ledger recorded the burn, so supply reconciles"
+            true (> (AQP-DOM.UR_MintBasePaid lane-id) 0.0)) ])
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+
 (print "=== END REPL/modules/AQP-DOMINANCE-E2E.repl ===")
+
+;;|| NEXT > ======================================================================================
+;;||
+;;|| ==============================================================================================
+(begin-tx "DE2E-RAWGUARD - an all-CONDENSED payout is refused, not silently paid")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== DE2E-RAWGUARD · 01 · env-sigs (Demiurgoi, to forge the broken row) ==== ====================
+(print "--- [DE2E-RAWGUARD · 01 · env-sigs] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== DE2E-RAWGUARD · 02 · reproduce PureV67's restitution defect, then collect ==== =============
+(print "--- [DE2E-RAWGUARD · 02 · reproduce the defect, then collect] ---")
+;;
+;; THE OWNER'S RULING, PINNED. 2026-12-07: *"there is no instance where a dominance lane pays
+;; only the above token. that is a technical impossibility, and has to stay that way. anything
+;; that creates this posibility is a bug."*
+;;
+;; WHY IT IS ARITHMETICALLY IMPOSSIBLE, and therefore safe to enforce rather than merely hope
+;; for. `UC_BelowFromEpochs` gives each epoch's Raw fraction as `point/figure`, clamped to 1.0,
+;; with a NO-POINT epoch (`g < 0`) yielding 1.0 outright. That quotient is strictly positive for
+;; every reachable input, so however dominant a collector is they are never ENTIRELY above their
+;; point. A zero Raw leg does not mean "very dominant" -- it means the bookkeeping feeding it is
+;; wrong.
+;;
+;; WHAT THIS BLOCK FORGES is exactly how PureV67 produced one on mainnet: write `pending-rewards`
+;; and leave `below-share` at 0. Four holders of StoicismVault were mispaid that way, and
+;; `Deploy/PureV68/04_MANUAL_fix-below-share.pact` repairs them. Here the same shape is built by
+;; hand and the collect must REFUSE.
+;;
+;; A REFUSAL IS THE KINDER FAILURE and that is the whole argument. Raw reaches
+;; `C_MintFrozenVesta` at up to 2.25x where Condensed reaches `C_MintBlessedVesta` at 1:1, and
+;; once the splitees are minted the mispayment is irreversible. An aborted collect costs a retry
+;; and tells somebody. Same reasoning as removing the counter clamps: a wrong number must stop,
+;; not round.
+(let*
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (anhd:string KST.ANHD)
+        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+        (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
+        (lane-id:string "DLN-98c486052a51")
+        ;;ACCRUE SOMETHING FIRST, so the collect has a positive payout to split. Without this the
+        ;;guard's own `(<= payout 0.0)` arm would make the test vacuous.
+        (_i:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id lane-id 10.0)]))
+        (own:decimal (RPS.URC_UserOwnClaimable anhd
+                        (ref-SCR::UR_SCR|ScoreAqpoolLink score-id) fvt-id 1 score-id lane-id))
+    )
+    (map print
+        [
+        (format "<(setup)> own={} -- a positive claim exists before the row is broken" [own])
+        (expect (format "<<DE2E-RG1>> the fixture really has something to pay: {}" [own])
+            true (> own 0.0))
+        ])
+    ;;FORGE THE BROKEN ROW. `acquire-module-admin` + a direct table write is how PureV67's
+    ;;restitution did it, and reproducing the defect through the SAME door is what makes this a
+    ;;regression test rather than a simulation of one.
+    (acquire-module-admin ouronet-ns.RPS)
+    (update ouronet-ns.RPS.FVT|T|RPS|User
+        (concat [anhd "|" fvt-id "|" score-id "|" lane-id])
+        {"pending-rewards" : own
+        ,"below-share"     : 0.0
+        ,"last-epoch"      : (RPS.UR_FVT-RG|Epoch fvt-id lane-id)})
+    (map print
+        [
+        ;;<<DE2E-RG2>> last-epoch == lane-epoch leaves NOTHING to replay, so the banked 0 is the
+        ;;             whole below-share -- the exact state the restitution left behind.
+        (expect "<<DE2E-RG2>> the forged row banks nothing as Raw"
+            0.0 (RPS.UR_FVT-RU|BelowShare anhd fvt-id score-id lane-id))
+        (expect-failure "<<DE2E-RG3>> and the collect is REFUSED rather than paying 100% Condensed"
+            "cannot pay the ABOVE token alone"
+            (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id lane-id))
+        ])
+    ""
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "=== DE2E-RAWGUARD complete =====================================")

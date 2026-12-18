@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `o4Zsvy2BgOiQ7UmYSKGwTz2o0yDdzi26QkFIGxd3bIU` |
-| deployed size | 166,624 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionVacateV12` |
+| module hash | `2ux8GQSVHjsTrSOtzixrFQZeSPbNJNNDw4DzTejHFec` |
+| deployed size | 125,735 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionVacateV13` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact` |
 
 **Tables it owns** — 2

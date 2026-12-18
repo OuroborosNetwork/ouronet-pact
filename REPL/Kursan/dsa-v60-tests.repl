@@ -87,8 +87,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -110,6 +110,69 @@
                     3 (AQP-DSA.UC_AgencyFeeFloor
                            (AQP-DSA.UC_EliteIndex (DALOS.UR_Elite-Tier-Major anhd)
                                                   (DALOS.UR_Elite-Tier-Minor anhd))))
+                ;;──────────────────────────────────────────────────────────────────────────
+                ;;THE TWO IMPLEMENTATIONS OF THE SAME RULE MUST AGREE, ACROSS THE WHOLE TIER
+                ;;LATTICE. V67 gave RPS its own copy of the fee-legality rule, because PHASE 0b
+                ;;of the inject has to validate the fee where it is CONSUMED and DSA sits at 08,
+                ;;forward of RPS at 04 -- the same layering that forces the fee ROW to be
+                ;;mirrored forces the RULE to be mirrored with it.
+                ;;
+                ;;A DUPLICATED RULE THAT NOBODY DIFFS IS A REPRICING BUG WAITING TO HAPPEN: if
+                ;;either copy drifts, agencies are clamped to a floor the other module does not
+                ;;believe in, silently, at inject time. So this asserts them EQUAL over all
+                ;;8 majors x 7 minors -- every tier that exists -- rather than at a sample.
+                ;;Majors run 0..7 and minors 1..7, which is what both clamps accept.
+                (expect "<<V60-02>> RPS's mirrored elite-index agrees with DSA's on ALL 56 tiers"
+                    []
+                    (filter (lambda (x:string) (!= x ""))
+                      (fold (+) []
+                        (map (lambda (ma:integer)
+                          (map (lambda (mi:integer)
+                            (if (= (AQP-DSA.UC_EliteIndex ma mi) (RPS.UC_AgencyEliteIndex ma mi))
+                                ""
+                                (format "tier {}.{} DSA={} RPS={}"
+                                  [ma mi (AQP-DSA.UC_EliteIndex ma mi) (RPS.UC_AgencyEliteIndex ma mi)])))
+                            [1 2 3 4 5 6 7]))
+                          [0 1 2 3 4 5 6 7]))))
+                ;;AND THE CLAMP ITSELF, over every tier x a spread of fees that straddles both
+                ;;bounds: below the floor, exactly on it, above it, at the ceiling and past it.
+                ;;AND THE FLOOR TABLE, EXHAUSTIVELY -- same two-level shape as above, because a
+                ;;third nesting level is what Pact refused here. `UC_AgencyFeeFloor` is a pure
+                ;;function of the index, so index-agreement plus floor-agreement IS clamp
+                ;;agreement on the lower bound, for every tier that exists.
+                (expect "<<V60-02>> RPS's mirrored floor agrees with DSA's on ALL 56 tiers"
+                    []
+                    (filter (lambda (x:string) (!= x ""))
+                      (fold (+) []
+                        (map (lambda (ma:integer)
+                          (map (lambda (mi:integer)
+                            (if (= (AQP-DSA.UC_AgencyFeeFloor (AQP-DSA.UC_EliteIndex ma mi))
+                                   (RPS.UC_AgencyFeeLegalValue ma mi 0))
+                                ""
+                                (format "tier {}.{} DSA-floor={} RPS-clamps-0-to={}"
+                                  [ma mi (AQP-DSA.UC_AgencyFeeFloor (AQP-DSA.UC_EliteIndex ma mi))
+                                         (RPS.UC_AgencyFeeLegalValue ma mi 0)])))
+                            [1 2 3 4 5 6 7]))
+                          [0 1 2 3 4 5 6 7]))))
+                ;;THE CLAMP'S THREE BEHAVIOURS, FLAT AND NAMED. Tier 7.5 is this fixture's
+                ;;operator: index 47, floor 3. Tier 5.1 is index 29, floor 21 -- the live
+                ;;DhVision operator, used deliberately so a real tier is covered.
+                (expect "<<V60-02>> BELOW the floor is raised TO the floor, and no further"
+                    3 (RPS.UC_AgencyFeeLegalValue 7 5 1))
+                (expect "<<V60-02>> ON the floor is untouched"
+                    3 (RPS.UC_AgencyFeeLegalValue 7 5 3))
+                (expect "<<V60-02>> ABOVE the floor is UNTOUCHED -- the floor is a minimum, not a target"
+                    49 (RPS.UC_AgencyFeeLegalValue 7 5 49))
+                (expect "<<V60-02>> ...and that holds at a real live tier too (5.1 -> floor 21)"
+                    49 (RPS.UC_AgencyFeeLegalValue 5 1 49))
+                (expect "<<V60-02>> below the floor at tier 5.1 is raised to 21, not to 3"
+                    21 (RPS.UC_AgencyFeeLegalValue 5 1 1))
+                (expect "<<V60-02>> the CEILING is enforced -- 501 becomes 500"
+                    500 (RPS.UC_AgencyFeeLegalValue 7 5 501))
+                (expect "<<V60-02>> ...and exactly 500 is legal, so it is untouched"
+                    500 (RPS.UC_AgencyFeeLegalValue 7 5 500))
+                (expect "<<V60-02>> tier 0 has NO elite grant, so its floor is the base 50"
+                    50 (RPS.UC_AgencyFeeLegalValue 0 1 1))
                 (expect-failure "<<V60-02>> A-FEE-1 2pm is REFUSED — ONE under this operator's floor"
                     "is below the floor"
                     (ref-TS02-C3::AQP-DSA|C_SetAgencyFee anhd anhd fvt-id tid 2))
@@ -161,8 +224,8 @@
         (emma:string KST.EMMA)
         (lumy:string KST.LUMY)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -176,13 +239,65 @@
             (map print
               [ (expect "<<V60-03>> the vault owner is now EMMA" emma (RPS.UR_FVT|OwnerKonto fvt-id))
                 (expect "<<V60-03>> the agency operator is still ANHD" anhd (AQP-DSA.UR_DSA-AGN|Operator fvt-id tid))
-                ;;LAYER 2 FIRST: with nothing overridden, the resolver answers the OPERATOR's
-                ;;own label — which CC_OpenAgency left as BAR, so the chain says "derive the
-                ;;stem" and the client does. A-NAME-2.
-                (expect "<<V60-03>> A-NAME-2 nothing set -> BAR, the caller derives the stem"
-                    "|" (AQP-DSA.URC_AgencyDisplayName fvt-id tid))
+                ;;LAYER 3: with nothing overridden at either level, the resolver DERIVES the
+                ;;stem on chain and returns it. The triplet here is FeeAgency{Bronze,Silver,
+                ;;Golden}, so the longest common prefix of the three rung names is "FeeAgency".
+                ;;
+                ;;CHANGED 2026-12-05 AND THIS ASSERTION IS WHY THE CHANGE WAS NEEDED. It read
+                ;;`expect "..." "|" (...)` — it PINNED the resolver answering BAR, described as
+                ;;"the caller derives the stem". Every client therefore derived unconditionally
+                ;;and never consulted the two layers the chain owns, so a vault owner's
+                ;;`admin-name` was set correctly and displayed NOWHERE. Measured on mainnet the
+                ;;same day: CustodiansVault's AProfitableStakeTheLowestFeeEver carried
+                ;;`admin-name: "MythicUnicorn"` and every surface showed the stem.
+                ;;
+                ;;Owner ruling: *"the pact code had to be made to return the original name if
+                ;;no admin name is set."* The resolver now always answers a NAME, so a client
+                ;;needs no fallback and cannot have one that diverges.
+                (expect "<<V60-03>> A-NAME-2 nothing set -> the chain DERIVES the rung stem"
+                    "FeeAgency" (AQP-DSA.URC_AgencyDisplayName fvt-id tid))
+                ;;THE DERIVATION'S OWN SHAPES, pinned directly. Both layer readers are
+                ;;missing-row safe (`try {}` / `with-default-read`), so a synthetic entity id
+                ;;exercises layer 3 alone without needing an agency to exist — which is the
+                ;;only way to reach the branches a real fixture cannot produce.
+                (expect "<<V60-03>> A-NAME-2a a SINGLE score (no T| marker) yields its own name"
+                    "SoloScore" (AQP-DSA.URC_AgencyDisplayName fvt-id "SoloScore-abc123"))
+                (expect "<<V60-03>> A-NAME-2b a suffix containing dashes is not mistaken for the name"
+                    "Dashy"
+                    (AQP-DSA.URC_AgencyDisplayName fvt-id
+                        "T|DashyBronze-PV-YYaQGt-UF|DashySilver-PV-YYaQGt-UF|DashyGolden-PV-YYaQGt-UF"))
+                ;;NO SHARED STEM MEANS NO NAME, and the id is returned rather than a guess. A
+                ;;triplet assembled from three unrelated scores is legal; inventing a label for
+                ;;it would put a string on screen that matches nothing a user can search for.
+                (expect "<<V60-03>> A-NAME-2c three unrelated rungs -> the id, not a guess"
+                    "T|Zebra-aa|Yak-bb|Xerus-cc"
+                    (AQP-DSA.URC_AgencyDisplayName fvt-id "T|Zebra-aa|Yak-bb|Xerus-cc"))
                 ;;THE PERMISSION SPLIT, both directions.
-                (expect-failure "<<V60-03>> A-NAME-3 the OPERATOR may NOT set the administrative name"
+                ;;THE FEE GATE, BOTH DIRECTIONS. Flipped owner-only -> OPERATOR-only on
+                ;;2026-12-06 (owner: *"the operator is the one who has dominion over his
+                ;;fee"*), and the asymmetry with the admin name is now the WHOLE point of
+                ;;this transaction: the same two accounts, opposite answers on the two
+                ;;settings. EMMA owns the vault, ANHD operates the agency.
+                ;;
+                ;;NOTHING PINNED THE OLD RULE, which is why the flip broke no test and is
+                ;;exactly why these are being added now. A gate with no assertion can be
+                ;;reversed by accident as easily as on purpose.
+                ;;THE OWNER MAY NOT CHOOSE A NUMBER. The fee is CONFORMING at this point (3pm,
+                ;;exactly the floor, set two transactions ago), so the clamp equals the current
+                ;;value and the repair branch is unreachable -- there is nothing to repair, so
+                ;;there is nothing the vault owner may do. This is the ordinary case and it is
+                ;;the one worth pinning: a repair power that is reachable when nothing is
+                ;;broken is just the old owner-sets-the-fee rule wearing a different name.
+                (expect-failure "<<V60-03>> A-FEE-7 the VAULT OWNER may NOT pick a fee"
+                    "Only the agency's own operator"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencyFee emma emma fvt-id tid 100))
+                (expect-failure "<<V60-03>> A-FEE-7 nor set one even at a legal value"
+                    "Only the agency's own operator"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencyFee emma emma fvt-id tid 3))
+                (expect-failure "<<V60-03>> A-FEE-7 nor may a stranger"
+                    "Only the agency's own operator"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencyFee lumy lumy fvt-id tid 100))
+                                (expect-failure "<<V60-03>> A-NAME-3 the OPERATOR may NOT set the administrative name"
                     "Only the FVT owner"
                     (ref-TS02-C3::AQP-DSA|C_SetAgencyAdminName anhd anhd fvt-id tid "OperatorTriedIt"))
                 (expect-failure "<<V60-03>> A-NAME-4 the VAULT OWNER may NOT set the slots"
@@ -198,8 +313,78 @@
             ;;boundary from a function that refuses everyone.
             (ref-TS02-C3::AQP-DSA|C_SetAgencyAdminName emma emma fvt-id tid "RespectableHoldings")
             (ref-TS02-C3::AQP-DSA|C_SetAgencySlots anhd anhd fvt-id tid 3 15)
+            ;;AND THE OPERATOR MAY SET THEIR OWN FEE. Two refusals above cannot tell a
+            ;;permission boundary from a function that refuses everyone -- this is the half
+            ;;that makes them mean something.
+            (ref-TS02-C3::AQP-DSA|C_SetAgencyFee anhd anhd fvt-id tid 100)
+            ;;===========================================================================
+            ;;THE MIRROR, AND THE REPAIR THAT HEALS IT -- the half that was untestable
+            ;;until the divergence could be INDUCED rather than waited for.
+            ;;
+            ;;WHY THIS TEST EXISTS: on mainnet 2026-12-06 two of five live agencies had a
+            ;;DSA row of 49 and 11 while FVT's mirror -- the copy the PAYOUT reads -- said
+            ;;1. They advertised 4.9% and 1.1% and were paid 0.1%. Nothing detected it,
+            ;;nothing could fix it, and it ran in the operators' disfavour so nobody
+            ;;complained. Every write path in the module writes BOTH stores, so the
+            ;;divergence is historical; what was missing is any way to NOTICE or MEND it.
+            ;;
+            ;;INDUCED BY A DIRECT TABLE WRITE, and that IS the honest way to build it.
+            ;;`XE_SetAgencyFee` is the mirror's only writer and sits behind `P|UEV_IMC`,
+            ;;which is a capability guard rather than module admin -- the REPL cannot call
+            ;;it, and NO production path can produce this state either, because all three
+            ;;writers write both stores unconditionally. The divergence on mainnet is
+            ;;HISTORICAL, from a round before one of those paths existed. A state that
+            ;;today's code cannot reach can only be recreated by writing it, and the thing
+            ;;under test is the REPAIR, not the provenance.
+            (env-module-admin ouronet-ns.RPS)
+            (write ouronet-ns.RPS.FVT|T|AgencyFee (RPS.UCk_ScoreEntityLink fvt-id tid)
+                {"operator-konto": anhd, "fee-per-mille": 1})
             (map print
-              [ (expect "<<V60-03>> A-NAME-1 the owner's override is what the resolver now answers"
+              [ (expect "<<V60-04>> the mirror is now DESYNCED from the row -- mainnet's shape"
+                    1 (RPS.UR_FVT-AF|FeePerMille fvt-id tid))
+                (expect "<<V60-04>> ...while the row still reads what the operator set"
+                    100 (AQP-DSA.UR_DSA-AGN|FeePerMille fvt-id tid)) ])
+            ;;THE REPAIR IS THE VAULT OWNER'S, AND THIS FIXTURE CAN TELL THE THREE PARTIES
+            ;;APART, which is the only reason the rule is testable at all: <<V60-03>> moved
+            ;;the vault to EMMA and left the agency with ANHD, so owner, operator and
+            ;;bystander are three distinct accounts here.
+            ;;
+            ;;A STRANGER IS REFUSED EVEN WHILE THE FEE IS STALE. This assertion is the whole
+            ;;narrowing: a permissionless version of this branch was built first, and under it
+            ;;LUMY healed the mirror and this call SUCCEEDED. Owner ruling, 2026-12-06: *"i as
+            ;;FVT admin, would only be allowed to repair."* The wider reading was withdrawn
+            ;;unconfirmed -- see the capability's own @doc for the argument and for the one
+            ;;conjunct that reinstates it.
+            (map print
+              [ (expect-failure "<<V60-04>> a STRANGER may NOT repair, even with the mirror desynced"
+                    "Only the agency's own operator"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencyFee lumy lumy fvt-id tid 100)) ])
+            ;;THE VAULT OWNER MAY. EMMA is not the operator and cannot choose a number -- only
+            ;;the one <target> the capability computes.
+            (ref-TS02-C3::AQP-DSA|C_SetAgencyFee emma emma fvt-id tid 100)
+            (map print
+              [ (expect "<<V60-04>> the VAULT OWNER repaired the mirror -- one legal value"
+                    100 (RPS.UR_FVT-AF|FeePerMille fvt-id tid))
+                (expect "<<V60-04>> ...and the row is untouched by the repair"
+                    100 (AQP-DSA.UR_DSA-AGN|FeePerMille fvt-id tid)) ])
+            ;;AND ONCE HEALED, THE DOOR SHUTS ON THE OWNER TOO. A repair that stays reachable
+            ;;when nothing is broken is just "the owner may set the fee" wearing a disguise --
+            ;;which is the thing this branch must not become, and which the pre-V67 gate
+            ;;actually WAS.
+            (map print
+              [ (expect-failure "<<V60-04>> the OWNER may not set a fee once nothing is stale"
+                    "Only the agency's own operator"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencyFee emma emma fvt-id tid 100))
+                (expect-failure "<<V60-04>> nor any other value, stale or not"
+                    "Only the agency's own operator"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencyFee emma emma fvt-id tid 250))
+                (expect-failure "<<V60-04>> and the stranger still cannot, healed or stale"
+                    "Only the agency's own operator"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencyFee lumy lumy fvt-id tid 100)) ])
+            (map print
+              [ (expect "<<V60-03>> A-FEE-7 the operator's own fee change landed"
+                    100 (AQP-DSA.UR_DSA-AGN|FeePerMille fvt-id tid))
+                (expect "<<V60-03>> A-NAME-1 the owner's override is what the resolver now answers"
                     "RespectableHoldings" (AQP-DSA.URC_AgencyDisplayName fvt-id tid))
                 (expect "<<V60-03>> A-NAME-6 the OPERATOR's own name is untouched underneath"
                     "|" (AQP-DSA.UR_DSA-AGN|DisplayName fvt-id tid))
@@ -240,8 +425,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -311,8 +496,8 @@
         (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -380,3 +565,59 @@
             ;;PUT THE SWITCH BACK, so the dilution section below reads the ON branch.
             (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle anhd anhd true))))
 (commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;|| V67-FIXUP — the HAND-AUTHORED fixup artefact, loaded byte-for-byte as it will be sent.
+;;
+(begin-tx "V67-FIXUP - the lane-counter fixup artefact, on a chain that holds no rows")
+;;==== V67-FIXUP · 01 · load the artefact under a non-zero chain-id ====
+(print "--- [V67-FIXUP · 01 · load the artefact under a non-zero chain-id] ---")
+;;──────────────────────────────────────────────────────────────────────────────────────────────
+;;WHY THIS TEST EXISTS, AND WHY IT IS THE SHAPE IT IS.
+;;
+;;StoicSyntax-Prefixes.md 7.24: *"Moving the logic out of the module moves it out of every suite
+;;that loads the module. Point the tests at the DEPLOY ARTEFACT instead."* V67's counter repair
+;;is `Deploy/PureV67/04_MANUAL_fixup-lane-counters.pact`, a top-level block rather than a defun,
+;;so nothing in this tree would otherwise ever compile it. An artefact that carries LOGIC and is
+;;never loaded is a transaction nobody has run until the operator runs it on mainnet.
+;;
+;;WHAT IT PROVES, PRECISELY -- claiming more would be worse than claiming less:
+;;  1) THE FILE COMPILES. Every name it writes resolves: the `ouronet-ns.RPS.FVT|T|RPS|Global`
+;;     table, `acquire-module-admin`, the object literal's field. Pact compiles the whole `if`,
+;;     both branches, so a typo in the taken branch fails HERE even though that branch does not
+;;     run. That is the bulk of the risk in a hand-authored file and it is exactly what no other
+;;     check in this repository covers.
+;;  2) THE CHAIN GUARD WORKS. Under chain-id "5" it returns the no-op string instead of aborting
+;;     on "row not found". Mirrors `CANARY-coin-upgrade.repl` <<CANARY-03>>, for the same reason.
+;;
+;;WHAT IT DOES NOT PROVE: the 18 writes. Their keys are MAINNET row keys -- the lanes do not
+;;exist in any fixture, and inventing look-alike rows would test a copy of the file rather than
+;;the file. The write MECHANISM is pinned where it can be pinned honestly, against a real lane,
+;;by `dsa-grand-tour.repl` <<GT-STRAY>>: the identical `(update RPS.FVT|T|RPS|Global
+;;(RPS.UCk_RpsGlobal ...) {"unclaimed-count": 0})` under module admin, followed by the inject
+;;that folds the stray. Between the two, every part of this file is executed by the gate.
+;;──────────────────────────────────────────────────────────────────────────────────────────────
+(env-chain-data {"chain-id": "5"})
+(map print
+  [ (expect "<<V67-FIXUP>> the artefact compiles and NO-OPS on a chain holding no lane rows"
+        "loaded"
+        (let ((_ (load "../../Deploy/PureV67/04_MANUAL_fixup-lane-counters.pact"))) "loaded")) ])
+;;THE OTHER HALF IS NOT ASSERTED HERE, AND THIS IS WHY RATHER THAN A GAP LEFT SILENT.
+;;Under chain-id "0" the same file takes the WRITE branch, and in this fixture those 18 mainnet
+;;lanes do not exist, so it dies in `update` on the first of them. That abort is the evidence
+;;the guard above is load-bearing -- without it, a file that silently did nothing on EVERY chain
+;;would pass the assertion above identically. MEASURED 2026-12-06, by running exactly that:
+;;
+;;  "Error during database operation: No row found during update in table
+;;   ouronet-ns.RPS_FVT|T|RPS|Global at key BloodshedTreasury-x_P-KU2bWWt9|AURYN-8Nh-JO8JO4F5"
+;;
+;;It is not left in the suite because a failing `load` sets the interpreter's EXIT CODE even when
+;;`expect-failure` captures the message for the assertion -- the block passed, the file returned
+;;1, and everything after it stopped executing. A test that greens its own assertion while
+;;reddening the run and truncating the file is worse than a documented measurement.
+(env-chain-data {"chain-id": "0"})
+(commit-tx)
+(print "")

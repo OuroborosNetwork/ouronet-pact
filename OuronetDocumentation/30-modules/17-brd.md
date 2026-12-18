@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `c9MBQPTQyREnXFgDaLzQwBXYod8kbwZ2IeuRi-HBDyI` |
-| deployed size | 24,498 characters |
+| module hash | `ZtKEqWTkJ08o7M9Hz_yRd7rzr2QZHnS8hTYNGB1VQx0` |
+| deployed size | 14,820 characters |
 | implements | `OuronetPolicyV2`, `BrandingV3` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/04_BRD.pact` |
 

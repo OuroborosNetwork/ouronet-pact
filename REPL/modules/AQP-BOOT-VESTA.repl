@@ -91,13 +91,13 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
     )
     (let
         (
@@ -238,7 +238,7 @@
                 (expect "<<BOOT-V11>> a class-0 score, employed by the farm"
                     [0 true]
                     [ (ref-SCR::UR_SCR|ScoreClass lp-score)
-                      (ref-FVT::UR_FVT-SEL|Enabled (U|DALOS.UDC_Makeid "SilverStoaLpFarm") lp-score) ])
+                      (ouronet-ns.RPS.UR_FVT-SEL|Enabled (U|DALOS.UDC_Makeid "SilverStoaLpFarm") lp-score) ])
                 ;;THE SEGREGATION ITSELF, ASSERTED. This is the claim the design rests on and
                 ;;the one an alias could hide: the SSTOA line is its OWN pool over the SAME LP
                 ;;the Ouro pool takes, and the Ouro pool still employs exactly ONE score.
@@ -305,7 +305,7 @@
     (
         (patron:string KST.ANHD)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (vesta:string (U|DALOS.UDC_Makeid "VESTA"))
         (emission:decimal 1000000.0)
     )
@@ -333,14 +333,14 @@
                     [60000.0 130000.0 200000.0 270000.0 340000.0]
                     (map (lambda (f:string)
                              (+ (ref-FVT::UR_FVT-RG|AvailableRewards f vesta)
-                                (ref-FVT::UR_FVT-RG|ZombieRewards f vesta)))
+                                (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f vesta)))
                         [unity-vault vesta-maker stoicism ouro-farm silver-farm]))
                 (expect "<<BOOT-V16>> ...and the five shares sum to the emission EXACTLY"
                     emission
                     (fold (+) 0.0
                         (map (lambda (f:string)
                                  (+ (ref-FVT::UR_FVT-RG|AvailableRewards f vesta)
-                                    (ref-FVT::UR_FVT-RG|ZombieRewards f vesta)))
+                                    (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f vesta)))
                              [unity-vault vesta-maker stoicism ouro-farm silver-farm])))
                 ;;AND THE VESTA MINER CANNOT BE PAID VESTA AT ALL -- there is no lane. A
                 ;;mis-aimed split aborts at the reward link rather than landing somewhere
@@ -539,17 +539,17 @@
         (vesta-maker:string (U|DALOS.UDC_Makeid "VestaMakerVault"))
         (b-maker:decimal
             (+ (AQP-FVT.UR_FVT-RG|AvailableRewards vesta-maker primal-id)
-               (AQP-FVT.UR_FVT-RG|ZombieRewards vesta-maker primal-id)))
-        (leg-1:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|VESTAMAKER))
-        (leg-2:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|STOICISM))
-        (leg-3:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|OUROLPFARM))
-        (leg-4:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|SILVERSTOALPFARM))
+               (RPS.UR_FVT-RG|ZombieRewards vesta-maker primal-id)))
+        (leg-1:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|VESTAMAKER false))
+        (leg-2:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|STOICISM false))
+        (leg-3:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|OUROLPFARM false))
+        (leg-4:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|SILVERSTOALPFARM false))
         ;;UNITY DOES NOT EXIST ON THIS DAY'S ROW AT ALL -- leg 5 is a no-op, not an abort,
         ;;and it must NOT settle (there is nothing there to settle).
-        (leg-5:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|UNITY))
+        (leg-5:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|UNITY false))
         (a-maker:decimal
             (+ (AQP-FVT.UR_FVT-RG|AvailableRewards vesta-maker primal-id)
-               (AQP-FVT.UR_FVT-RG|ZombieRewards vesta-maker primal-id)))
+               (RPS.UR_FVT-RG|ZombieRewards vesta-maker primal-id)))
     )
     (map print
         [
@@ -562,7 +562,7 @@
         (expect "<<TX-BOOT-VESTAMINTER>> [5] the day reads as FULLY settled at four legs"
             true (DSP.URC_VestaEmissionSettled day))
         (expect "<<TX-BOOT-VESTAMINTER>> [5] re-settling an already-settled leg is a silent no-op"
-            true (contains "already settled" (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|VESTAMAKER)))
+            true (contains "already settled" (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|VESTAMAKER false)))
         ]
     )
     ""

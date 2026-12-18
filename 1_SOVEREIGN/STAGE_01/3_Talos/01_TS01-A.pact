@@ -116,7 +116,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -156,7 +156,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -328,7 +328,7 @@
     (defun URC_Gassless ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|DALOS|SC_NAME)
         )
@@ -343,7 +343,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (if (ref-DALOS::UR_AutoFuel)
                 (with-capability (SECURE)
@@ -387,7 +387,7 @@
         (with-capability (P|ADMINISTRATIVE-SUMMONER)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                 )
                 (ref-DALOS::A_MigrateLiquidFunds GASLESS-PATRON executor migration-target-stoa-account)
             )
@@ -398,7 +398,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                 )
                 (ref-DALOS::A_ToggleOAPU GASLESS-PATRON executor oapu)
                 (if oapu
@@ -413,7 +413,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                 )
                 (ref-DALOS::A_ToggleGAP GASLESS-PATRON executor gap)
                 (if gap
@@ -446,7 +446,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -478,7 +478,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -495,7 +495,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                 )
                 (ref-DALOS::A_ToggleAccountCreationStoa GASLESS-PATRON executor toggle)
                 (if toggle
@@ -512,7 +512,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                 )
                 (ref-DALOS::A_ToggleGasCollection GASLESS-PATRON executor native toggle)
                 (if native
@@ -533,7 +533,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                 )
                 (ref-DALOS::A_SetIgnisSourcePrice GASLESS-PATRON executor price)
                 (format "Succesfuly set IGNIS price to {}" [price])
@@ -545,7 +545,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                 )
                 (ref-DALOS::A_SetAutoFueling GASLESS-PATRON executor toggle)
                 (if toggle
@@ -560,7 +560,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -574,7 +574,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                 )
                 (ref-DALOS::A_UpdateUsagePrice GASLESS-PATRON executor action new-price)
                 (format "Price for Action {} successfully updated with {}" [action new-price])
@@ -624,7 +624,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 )
                 (ref-DPTF::A_UpdateTreasury GASLESS-PATRON executor type tdp tds)
             )
@@ -636,7 +636,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 )
                 (ref-DPTF::A_WipeTreasuryDebt GASLESS-PATRON executor)
             )
@@ -648,7 +648,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 )
                 (ref-DPTF::A_WipeTreasuryDebtPartial GASLESS-PATRON executor debt-to-be-wiped)
             )
@@ -686,8 +686,8 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -730,8 +730,8 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -833,7 +833,7 @@
         ;;abuse is about WHEN it ran is exactly one where WHO ran it is worth recording.
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
         )

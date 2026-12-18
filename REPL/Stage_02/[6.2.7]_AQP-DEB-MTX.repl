@@ -39,9 +39,9 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHWonderCoach"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryWonderCoach"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
@@ -50,19 +50,19 @@
         [
             (format "<(DEB01 pre elite-deb)> => {}" [(ref-DALOS::UR_Elite-DEB anhd)])
             (format "<(DEB01 pre stored-deb-score)> => {}" [(ref-SCR::UR_U-SCR|UserScoreDebScore anhd pool-id score-id)])
-            (format "<(DEB01 pre mirror)> => {}" [(ref-FVT::UR_FVT|TotalDebScore fvt-id)])
+            (format "<(DEB01 pre mirror)> => {}" [(ouronet-ns.RPS.UR_FVT|TotalDebScore fvt-id)])
             (expect "<<TX-AQP-DEB01>> pre: score is FRESH (not stale)"
                 false (ref-SCR::URC_U-SCR|UserScoreDebStale anhd pool-id score-id))
             ;; 2c presence: ANHD staked in this treasury (CL02) -> must be marked present, and enumerable
             (expect "<<TX-AQP-DEB01>> presence: ANHD marked present in the FVT (stake-side ADD)"
-                true (ref-FVT::UR_FVT-UP|IsPresent fvt-id anhd))
+                true (ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id anhd))
             (expect "<<TX-AQP-DEB01>> presence: ANHD enumerated by URH_FvtPresentUsers"
                 true (contains anhd (ref-FVT::URH_FvtPresentUsers fvt-id)))
             ;; 2c removal DECISION logic (what XI_RecomputeFvtPresence writes on unstake):
             (expect "<<TX-AQP-DEB01>> still-present: TRUE for the staked user (ANHD)"
-                true (ref-FVT::URC_FvtUserStillPresent fvt-id anhd))
+                true (ouronet-ns.RPS.URC_FvtUserStillPresent fvt-id anhd))
             (expect "<<TX-AQP-DEB01>> still-present: FALSE for an unstaked/absent account"
-                false (ref-FVT::URC_FvtUserStillPresent fvt-id "Ѻ.absent-never-staked-here"))
+                false (ouronet-ns.RPS.URC_FvtUserStillPresent fvt-id "Ѻ.absent-never-staked-here"))
         ]
     )
 )
@@ -86,10 +86,10 @@
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHWonderCoach"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryWonderCoach"))
@@ -97,9 +97,9 @@
         (ea-id:string (ref-DALOS::UR_EliteAurynID))
         (deb-pre:decimal (ref-DALOS::UR_Elite-DEB anhd))
         (stored-pre:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore anhd pool-id score-id))
-        (mirror-pre:decimal (ref-FVT::UR_FVT|TotalDebScore fvt-id))
+        (mirror-pre:decimal (ouronet-ns.RPS.UR_FVT|TotalDebScore fvt-id))
         (ea-bal:decimal (ref-DPTF::UR_AccountSupply ea-id anhd))
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (auryn-id:string "AURYN-98c486052a51")
     )
     ;;FUND THE LANE FIRST -- BEFORE the move below makes the score stale. Added 2026-10-28.
@@ -123,7 +123,7 @@
         (
             (deb-post:decimal (ref-DALOS::UR_Elite-DEB anhd))
             (stored-still:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore anhd pool-id score-id))
-            (mirror-still:decimal (ref-FVT::UR_FVT|TotalDebScore fvt-id))
+            (mirror-still:decimal (ouronet-ns.RPS.UR_FVT|TotalDebScore fvt-id))
         )
         (map print
             [
@@ -156,24 +156,24 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHWonderCoach"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryWonderCoach"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (auryn-id:string "AURYN-98c486052a51")
         (deb-live:decimal (ref-DALOS::UR_Elite-DEB anhd))
         (stored-pre:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore anhd pool-id score-id))
-        (mirror-pre:decimal (ref-FVT::UR_FVT|TotalDebScore fvt-id))
+        (mirror-pre:decimal (ouronet-ns.RPS.UR_FVT|TotalDebScore fvt-id))
     )
     (print (format "<(DEB01 CC_Collect treasury Auryn)> => \"{}\""
         [(ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id auryn-id)]))
     (let
         (
             (stored-post:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore anhd pool-id score-id))
-            (mirror-post:decimal (ref-FVT::UR_FVT|TotalDebScore fvt-id))
+            (mirror-post:decimal (ouronet-ns.RPS.UR_FVT|TotalDebScore fvt-id))
         )
         (map print
             [
@@ -216,19 +216,19 @@
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (dhwc-id:string "DHWC-98c486052a51")
         (nonce:integer 2)
         (amt:integer (ref-DPDC::UR_AccountNonceSupply anhd dhwc-id true nonce))
     )
     (expect "<<TX-AQP-DEB03>> EMMA ABSENT from the FVT before any stake"
-        false (ref-FVT::UR_FVT-UP|IsPresent fvt-id emma))
+        false (ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id emma))
     (ref-TS02-C1::DPSF|C_TransferNonce anhd anhd emma dhwc-id nonce amt false)
     (expect "<<TX-AQP-DEB03>> EMMA still ABSENT after receiving the nonce (no stake yet)"
-        false (ref-FVT::UR_FVT-UP|IsPresent fvt-id emma))
+        false (ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id emma))
 )
 (commit-tx)
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -249,9 +249,9 @@
     (
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHWonderCoach"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (dhwc-id:string "DHWC-98c486052a51")
@@ -262,15 +262,15 @@
     (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable emma emma emma pool-id dhwc-id [nonce] (DPDC.UR_AccountNoncesSupplies emma dhwc-id true [nonce]))
     (let
         (
-            (present-after-stake:bool (ref-FVT::UR_FVT-UP|IsPresent fvt-id emma))
+            (present-after-stake:bool (ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id emma))
             (enum-after-stake:bool (contains emma (ref-FVT::URH_FvtPresentUsers fvt-id)))
         )
         ;; FULL UNSTAKE — drops EMMA's last (only) position
         (ref-TS02-C3::AQP-POOL|CC_UnstakeSemiFungibleCollectable emma emma emma pool-id dhwc-id [nonce] [amt])
         (let
             (
-                (present-after-unstake:bool (ref-FVT::UR_FVT-UP|IsPresent fvt-id emma))
-                (still-present:bool (ref-FVT::URC_FvtUserStillPresent fvt-id emma))
+                (present-after-unstake:bool (ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id emma))
+                (still-present:bool (ouronet-ns.RPS.URC_FvtUserStillPresent fvt-id emma))
                 (enum-after-unstake:bool (contains emma (ref-FVT::URH_FvtPresentUsers fvt-id)))
             )
             (map print
@@ -313,10 +313,10 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHWonderCoach"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryWonderCoach"))
@@ -325,7 +325,7 @@
         (amt:integer (round (ref-AQP::UR_AQP|DPSFTrackerBalance pool-id dhwc-id anhd anhd nonce)))
     )
     (expect "<<TX-AQP-DEB04>> ANHD present BEFORE (3 members)"
-        true (ref-FVT::UR_FVT-UP|IsPresent fvt-id anhd))
+        true (ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id anhd))
     (expect "<<TX-AQP-DEB04>> ANHD WonderCoach weight >0 before"
         true (> (ref-SCR::UR_U-SCR|UserScoreDebScore anhd pool-id score-id) 0.0))
     ;; fully unstake ONLY the WonderCoach member
@@ -340,9 +340,9 @@
                 (expect "<<TX-AQP-DEB04>> WonderCoach position fully zeroed" 0.0 wc-after)
                 ;; THE KEY ASSERTION — still present because Bunnies + CodingDivision remain
                 (expect "<<TX-AQP-DEB04>> MULTI-MEMBER: ANHD STILL present=TRUE after one member unstaked"
-                    true (ref-FVT::UR_FVT-UP|IsPresent fvt-id anhd))
+                    true (ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id anhd))
                 (expect "<<TX-AQP-DEB04>> still-present recompute = TRUE (other members remain)"
-                    true (ref-FVT::URC_FvtUserStillPresent fvt-id anhd))
+                    true (ouronet-ns.RPS.URC_FvtUserStillPresent fvt-id anhd))
                 (expect "<<TX-AQP-DEB04>> ANHD still enumerated by URH_FvtPresentUsers"
                     true (contains anhd (ref-FVT::URH_FvtPresentUsers fvt-id)))
             ]
@@ -374,8 +374,8 @@
     (
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (wc-pool:string (ref-U|DALOS::UDC_Makeid "DHWonderCoach"))
         (bunnies-pool:string (ref-U|DALOS::UDC_Makeid "DHBunnies"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
@@ -383,11 +383,11 @@
         (kbn-id:string "KBN-98c486052a51")
     )
     (expect "<<TX-AQP-DEB05>> EMMA absent before the 2-member setup"
-        false (ref-FVT::UR_FVT-UP|IsPresent fvt-id emma))
+        false (ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id emma))
     (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable emma emma emma wc-pool dhwc-id [2] (DPDC.UR_AccountNoncesSupplies emma dhwc-id true [2]))
-    (let ((after-wc:bool (ref-FVT::UR_FVT-UP|IsPresent fvt-id emma)))
+    (let ((after-wc:bool (ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id emma)))
         (ref-TS02-C3::AQP-POOL|CC_StakeNonFungibleCollectable emma emma emma bunnies-pool kbn-id [1])
-        (let ((after-both:bool (ref-FVT::UR_FVT-UP|IsPresent fvt-id emma)))
+        (let ((after-both:bool (ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id emma)))
             (map print
                 [
                     (format "<(DEB05 present after WonderCoach / after Bunnies)> => {} / {}" [after-wc after-both])
@@ -417,9 +417,9 @@
     (
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (wc-pool:string (ref-U|DALOS::UDC_Makeid "DHWonderCoach"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (dhwc-id:string "DHWC-98c486052a51")
@@ -428,11 +428,11 @@
     (ref-TS02-C3::AQP-POOL|CC_UnstakeSemiFungibleCollectable emma emma emma wc-pool dhwc-id [2] [amt])
     (map print
         [
-            (format "<(DEB05 present after unstaking WonderCoach)> => {}" [(ref-FVT::UR_FVT-UP|IsPresent fvt-id emma)])
+            (format "<(DEB05 present after unstaking WonderCoach)> => {}" [(ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id emma)])
             (expect "<<TX-AQP-DEB05>> STILL present=TRUE after member 1 out (Bunnies remains)"
-                true (ref-FVT::UR_FVT-UP|IsPresent fvt-id emma))
+                true (ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id emma))
             (expect "<<TX-AQP-DEB05>> still-present recompute = TRUE (Bunnies remains)"
-                true (ref-FVT::URC_FvtUserStillPresent fvt-id emma))
+                true (ouronet-ns.RPS.URC_FvtUserStillPresent fvt-id emma))
         ]
     )
 )
@@ -455,8 +455,8 @@
     (
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (bunnies-pool:string (ref-U|DALOS::UDC_Makeid "DHBunnies"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (kbn-id:string "KBN-98c486052a51")
@@ -464,11 +464,11 @@
     (ref-TS02-C3::AQP-POOL|CC_UnstakeNonFungibleCollectable emma emma emma bunnies-pool kbn-id [1] [1])
     (map print
         [
-            (format "<(DEB05 present after unstaking Bunnies — the last)> => {}" [(ref-FVT::UR_FVT-UP|IsPresent fvt-id emma)])
+            (format "<(DEB05 present after unstaking Bunnies — the last)> => {}" [(ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id emma)])
             (expect "<<TX-AQP-DEB05>> FLIP: EMMA present=FALSE after the LAST member out"
-                false (ref-FVT::UR_FVT-UP|IsPresent fvt-id emma))
+                false (ouronet-ns.RPS.UR_FVT-UP|IsPresent fvt-id emma))
             (expect "<<TX-AQP-DEB05>> still-present recompute = FALSE (all members gone)"
-                false (ref-FVT::URC_FvtUserStillPresent fvt-id emma))
+                false (ouronet-ns.RPS.URC_FvtUserStillPresent fvt-id emma))
             (expect "<<TX-AQP-DEB05>> EMMA no longer enumerated"
                 false (contains emma (ref-FVT::URH_FvtPresentUsers fvt-id)))
         ]
@@ -500,9 +500,9 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (auryn-id:string "AURYN-98c486052a51")
         (bunnies-score:string (ref-U|DALOS::UDC_Makeid "SubsidiaryBunnies"))
@@ -512,8 +512,8 @@
         (inject-amt:decimal 10.0)
         (bunnies-pre:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore anhd bunnies-pool bunnies-score))
         (coding-pre:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore anhd coding-pool coding-score))
-        (mirror-pre:decimal (ref-FVT::UR_FVT|TotalDebScore fvt-id))
-        (g-pre:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id auryn-id))
+        (mirror-pre:decimal (ouronet-ns.RPS.UR_FVT|TotalDebScore fvt-id))
+        (g-pre:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id auryn-id))
         ;;THE STALE SET PHASE 0 IS ABOUT TO FIX, read before the inject destroys it.
         (stale-pre:integer (length (ref-FVT::URH_FvtStalePresentUsers fvt-id)))
     )
@@ -561,8 +561,8 @@
         (
             (bunnies-post:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore anhd bunnies-pool bunnies-score))
             (coding-post:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore anhd coding-pool coding-score))
-            (mirror-post:decimal (ref-FVT::UR_FVT|TotalDebScore fvt-id))
-            (g-post:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id auryn-id))
+            (mirror-post:decimal (ouronet-ns.RPS.UR_FVT|TotalDebScore fvt-id))
+            (g-post:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id auryn-id))
         )
         (map print
             [
@@ -609,8 +609,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (auryn-id:string "AURYN-98c486052a51")
         (bunnies-score:string (ref-U|DALOS::UDC_Makeid "SubsidiaryBunnies"))
@@ -656,9 +656,9 @@
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (bunnies-pool:string (ref-SCR::UR_SCR|ScoreAqpoolLink (ref-U|DALOS::UDC_Makeid "SubsidiaryBunnies")))
         (bunnies-score:string (ref-U|DALOS::UDC_Makeid "SubsidiaryBunnies"))
@@ -696,8 +696,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (auryn-id:string "AURYN-98c486052a51")
         (bunnies-pool:string (ref-SCR::UR_SCR|ScoreAqpoolLink (ref-U|DALOS::UDC_Makeid "SubsidiaryBunnies")))
@@ -754,8 +754,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (bunnies-score:string (ref-U|DALOS::UDC_Makeid "SubsidiaryBunnies"))
         (wc-score:string (ref-U|DALOS::UDC_Makeid "SubsidiaryWonderCoach"))
     )
@@ -829,9 +829,9 @@
         (anhd:string KST.ANHD)
         (lumy:string KST.LUMY)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
         (dhcd-id:string "DHCD-98c486052a51")
@@ -843,9 +843,9 @@
     (map print
         [
             (format "<(DEB10a unstaked ANHD/LUMY nonce5)> => {} / {}" [amt-anhd amt-lumy])
-            (format "<(DEB10a inject denominator after empty)> => {}" [(ref-FVT::URC_InjectDenominator fvt-id)])
+            (format "<(DEB10a inject denominator after empty)> => {}" [(ouronet-ns.RPS.URC_InjectDenominator fvt-id)])
             (expect "<<TX-AQP-DEB10>> CodingDivisionTreasury now EMPTY (inject denominator = 0)"
-                0.0 (ref-FVT::URC_InjectDenominator fvt-id))
+                0.0 (ouronet-ns.RPS.URC_InjectDenominator fvt-id))
         ]
     )
 )
@@ -868,25 +868,25 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
         (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
     )
     (let
         (
-            (g-pre:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id wstoa-id))
+            (g-pre:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id wstoa-id))
             (ar-pre:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id wstoa-id))
-            (zb-pre:decimal (ref-FVT::UR_FVT-RG|ZombieRewards fvt-id wstoa-id))
+            (zb-pre:decimal (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards fvt-id wstoa-id))
         )
         (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id wstoa-id 10.0)
         (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id wstoa-id 15.0)
         (let
             (
-                (g-post:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id wstoa-id))
+                (g-post:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id wstoa-id))
                 (ar-post:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id wstoa-id))
-                (zb-post:decimal (ref-FVT::UR_FVT-RG|ZombieRewards fvt-id wstoa-id))
+                (zb-post:decimal (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards fvt-id wstoa-id))
             )
             (map print
                 [
@@ -923,10 +923,10 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
@@ -937,14 +937,14 @@
     (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable anhd anhd anhd pool-id dhcd-id [5] (DPDC.UR_AccountNoncesSupplies anhd dhcd-id true [5]))
     (let
         (
-            (zb-pre:decimal (ref-FVT::UR_FVT-RG|ZombieRewards fvt-id wstoa-id))
-            (denom:decimal (ref-FVT::URC_InjectDenominator fvt-id))
+            (zb-pre:decimal (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards fvt-id wstoa-id))
+            (denom:decimal (ouronet-ns.RPS.URC_InjectDenominator fvt-id))
         )
         ;; The first NON-zero inject: R_eff = 5 (this amount) + 25 (escrow) = 30, distributed to ANHD.
         (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id wstoa-id 5.0)
         (let
             (
-                (zb-post:decimal (ref-FVT::UR_FVT-RG|ZombieRewards fvt-id wstoa-id))
+                (zb-post:decimal (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards fvt-id wstoa-id))
                 ;; measure the COLLECT payout in isolation: balance immediately before vs after the collect.
                 (wstoa-pre-collect:decimal (ref-DPTF::UR_AccountSupply wstoa-id anhd))
             )
@@ -997,12 +997,12 @@
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
         (ouro-pool:string (ref-SCR::UR_SCR|ScoreAqpoolLink silver-score))
@@ -1077,8 +1077,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         (ouro-id:string "OURO-98c486052a51")
         (defpact-amt:decimal 20.0)
@@ -1197,10 +1197,10 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "AurynRain"))
         (silver-class:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
         (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
@@ -1211,7 +1211,7 @@
     (let
         (
             (agg-pre:decimal (ref-ANK::UR_UB|AggregatePromile anhd silver-class))
-            (lane-pre:decimal (ref-FVT::UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
+            (lane-pre:decimal (ouronet-ns.RPS.UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
             (links-pre:[string] (ref-ANK::UR_BC|ScoreLinks silver-class))
             (frozen-pre:bool (ref-AQP::UR_AQP|PoolSweepInProgress ouro-pool))
         )
@@ -1240,7 +1240,7 @@
         (let
             (
                 (agg-post:decimal (ref-ANK::UR_UB|AggregatePromile anhd silver-class))
-                (lane-post:decimal (ref-FVT::UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
+                (lane-post:decimal (ouronet-ns.RPS.UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
                 (links-post:[string] (ref-ANK::UR_BC|ScoreLinks silver-class))
                 (frozen-post:bool (ref-AQP::UR_AQP|PoolSweepInProgress ouro-pool))
             )
@@ -1297,7 +1297,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "AurynRain"))
         (ouro-pool:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
     )
@@ -1335,8 +1335,8 @@
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (auryn-id:string "AURYN-98c486052a51")
     )
@@ -1399,8 +1399,8 @@
     (
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ea-id:string (ref-DALOS::UR_EliteAurynID))
         (emma-ea:decimal (ref-DPTF::UR_AccountSupply ea-id emma))
@@ -1431,9 +1431,9 @@
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (auryn-id:string "AURYN-98c486052a51")
         (ea-id:string (ref-DALOS::UR_EliteAurynID))
@@ -1474,9 +1474,9 @@
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (auryn-id:string "AURYN-98c486052a51")
         (bunnies-score:string (ref-U|DALOS::UDC_Makeid "SubsidiaryBunnies"))
@@ -1543,8 +1543,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (auryn-id:string "AURYN-98c486052a51")
     )

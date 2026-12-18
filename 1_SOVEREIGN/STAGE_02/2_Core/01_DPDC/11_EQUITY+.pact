@@ -1,5 +1,5 @@
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface EquityV6
+(interface EquityV7
     @doc "EquityV5 is the interface contract for the EQUITY shareholder/equity-collection \
         \ policy, declaring the signatures every implementer must provide. It specifies \
         \ compute helpers, read/cost-preview functions (tier supplies, share \
@@ -110,6 +110,13 @@
     (defun C_UpgradeCompanyBranding (patron:string executor:string id:string months:integer))
     (defun C_RotateCompanyCreator:string (patron:string executor:string id:string new-creator:string))
 
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun CAP_EquityCreator (executor:string id:string))
 )
 (module EQUITY GOV
     @doc "EQUITY implements OuronetPolicyV2 and EquityV5 to create and manage Shareholder \
@@ -125,7 +132,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements EquityV6)
+    (implements EquityV7)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -141,7 +148,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -176,7 +183,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -415,7 +422,7 @@
         ;;2]...and the INCOMING creator, who must own the account being handed the company.
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership new-creator)
         )
@@ -434,7 +441,7 @@
             \ whole surface that calls it that way."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (UEV_ExecutorIzCompanyCreator executor id)
             (ref-DPDC::CAP_Creator id true)
@@ -512,7 +519,7 @@
             \ share-equivalents), in tier order."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
             )
             (fold
@@ -537,7 +544,7 @@
         @doc "Computes Tier Shares; Example for 5 mil Company Shares it would output 5*[100 200 500 1000 2000 5000 10000]"
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (tcs-in-millions:integer (/ (ref-DPDC::UR_NonceSupply id true 1) 1000000))
             )
             (map (* tcs-in-millions) S)
@@ -588,7 +595,7 @@
         @doc "m -- the company's share count in whole millions."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (/ (ref-DPDC::UR_NonceSupply id true 1) SHARE_UNIT)
         )
@@ -606,7 +613,7 @@
         @doc "What <dpdc> actually holds of nonce 1."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (ref-DPDC::UR_AccountNonceSupply (ref-DPDC::GOV|DPDC|SC_NAME) id true 1)
         )
@@ -630,7 +637,7 @@
             \ (nonce 1). DPDC Audit #29M."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (shares:integer (ref-DPDC::UR_NonceSupply id true 1))
                 (half-shares:integer (/ shares PACKAGING_CAP_DIVISOR))
                 (spm:[integer] (URC_SharesPerMillion id))
@@ -666,7 +673,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (ref-DPDC-I:module{DpdcIssueV4} DPDC-I)
                 ;;
                 (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
@@ -693,8 +700,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC:module{DpdcV3} DPDC)
-                (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG)
+                (ref-DPDC:module{DpdcV4} DPDC)
+                (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG)
                 (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
                 (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
             )
@@ -790,7 +797,7 @@
             \ must prove."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (enforce
                 (= executor (ref-DPDC::UR_CreatorKonto id true))
@@ -812,8 +819,8 @@
             \ the collection that is not a contract."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (enforce
                 (ref-DPDC::UR_CanChangeCreator id true)
@@ -873,7 +880,7 @@
             \ shares and 300,000 of the collateral."
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (needed:integer (at 1 (UC_ShareSplit millions (URC_PackageConstant id))))
                 (held:integer (ref-DPDC::UR_AccountNonceSupply account id true 1))
             )
@@ -933,8 +940,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC:module{DpdcV3} DPDC)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG) 
+                    (ref-DPDC:module{DpdcV4} DPDC)
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG) 
                     (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
                     (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
                     ;;
@@ -985,8 +992,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC:module{DpdcV3} DPDC)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG) 
+                    (ref-DPDC:module{DpdcV4} DPDC)
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG) 
                     (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
                     (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
                     ;;
@@ -1024,8 +1031,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC:module{DpdcV3} DPDC)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG) 
+                    (ref-DPDC:module{DpdcV4} DPDC)
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG) 
                     (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
                     (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
                     ;;
@@ -1070,9 +1077,9 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC:module{DpdcV3} DPDC)
-                    (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG)
+                    (ref-DPDC:module{DpdcV4} DPDC)
+                    (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG)
                     (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
                     (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
                     ;;
@@ -1126,9 +1133,9 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC:module{DpdcV3} DPDC)
-                    (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG)
+                    (ref-DPDC:module{DpdcV4} DPDC)
+                    (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG)
                     (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
                     (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
                     ;;
@@ -1179,7 +1186,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (props:object{DpdcUdcV2.DPDC|Properties} (ref-DPDC::UR_Properties id true))
             )
             ;;1]THE AUTHORITY. `+` on objects is left-biased, so this is the row with one field
@@ -1277,8 +1284,8 @@
         (with-capability (EQUITY|C>COMPANY-ACT executor id)
             (let
                 (
-                    (ref-DPDC:module{DpdcV3} DPDC)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG)
+                    (ref-DPDC:module{DpdcV4} DPDC)
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG)
                 )
                 (ref-DPDC-MNG::C_TogglePause patron (ref-DPDC::GOV|DPDC|SC_NAME) id true toggle)
             )
@@ -1295,7 +1302,7 @@
         (with-capability (EQUITY|C>COMPANY-ACT executor id)
             (let
                 (
-                    (ref-DPDC:module{DpdcV3} DPDC)
+                    (ref-DPDC:module{DpdcV4} DPDC)
                 )
                 (ref-DPDC::C_UpdatePendingBranding
                     patron (ref-DPDC::GOV|DPDC|SC_NAME) id true logo description website social)
@@ -1312,7 +1319,7 @@
         (with-capability (EQUITY|C>COMPANY-ACT executor id)
             (let
                 (
-                    (ref-DPDC:module{DpdcV3} DPDC)
+                    (ref-DPDC:module{DpdcV4} DPDC)
                 )
                 (ref-DPDC::C_UpgradeBranding
                     patron (ref-DPDC::GOV|DPDC|SC_NAME) id true months)
@@ -1357,7 +1364,7 @@
         ;;this is the only account-ownership check on the entire equity-issuance path.
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
         )
@@ -1375,8 +1382,8 @@
                 (ref-U|VST:module{UtilityVstV3} U|VST)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-                (ref-DPDC:module{DpdcV3} DPDC)
-                (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
+                (ref-DPDC:module{DpdcV4} DPDC)
+                (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
                 (ref-DPDC-I:module{DpdcIssueV4} DPDC-I)
                 ;;
                 (special-sft:[string] (ref-U|VST::UC_EquityID collection-name collection-ticker))

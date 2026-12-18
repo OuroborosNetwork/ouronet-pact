@@ -2,16 +2,17 @@
 ;; OURONET DEPLOY -- file 12 of 17
 ;; This is STEP 12 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-11 must have run first, including the init steps between deploys.
-;; 3 source file(s), 615,709 gas measured in the REPL gas model, 329,273 bytes
+;; 3 source file(s), 615,709 gas measured in the REPL gas model, 331,882 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact
 ;;
-;; TOTAL: 0 interface(s), 3 module(s), 9 table(s)
+;; TOTAL: 1 interface(s), 3 module(s), 9 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact
+;;      interface  AcquisitionFarmsVaultsTreasuriesV15
 ;;      module     AQP-FVT
 ;;      table      P|T
 ;;      table      P|MT
@@ -34,11 +35,226 @@
 (namespace "ouronet-ns")
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact ==============
-;; AcquisitionFarmsVaultsTreasuriesV13: already deployed and unchanged -- see LIVE_INTERFACES
-
+(interface AcquisitionFarmsVaultsTreasuriesV15
+    @doc "Interface for the AQP reward-distribution layer (Farms/Vaults/Treasuries). \
+        \ Declares readers for FVT config, member score-entity links, RPS (reward-per-share) \
+        \ global/member/user/stream accumulators, and per-user presence/weight state; UC_ \
+        \ key builders; and the CC_*StakeFlow, CC_Inject/InjectStream/InjectFinalize, \
+        \ CC_Collect, CC_SweepRevokeAnchor/SweepBegin, CC_UnstaleMyScores and FVT config C_ \
+        \ entrypoints returning IGNIS OutputCumulators."
+    (defun GOV|Demiurgoi ())
+    (defun UR_FVT|CanUpgrade:bool (fvt-id:string))
+    (defun UR_FVT|CanChangeOwner:bool (fvt-id:string))
+    (defun UR_FVT|VacateFrozen:bool (fvt-id:string))
+    (defun UR_FVT|CommonDenominator:string (fvt-id:string))
+    (defun UR_FVT|OracleOn:bool (fvt-id:string))
+    (defun UR_FVT|FvtId:string (fvt-id:string))
+    (defun UR_FVT|SweepActive:bool (anchor-id:string))
+    (defun URCi_Issue:object{IgnisCollectorV4.OutputCumulator} (owner-konto:string output:[string]))
+    (defun URCi_IssueStoa:decimal ())
+    (defun URCi_IssueMultipletFamily:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun XE_EvictDrip:string
+        (evictor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun XE_EvictPay:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string evictor:string beneficiary:string fvt-id:string score-entity-type:integer
+         score-entity-id:string reward-dptf-id:string))
+    (defun XE_SweepBegin:string (anchor-id:string))
+    (defun XE_SweepEnd:string (anchor-id:string))
+    (defun XE_SetFvtVacateFrozen:string (fvt-id:string frozen:bool))
+    (defun XE_SetFvtOracleOn:string (fvt-id:string oracle-on:bool))
+    (defun XE_RefreshTrueFungibleStakeAnchors:object{IgnisCollectorV4.OutputCumulator}
+        (beneficiary-id:string dptf-id:string)
+    )
+    (defun XE_RefreshCollectableStakeAnchors:object{IgnisCollectorV4.OutputCumulator}
+        (
+            beneficiary-id:string
+            collectable-id:string
+            son:bool
+            nonces:[integer]
+            nonce-amounts:[integer]
+            direction:bool
+        )
+    )
+    (defun XB_FvtInject:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+    )
+    (defun C_SetQualitySplit:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer])
+    )
+    (defun CC_TrueFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal direction:bool)
+    )
+    (defun CC_OrtoFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string nonces:[integer] nonce-amounts:[decimal] direction:bool)
+    )
+    (defun CC_CollectableStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            son:bool
+            nonces:[integer]
+            nonce-amounts:[integer]
+            direction:bool
+        )
+    )
+    (defun C_Issue:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-name:string fvt-class:integer common-denominator:string)
+    )
+    (defun C_RotateOwnership:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string fvt-id:string)
+    )
+    (defun C_Control:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string new-can-upgrade:bool new-can-change-owner:bool)
+    )
+    (defun C_SetCommonDenominator:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string common-denominator:string)
+    )
+    (defun C_SetMosaic:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string mosaic:bool)
+    )
+    (defun C_SetSplitMode:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string split-mode:string)
+    )
+    (defun C_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
+    )
+    (defun CC_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string))
+    (defun URC_FarmTemplateBuildable:bool (fvt-id:string))
+    (defun URC_FarmTemplateBoostShape:object (fvt-id:string))
+    (defun URC_ScoreEntityRungTemplateFields:[object] (score-entity-type:integer score-entity-id:string))
+    (defun UC_NameFromScoreId:string (score-id:string))
+    (defun C_IssueScoreFromLatchedTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
+    (defun CC_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
+    (defun C_ClearFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
+    (defun C_RegisterScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string))
+    (defun C_AdmitScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun C_RejectScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun C_WithdrawScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun UEV_FarmMembershipOk (fvt-id:string score-entity-type:integer score-entity-id:string))
+    (defun UEV_FarmTemplateExemplarUniform (score-entity-type:integer score-entity-id:string))
+    (defun C_ToggleScoreEntityLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string enabled:bool)
+    )
+    (defun C_IssueMultipletFamily:object{IgnisCollectorV4.OutputCumulator}
+        (
+            patron:string
+            executor:string
+            token-0-id:string
+            token-1-id:string
+            token-2-id:string
+            ats-0-1-id:string
+            ats-1-2-id:string
+        )
+    )
+    (defun UEV_RewardLinkShape (fvt-id:string reward-dptf-ids:[string] dominance-split:bool multiplet-family-id:string))
+    (defun C_AddRewardLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-ids:[string] segmentation:bool multiplet-family-id:string dominance-split:bool)
+    )
+    (defun C_ToggleRewardLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string enabled:bool)
+    )
+    (defun C_SetMinInjectAmount:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
+    )
+    (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string))
+    (defun CC_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string)
+    )
+    (defun CC_InjectStream:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
+    )
+    (defun CC_Inject:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+    )
+    (defun CCp_InjectFixChunk:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+    )
+    (defun CC_InjectFinalize:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+    )
+    (defun CCp_UnstaleAll:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+    )
+    (defun CC_SweepRevokeAnchor (patron:string executor:string anchor-id:string))
+    (defun CC_SweepBegin:integer (patron:string executor:string anchor-id:string))
+    (defun CCp_SweepRecomputeChunk:string (patron:string anchor-id:string chunk:integer))
+    (defun CC_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-ids:[string]))
+    (defun CC_Collect:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+    )
+    (defun URC_CollectClaimableRewards:decimal (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URC_PoolEmployedScoresFvtStakeReady:bool (pool-id:string))
+    (defun URH_FvtEnabledScoreEntityIdsForFvt:[string] (fvt-id:string))
+    (defun URH_FvtPresentUsers:[string] (fvt-id:string))
+    (defun URH_FvtStalePresentUsers:[string] (fvt-id:string))
+    (defun UR_FVT-FFC|Count:integer (fvt-id:string dptf-id:string user-id:string))
+    (defun UR_FVT-MV|AvailableRewards:decimal (fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT-RG|AvailableRewards:decimal (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|RewardEnabled:bool (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|RewardKind:string (fvt-id:string dptf-id:string))
+    (defun UR_FVT-SEL|ScoreEntityType:integer (fvt-id:string score-entity-id:string))
+    (defun UR_FVT|FvtClass:integer (fvt-id:string))
+    (defun UR_FVT|MembershipMode:string (fvt-id:string))
+    (defun UR_FVT|Mosaic:bool (fvt-id:string))
+    (defun UR_FVT|OwnerKonto:string (fvt-id:string))
+    (defun UR_FVT|StreamEligible:bool (fvt-id:string))
+    (defun CC_ClearPoolSweep:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string))
+    (defun CC_ReassignCollectableStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
+         current-beneficiary:string new-beneficiary:string))
+    (defun CC_ReassignOrtoStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dpof-id:string nonce:integer
+         current-beneficiary:string new-beneficiary:string))
+    (defun CC_ReassignTrueFungibleStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
+         current-beneficiary:string new-beneficiary:string))
+    (defun CCp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
+    (defun CCp_ReleaseSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string executee:string dpof-id:string nonce:integer))
+    (defun CCp_StakeSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal]))
+    (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ())
+    (defun UEV_AddScoreEntityContextFor (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal claimant:string))
+    (defun UEV_AddScoreEntityContext (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal))
+    (defun UEV_AddScoreEntityScoreContext (fvt-id:string score-id:string swpair:string ghost-weight:decimal))
+    (defun UEV_AddScoreEntityTripletContext (fvt-id:string triplet-id:string swpair:string ghost-weight:decimal))
+    (defun UEV_DriftLockedScoreEntity (score-entity-type:integer score-entity-id:string))
+    (defun UEV_StreamEligibleMemberOk (fvt-id:string score-entity-type:integer score-entity-id:string))
+    (defun UEV_AddScoreEntityScoreContextFor (fvt-id:string score-id:string swpair:string ghost-weight:decimal claimant:string))
+    (defun UEV_AddScoreEntityTripletContextFor (fvt-id:string triplet-id:string swpair:string ghost-weight:decimal claimant:string))
+    (defun UEV_CollectContext (patron:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun UEV_ExecutorIzFvtOwner (executor:string fvt-id:string))
+    (defun UEV_FVT|PoolReleasable (pool-id:string))
+    (defun UEV_InjectContext (patron:string fvt-id:string reward-dptf-id:string amount:decimal))
+    (defun UEV_IssueMultipletFamilyContext (
+            token-0-id:string
+            token-1-id:string
+            token-2-id:string
+            ats-0-1-id:string
+            ats-1-2-id:string
+        ))
+    (defun UEV_SetCommonDenominatorContext (fvt-id:string common-denominator:string))
+    (defun UEV_SetMosaicContext (fvt-id:string mosaic:bool))
+    (defun UEV_StreamParams:bool (reward-dptf-id:string amount:decimal duration:integer))
+    (defun URH_FVT|ActiveSweepCoversPool:bool (pool-id:string))
+    (defun URC_CollectPoolId:string (score-entity-type:integer score-entity-id:string))
+    (defun URCi_ClearPoolSweep:object{IgnisCollectorV4.OutputCumulator} (output:[string]))
+    (defun URCi_ReassignCollectableStakeBeneficiary:decimal (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
+         collectable-id:string son:bool nonce:integer nonce-amount:integer))
+    (defun URCi_ReassignOrtoStakeBeneficiary:decimal (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
+         dpof-id:string nonce:integer))
+    (defun URCi_ReassignTrueFungibleStakeBeneficiary:decimal (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
+         dptf-id:string amount:decimal))
+    (defun URCi_ReleaseSpecialCustodial:decimal (pool-id:string beneficiary-id:string dpof-id:string nonce:integer))
+    (defun XE_EvictBulkPay:object{IgnisCollectorV4.OutputCumulator} (patron:string evictor:string fvt-id:string executee-array:[[string]] id-lst:[string]
+         transfer-amount-array:[[decimal]]))
+    (defun XE_EvictPayNoMove:decimal (patron:string evictor:string beneficiary:string fvt-id:string score-entity-type:integer
+         score-entity-id:string reward-dptf-id:string))
+)
 (module AQP-FVT GOV
     (implements OuronetPolicyV2)
-    (implements AcquisitionFarmsVaultsTreasuriesV13)
+    (implements AcquisitionFarmsVaultsTreasuriesV15)
     (defconst GOV|MD_FVT                                (keyset-ref-guard (GOV|Demiurgoi)))
     (defcap GOV ()                                      (compose-capability (GOV|FVT_ADMIN)))
     (defcap GOV|FVT_ADMIN ()                            (enforce-guard GOV|MD_FVT))
@@ -491,7 +707,7 @@
         @event
         (compose-capability (SECURE))
     )
-    (defcap FVT|C>ISSUE-FROM-LATCHED-TEMPLATE (executor:string fvt-id:string base-name:string)
+    (defcap FVT|C>ISSUE-FROM-LATCHED-TEMPLATE (executor:string fvt-id:string)
         @event
         (let
             (
@@ -507,7 +723,6 @@
                 "This farm has no template yet -- nothing to build from")
             (enforce (URC_FarmTemplateBuildable fvt-id)
                 "This farm's template names no exemplar to build from")
-            (enforce (!= base-name "") "A score needs a name")
             (compose-capability (SECURE))
         )
     )
@@ -1065,6 +1280,9 @@
         ,"dsa-unit-score"           : dsa-unit-score
         ,"fvt-id"                   : fvt-id}
     )
+    (defun UC_NameFromScoreId:string (score-id:string)
+        (take (- (length score-id) 13) score-id)
+    )
     (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ()
         (let
             (
@@ -1161,6 +1379,25 @@
                     (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id)
                 )
             )
+        )
+    )
+    (defun URC_ScoreEntityRungTemplateFields:[object]
+        (score-entity-type:integer score-entity-id:string)
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+            )
+            (map
+                (lambda (sid:string)
+                    { "score-entity-type" : score-entity-type
+                    , "precision"         : (ref-SCR::UR_SCR|ScorePrecision sid)
+                    , "mx-frozen"         : (ref-SCR::UR_SCR|ScoreMxFrozen sid)
+                    , "mx-sleeping"       : (ref-SCR::UR_SCR|ScoreMxSleeping sid)
+                    , "mx-hibernated"     : (ref-SCR::UR_SCR|ScoreMxHibernated sid)
+                    , "boosted"           : (!= (ref-SCR::UR_SCR|ScoreBoostClassLink sid) BAR)
+                    , "deb-boost"         : (ref-SCR::UR_SCR|ScoreDebBoost sid)
+                    })
+                (ref-SCR::URC_ScoreEntityMemberIds score-entity-id))
         )
     )
     (defun URCi_Issue:object{IgnisCollectorV4.OutputCumulator} (owner-konto:string output:[string])
@@ -1266,6 +1503,18 @@
             true
         )
     )
+    (defun UEV_FarmTemplateExemplarUniform (score-entity-type:integer score-entity-id:string)
+        (let
+            (
+                (rungs:[object]
+                    (URC_ScoreEntityRungTemplateFields score-entity-type score-entity-id))
+            )
+            (enforce
+                (fold (and) true
+                    (map (lambda (rung:object) (= (at 0 rungs) rung)) rungs))
+                "Farm template: a triplet exemplar's rungs must agree on precision, multipliers, boost presence and deb-boost before it can be latched")
+        )
+    )
     (defun UEV_FarmMembershipOk
         (fvt-id:string score-entity-type:integer score-entity-id:string)
         (let
@@ -1276,10 +1525,17 @@
                     (!= (ref-RPS::UR_FVT|DsaFamilyId fvt-id) BAR))
                 true
                 (if (ref-RPS::URC_FvtIzLatched fvt-id)
-                    (enforce
-                        (= (ref-RPS::URC_FarmTemplateFields fvt-id)
-                           (ref-RPS::URC_ScoreEntityTemplateFields score-entity-type score-entity-id))
-                        "Farm template: this score's shape does not match the one this farm was latched to")
+                    (let
+                        (
+                            (tpl:object (ref-RPS::URC_FarmTemplateFields fvt-id))
+                        )
+                        (enforce
+                            (fold (and) true
+                                (map (lambda (rung:object) (= tpl rung))
+                                    (URC_ScoreEntityRungTemplateFields
+                                        score-entity-type score-entity-id)))
+                            "Farm template: this score's shape does not match the one this farm was latched to -- EVERY rung of a triplet is compared, not only silver")
+                    )
                     (let
                         (
                             (ignore:bool true)
@@ -2023,7 +2279,7 @@
         )
     )
     (defun C_IssueScoreFromLatchedTemplate:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string base-name:string)
+        (patron:string executor:string fvt-id:string)
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -2032,7 +2288,7 @@
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
             )
             (P|UEV_IMC)
-            (with-capability (FVT|C>ISSUE-FROM-LATCHED-TEMPLATE executor fvt-id base-name)
+            (with-capability (FVT|C>ISSUE-FROM-LATCHED-TEMPLATE executor fvt-id)
                 (let*
                     (
                         (cap:object (URC_FarmTemplateBoostShape fvt-id))
@@ -2040,12 +2296,13 @@
                             (= (at "score-entity-type" (ref-RPS::URC_FarmTemplateFields fvt-id))
                                CT_SCORE_ENTITY_TRIPLET))
                         (den:string (UR_FVT|CommonDenominator fvt-id))
+                        (exemplar:string (ref-RPS::UR_FVT-TPL|ExemplarId fvt-id))
                         (names:[string]
                             (if triplet
-                                [ (+ base-name "Bronze")
-                                  (+ base-name "Silver")
-                                  (+ base-name "Golden") ]
-                                [ base-name ]))
+                                [ (UC_NameFromScoreId (ref-SCR::UR_SCR|TripletBronzeScoreId exemplar))
+                                  (UC_NameFromScoreId (ref-SCR::UR_SCR|TripletSilverScoreId exemplar))
+                                  (UC_NameFromScoreId (ref-SCR::UR_SCR|TripletGoldenScoreId exemplar)) ]
+                                [ (UC_NameFromScoreId exemplar) ]))
                         (ids:[string]
                             (map (lambda (n:string) (ref-U|DALOS::UDC_Makeid n)) names))
                         (slots:[integer] (enumerate 0 (- (length names) 1)))
@@ -2081,7 +2338,8 @@
                     (ref-IGNIS::UDC_ConcatenateOutputCumulators
                         (+ issued (+ classed (+ linked (+ debbed bundled))))
                         (if triplet
-                            [ (ref-SCR::UC_ComputeTripletId (at 0 ids) (at 1 ids) (at 2 ids)) ]
+                            (+ [ (ref-SCR::UC_ComputeTripletId (at 0 ids) (at 1 ids) (at 2 ids)) ]
+                               ids)
                             ids))
                 )
             )
@@ -2101,8 +2359,14 @@
                         (exemplar:string
                             (at 0 (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
                     )
-                    (ref-RPS::XE_LatchFarmTemplate fvt-id
-                        (ref-RPS::UR_FVT-SEL|ScoreEntityType fvt-id exemplar) exemplar)
+                    (let
+                        (
+                            (set-type:integer
+                                (ref-RPS::UR_FVT-SEL|ScoreEntityType fvt-id exemplar))
+                        )
+                        (UEV_FarmTemplateExemplarUniform set-type exemplar)
+                        (ref-RPS::XE_LatchFarmTemplate fvt-id set-type exemplar)
+                    )
                 )
             )
             (ref-RPSC::URCi_LatchFarmTemplate fvt-id [fvt-id])
@@ -5424,7 +5688,7 @@
             (
                 (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 (fvt-ids:[string]
                     (distinct
                         (filter
@@ -5541,7 +5805,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                     (settle-bundle:object
                         (ref-RPS::URHC_BuildStakeSettleBundle pool-id beneficiary-id)
@@ -5636,7 +5900,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
             )
             (let
@@ -5837,7 +6101,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                     (settle-bundle:object
                         (ref-RPS::URHC_BuildStakeSettleBundle pool-id beneficiary-id)
@@ -6150,7 +6414,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
             )
@@ -6742,7 +7006,7 @@
         (step
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
                 )
                 (require-capability (MTX-AQP|C>INJECT patron fvt-id reward-dptf-id amount))
@@ -6789,7 +7053,7 @@
                         (let
                             (
                                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT)
+                                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                                 (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
                             )
                           (let
@@ -6814,7 +7078,7 @@
             (let
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (require-capability (MTX-AQP|C>SWEEP-REVOKE patron executor anchor-id))
                 (let
@@ -6859,7 +7123,7 @@
                     (with-capability (MTX-AQP|C>SWEEP-REVOKE patron executor anchor-id)
                         (let
                             (
-                                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV13} AQP-FVT)
+                                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                                 (total:integer (URC_SweepTotalPresent score-ids))
                             )
                             (let

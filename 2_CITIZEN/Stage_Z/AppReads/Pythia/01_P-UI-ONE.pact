@@ -63,7 +63,7 @@
     (defcap GOV ()                          (compose-capability (GOV|P_UI_ONE_ADMIN)))
     (defcap GOV|P_UI_ONE_ADMIN ()           (enforce-guard GOV|MD_P-UI-ONE))
     (defun GOV|Demiurgoi ()
-        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)) (ref-DALOS::GOV|Demiurgoi))
     )
 
     ;;{5}  FUNCTIONS

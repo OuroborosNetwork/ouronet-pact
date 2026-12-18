@@ -72,7 +72,7 @@
     (defcap GOV ()                          (compose-capability (GOV|O_UI_EIGHT_ADMIN)))
     (defcap GOV|O_UI_EIGHT_ADMIN ()         (enforce-guard GOV|MD_O-UI-EIGHT))
     (defun GOV|Demiurgoi ()
-        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)) (ref-DALOS::GOV|Demiurgoi))
     )
 
     ;;{5}  FUNCTIONS
@@ -117,21 +117,23 @@
             \ see the module header for why nothing may call it. \
             \ \
             \ Replaces DPL-UR::URC_0016_TruefungibleHeader, key-for-key."
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                ;;
-                (total-tf-number:integer (length (keys DPTF.DPTF|PropertiesTable)))
-                (held-tf:[string] (ref-DPTF::URH_HeldTrueFungibles account))
-                (mngd-tf:[string] (ref-DPTF::URH_OwnedTrueFungibles account))
+        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF))
+            (let
+                (
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    ;;
+                    (total-tf-number:integer (ref-DPTF::URH_PropertiesCount))
+                    (held-tf:[string] (ref-DPTF::URH_HeldTrueFungibles account))
+                    (mngd-tf:[string] (ref-DPTF::URH_OwnedTrueFungibles account))
+                )
+                {"total-true-fungible-number"       : total-tf-number
+                ,"held-tf"                          : held-tf
+                ,"held-tf-number"                   : (length held-tf)
+                ,"mngd-tf"                          : mngd-tf
+                ,"mngd-tf-number"                   : (length mngd-tf)}
             )
-            {"total-true-fungible-number"       : total-tf-number
-            ,"held-tf"                          : held-tf
-            ,"held-tf-number"                   : (length held-tf)
-            ,"mngd-tf"                          : mngd-tf
-            ,"mngd-tf-number"                   : (length mngd-tf)}
-        )
-    )
+        
+        ))
     (defun URC_02|TokenEntry:object (account:string dptf:string)
         @doc "One wallet row: name, id, supplies, and worth in both STOA and dollars. \
             \ Supports native, Frozen and Reserved DPTFs. \
@@ -140,8 +142,8 @@
         (let
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 ;;
                 (ignis-id:string (ref-DALOS::UR_IgnisID))
@@ -201,7 +203,7 @@
         (let
             (
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (lp-id:string (ref-SWP::UR_TokenLP swpair))
@@ -290,7 +292,7 @@
         (let
             (
                 (ref-SWP:module{SwapperV5} SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
             )
             (map
                 (lambda (lp-id:string)
@@ -312,8 +314,8 @@
             \ Replaces DPL-UR::URC_0017_TruefungibleButton, key-for-key."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-ATS-C:module{AutostakeComputerV3} ATS)
                 ;;
                 (owner:string (ref-DPTF::UR_Konto dptf))
@@ -403,7 +405,7 @@
             \ from a wallet that legitimately holds nothing."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 ;;
                 (held-tf:[string] (ref-DPTF::URH_HeldTrueFungibles account))
                 (mngd-tf:[string] (ref-DPTF::URH_OwnedTrueFungibles account))
@@ -438,7 +440,7 @@
             (lambda (dptf:string)
                 (let
                     (
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     )
                     {"t1"                       : (ref-DPTF::UR_Name dptf)
                     ,"t2"                       : dptf

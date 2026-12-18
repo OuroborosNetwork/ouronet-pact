@@ -1,7 +1,22 @@
 (namespace "stoa-ns")
 
 (module UNITY GOVERNANCE
-    @doc "UNITY -- the staking money of StoaChain, and the Vesta Vault it funds. \
+    @doc "UNITY-V1 -- the staking money of StoaChain, and the Vesta Vault it funds. \
+        \ \
+        \ UNITY-V1 IS DEFINED AS THE MODULE LIVE WHEN BLOCK 1,000,000 ARRIVES -- owner \
+        \ ruling, 2026-12-12. Every upgrade lands BEFORE the emission starts, while no \
+        \ third party holds Unity on mainnet at all, so no cross-chain transfer can be in \
+        \ flight for a redeploy to strand. That window is what makes the absence of \
+        \ `bless` below safe, and it closes at block 1,000,000. \
+        \ \
+        \ A UNITY-V2 MUST BLESS V1. A yield carries a provenance `(targetChain, moduleHash)` \
+        \ fixed when it is written, and the continuation recomputes it from the module live \
+        \ on the target chain -- so upgrading between two steps of a defpact strands the \
+        \ funds, with no rollback to recover them. MEASURED on Homunculus 2026-12-12, after \
+        \ file 28: 46.863455293395 Unity debited from chain 9, forwarded past chain 0, and \
+        \ never credited on chain 8. Blessing the predecessor fixes it -- the NEW code runs, \
+        \ only the accepted provenance set widens. Cumulatively, as Kadena's coin does. \
+        \ \
         \ \
         \ WHAT IT IS. A full STOA-shaped coin rather than a vault-internal accounting unit: \
         \ Unity has its own tables and its own transfer surface, and there is NO UR-companion \
@@ -552,6 +567,85 @@
     )
     (deftable UNITY|SealTable:{UnitySealSchema})
     ;;<=========================================================================>
+    ;;{GS}  THE GAS SUBSIDY -- a Unity holder never needs STOA to move Unity
+    ;;
+    ;;  Spec: OuronetInformational/SPEC-unity-gas-subsidy.md
+    ;;
+    ;;  The policy applies ONLY when the gas station is paying. `chain-data`'s
+    ;;  `sender` IS the gas payer, set in the transaction meta and validated by
+    ;;  `buy-gas` -- naming the station there means the station's guard PASSED,
+    ;;  so it cannot be spoofed. A caller paying their own STOA is untouched:
+    ;;  same function, same fee, same self-transfer exemption.
+    ;;
+    ;;  THAT IS WHY THERE IS NO PARALLEL `C_Subsidised*` SURFACE. An earlier
+    ;;  design added one wrapper per movement because a gas-station GUARD cannot
+    ;;  see typed arguments. It cannot -- but the MODULE can, and the module can
+    ;;  also see who is paying. Six wrappers shadowing six originals for ever was
+    ;;  a worse answer than one conditional.
+    ;;<=========================================================================>
+    (defschema UnityFreeMoveSchema
+        @doc "When this account last took its FREE subsidised self-move, on THIS chain."
+        last-free-move:time
+    )
+    (deftable UNITY|FreeMove:{UnityFreeMoveSchema})
+
+    ;;WHAT A DEPARTURE HAS TO TELL ITS CALLER, and it is TWO facts, not one.
+    ;;
+    ;;`XI_UnityDepart` used to return `carried` alone, and the subsidy note it computed one frame
+    ;;below the caller's `format` was DISCARDED. The consequence was not cosmetic: a self-move
+    ;;that burned the daily allowance and a self-move that was LEVIED for it printed the SAME
+    ;;sentence -- "No volumetric fee" -- because the published string is built from
+    ;;`UC_UnityTransferFee`, which exempts a self-move by design, while the levy falls PAST that
+    ;;number inside `XI_UnitySubsidy`. On 2026-12-11 an operator running the V71 round could not
+    ;;tell the two apart from the result and had to be told to read a balance delta instead.
+    ;;
+    ;;A RESULT THAT CANNOT DISTINGUISH TWO OUTCOMES IS NOT A RESULT. The note travels with the
+    ;;carried sum now, so the caller cannot report one without the other.
+    (defschema UnitySubsidySchema
+        @doc "What the subsidy policy did, as the caller must report it. \
+            \   levied -- the fee assessed on a move the ordinary rate exempts, 0.0 otherwise. \
+            \   note   -- how the gas was paid, EMPTY when the sender paid their own."
+        levied:decimal
+        note:string
+    )
+    (defschema UnityDepartureSchema
+        @doc "The source-chain half of a cross-chain move, as the caller needs to report it. \
+            \   carried -- what must travel to chain 0 for injection, 0.0 when leaving chain 0. \
+            \   levied  -- a fee the ORDINARY rate did not charge but the subsidy did. \
+            \   note    -- how the gas was paid, EMPTY when the sender paid their own. \
+            \ \
+            \ `levied` IS SEPARATE FROM THE ORDINARY FEE BECAUSE IT IS CHARGED SEPARATELY -- \
+            \ `UC_UnityTransferFee` returns 0.0 for a self-move by design, and the levy is the \
+            \ subsidy overriding that exemption. The caller must ADD them to report what the \
+            \ sender actually paid; reporting the ordinary fee alone printed \
+            \ \"No volumetric fee\" on a move that had just been charged one."
+        carried:decimal
+        levied:decimal
+        note:string
+    )
+
+    ;;THE STATION. One account per chain pays for everything (owner, 2026-12-10).
+    (defconst UNITY|GAS-STATION:string           "stoa-xchain-gas")
+    ;;THE FREE ALLOWANCE. 23h rather than 24h so a user who collects at the same
+    ;;hour each day is never refused by clock drift.
+    (defconst UNITY|SUBSIDY-COOLDOWN:integer     82800)
+    ;;THE TAXABLE FLOOR UNDER SUBSIDY, and it is now the SAME floor the tax itself
+    ;;charges from -- `UC_UnityVolumetricTax` assesses from 1.0 (see VTT|RESCALE-FLOOR
+    ;;there). There is no separate subsidised rate any more, and so no second formula
+    ;;that could drift from the first.
+    (defconst UNITY|SUBSIDY-MIN:decimal          1.0)
+    ;;ACCOUNT CREATION. The floor is CAPITAL, not cost: a 1.0 minimum would not
+    ;;deter, because the 1.0 is not spent -- it lands in the new account, which the
+    ;;attacker controls. Their only real outlay is the fee, ~0.00118 per account:
+    ;;a MILLION permanent rows for ~1,180 Unity. State bloat is the one damage that
+    ;;cannot be refilled. At 100 a million accounts needs 100M Unity LOCKED, 20% of
+    ;;the premine, and funding a newcomer with a real balance is still gasless.
+    (defconst UNITY|SUBSIDY-ANEW-FLOOR:decimal   100.0)
+    ;;<=========================================================================>
+    ;;THE VTT's BLIND BAND -- the exact twin of `U|DPTF.VTT|RESCALE-*`, and the oracle
+    ;;`<<U-VTT>>` in `unity-harness.repl` is what holds the two equal at 25 points.
+    (defconst UNITY|VTT-RESCALE-FLOOR:decimal        1.0)
+    (defconst UNITY|VTT-RESCALE-SCALE:decimal       10.0)
     (defconst UNITY|GENESIS-STOA-HEIGHT:integer     1000000)
     (defconst UNITY|FOUNDATION:string               "stoa-foundation")
     ;;`UnityEmissionSchema` USED TO BE DEFINED HERE and now lives in `stoa-ns.UnityMakerV2`
@@ -627,6 +721,68 @@
     )
     (defcap TRANSFER_XCHAIN_RECD:bool
         (sender:string receiver:string amount:decimal source-chain:string)
+        @event
+        true
+    )
+    (defcap UNITY|FEE:bool (amount:decimal injected:bool)
+        @doc "A volumetric fee was ASSESSED -- announced where and when it was charged. \
+            \ \
+            \ PURE EVENT, NO AUTHORISATION. It gates nothing; `XI_UnitySettleFee` emits it \
+            \ after the fee has already been routed, so an indexer sees only fees that \
+            \ actually landed somewhere. \
+            \ \
+            \ WHY THE EXISTING SIGNALS COULD NOT BE USED, since both already exist and the \
+            \ obvious move is to read one of them. \
+            \ \
+            \   `UNITY|FeeTally.fee-injected` is CUMULATIVE and chain-0 only. A running total \
+            \   read at the head says nothing about WHEN, and a time series cannot be \
+            \   recovered from it without having sampled it at every height -- which is the \
+            \   thing one would need this event to do. \
+            \ \
+            \   `UVV|INJECT` fires on ARRIVAL AT THE VAULT and conflates three sources: fees, \
+            \   voluntary `C_UVV|Inject` donations, and the coinbase emission share. It \
+            \   carries only `amount` -- `XI_UVV|Receive`'s `fee` flag never reaches it -- so \
+            \   an indexer cannot separate activity from the emission SCHEDULE, which is not \
+            \   activity at all. \
+            \ \
+            \ AND BOTH ARE LATE AND MISATTRIBUTED OFF CHAIN 0. A fee charged on chain 5 goes \
+            \ to that chain's escrow silently and reaches the vault only when a later \
+            \ departure drains it -- recorded under CHAIN 0's height, at the block of the \
+            \ drain rather than of the transfer. Plotted from arrivals, chain 5's activity \
+            \ appears on chain 0, hours or days late, in bursts that are escrow sweeps rather \
+            \ than economic events. \
+            \ \
+            \ IT CARRIES NO CHAIN AND NO HEIGHT ON PURPOSE. Chainweb tags every event with \
+            \ the block and chain it fired on, so putting them in the arguments would \
+            \ duplicate the index and create a second thing that can be wrong. \
+            \ \
+            \ `injected` DISTINGUISHES THE TWO DESTINATIONS: true when the fee went straight \
+            \ into the vault (home chain), false when it was parked in this chain's escrow. \
+            \ Summing the false ones that have not yet been carried is the only way to see \
+            \ what is sitting in escrows fleet-wide -- nothing else reports it."
+        @event
+        true
+    )
+    (defcap UNITY|ESCROW_SWEPT:bool (amount:decimal)
+        @doc "A chain's fee escrow was emptied and sent home to the vault. \
+            \ \
+            \ THE OTHER HALF OF `UNITY|FEE`. That event made every fee ASSESSMENT visible; \
+            \ this makes every escrow DEPARTURE visible, and an indexer needs both to say \
+            \ what a chain is holding at a given block: \
+            \ \
+            \   escrow(chain, block) = SUM(UNITY|FEE where injected = false) \
+            \                        - SUM(UNITY|ESCROW_SWEPT) \
+            \ \
+            \ WITHOUT IT THE BALANCE IS ONLY READABLE AT THE HEAD. `UR_UnityEscrowBalance` \
+            \ answers for NOW; reconstructing the series for a past block meant either \
+            \ sampling that read every block on every chain, or parsing the departure's \
+            \ result sentence for the words \"Carried N\" -- a number recovered from prose, \
+            \ which stops working the first time the sentence is reworded. It was reworded \
+            \ twice on 2026-12-11. \
+            \ \
+            \ EMITTED ONLY WHEN SOMETHING MOVED. A drain of an empty escrow is a no-op that \
+            \ returns 0.0, and announcing it would put a row in every indexer for every \
+            \ cross-chain departure from a chain that owed nothing."
         @event
         true
     )
@@ -967,9 +1123,24 @@
             (XI_UnitySpend sender receiver (UR_Guard receiver) amount)
         )
     )
+    (defun UEV_UnitySubsidyAnew:bool (amount:decimal)
+        @doc "The account-creation floor, enforced only when the station is paying. \
+            \ \
+            \ THE FLOOR IS CAPITAL, NOT COST. A 1.0 minimum would not deter: the 1.0 is not \
+            \ spent, it lands in the new account, which the creator controls. Their only real \
+            \ outlay is the fee -- about 0.00118 per account, i.e. a MILLION permanent rows for \
+            \ ~1,180 Unity. State bloat is the one damage that cannot be refilled. At 100 a \
+            \ million accounts needs 100M Unity LOCKED, 20% of the premine."
+        (if (URC_UnityIzStationPaying)
+            (enforce (>= amount UNITY|SUBSIDY-ANEW-FLOOR)
+                (format "Subsidised account creation needs at least {} Unity -- or pay your own gas"
+                        [UNITY|SUBSIDY-ANEW-FLOOR]))
+            true)
+    )
     (defun transfer-create:string (sender:string receiver:string receiver-guard:guard amount:decimal)
         @doc "<C_TransferAnew>: Transfers <amount> from <sender> to <receiver> \
             \ when <receiver> doesnt exist; It is being created with the <receiver-guard>"
+        (UEV_UnitySubsidyAnew amount)
         (with-capability (TRANSFER sender receiver amount)
             (XI_UnitySpend sender receiver receiver-guard amount)
         )
@@ -1007,9 +1178,19 @@
                         (here:string (at "chain-id" (chain-data)))
                     )
                     (emit-event (TRANSFER sender "" amount))
-                    (let
+                    (let*
                         (
-                            (carried:decimal (XI_UnityDepart sender receiver amount))
+                            (departure:object{UnityDepartureSchema}
+                                (XI_UnityDepart sender receiver amount))
+                            (carried:decimal (at "carried" departure))
+                            (note:string     (at "note" departure))
+                            ;;WHAT THE SENDER ACTUALLY PAID, which is the only fee figure a
+                            ;;result may publish. `fee` alone is the ORDINARY rate, and it is
+                            ;;0.0 on a self-move by design -- so a levied self-move reported
+                            ;;"No volumetric fee" on a move it had just been charged for. The
+                            ;;two are summed rather than reported side by side because the
+                            ;;sender was debited once, not twice.
+                            (assessed:decimal (+ fee (at "levied" departure)))
                         )
                         ;;WHAT LEAVES is the receiver's net plus whatever is being carried to the
                         ;;vault. A fee injected at home never leaves and is not counted here.
@@ -1021,8 +1202,33 @@
                         ;;A STEP RETURNS ITS LAST FORM, and `yield` returns the yielded OBJECT --
                         ;;which fails the `:string` the interface declares the moment anything
                         ;;calls this in a typed position.
-                        (format "{} Unity departed chain {}, {} carried to the vault"
-                                [(- amount fee) here carried])
+                        ;;THE FEE IS NAMED AND ITS DESTINATION IS STATED, because the old
+                        ;;wording -- "{} carried to the vault" -- reads as "the vault got
+                        ;;nothing" on the 0 -> n route, where `carried` is CORRECTLY 0. It is 0
+                        ;;because nothing needs to TRAVEL: leaving chain 0 the vault is right
+                        ;;here and the fee went straight in. An operator reading "0.0 carried to
+                        ;;the vault" reasonably concludes the fee was lost or stranded, and on
+                        ;;2026-12-10 one did.
+                        ;;THE NOTE IS APPENDED, NOT SUBSTITUTED. A levied self-move still
+                        ;;departed with no PUBLISHED fee -- that sentence stays true -- and the
+                        ;;levy is a separate fact about how the gas was paid. Collapsing them
+                        ;;would make the fee line lie in the other direction.
+                        (UC_UnityDepartureSays
+                            (if (= assessed 0.0)
+                                (format "{} Unity departed chain {} for chain {}. No volumetric fee. {}"
+                                        [(- amount fee) here target-chain
+                                         (if (> carried 0.0)
+                                             (format "Carried {} to the vault on chain 0." [carried])
+                                             "Nothing carried.")])
+                                (format "{} Unity departed chain {} for chain {}. Volumetric fee {} {}. {}"
+                                        [(- amount fee) here target-chain assessed
+                                         (if (UC_UnityIzHomeChain here)
+                                             "injected to the vault"
+                                             "escrowed on this chain")
+                                         (if (> carried 0.0)
+                                             (format "Carried {} to the vault on chain 0." [carried])
+                                             "Nothing carried.")]))
+                            note)
                     )
                 )
             )
@@ -1045,7 +1251,14 @@
                     ;;0 -> n direction nothing is ever carried and this is a no-op.
                     (if (> carried 0.0) (XI_UVV|Receive carried true) "nothing carried")
                 )
-                (format "{} Unity received, {} injected" [amount carried])
+                ;;SAME CORRECTION AT THE ARRIVING END. "0.0 injected" is true and sounds
+                ;;like a failure; it means the fee was already injected at the SOURCE, which is
+                ;;the 0 -> n case.
+                (if (> carried 0.0)
+                    (format "{} Unity received on chain {} from chain {}. Carried {} injected to the vault."
+                            [amount (at "chain-id" (chain-data)) source-chain carried])
+                    (format "{} Unity received on chain {} from chain {}. Nothing carried."
+                            [amount (at "chain-id" (chain-data)) source-chain]))
             )
         )
     )
@@ -1090,17 +1303,40 @@
                         (here:string (at "chain-id" (chain-data)))
                     )
                     (emit-event (TRANSFER sender "" amount))
-                    (let
+                    (let*
                         (
-                            (carried:decimal (XI_UnityDepart sender receiver amount))
+                            (departure:object{UnityDepartureSchema}
+                                (XI_UnityDepart sender receiver amount))
+                            (carried:decimal (at "carried" departure))
+                            (note:string     (at "note" departure))
+                            ;;WHAT THE SENDER ACTUALLY PAID, which is the only fee figure a
+                            ;;result may publish. `fee` alone is the ORDINARY rate, and it is
+                            ;;0.0 on a self-move by design -- so a levied self-move reported
+                            ;;"No volumetric fee" on a move it had just been charged for. The
+                            ;;two are summed rather than reported side by side because the
+                            ;;sender was debited once, not twice.
+                            (assessed:decimal (+ fee (at "levied" departure)))
                         )
                         (X_UpdateLocalSupply (+ (- amount fee) carried) false)
                         (yield
                             (UDC_AcrossData receiver receiver-guard (- amount fee) here carried)
                             UNITY|HOME-CHAIN
                         )
-                        (format "{} Unity departed chain {} for chain 0, {} carried"
-                                [(- amount fee) here carried])
+                        ;;The routed route ALWAYS leaves a non-home chain, so the fee is
+                        ;;always escrowed and the whole escrow always travels. Say so.
+                        (UC_UnityDepartureSays
+                            (if (= assessed 0.0)
+                                (format "{} Unity departed chain {} for chain 0. No volumetric fee. {}"
+                                        [(- amount fee) here
+                                         (if (> carried 0.0)
+                                             (format "Carried {} to the vault on chain 0." [carried])
+                                             "Nothing carried.")])
+                                (format "{} Unity departed chain {} for chain 0. Volumetric fee {} escrowed on this chain. {}"
+                                        [(- amount fee) here assessed
+                                         (if (> carried 0.0)
+                                             (format "Carried {} to the vault on chain 0." [carried])
+                                             "Nothing carried.")]))
+                            note)
                     )
                 )
             )
@@ -1122,8 +1358,11 @@
                     (UDC_AcrossData receiver receiver-guard amount source-chain 0.0)
                     target-chain
                 )
-                (format "{} injected at chain 0, {} forwarded to chain {}"
-                        [carried amount target-chain])
+                (if (> carried 0.0)
+                    (format "{} Unity forwarded from chain 0 to chain {}. Carried {} injected to the vault."
+                            [amount target-chain carried])
+                    (format "{} Unity forwarded from chain 0 to chain {}. Nothing carried."
+                            [amount target-chain]))
             )
         )
         (step
@@ -1140,7 +1379,8 @@
                 (with-capability (UPDATE-LOCAL-SUPPLY)
                     (X_UpdateLocalSupply amount true)
                 )
-                (format "{} Unity received via chain 0 from chain {}" [amount source-chain])
+                (format "{} Unity received on chain {} from chain {} via chain 0. Nothing carried."
+                        [amount (at "chain-id" (chain-data)) source-chain])
             )
         )
     )
@@ -1166,8 +1406,31 @@
         ,"source-chain"     : d
         ,"carried"          : e}
     )
+    (defun UDC_UnityDeparture:object{UnityDepartureSchema}
+        (carried:decimal subsidy:object{UnitySubsidySchema})
+        @doc "The facts a departure owes its caller. Named rather than written as a literal at \
+            \ both defpact sites, so the two routes cannot report different shapes."
+        {"carried" : carried
+        ,"levied"  : (at "levied" subsidy)
+        ,"note"    : (at "note" subsidy)}
+    )
+    (defun UDC_UnitySubsidy:object{UnitySubsidySchema} (levied:decimal note:string)
+        @doc "What the subsidy policy did. One constructor for all four outcomes, so a branch \
+            \ cannot return a note without declaring what it took."
+        {"levied" : levied
+        ,"note"   : note}
+    )
 
     ;;{5.2}  Compute [UC]
+    (defun UC_UnityDepartureSays:string (said:string note:string)
+        @doc "Join a departure's published result to its gas note, dropping the join when there \
+            \ is no note -- which is every self-funded move, i.e. almost all of them. \
+            \ \
+            \ IT EXISTS SO THE TWO ROUTES CANNOT DIVERGE. `transfer-crosschain` and \
+            \ `transfer-crosschain-routed` build different sentences and must append the note \
+            \ the same way; done inline at both sites, one of them eventually would not."
+        (if (= note "") said (format "{} {}" [said note]))
+    )
     (defun UC_Try:bool (g:guard)
         @doc "Was <g> satisfiable? A try-wrapper, so a failing guard yields `false` instead of \
             \ aborting the transaction. Helper for `UEV_Any`. \
@@ -1395,9 +1658,9 @@
             \ because same-address relocation is the normal reason to move across chains. \
             \ \
             \ Otherwise the rate is the Volumetric Transaction Tax, the same logic Ouronet's \
-            \ DPTF charges, so native Unity and wrapped Unity are taxed identically. BELOW 10 \
-            \ UNITS IT IS ZERO by the VTT's construction -- see `UC_UnityVolumetricTax` -- so \
-            \ callers must treat a zero fee as ordinary rather than exceptional."
+            \ DPTF charges, so native Unity and wrapped Unity are taxed identically. BELOW 1.0 \
+            \ UNITS IT IS ZERO -- the dust floor, see `UC_UnityVolumetricTax` -- so callers \
+            \ must treat a zero fee as ordinary rather than exceptional."
         (if (= sender receiver)
             0.0
             (UC_UnityVolumetricTax amount)
@@ -1409,7 +1672,9 @@
             \ \
             \ `unit` is the digit's position, 0 = units. The weight is built from the repunit of \
             \ sevens of that length -- 7, 77, 777 -- as `10^unit * log_(7..7)(10^unit) / 1000`. \
-            \ Position 0 weighs ZERO, which is the whole of the warning on the function below."
+            \ Position 0 weighs ZERO -- `log_7(1)` is zero in every base -- which is the blind \
+            \ band the function below rescales around. The weight itself is left alone: it is \
+            \ mathematically forced, not an oversight."
         (let
             (
                 (base:decimal
@@ -1430,21 +1695,46 @@
             \ over 1 per mille and very slowly regressive -- 0.1183% at 10, 0.1060% at 100, \
             \ 0.1019% at 1,000,000. \
             \ \
-            \ WARNING -- IT IS ZERO BELOW 10, AND THAT IS NOT A ROUNDING ARTEFACT. The units \
-            \ digit carries weight zero, so every amount under 10 is taxed EXACTLY NOTHING, and \
-            \ any sum can be decomposed into sub-10 pieces. Ported as-is so that UNITY and \
-            \ Ouronet agree digit for digit; whether a native coin SHOULD charge this is a \
-            \ policy question answered in `URC_UnityTransferFee`, not here."
-        (let
+            \ IT CHARGES FROM 1.0, AND THE 1--10 BAND IS RESCALED TO GET THERE. The units \
+            \ digit carries weight zero -- its weight is `log_7(1)`, and the log of 1 is zero in \
+            \ every base -- so the raw construction taxes every amount under 10 at EXACTLY \
+            \ NOTHING, and any sum could be decomposed into sub-10 pieces to pay nothing at \
+            \ all. Inside [1, 10) the amount is therefore multiplied by ten, taxed, and the \
+            \ result divided by ten, which borrows the tens digit the band does not have. \
+            \ \
+            \ AT AND ABOVE 10 NOTHING CHANGED. `scale` is 1.0 there and the computation is the \
+            \ original one, digit for digit -- so no amount that already paid pays differently, \
+            \ and the hole is filled without repricing anything above it. An earlier draft \
+            \ rescaled UNCONDITIONALLY and undercharged everything from 10 up (1,000 Unity paid \
+            \ 1.028063010566 instead of 1.037911079557) because the curve is slowly REGRESSIVE: \
+            \ taxing at ten times the amount always borrows a lower rate. Measured, not \
+            \ reasoned -- -10.4% across the 10-50 band. \
+            \ \
+            \ BELOW 1.0 IT IS STILL ZERO, deliberately. That is the dust floor, not a blind \
+            \ spot: rescaling further would tax amounts smaller than the fee itself. \
+            \ \
+            \ The rescale is applied IDENTICALLY in `U|DPTF.UC_VolumetricTax`, so native Unity \
+            \ and wrapped Unity still agree digit for digit, and `<<U-VTT>>` in \
+            \ `unity-harness.repl` is the oracle that holds them equal."
+        (let*
             (
+                ;;1] The rescale -- 10.0 only inside the blind band, 1.0 everywhere else, so
+                ;;   at scale 1.0 every line below is the untouched original.
+                (scale:decimal
+                    (if (and (>= amount UNITY|VTT-RESCALE-FLOOR)
+                             (< amount UNITY|VTT-RESCALE-SCALE))
+                        UNITY|VTT-RESCALE-SCALE
+                        1.0
+                    )
+                )
                 (digits:[decimal]
                     (map (lambda (x:string) (dec (str-to-int 10 x)))
-                         (reverse (str-to-list (int-to-str 10 (floor amount))))))
+                         (reverse (str-to-list (int-to-str 10 (floor (* amount scale)))))))
                 (weights:[decimal]
                     (map (lambda (u:integer) (UCx_UnityVolumetricPermile u))
                          (enumerate 0 (- (length digits) 1))))
             )
-            (floor (fold (+) 0.0 (zip (*) digits weights)) UNITY|DECIMALS)
+            (floor (/ (fold (+) 0.0 (zip (*) digits weights)) scale) UNITY|DECIMALS)
         )
     )
     (defun UC_UnityIndex:integer (stoa-height:integer)
@@ -1472,8 +1762,10 @@
             \ \
             \ PER LEG, NOT ON THE TOTAL, matching how Ouronet's `UC_BulkFees` folds DPTF's \
             \ per-transfer fee across a bulk. The consequence is worth stating plainly: \
-            \ because the VTT is zero below 10 units, a bulk of many small legs is taxed \
-            \ nothing at all even when the legs sum to a large amount."
+            \ because the VTT is zero below 1.0 units, a bulk of legs that are each under one \
+            \ Unity is taxed nothing at all even when the legs sum to a large amount. That \
+            \ hole used to open at 10; `XI_UnityBulkSubsidy` is what keeps it out of the \
+            \ subsidised path."
         ;;`UEV_BulkReceiversNotSender` already refuses a leg back to the sender, so no leg can
         ;;be a self-move and every one is taxed. The sender is passed to BOTH slots rather than
         ;;threading the receiver list purely so this reads as the same rule as everywhere else;
@@ -1721,6 +2013,36 @@
     (defun UR_UnityFeeInjected:decimal ()
         @doc "Total fee value that has reached the vault. The volume proxy."
         (at "fee-injected" (UR_UnityFeeTally))
+    )
+    (defun UR_UnityFreeMoveAt:time (account:string)
+        @doc "When <account> last took its free subsidised self-move ON THIS CHAIN. \
+            \ \
+            \ `UNITY|FreeMove` IS A TABLE OF ITS OWN, never a column on `coin-table`, and that \
+            \ is load-bearing. A field added to an existing schema leaves every pre-existing \
+            \ row without it, and `with-default-read` defaults an absent ROW, not an absent \
+            \ FIELD -- so a column here would force a backfill across every Unity account that \
+            \ has ever existed. A new table has no rows, the absent-ROW default applies, and \
+            \ every account starts at the epoch, i.e. never used."
+        (with-default-read UNITY|FreeMove account
+            { "last-free-move" : (time "1970-01-01T00:00:00Z") }
+            { "last-free-move" := t }
+            t
+        )
+    )
+    (defun URC_UnityFreeMoveReady:bool (account:string)
+        @doc "Has <account>'s free self-move recharged on this chain?"
+        (>= (diff-time (at "block-time" (chain-data)) (UR_UnityFreeMoveAt account))
+            (* 1.0 UNITY|SUBSIDY-COOLDOWN))
+    )
+    (defun URC_UnityIzStationPaying:bool ()
+        @doc "Is the Unity gas station paying for THIS transaction? \
+            \ \
+            \ `sender` in `chain-data` is the GAS PAYER, set in the transaction meta and \
+            \ validated by `buy-gas`. Naming the station there means the station's guard \
+            \ PASSED, so this cannot be spoofed -- a liar never reaches the module body. \
+            \ \
+            \ This single predicate is why no parallel subsidised entrypoint surface exists."
+        (= (at "sender" (chain-data)) UNITY|GAS-STATION)
     )
     (defun UR_UnityEscrowBalance:decimal ()
         @doc "What this chain's fee escrow is holding, 0.0 if it has never been credited."
@@ -2145,7 +2467,7 @@
             ;;NAMED RATHER THAN "Write succeeded" -- this string is carried into the coinbase's
             ;;own return value, which for a block explorer is the only record of what the mint
             ;;did. `X_UpdateLocalSupply`'s write message is true and says nothing.
-            (format "minted {} to {}" [amount account])
+            (format "{} Unity minted to {} on chain {}." [amount account (at "chain-id" (chain-data))])
         )
     )
     ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
@@ -2234,7 +2556,8 @@
         )
     )
     ;;Protection: Class 2 — SECURE
-    (defun XI_UnityDepart:decimal (sender:string receiver:string amount:decimal)
+    (defun XI_UnityDepart:object{UnityDepartureSchema}
+        (sender:string receiver:string amount:decimal)
         @doc "The source-chain half of EVERY cross-chain route: debit the sender, settle the \
             \ fee, and return what must travel to chain 0 for injection. \
             \ \
@@ -2253,36 +2576,146 @@
             \ means a chain's escrow can only hold what its purely local transfers have \
             \ produced since its last cross-chain departure. \
             \ \
-            \ Returns the carried sum; the caller yields it onward."
+            \ Returns the carried sum AND the subsidy note; the caller yields the first onward \
+            \ and reports the second. See `UnityDepartureSchema` for why the note travels with \
+            \ the sum rather than being computed here and thrown away."
         (require-capability (SECURE))
+        ;;SUBSIDY HOOK -- the source-chain half of every cross-chain route, direct and routed
+        ;;alike. POLICED HERE AND ONLY HERE: a continuation carries no inspectable code, so
+        ;;steps 1..n cannot be judged at all. The money leaves from here, so this is where the
+        ;;allowance burns and the levy falls.
+        ;;ITS ANSWER IS KEPT. Before 2026-12-11 this `if` stood alone and its result was
+        ;;dropped on the floor, which is how a LEVIED move came to print the same sentence as a
+        ;;free one.
         (let
             (
+                (subsidy:object{UnitySubsidySchema}
+                    (if (URC_UnityIzStationPaying)
+                        (XI_UnitySubsidy sender receiver amount)
+                        (UDC_UnitySubsidy 0.0 "")))
                 (fee:decimal (UC_UnityTransferFee sender receiver amount))
             )
             (XI_Debit sender amount)
             ;;A ZERO FEE MUST NOT TOUCH AN ACCOUNT, and this is not a tidiness point: `XI_Credit`
             ;;REFUSES a non-positive amount, so passing a zero fee to either settlement path
-            ;;aborts the whole departure. Two ordinary cases produce one -- a sub-10 transfer,
-            ;;which the VTT taxes at nothing, and a same-address relocation, which is not a
+            ;;aborts the whole departure. Two ordinary cases produce one -- a SUB-1.0 transfer,
+            ;;which is under the tax's dust floor, and a same-address relocation, which is not a
             ;;transfer at all. Without these guards both were impossible to send across chains.
-            (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
-                (let
-                    (
-                        (ignore:string (if (> fee 0.0) (XI_UVV|Receive fee true) "no fee"))
-                    )
-                    0.0
+            ;;(The first case was every transfer under TEN until 2026-12-10, when the tax began
+            ;;charging from 1.0. It got rarer; it did not go away, so the guards stay.)
+            ;;THE FEE IS ROUTED BY `XI_UnitySettleFee`, NOT BY A SECOND COPY OF IT.
+            ;;
+            ;;Until 2026-12-11 this function open-coded the same home-or-escrow branch that
+            ;;`XI_UnitySettleFee` already performs, including its own `(> fee 0.0)` guard
+            ;;where that function already returns early on zero. Two copies of "where does a
+            ;;fee go" is a change that has to be made twice, and the second is the one that
+            ;;gets forgotten -- which is exactly what happened when the `UNITY|FEE` event was
+            ;;added: emitted in the funnel, every cross-chain departure's fee would have been
+            ;;invisible; emitted in the leaves instead, a carried escrow would have been
+            ;;counted a SECOND time on arrival, since `XI_UVV|Receive(carried, true)` is the
+            ;;same money moving, not new activity.
+            ;;
+            ;;THE DRAIN STAYS HERE because it is not fee routing. This chain may be carrying
+            ;;earlier fees home even when THIS transfer contributed none.
+            (let
+                (
+                    (settled:string (XI_UnitySettleFee fee))
+                    (carried:decimal
+                        (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
+                            0.0
+                            (XI_UnityEscrowDrain)))
                 )
-                (let
-                    (
-                        (ignore:string
-                            (if (> fee 0.0) (XI_UnityEscrowAccrue fee) "no fee"))
-                    )
-                    ;;the escrow is still drained: this chain may be carrying earlier fees home
-                    ;;even when THIS transfer contributed none.
-                    (XI_UnityEscrowDrain)
-                )
+                (UDC_UnityDeparture carried subsidy)
             )
         )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UnitySubsidy:object{UnitySubsidySchema}
+        (sender:string receiver:string amount:decimal)
+        @doc "THE SUBSIDY POLICY. Called ONLY when the gas station is paying, and only from a \
+            \ movement path. Either the move pays a fee, or it burns the account's free \
+            \ allowance on THIS chain -- there is no third outcome, and no way through for \
+            \ nothing. \
+            \ \
+            \ THE THREE CASES: \
+            \   fee > 0        the move is already paying. Nothing to do; the ordinary spend \
+            \                  path settles it. \
+            \   fee = 0, ready a self-move with the allowance recharged. BURN the allowance. \
+            \   fee = 0, spent a self-move with the allowance already used today. LEVY the fee \
+            \                  deliberately -- `UC_UnityTransferFee` exempts self-moves BY \
+            \                  DESIGN, and that exemption is the one hole an attacker can \
+            \                  drive through, so the subsidised path assesses it anyway. \
+            \ \
+            \ THE ALLOWANCE BURNS ON THE SOURCE CHAIN ONLY. A draft burned the destination \
+            \ too. It halves an attacker's rate and BREAKS CONSOLIDATION: a miner accruing on \
+            \ ten chains and sweeping to one burns the destination nine times, so the chain \
+            \ everything piles up on is never free again. The destination has no agency in a \
+            \ transfer; charging it was charging the recipient for someone else's send."
+        (require-capability (SECURE))
+        (enforce (>= amount UNITY|SUBSIDY-MIN)
+            (format "Subsidy needs at least {} Unity -- send more, or pay your own gas"
+                    [UNITY|SUBSIDY-MIN]))
+        (if (> (UC_UnityTransferFee sender receiver amount) 0.0)
+            (UDC_UnitySubsidy 0.0
+                "Gas subsidised by the station; the volumetric fee covers it.")
+            (if (URC_UnityFreeMoveReady sender)
+                (let ((ignore:string (WW_UnityFreeMove sender)))
+                    (UDC_UnitySubsidy 0.0
+                        "Gas subsidised by the station; your daily free self-move was used."))
+                ;;DEBIT BEFORE SETTLE, AND THE ORDER IS THE WHOLE POINT.
+                ;;`XI_UnitySettleFee` only CREDITS -- the vault on the home chain, the escrow
+                ;;elsewhere. On the ordinary path `XI_UnitySpend` has already debited the
+                ;;sender the gross amount, so settling moves money that was taken. HERE
+                ;;nobody has been debited: a self-move takes nothing. Settling alone would
+                ;;MINT the fee out of nothing and `unbacked` would stop being 0 -- the one
+                ;;invariant the vault audit exists to hold.
+                (let ((fee:decimal (UC_UnityVolumetricTax amount)))
+                    (let ((taken:string  (XI_Debit sender fee))
+                          (settled:string (XI_UnitySettleFee fee)))
+                        (UDC_UnitySubsidy fee
+                            "Gas subsidised by the station; the daily free self-move was already used today, so the fee was levied despite the self-move exemption.")))))
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UnityBulkSubsidy:string
+        (sender:string receivers:[string] amounts:[decimal] iz-anew:bool)
+        @doc "THE SUBSIDY POLICY FOR A BULK LINE. Called only when the station is paying. \
+            \ \
+            \ ONE LARGE LEG MAY CARRY THE REST, and that is deliberate (owner, 2026-12-10): \
+            \ *\"if we have 99 legs generate no fee but one leg generates at least the amount \
+            \ of fee that would be generated if each were to be 1 unity, that is okay, because \
+            \ that leg carries the fee of the legs.\"* \
+            \ \
+            \ SO THE TEST IS ON FEE, NOT AMOUNT. `total >= N` was considered and REFUSED: 100 \
+            \ receivers where one gets 99.1 and ninety-nine get 0.009 passes that test while 99 \
+            \ legs pay nothing. Gas scales with leg COUNT; fee does not. Comparing collected fee \
+            \ against `N x fee(1.0)` ties the two together and cannot be gamed by hiding dust \
+            \ legs behind one large one. \
+            \ \
+            \ NO COOLDOWN BRANCH EXISTS HERE. `UEV_BulkReceiversNotSender` already refuses a leg \
+            \ back to the sender, so every leg is taxed and the self-move case cannot arise. \
+            \ \
+            \ BOTH SIDES USE THE RESCALED FLOOR. Comparing actual fees (floor 10) against \
+            \ `N x fee(1.0)` (floor 1) is like against unlike -- a hundred legs of 1.0 collected \
+            \ 0.000000000 and would have been refused, which is the case it exists to allow."
+        (require-capability (SECURE))
+        (if iz-anew
+            (enforce
+                (fold (and) true
+                      (map (lambda (a:decimal) (>= a UNITY|SUBSIDY-ANEW-FLOOR)) amounts))
+                (format "Subsidised account creation needs at least {} Unity per new account -- the floor is CAPITAL, because the amount is not spent, it lands in the account created"
+                        [UNITY|SUBSIDY-ANEW-FLOOR]))
+            true)
+        (enforce
+            (>= (fold (+) 0.0 (UC_UnityBulkFees amounts))
+                (* (dec (length receivers)) (UC_UnityVolumetricTax UNITY|SUBSIDY-MIN)))
+            "Bulk subsidy needs total fee >= recipients x the 1-Unity fee -- send more, or pay your own gas")
+        "bulk subsidised"
+    )
+    (defun WW_UnityFreeMove:string (account:string)
+        @doc "Burn <account>'s free self-move on THIS chain. Writer, SECURE-gated."
+        (require-capability (SECURE))
+        (write UNITY|FreeMove account
+            { "last-free-move" : (at "block-time" (chain-data)) })
     )
     ;;Protection: Class 2 — SECURE
     (defun XI_UnitySettleFee:string (amount:decimal)
@@ -2306,18 +2739,34 @@
             \ anywhere: this runs inside an ordinary transfer, so an aborting inject would \
             \ abort the transfer. \
             \ \
-            \ A ZERO FEE IS THE COMMON CASE, not an error: every transfer under 10 units pays \
-            \ nothing. Returning early on it keeps dust transfers from touching a table at all."
+            \ A ZERO FEE IS ORDINARY, not an error: a transfer under 1.0 unit is below the \
+            \ tax's dust floor, and a same-address relocation is exempt by design. Returning \
+            \ early on it keeps those from touching a table at all. It was the COMMON case \
+            \ while the tax was blind below ten; since 2026-12-10 it is merely a normal one."
         (require-capability (SECURE))
         (if (= amount 0.0)
             "no fee"
-            (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
-                (XI_UVV|Receive amount true)
-                (XI_UnityEscrowAccrue amount)
+            (let
+                (
+                    (home:bool (UC_UnityIzHomeChain (at "chain-id" (chain-data))))
+                )
+                ;;ANNOUNCED WHERE IT WAS CHARGED. This is the only place a volumetric fee is
+                ;;assessed, which is what makes one `emit-event` complete -- see `UNITY|FEE`
+                ;;for why neither `UNITY|FeeTally` nor `UVV|INJECT` can answer the same
+                ;;question. EMITTED AFTER THE ROUTING, not before: an event for a fee that
+                ;;then failed to land would be a reading an indexer cannot retract.
+                (let
+                    (
+                        (landed:string
+                            (if home (XI_UVV|Receive amount true) (XI_UnityEscrowAccrue amount)))
+                    )
+                    (emit-event (UNITY|FEE amount home))
+                    landed
+                )
             )
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_Credit,
+    ;;Protection: Class 1 — Innate protection offered by XI_UnitySubsidy, XI_Debit, XI_Credit,
     ;;Protection:          XI_UnitySettleFee
     (defun XI_UnitySpend:string (sender:string receiver:string receiver-guard:guard amount:decimal)
         @doc "ONE taxed movement of Unity: debit the sender the FULL <amount>, credit the \
@@ -2332,6 +2781,16 @@
             (
                 (fee:decimal (UC_UnityTransferFee sender receiver amount))
             )
+            ;;THE SUBSIDY HOOK -- the single choke point for `C_Transfer`, `C_Transmit`,
+            ;;`transfer` and `transfer-create`. Runs ONLY when the Unity gas station is paying;
+            ;;a caller spending their own STOA passes through unchanged, fee and all.
+            ;;
+            ;;BEFORE THE DEBIT, DELIBERATELY. The levy branch debits the sender itself, and a
+            ;;sender who cannot cover the levy must fail BEFORE any value has moved rather
+            ;;than half-way through a transfer.
+            (if (URC_UnityIzStationPaying)
+                (XI_UnitySubsidy sender receiver amount)
+                "self-funded")
             (XI_Debit sender amount)
             (XI_Credit receiver receiver-guard (- amount fee))
             (XI_UnitySettleFee fee)
@@ -2340,7 +2799,13 @@
             ;;decimal fee here made the whole transfer surface fail its own typecheck at the
             ;;first real call. The fee is recoverable from `UC_UnityTransferFee` by anyone who
             ;;wants it, and is stated here so a client does not have to.
-            (format "{} Unity moved, {} fee" [amount fee])
+            (if (= fee 0.0)
+                (format "{} Unity moved on chain {}. No volumetric fee." [amount (at "chain-id" (chain-data))])
+                (format "{} Unity moved on chain {}. Volumetric fee {} {}."
+                        [amount (at "chain-id" (chain-data)) fee
+                         (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
+                             "injected to the vault"
+                             "escrowed on this chain")]))
         )
     )
     ;;Protection: Class 2 — SECURE
@@ -2379,6 +2844,7 @@
             (if (> held 0.0)
                 (with-capability (UNITY|ESCROW)
                     (with-capability (DEBIT escrow)
+                        (emit-event (UNITY|ESCROW_SWEPT held))
                         (XI_Debit escrow held)
                     )
                 )
@@ -2468,8 +2934,8 @@
             (enumerate 0 (- (length receivers) 1))
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_BulkCreditExisting,
-    ;;Protection:          XI_BulkCreditAnew, XI_UnitySettleFee
+    ;;Protection: Class 1 — Innate protection offered by XI_UnityBulkSubsidy, XI_Debit,
+    ;;Protection:          XI_BulkCreditExisting, XI_BulkCreditAnew, XI_UnitySettleFee
     (defun XI_BulkSpendHybrid
         (
             sender:string
@@ -2480,6 +2946,13 @@
         )
         @doc "Debits the sender once, then credits a HYBRID bulk line -- existing receivers and \
             \ brand-new ones in one pass, guards supplied for the new partition only."
+        ;;SUBSIDY HOOK. The hybrid line is two partitions: [existing] and [new]. Each is
+        ;;checked under its own rule -- the second carries the account-creation floor.
+        (if (URC_UnityIzStationPaying)
+            (let ((a:string (XI_UnityBulkSubsidy sender (at 0 receivers) (at 0 amounts) false))
+                  (b:string (XI_UnityBulkSubsidy sender (at 1 receivers) (at 1 amounts) true)))
+                "hybrid subsidised")
+            "self-funded")
         (XI_Debit sender total)
         (XI_BulkCreditExisting (at 0 receivers) (UC_UnityNetAmounts (at 0 amounts)))
         (XI_BulkCreditAnew (at 1 receivers) receiver-guards (UC_UnityNetAmounts (at 1 amounts)))
@@ -2488,8 +2961,8 @@
             (+ (fold (+) 0.0 (UC_UnityBulkFees (at 0 amounts)))
                (fold (+) 0.0 (UC_UnityBulkFees (at 1 amounts)))))
     )
-    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_BulkCreditAnew,
-    ;;Protection:          XI_BulkCreditExisting, XI_UnitySettleFee
+    ;;Protection: Class 1 — Innate protection offered by XI_UnityBulkSubsidy, XI_Debit,
+    ;;Protection:          XI_BulkCreditAnew, XI_BulkCreditExisting, XI_UnitySettleFee
     (defun XI_BulkSpend
         ( 
             sender:string
@@ -2501,6 +2974,10 @@
         )
         @doc "Debits the sender once, then credits every receiver on the line. The writes are \
             \ gated by XI_Debit and the XI_BulkCredit* callees rather than here."
+        ;;SUBSIDY HOOK -- before the debit, so a line that cannot qualify fails with nothing moved.
+        (if (URC_UnityIzStationPaying)
+            (XI_UnityBulkSubsidy sender receivers amounts iz-anew)
+            "self-funded")
         (XI_Debit sender total)
         (let
             (
@@ -2636,7 +3113,7 @@
                 (with-capability (TRANSFER_BULK sender total)
                     (XI_BulkSpend sender total receivers amounts [] false)
                 )
-                (format "BulkTransfer: {} recipients, total {}" [count total])
+                (format "{} Unity moved on chain {} to {} recipients." [total (at "chain-id" (chain-data)) count])
             )
         )
     )
@@ -2657,7 +3134,7 @@
                 (with-capability (TRANSFER_BULK sender total)
                     (XI_BulkSpend sender total receivers amounts receiver-guards true)
                 )
-                (format "BulkTransferAnew: {} recipients, total {}" [count total])
+                (format "{} Unity moved on chain {} to {} recipients." [total (at "chain-id" (chain-data)) count])
             )
         )
     )
@@ -2677,7 +3154,7 @@
                 (with-capability (TRANSMIT_BULK sender total)
                     (XI_BulkSpend sender total receivers amounts [] false)
                 )
-                (format "BulkTransmit: {} recipients, total {}" [count total])
+                (format "{} Unity moved on chain {} to {} recipients." [total (at "chain-id" (chain-data)) count])
             )
         )
     )
@@ -2697,7 +3174,7 @@
                 (with-capability (TRANSMIT_BULK sender total)
                     (XI_BulkSpend sender total receivers amounts receiver-guards true)
                 )
-                (format "BulkTransmitAnew: {} recipients, total {}" [count total])
+                (format "{} Unity moved on chain {} to {} recipients." [total (at "chain-id" (chain-data)) count])
             )
         )
     )
@@ -2726,7 +3203,7 @@
                 (with-capability (TRANSMIT_BULK sender total)
                     (XI_BulkSpendHybrid sender total receivers amounts receiver-guards)
                 )
-                (format "HybridBulkTransmit: {} recipients, total {}" [count total])
+                (format "{} Unity moved on chain {} to {} recipients." [total (at "chain-id" (chain-data)) count])
             )
         )
     )
@@ -3730,6 +4207,20 @@
             \ \
             \ IT NEVER MINTS -- a transfer out of a pot already filled by injections."
         (UEV_UVV|ChainZero)
+        ;;SUBSIDY HOOK -- COOLDOWN ONLY. A collect is a PAYOUT, not a transfer: it debits the
+        ;;vault and credits the claimant, and levies nothing. So there is no fee to charge and
+        ;;no economic lever at all -- the allowance is the only control. One free collect per
+        ;;chain per 23h; beyond that the claimant pays their own gas.
+        ;;
+        ;;KEYED ON THE OURONET ACCOUNT, which is what the vault pays by. The claimant may have
+        ;;no Unity account yet -- a first collect opens one -- so keying on a Stoa address would
+        ;;fail for exactly the people this subsidy exists to serve.
+        (if (URC_UnityIzStationPaying)
+            (let ((ready:bool (URC_UnityFreeMoveReady ouronet-account)))
+                (enforce ready
+                    "Free collect already used on this chain today -- wait, or pay your own gas")
+                (with-capability (SECURE) (WW_UnityFreeMove ouronet-account)))
+            "self-funded")
         (with-capability (UVV|COLLECT ouronet-account)
             (let
                 (
@@ -3774,7 +4265,7 @@
                                     payment-guard)
                                 owed)
                         )
-                        (format "collected {} Unity to {}" [owed payment-account])
+                        (format "{} Unity collected to {} on chain {}." [owed payment-account (at "chain-id" (chain-data))])
                     )
                     "nothing to collect"
                 )
@@ -3809,6 +4300,7 @@
 (create-table P|T)
 (create-table P|MT)
 (create-table UNITY|SealTable)
+(create-table UNITY|FreeMove)
 (create-table UNITY|CriticalIMP)
 (create-table UNITY|FeeTally)
 (create-table UVV|Vault)

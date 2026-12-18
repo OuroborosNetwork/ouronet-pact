@@ -85,7 +85,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -104,7 +104,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
@@ -119,7 +119,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -364,10 +364,12 @@
     (defun STOAICO|C_Collect (patron:string account:string)
         @doc "Gas-funded entry for the StoicIco reward self-collect. No STOA inflow (it is a payout), so \
             \ no XB_DynamicFuelSTOA refuel. Cost preview: STOAICO.URCi_Collect / STOAICO.INFO_Collect."
-        (with-capability (P|TS)
-            (STOAICO.C_Collect patron account)
-        )
-    )
+        (let ((ref-P|STOAICO:module{StoicIcoV1} STOAICO))
+            (with-capability (P|TS)
+                (ref-P|STOAICO::C_Collect patron account)
+            )
+        
+        ))
 
 )
 

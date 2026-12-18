@@ -80,7 +80,7 @@
     (defcap GOV ()                          (compose-capability (GOV|O_UI_THREE_ADMIN)))
     (defcap GOV|O_UI_THREE_ADMIN ()         (enforce-guard GOV|MD_O-UI-THREE))
     (defun GOV|Demiurgoi ()
-        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)) (ref-DALOS::GOV|Demiurgoi))
     )
 
     ;;{3}  CST
@@ -135,7 +135,7 @@
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     (defun URC_Standing:object (account:string)
         @doc "Class, name, tier and DEB -- the account's Elite identity."
-        (let ((ref-DALOS:module{OuronetDalosV3} DALOS))
+        (let ((ref-DALOS:module{OuronetDalosV4} DALOS))
             {"card-ok" : true
             ,"elite-class" : (ref-DALOS::UR_Elite-Class account)
             ,"elite-name" : (ref-DALOS::UR_Elite-Name account)
@@ -156,9 +156,9 @@
             \ between a card that renders six rows and a card that renders none."
         (let*
             ( (ref-U|CT:module{OuronetConstantsV2} U|CT)
-              (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-              (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+              (ref-DALOS:module{OuronetDalosV4} DALOS)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+              (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
               (ref-ELITE:module{EliteV2} ELITE)
               (ea:string (ref-DALOS::UR_EliteAurynID))
               (fea:string (if (!= ea BAR) (ref-DPTF::UR_Frozen ea) BAR))
@@ -203,8 +203,8 @@
             \ token. Account-independent, so this card is identical for every caller and is the \
             \ one here worth caching across users."
         (let*
-            ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+            ( (ref-DALOS:module{OuronetDalosV4} DALOS)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
               (ref-ATS:module{AutostakeV4} ATS)
               (a:string (at 0 (ref-DPTF::UR_RewardToken (ref-DALOS::UR_OuroborosID))))
               (e:string (at 0 (ref-DPTF::UR_RewardToken (ref-DALOS::UR_AurynID))))
@@ -227,8 +227,8 @@
             \ until it is back at zero. A negative OURO balance is normal here, not an error."
         (let*
             ( (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
-              (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+              (ref-DALOS:module{OuronetDalosV4} DALOS)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
               (ref-TFT:module{TrueFungibleTransferV4} TFT)
               (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
               (minor:integer (ref-DALOS::UR_Elite-Tier-Minor account))
@@ -273,7 +273,7 @@
             \ construction rather than by coincidence."
         (let*
             ( (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-              (ref-DALOS:module{OuronetDalosV3} DALOS)
+              (ref-DALOS:module{OuronetDalosV4} DALOS)
               (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
               (minor:integer (ref-DALOS::UR_Elite-Tier-Minor account))
               (im:decimal (ref-DALOS::URC_IgnisGasDiscount account))
@@ -297,7 +297,7 @@
         @doc "What the account's tier unlocks elsewhere: SWP special-fee targets, branding \
             \ months, and Elite-ATS cold-recovery positions."
         (let*
-            ( (ref-DALOS:module{OuronetDalosV3} DALOS)
+            ( (ref-DALOS:module{OuronetDalosV4} DALOS)
               (ref-BRD:module{BrandingV3} BRD)
               (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
               (minor:integer (ref-DALOS::UR_Elite-Tier-Minor account))
@@ -361,61 +361,63 @@
             \ will not always be. When it stops fitting the answer is pagination in the caller, \
             \ not a bigger ceiling -- and the time to notice is before a page depends on it \
             \ loading synchronously."
-        (let*
-            ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-              (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-              (ref-CODEX:module{CodexV5} CODEX)
-              (ouro:string (ref-DALOS::UR_OuroborosID))
-              (ea:string (ref-DALOS::UR_EliteAurynID))
-              (fea:string (if (!= ea BAR) (ref-DPTF::UR_Frozen ea) BAR))
-              (rea:string (if (!= ea BAR) (ref-DPTF::UR_Reservation ea) BAR))
-              (vea:string (if (!= ea BAR) (ref-DPTF::UR_Vesting ea) BAR))
-              (sea:string (if (!= ea BAR) (ref-DPTF::UR_Sleeping ea) BAR))
-              (hea:string (if (!= ea BAR) (ref-DPTF::UR_Hibernation ea) BAR))
-              (standard:[string]
-                (filter (lambda (a:string) (not (ref-DALOS::UR_AccountType a)))
-                        (keys DALOS.DALOS|AccountTable)))
-              (rows:[object]
-                (map (lambda (a:string)
-                    (let*
-                        ( (ob:decimal (if (!= ouro BAR) (ref-DPTF::UR_AccountSupply ouro a) 0.0))
-                          (s1:decimal (if (!= ea BAR) (ref-DPTF::UR_AccountSupply ea a) 0.0))
-                          (s2:decimal (if (!= fea BAR) (ref-DPTF::UR_AccountSupply fea a) 0.0))
-                          (s3:decimal (if (!= rea BAR) (ref-DPTF::UR_AccountSupply rea a) 0.0))
-                          (s4:decimal (if (!= vea BAR) (ref-DPOF::UR_AccountSupply vea a) 0.0))
-                          (s5:decimal (if (!= sea BAR) (ref-DPOF::UR_AccountSupply sea a) 0.0))
-                          (s6:decimal (if (!= hea BAR) (ref-DPOF::UR_AccountSupply hea a) 0.0))
-                          (tot:decimal (fold (+) 0.0 [s1 s2 s3 s4 s5 s6]))
-                          (locked:bool (< ob 0.0))
-                          (stba:object (ref-CODEX::UR_STBA|DataOrNull a)) )
-                        {"account" : a
-                        ,"stoic-tag" : (if (at "has-stoictag" stba) (at "tag-name" stba) BAR)
-                        ,"elite-class" : (ref-DALOS::UR_Elite-Class a)
-                        ,"elite-name" : (ref-DALOS::UR_Elite-Name a)
-                        ,"elite-tier" : (ref-DALOS::UR_Elite-Tier a)
-                        ,"ouro-balance" : ob
-                        ,"elite-auryn-dispo-locked" : locked
-                        ,"ea-id" : ea, "ea-supply" : s1
-                        ,"ea-movable" : (if locked 0.0 s1)
-                        ,"fea-id" : fea, "fea-supply" : s2
-                        ,"rea-id" : rea, "rea-supply" : s3
-                        ,"vea-id" : vea, "vea-supply" : s4
-                        ,"sea-id" : sea, "sea-supply" : s5
-                        ,"hea-id" : hea, "hea-supply" : s6
-                        ,"total-elite-aurynz" : tot}))
-                    standard)) )
-            ;;Insertion sort, descending. O(n^2) and named as such in the @doc rather than
-            ;;hidden -- a reader deciding whether to call this deserves to know.
-            (fold (lambda (sorted:[object] row:object)
-                    (let ( (t:decimal (at "total-elite-aurynz" row)) )
-                        (+ (filter (lambda (x:object) (> (at "total-elite-aurynz" x) t)) sorted)
-                           (+ [row]
-                              (filter (lambda (x:object) (<= (at "total-elite-aurynz" x) t))
-                                      sorted)))))
-                  [] rows)
-        )
-    )
+        (let ((ref-DALOS:module{OuronetDalosV4} DALOS))
+            (let*
+                ( (ref-DALOS:module{OuronetDalosV4} DALOS)
+                  (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                  (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+                  (ref-CODEX:module{CodexV5} CODEX)
+                  (ouro:string (ref-DALOS::UR_OuroborosID))
+                  (ea:string (ref-DALOS::UR_EliteAurynID))
+                  (fea:string (if (!= ea BAR) (ref-DPTF::UR_Frozen ea) BAR))
+                  (rea:string (if (!= ea BAR) (ref-DPTF::UR_Reservation ea) BAR))
+                  (vea:string (if (!= ea BAR) (ref-DPTF::UR_Vesting ea) BAR))
+                  (sea:string (if (!= ea BAR) (ref-DPTF::UR_Sleeping ea) BAR))
+                  (hea:string (if (!= ea BAR) (ref-DPTF::UR_Hibernation ea) BAR))
+                  (standard:[string]
+                    (filter (lambda (a:string) (not (ref-DALOS::UR_AccountType a)))
+                            (ref-DALOS::URH_AccountKeys)))
+                  (rows:[object]
+                    (map (lambda (a:string)
+                        (let*
+                            ( (ob:decimal (if (!= ouro BAR) (ref-DPTF::UR_AccountSupply ouro a) 0.0))
+                              (s1:decimal (if (!= ea BAR) (ref-DPTF::UR_AccountSupply ea a) 0.0))
+                              (s2:decimal (if (!= fea BAR) (ref-DPTF::UR_AccountSupply fea a) 0.0))
+                              (s3:decimal (if (!= rea BAR) (ref-DPTF::UR_AccountSupply rea a) 0.0))
+                              (s4:decimal (if (!= vea BAR) (ref-DPOF::UR_AccountSupply vea a) 0.0))
+                              (s5:decimal (if (!= sea BAR) (ref-DPOF::UR_AccountSupply sea a) 0.0))
+                              (s6:decimal (if (!= hea BAR) (ref-DPOF::UR_AccountSupply hea a) 0.0))
+                              (tot:decimal (fold (+) 0.0 [s1 s2 s3 s4 s5 s6]))
+                              (locked:bool (< ob 0.0))
+                              (stba:object (ref-CODEX::UR_STBA|DataOrNull a)) )
+                            {"account" : a
+                            ,"stoic-tag" : (if (at "has-stoictag" stba) (at "tag-name" stba) BAR)
+                            ,"elite-class" : (ref-DALOS::UR_Elite-Class a)
+                            ,"elite-name" : (ref-DALOS::UR_Elite-Name a)
+                            ,"elite-tier" : (ref-DALOS::UR_Elite-Tier a)
+                            ,"ouro-balance" : ob
+                            ,"elite-auryn-dispo-locked" : locked
+                            ,"ea-id" : ea, "ea-supply" : s1
+                            ,"ea-movable" : (if locked 0.0 s1)
+                            ,"fea-id" : fea, "fea-supply" : s2
+                            ,"rea-id" : rea, "rea-supply" : s3
+                            ,"vea-id" : vea, "vea-supply" : s4
+                            ,"sea-id" : sea, "sea-supply" : s5
+                            ,"hea-id" : hea, "hea-supply" : s6
+                            ,"total-elite-aurynz" : tot}))
+                        standard)) )
+                ;;Insertion sort, descending. O(n^2) and named as such in the @doc rather than
+                ;;hidden -- a reader deciding whether to call this deserves to know.
+                (fold (lambda (sorted:[object] row:object)
+                        (let ( (t:decimal (at "total-elite-aurynz" row)) )
+                            (+ (filter (lambda (x:object) (> (at "total-elite-aurynz" x) t)) sorted)
+                               (+ [row]
+                                  (filter (lambda (x:object) (<= (at "total-elite-aurynz" x) t))
+                                          sorted)))))
+                      [] rows)
+            )
+        
+        ))
     (defun URC_PosObjSt:integer (atspair:string input-obj:object{UtilityAtsV3.Awo})
         @doc "Classifies one uncoil position: 1 = OPEN, 0 = OCCUPIED, -1 = CLOSED. \
             \ \
@@ -459,7 +461,7 @@
         (let
             (
                 (ref-U|DEC:module{OuronetDecimalsV2} U|DEC)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 ;;
@@ -579,9 +581,9 @@
             \ Replaces DPL-UR::URC_MaxRecoveryAmount."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 ;;
                 (c-rbt:string (ref-ATS::UR_ColdRewardBearingToken ats))

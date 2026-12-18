@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `jPWLANSA-4-ojIa4T3_aMBAzj9P5-QBHZhqINPiQHJs` |
-| deployed size | 27,966 characters |
+| module hash | `B60rl9cMhql5dKAN93ARaIRc9brEsU_p7zB4t2Rwe3c` |
+| deployed size | 16,292 characters |
 | implements | `OuronetPolicyV2`, `DpdcFragmentsV4` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/09_DPDC-F.pact` |
 

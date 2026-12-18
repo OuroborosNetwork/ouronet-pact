@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `evtkV9B9r2RriyPxFnHDDNdoe-L-CCCRbtzFQaobe3Q` |
-| deployed size | 96,884 characters |
+| module hash | `Gvg1e-3qxljc47UZmikJJLFpraHxyOgInUallxyPkvM` |
+| deployed size | 72,121 characters |
 | implements | `OuronetPolicyV2`, `SwapperLiquidityV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/17_SWPL.pact` |
 

@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `sXkBR25xDW7ylhHl9XdGpV8D_5y41vnrUyzBDRQJqTs` |
-| deployed size | 23,258 characters |
+| module hash | `1PZkBUfatkb6rtuvOTxbKk2XvM-LHOnYl3aEuyq_Si8` |
+| deployed size | 15,248 characters |
 | implements | `OuronetPolicyV2`, `TalosStageTwo_DemiPadV4` |
 | repository source | `1_SOVEREIGN/STAGE_02/3_Talos/05_TS02-DPAD.pact` |
 

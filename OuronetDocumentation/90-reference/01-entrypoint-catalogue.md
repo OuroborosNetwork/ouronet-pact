@@ -3,7 +3,7 @@
 > **This page is GENERATED.** Edit `REPL/tools/_docsref.py`, never this file — the
 > gate regenerates it and diffs the result. It carries no prose for that reason.
 
-Every client entrypoint Ouronet exposes — **466** of them — with the preview
+Every client entrypoint Ouronet exposes — **467** of them — with the preview
 that prices it and whether the gas station pays for it.
 
 **Bind preview arguments by NAME, never by position.** A preview's parameter list
@@ -13,7 +13,7 @@ mapping type-checks and returns a confident price for a different question.
 
 | sponsorship | entrypoints |
 |---|---:|
-| fully sponsored | 448 |
+| fully sponsored | 449 |
 | step-0-only | 10 |
 | not sponsored | 8 |
 
@@ -427,6 +427,7 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-FVT|CC_ClearPoolSweep` | `AQP-INFO.INFO_AQP-FVT|ClearPoolSweep` | yes |
 | `AQP-FVT|CC_Collect` | `AQP-INFO.INFO_AQP-FVT|Collect` | yes |
 | `AQP-FVT|CC_Inject` | `AQP-INFO.INFO_AQP-FVT|Inject` | yes |
+| `AQP-FVT|CC_InjectCurrent` | `—` | yes |
 | `AQP-FVT|CC_InjectFinalize` | `AQP-INFO.INFO_AQP-FVT|InjectFinalize` | yes |
 | `AQP-FVT|CC_InjectStream` | `AQP-INFO.INFO_AQP-FVT|InjectStream` | yes |
 | `AQP-FVT|CC_LatchFarmTemplate` | `AQP-INFO.INFO_AQP-FVT|LatchFarmTemplate` | yes |

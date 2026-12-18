@@ -34,7 +34,7 @@
 (print "--- [EQUITY-G1 — the share-tier guard family · 02 · let / invocation] ---")
 (let
     (
-        (ref-EQ:module{EquityV6} EQUITY)
+        (ref-EQ:module{EquityV7} EQUITY)
         (eq:string "E|TSEQ-98c486052a51")
     )
     (map print
@@ -78,7 +78,7 @@
 ;;delegated guard and prove nothing about these functions at all.
 (let
     (
-        (ref-EQ:module{EquityV6} EQUITY)
+        (ref-EQ:module{EquityV7} EQUITY)
         (eq:string "E|TSEQ-98c486052a51")
     )
     (let
@@ -162,7 +162,7 @@
 (print "--- [EQ-G1 - C_IssueShareholderCollection rejects a wrong ipfs-links count · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (owner:string KST.ANHD)
     )
     (map print
@@ -238,7 +238,7 @@
 (print "--- [EQ-G2 - C_IssueShareholderCollection refuses an executor the caller cannot sign for · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (links:[string] (make-list 24 "ipfs://EquityTestLink"))
@@ -287,9 +287,9 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DPDC:module{DpdcV3} DPDC)
+        (ref-DPDC:module{DpdcV4} DPDC)
         (ref-DPDC-I:module{DpdcIssueV4} DPDC-I)
-        (ref-EQUITY:module{EquityV6} EQUITY)
+        (ref-EQUITY:module{EquityV7} EQUITY)
         (ref-U|VST:module{UtilityVstV3} U|VST)
     )
     (let
@@ -385,8 +385,8 @@
 (print "--- [EQ-D1b - the doc's OWN caveat about why this cannot be ground-truthed · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
         (eq:string "E|TSEQ-98c486052a51")
         (smallest:decimal (IGNIS.UC_IgnisLeg "tier-smallest"))
     )
@@ -443,8 +443,8 @@
       [] } ])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         (links:[string] (make-list 24 "ipfs://EquityCostProbe"))
     )
@@ -532,8 +532,8 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (eq:string "E|TSEQ-98c486052a51")
         (patron:string KST.ANHD)
     )

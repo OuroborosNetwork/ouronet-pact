@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 1 of 17
 ;; This is STEP 1 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; NOTHING precedes it.
-;; 20 source file(s), 381,213 gas measured in the REPL gas model, 315,527 bytes
+;; 20 source file(s), 381,213 gas measured in the REPL gas model, 325,737 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact
@@ -26,7 +26,7 @@
 ;;   1_SOVEREIGN/STAGE_01/1_Utilities/13_U_BFS.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact
 ;;
-;; TOTAL: 5 interface(s), 15 module(s), 18 table(s)
+;; TOTAL: 5 interface(s), 15 module(s), 19 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact
 ;;      interface  StoaPolicyV1
@@ -45,6 +45,7 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;      table      UNITY|SealTable
+;;      table      UNITY|FreeMove
 ;;      table      UNITY|CriticalIMP
 ;;      table      UNITY|FeeTally
 ;;      table      UVV|Vault
@@ -842,6 +843,25 @@
         sealed:bool
     )
     (deftable UNITY|SealTable:{UnitySealSchema})
+    (defschema UnityFreeMoveSchema
+        last-free-move:time
+    )
+    (deftable UNITY|FreeMove:{UnityFreeMoveSchema})
+    (defschema UnitySubsidySchema
+        levied:decimal
+        note:string
+    )
+    (defschema UnityDepartureSchema
+        carried:decimal
+        levied:decimal
+        note:string
+    )
+    (defconst UNITY|GAS-STATION:string           "stoa-xchain-gas")
+    (defconst UNITY|SUBSIDY-COOLDOWN:integer     82800)
+    (defconst UNITY|SUBSIDY-MIN:decimal          1.0)
+    (defconst UNITY|SUBSIDY-ANEW-FLOOR:decimal   100.0)
+    (defconst UNITY|VTT-RESCALE-FLOOR:decimal        1.0)
+    (defconst UNITY|VTT-RESCALE-SCALE:decimal       10.0)
     (defconst UNITY|GENESIS-STOA-HEIGHT:integer     1000000)
     (defconst UNITY|FOUNDATION:string               "stoa-foundation")
     (defschema coin-schema
@@ -879,6 +899,14 @@
     )
     (defcap TRANSFER_XCHAIN_RECD:bool
         (sender:string receiver:string amount:decimal source-chain:string)
+        @event
+        true
+    )
+    (defcap UNITY|FEE:bool (amount:decimal injected:bool)
+        @event
+        true
+    )
+    (defcap UNITY|ESCROW_SWEPT:bool (amount:decimal)
         @event
         true
     )
@@ -1126,7 +1154,15 @@
             (XI_UnitySpend sender receiver (UR_Guard receiver) amount)
         )
     )
+    (defun UEV_UnitySubsidyAnew:bool (amount:decimal)
+        (if (URC_UnityIzStationPaying)
+            (enforce (>= amount UNITY|SUBSIDY-ANEW-FLOOR)
+                (format "Subsidised account creation needs at least {} Unity -- or pay your own gas"
+                        [UNITY|SUBSIDY-ANEW-FLOOR]))
+            true)
+    )
     (defun transfer-create:string (sender:string receiver:string receiver-guard:guard amount:decimal)
+        (UEV_UnitySubsidyAnew amount)
         (with-capability (TRANSFER sender receiver amount)
             (XI_UnitySpend sender receiver receiver-guard amount)
         )
@@ -1146,17 +1182,35 @@
                         (here:string (at "chain-id" (chain-data)))
                     )
                     (emit-event (TRANSFER sender "" amount))
-                    (let
+                    (let*
                         (
-                            (carried:decimal (XI_UnityDepart sender receiver amount))
+                            (departure:object{UnityDepartureSchema}
+                                (XI_UnityDepart sender receiver amount))
+                            (carried:decimal (at "carried" departure))
+                            (note:string     (at "note" departure))
+                            (assessed:decimal (+ fee (at "levied" departure)))
                         )
                         (X_UpdateLocalSupply (+ (- amount fee) carried) false)
                         (yield
                             (UDC_AcrossData receiver receiver-guard (- amount fee) here carried)
                             target-chain
                         )
-                        (format "{} Unity departed chain {}, {} carried to the vault"
-                                [(- amount fee) here carried])
+                        (UC_UnityDepartureSays
+                            (if (= assessed 0.0)
+                                (format "{} Unity departed chain {} for chain {}. No volumetric fee. {}"
+                                        [(- amount fee) here target-chain
+                                         (if (> carried 0.0)
+                                             (format "Carried {} to the vault on chain 0." [carried])
+                                             "Nothing carried.")])
+                                (format "{} Unity departed chain {} for chain {}. Volumetric fee {} {}. {}"
+                                        [(- amount fee) here target-chain assessed
+                                         (if (UC_UnityIzHomeChain here)
+                                             "injected to the vault"
+                                             "escrowed on this chain")
+                                         (if (> carried 0.0)
+                                             (format "Carried {} to the vault on chain 0." [carried])
+                                             "Nothing carried.")]))
+                            note)
                     )
                 )
             )
@@ -1177,7 +1231,11 @@
                     (X_UpdateLocalSupply (+ amount carried) true)
                     (if (> carried 0.0) (XI_UVV|Receive carried true) "nothing carried")
                 )
-                (format "{} Unity received, {} injected" [amount carried])
+                (if (> carried 0.0)
+                    (format "{} Unity received on chain {} from chain {}. Carried {} injected to the vault."
+                            [amount (at "chain-id" (chain-data)) source-chain carried])
+                    (format "{} Unity received on chain {} from chain {}. Nothing carried."
+                            [amount (at "chain-id" (chain-data)) source-chain]))
             )
         )
     )
@@ -1200,17 +1258,32 @@
                         (here:string (at "chain-id" (chain-data)))
                     )
                     (emit-event (TRANSFER sender "" amount))
-                    (let
+                    (let*
                         (
-                            (carried:decimal (XI_UnityDepart sender receiver amount))
+                            (departure:object{UnityDepartureSchema}
+                                (XI_UnityDepart sender receiver amount))
+                            (carried:decimal (at "carried" departure))
+                            (note:string     (at "note" departure))
+                            (assessed:decimal (+ fee (at "levied" departure)))
                         )
                         (X_UpdateLocalSupply (+ (- amount fee) carried) false)
                         (yield
                             (UDC_AcrossData receiver receiver-guard (- amount fee) here carried)
                             UNITY|HOME-CHAIN
                         )
-                        (format "{} Unity departed chain {} for chain 0, {} carried"
-                                [(- amount fee) here carried])
+                        (UC_UnityDepartureSays
+                            (if (= assessed 0.0)
+                                (format "{} Unity departed chain {} for chain 0. No volumetric fee. {}"
+                                        [(- amount fee) here
+                                         (if (> carried 0.0)
+                                             (format "Carried {} to the vault on chain 0." [carried])
+                                             "Nothing carried.")])
+                                (format "{} Unity departed chain {} for chain 0. Volumetric fee {} escrowed on this chain. {}"
+                                        [(- amount fee) here assessed
+                                         (if (> carried 0.0)
+                                             (format "Carried {} to the vault on chain 0." [carried])
+                                             "Nothing carried.")]))
+                            note)
                     )
                 )
             )
@@ -1230,8 +1303,11 @@
                     (UDC_AcrossData receiver receiver-guard amount source-chain 0.0)
                     target-chain
                 )
-                (format "{} injected at chain 0, {} forwarded to chain {}"
-                        [carried amount target-chain])
+                (if (> carried 0.0)
+                    (format "{} Unity forwarded from chain 0 to chain {}. Carried {} injected to the vault."
+                            [amount target-chain carried])
+                    (format "{} Unity forwarded from chain 0 to chain {}. Nothing carried."
+                            [amount target-chain]))
             )
         )
         (step
@@ -1248,7 +1324,8 @@
                 (with-capability (UPDATE-LOCAL-SUPPLY)
                     (X_UpdateLocalSupply amount true)
                 )
-                (format "{} Unity received via chain 0 from chain {}" [amount source-chain])
+                (format "{} Unity received on chain {} from chain {} via chain 0. Nothing carried."
+                        [amount (at "chain-id" (chain-data)) source-chain])
             )
         )
     )
@@ -1270,6 +1347,19 @@
         ,"amount"           : c
         ,"source-chain"     : d
         ,"carried"          : e}
+    )
+    (defun UDC_UnityDeparture:object{UnityDepartureSchema}
+        (carried:decimal subsidy:object{UnitySubsidySchema})
+        {"carried" : carried
+        ,"levied"  : (at "levied" subsidy)
+        ,"note"    : (at "note" subsidy)}
+    )
+    (defun UDC_UnitySubsidy:object{UnitySubsidySchema} (levied:decimal note:string)
+        {"levied" : levied
+        ,"note"   : note}
+    )
+    (defun UC_UnityDepartureSays:string (said:string note:string)
+        (if (= note "") said (format "{} {}" [said note]))
     )
     (defun UC_Try:bool (g:guard)
         (try false (enforce-guard g))
@@ -1409,16 +1499,23 @@
         )
     )
     (defun UC_UnityVolumetricTax:decimal (amount:decimal)
-        (let
+        (let*
             (
+                (scale:decimal
+                    (if (and (>= amount UNITY|VTT-RESCALE-FLOOR)
+                             (< amount UNITY|VTT-RESCALE-SCALE))
+                        UNITY|VTT-RESCALE-SCALE
+                        1.0
+                    )
+                )
                 (digits:[decimal]
                     (map (lambda (x:string) (dec (str-to-int 10 x)))
-                         (reverse (str-to-list (int-to-str 10 (floor amount))))))
+                         (reverse (str-to-list (int-to-str 10 (floor (* amount scale)))))))
                 (weights:[decimal]
                     (map (lambda (u:integer) (UCx_UnityVolumetricPermile u))
                          (enumerate 0 (- (length digits) 1))))
             )
-            (floor (fold (+) 0.0 (zip (*) digits weights)) UNITY|DECIMALS)
+            (floor (/ (fold (+) 0.0 (zip (*) digits weights)) scale) UNITY|DECIMALS)
         )
     )
     (defun UC_UnityIndex:integer (stoa-height:integer)
@@ -1532,6 +1629,20 @@
     )
     (defun UR_UnityFeeInjected:decimal ()
         (at "fee-injected" (UR_UnityFeeTally))
+    )
+    (defun UR_UnityFreeMoveAt:time (account:string)
+        (with-default-read UNITY|FreeMove account
+            { "last-free-move" : (time "1970-01-01T00:00:00Z") }
+            { "last-free-move" := t }
+            t
+        )
+    )
+    (defun URC_UnityFreeMoveReady:bool (account:string)
+        (>= (diff-time (at "block-time" (chain-data)) (UR_UnityFreeMoveAt account))
+            (* 1.0 UNITY|SUBSIDY-COOLDOWN))
+    )
+    (defun URC_UnityIzStationPaying:bool ()
+        (= (at "sender" (chain-data)) UNITY|GAS-STATION)
     )
     (defun UR_UnityEscrowBalance:decimal ()
         (with-default-read coin-table UNITY|ESCROW-POOL
@@ -1788,7 +1899,7 @@
         (with-capability (UNITY|XE>MINT account amount)
             (XI_Credit account (UR_GuardOrSupplied account supplied-guard) amount)
             (X_UpdateLocalSupply amount true)
-            (format "minted {} to {}" [amount account])
+            (format "{} Unity minted to {} on chain {}." [amount account (at "chain-id" (chain-data))])
         )
     )
     (defun XE_MintBlock:string (miner:string miner-guard:guard stoa-height:integer)
@@ -1836,37 +1947,86 @@
             )
         )
     )
-    (defun XI_UnityDepart:decimal (sender:string receiver:string amount:decimal)
+    (defun XI_UnityDepart:object{UnityDepartureSchema}
+        (sender:string receiver:string amount:decimal)
         (require-capability (SECURE))
         (let
             (
+                (subsidy:object{UnitySubsidySchema}
+                    (if (URC_UnityIzStationPaying)
+                        (XI_UnitySubsidy sender receiver amount)
+                        (UDC_UnitySubsidy 0.0 "")))
                 (fee:decimal (UC_UnityTransferFee sender receiver amount))
             )
             (XI_Debit sender amount)
-            (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
-                (let
-                    (
-                        (ignore:string (if (> fee 0.0) (XI_UVV|Receive fee true) "no fee"))
-                    )
-                    0.0
+            (let
+                (
+                    (settled:string (XI_UnitySettleFee fee))
+                    (carried:decimal
+                        (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
+                            0.0
+                            (XI_UnityEscrowDrain)))
                 )
-                (let
-                    (
-                        (ignore:string
-                            (if (> fee 0.0) (XI_UnityEscrowAccrue fee) "no fee"))
-                    )
-                    (XI_UnityEscrowDrain)
-                )
+                (UDC_UnityDeparture carried subsidy)
             )
         )
+    )
+    (defun XI_UnitySubsidy:object{UnitySubsidySchema}
+        (sender:string receiver:string amount:decimal)
+        (require-capability (SECURE))
+        (enforce (>= amount UNITY|SUBSIDY-MIN)
+            (format "Subsidy needs at least {} Unity -- send more, or pay your own gas"
+                    [UNITY|SUBSIDY-MIN]))
+        (if (> (UC_UnityTransferFee sender receiver amount) 0.0)
+            (UDC_UnitySubsidy 0.0
+                "Gas subsidised by the station; the volumetric fee covers it.")
+            (if (URC_UnityFreeMoveReady sender)
+                (let ((ignore:string (WW_UnityFreeMove sender)))
+                    (UDC_UnitySubsidy 0.0
+                        "Gas subsidised by the station; your daily free self-move was used."))
+                (let ((fee:decimal (UC_UnityVolumetricTax amount)))
+                    (let ((taken:string  (XI_Debit sender fee))
+                          (settled:string (XI_UnitySettleFee fee)))
+                        (UDC_UnitySubsidy fee
+                            "Gas subsidised by the station; the daily free self-move was already used today, so the fee was levied despite the self-move exemption.")))))
+    )
+    (defun XI_UnityBulkSubsidy:string
+        (sender:string receivers:[string] amounts:[decimal] iz-anew:bool)
+        (require-capability (SECURE))
+        (if iz-anew
+            (enforce
+                (fold (and) true
+                      (map (lambda (a:decimal) (>= a UNITY|SUBSIDY-ANEW-FLOOR)) amounts))
+                (format "Subsidised account creation needs at least {} Unity per new account -- the floor is CAPITAL, because the amount is not spent, it lands in the account created"
+                        [UNITY|SUBSIDY-ANEW-FLOOR]))
+            true)
+        (enforce
+            (>= (fold (+) 0.0 (UC_UnityBulkFees amounts))
+                (* (dec (length receivers)) (UC_UnityVolumetricTax UNITY|SUBSIDY-MIN)))
+            "Bulk subsidy needs total fee >= recipients x the 1-Unity fee -- send more, or pay your own gas")
+        "bulk subsidised"
+    )
+    (defun WW_UnityFreeMove:string (account:string)
+        (require-capability (SECURE))
+        (write UNITY|FreeMove account
+            { "last-free-move" : (at "block-time" (chain-data)) })
     )
     (defun XI_UnitySettleFee:string (amount:decimal)
         (require-capability (SECURE))
         (if (= amount 0.0)
             "no fee"
-            (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
-                (XI_UVV|Receive amount true)
-                (XI_UnityEscrowAccrue amount)
+            (let
+                (
+                    (home:bool (UC_UnityIzHomeChain (at "chain-id" (chain-data))))
+                )
+                (let
+                    (
+                        (landed:string
+                            (if home (XI_UVV|Receive amount true) (XI_UnityEscrowAccrue amount)))
+                    )
+                    (emit-event (UNITY|FEE amount home))
+                    landed
+                )
             )
         )
     )
@@ -1875,10 +2035,19 @@
             (
                 (fee:decimal (UC_UnityTransferFee sender receiver amount))
             )
+            (if (URC_UnityIzStationPaying)
+                (XI_UnitySubsidy sender receiver amount)
+                "self-funded")
             (XI_Debit sender amount)
             (XI_Credit receiver receiver-guard (- amount fee))
             (XI_UnitySettleFee fee)
-            (format "{} Unity moved, {} fee" [amount fee])
+            (if (= fee 0.0)
+                (format "{} Unity moved on chain {}. No volumetric fee." [amount (at "chain-id" (chain-data))])
+                (format "{} Unity moved on chain {}. Volumetric fee {} {}."
+                        [amount (at "chain-id" (chain-data)) fee
+                         (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
+                             "injected to the vault"
+                             "escrowed on this chain")]))
         )
     )
     (defun XI_UnityEscrowAccrue:string (amount:decimal)
@@ -1897,6 +2066,7 @@
             (if (> held 0.0)
                 (with-capability (UNITY|ESCROW)
                     (with-capability (DEBIT escrow)
+                        (emit-event (UNITY|ESCROW_SWEPT held))
                         (XI_Debit escrow held)
                     )
                 )
@@ -1984,6 +2154,11 @@
             amounts:[[decimal]]
             receiver-guards:[guard]
         )
+        (if (URC_UnityIzStationPaying)
+            (let ((a:string (XI_UnityBulkSubsidy sender (at 0 receivers) (at 0 amounts) false))
+                  (b:string (XI_UnityBulkSubsidy sender (at 1 receivers) (at 1 amounts) true)))
+                "hybrid subsidised")
+            "self-funded")
         (XI_Debit sender total)
         (XI_BulkCreditExisting (at 0 receivers) (UC_UnityNetAmounts (at 0 amounts)))
         (XI_BulkCreditAnew (at 1 receivers) receiver-guards (UC_UnityNetAmounts (at 1 amounts)))
@@ -2000,6 +2175,9 @@
             receiver-guards:[guard]
             iz-anew:bool
         )
+        (if (URC_UnityIzStationPaying)
+            (XI_UnityBulkSubsidy sender receivers amounts iz-anew)
+            "self-funded")
         (XI_Debit sender total)
         (let
             (
@@ -2060,7 +2238,7 @@
                 (with-capability (TRANSFER_BULK sender total)
                     (XI_BulkSpend sender total receivers amounts [] false)
                 )
-                (format "BulkTransfer: {} recipients, total {}" [count total])
+                (format "{} Unity moved on chain {} to {} recipients." [total (at "chain-id" (chain-data)) count])
             )
         )
     )
@@ -2075,7 +2253,7 @@
                 (with-capability (TRANSFER_BULK sender total)
                     (XI_BulkSpend sender total receivers amounts receiver-guards true)
                 )
-                (format "BulkTransferAnew: {} recipients, total {}" [count total])
+                (format "{} Unity moved on chain {} to {} recipients." [total (at "chain-id" (chain-data)) count])
             )
         )
     )
@@ -2089,7 +2267,7 @@
                 (with-capability (TRANSMIT_BULK sender total)
                     (XI_BulkSpend sender total receivers amounts [] false)
                 )
-                (format "BulkTransmit: {} recipients, total {}" [count total])
+                (format "{} Unity moved on chain {} to {} recipients." [total (at "chain-id" (chain-data)) count])
             )
         )
     )
@@ -2104,7 +2282,7 @@
                 (with-capability (TRANSMIT_BULK sender total)
                     (XI_BulkSpend sender total receivers amounts receiver-guards true)
                 )
-                (format "BulkTransmitAnew: {} recipients, total {}" [count total])
+                (format "{} Unity moved on chain {} to {} recipients." [total (at "chain-id" (chain-data)) count])
             )
         )
     )
@@ -2121,7 +2299,7 @@
                 (with-capability (TRANSMIT_BULK sender total)
                     (XI_BulkSpendHybrid sender total receivers amounts receiver-guards)
                 )
-                (format "HybridBulkTransmit: {} recipients, total {}" [count total])
+                (format "{} Unity moved on chain {} to {} recipients." [total (at "chain-id" (chain-data)) count])
             )
         )
     )
@@ -2498,6 +2676,12 @@
     )
     (defun C_UVV|Collect:string (ouronet-account:string payment-guard:guard)
         (UEV_UVV|ChainZero)
+        (if (URC_UnityIzStationPaying)
+            (let ((ready:bool (URC_UnityFreeMoveReady ouronet-account)))
+                (enforce ready
+                    "Free collect already used on this chain today -- wait, or pay your own gas")
+                (with-capability (SECURE) (WW_UnityFreeMove ouronet-account)))
+            "self-funded")
         (with-capability (UVV|COLLECT ouronet-account)
             (let
                 (
@@ -2535,7 +2719,7 @@
                                     payment-guard)
                                 owed)
                         )
-                        (format "collected {} Unity to {}" [owed payment-account])
+                        (format "{} Unity collected to {} on chain {}." [owed payment-account (at "chain-id" (chain-data))])
                     )
                     "nothing to collect"
                 )
@@ -2545,7 +2729,7 @@
 )
 
 
-;; --- tables for 01_UNITY.pact (11 defined) ---
+;; --- tables for 01_UNITY.pact (12 defined) ---
 ;; NEW MODULE this round -- not live on chain, so its tables do
 ;; not exist yet and these create-table calls are ACTIVE.
 (create-table coin-table)
@@ -2553,6 +2737,7 @@
 (create-table P|T)
 (create-table P|MT)
 (create-table UNITY|SealTable)
+(create-table UNITY|FreeMove)
 (create-table UNITY|CriticalIMP)
 (create-table UNITY|FeeTally)
 (create-table UVV|Vault)
@@ -4248,6 +4433,8 @@
             (enforce-guard g)
         )
     )
+    (defconst VTT|RESCALE-FLOOR:decimal   1.0)
+    (defconst VTT|RESCALE-SCALE:decimal  10.0)
     (defun UDC_EmptyDispo:object{UtilityDptfV2.DispoData} ()
         {"elite-auryn-amount"           :0.0
         ,"auryndex-value"               :-1.0
@@ -4332,14 +4519,20 @@
     (defun UC_VolumetricTax (precision:integer amount:decimal)
         (let*
             (
-                (amount-int:integer (floor amount))
+                (scale:decimal
+                    (if (and (>= amount VTT|RESCALE-FLOOR) (< amount VTT|RESCALE-SCALE))
+                        VTT|RESCALE-SCALE
+                        1.0
+                    )
+                )
+                (amount-int:integer (floor (* amount scale)))
                 (amount-str:string (int-to-str 10 amount-int))
                 (amount-str-rev-lst:[string] (reverse (str-to-list amount-str)))
                 (amount-dec-rev-lst:[decimal] (map (lambda (x:string) (dec (str-to-int 10 x))) amount-str-rev-lst))
                 (integer-lst:[integer] (enumerate 0 (- (length amount-dec-rev-lst) 1)))
                 (logarithm-lst:[decimal] (map (lambda (u:integer) (UCx_VolumetricPermile precision u)) integer-lst))
                 (multiply-lst:[decimal] (zip (lambda (x:decimal y:decimal) (* x y)) amount-dec-rev-lst logarithm-lst))
-                (volumetric-fee:decimal (floor (fold (+) 0.0 multiply-lst) precision))
+                (volumetric-fee:decimal (floor (/ (fold (+) 0.0 multiply-lst) scale) precision))
             )
             volumetric-fee
         )

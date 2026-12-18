@@ -294,7 +294,7 @@
 (let
     (
         (ref-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         (asset:string "OURO-98c486052a51")
     )
@@ -359,7 +359,7 @@
 (let
     (
         (ref-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         (asset:string "COF-98c486052a51")
     )
@@ -419,7 +419,7 @@
 (let
     (
         (ref-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         (asset:string "TSFS-98c486052a51")
     )
@@ -479,7 +479,7 @@
 (let
     (
         (ref-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         (asset:string "CNF-98c486052a51")
     )

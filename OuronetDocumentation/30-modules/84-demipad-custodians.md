@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `ZhqIa49YbA9Qn038IADgcR6Lljo1Obhs8wjmmtdcNw8` |
-| deployed size | 22,054 characters |
+| module hash | `d0ns9syseKRTF5dRNOZCNRzmfurned7ciwnXBrP0p48` |
+| deployed size | 14,414 characters |
 | implements | `OuronetPolicyV2`, `SaleCustodiansV4` |
 | repository source | `2_CITIZEN/7_Launchpad/3_Custodians/03_Custodians.pact` |
 

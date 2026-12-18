@@ -105,21 +105,58 @@
         ;;propagates out of the `let` and ends the LOAD with NO MESSAGE AT ALL -- which is how
         ;;this block first appeared to simply "stop running". `expect-failure` against an
         ;;impossible string is what made the real reason visible.
-        (format "<(C_IssueScoreFromLatchedTemplate OuroVstJoin)> => {}"
+        ;;NO NAME IS PASSED -- the built score takes the EXEMPLAR'S name, which for this farm
+        ;;is `SStoaLpPower`. Before 2026-12-14 the caller supplied one and the function
+        ;;concatenated rung suffixes onto it, which could not reproduce a latched name.
+        ;;
+        ;;THE HASH IS ADVANCED FOR THE BUILD AND PUT BACK. `UDC_Makeid` keys only on
+        ;;prev-block-hash (#33M) and it is stable across this suite, so building a score that
+        ;;now carries the exemplar's NAME would derive the exemplar's own ID and `insert` would
+        ;;abort. A real member registers in a later block than the farm was latched in; here
+        ;;that block is explicit. It is restored immediately because `farm`, `lp` and the pool
+        ;;were all minted under the suite's original hash and must keep resolving.
+        (env-chain-data
+            {"prev-block-hash": "b7e4091a6d35c82f04be71d9a35c60e82f14d7b093ac5e61f8d207c3ba4916ef"})
+        (format "<(C_IssueScoreFromLatchedTemplate -> SStoaLpPower)> => {}"
             [ (TS02-C3.AQP-FVT|C_IssueScoreFromLatchedTemplate
-                  KST.ANHD KST.ANHD farm "OuroVstJoin") ])
+                  KST.ANHD KST.ANHD farm) ])
         ;;AND IT MATCHES, BY THE FARM'S OWN TEST. Not "it ran" -- the shape the farm compares
         ;;against at admission is the shape that came out.
         (expect "<<LFJ-4>> the built score matches the latch by the farm's own comparison"
             (RPS.URC_FarmTemplateFields farm)
-            (RPS.URC_ScoreEntityTemplateFields 1 (U|DALOS.UDC_Makeid "OuroVstJoin")))
-        ;;THE PROBE SEES STEP 1 -- and names the score, which is what a resume needs to carry
-        ;;into step 3 without the browser having guessed an id it cannot predict.
-        (expect "<<LFJ-5>> the probe now reports STEP 1, naming the score it found"
-            [1 (U|DALOS.UDC_Makeid "OuroVstJoin")]
+            (RPS.URC_ScoreEntityTemplateFields 1 (U|DALOS.UDC_Makeid "SStoaLpPower")))
+        ;;THE PROBE SEES STEP 1 -- AND IT CANNOT NAME WHICH SCORE, WHICH IS NEW AS OF
+        ;;2026-12-14 AND IS NOT A DEFECT. This assertion used to read
+        ;;`[1 (UDC_Makeid "OuroVstJoin")]`: the built score carried a name the CALLER chose, so
+        ;;it was the only fitting score this account owned and the probe could only mean that
+        ;;one. The build now reproduces the EXEMPLAR'S name, and ANHD owns the exemplar too --
+        ;;so there are two scores called `SStoaLpPower` fitting this farm, differing only in
+        ;;the block hash inside their ids, and the probe names the exemplar.
+        ;;
+        ;;MEASURED, not inferred: `rival-scores` is 4 and `score-id` is
+        ;;`SStoaLpPower-98c486052a51`, the exemplar, against the build's
+        ;;`SStoaLpPower-b7e4091a6d35`. Both owned by the same account.
+        ;;
+        ;;THAT IS THE PROBE DOING ITS JOB. It returns the candidate furthest along and REPORTS
+        ;;how many others fit, precisely so a caller does not silently pick for the user --
+        ;;picking is how the wrong pool gets staked. So what is asserted here is `step` and the
+        ;;AMBIGUITY COUNT, not which of four indistinguishable-by-name scores came back first:
+        ;;that is scan order, and a test that pins scan order pins nothing worth keeping.
+        ;;
+        ;;IT IS A REAL CONSEQUENCE FOR ANY CLIENT. A farm owner building against their own farm
+        ;;hits this every time. A stranger -- the case farms exist for -- owns only what they
+        ;;built and sees `rival-scores` 0.
+        (expect "<<LFJ-5>> the probe reports STEP 1, and reports that it cannot disambiguate"
+            [1 4 true]
             (let ((pr:object (O-UI-FOURTEEN.URC_14|LpFarmJoinProgress KST.ANHD farm lp)))
-                [ (at "step" pr) (at "score-id" pr) ]))
+                [ (at "step" pr)
+                  (at "rival-scores" pr)
+                  (> (at "rival-scores" pr) 1) ]))
       ]))
+;;HASH RESTORED. Everything after this tx -- the pool in TX-02, `farm` and `lp` in every tx --
+;;is derived under the suite's original hash, so the advance above must not outlive the build.
+(env-chain-data
+    {"prev-block-hash": "98c486052a5147fdd30fa43cc6d67e0a4e680c856c37f9157cb788cd67d58006"})
 (env-sigs [])
 (commit-tx)
 
@@ -168,7 +205,16 @@
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (lp:string (SWP.UR_TokenLP "P|OURO-98c486052a51|VST-98c486052a51"))
         (pool:string (U|DALOS.UDC_Makeid "OuroVstPool"))
-        (score:string (U|DALOS.UDC_Makeid "OuroVstJoin"))
+        ;;THE BUILT SCORE, NAMED EXPLICITLY -- and NOT taken from the probe, which an earlier
+        ;;cut of this change did on the reasoning that the probe is where a resuming client
+        ;;gets its id. That reasoning is right about a CLIENT and wrong about this test: the
+        ;;probe here returns the EXEMPLAR (see <<LFJ-5>> -- four fitting scores, same owner,
+        ;;same name), so step 3 would have employed the farm's own exemplar instead of the
+        ;;score step 1 built, and steps 3-4 would have been testing the wrong object while
+        ;;passing. It is written out because `UDC_Makeid` cannot reproduce it here: the id
+        ;;carries the BUILD block's hash and the suite has since restored its own, which is the
+        ;;same reason the LP identifiers in this file carry `98c486052a51` literally.
+        (score:string "SStoaLpPower-b7e4091a6d35")
     )
     (format "<(AQP-POOL|C_AddScore)> => {}"
         [ (TS02-C3.AQP-POOL|C_AddScore KST.ANHD KST.ANHD pool score) ])

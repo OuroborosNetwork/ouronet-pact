@@ -26,7 +26,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (ref-DALOS::UR_UsagePrice "dpmf"))
         )
@@ -70,7 +70,7 @@
 (print "--- [FIXTURE mock-of — postcondition · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+        (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (o:string (ref-U|DALOS::UDC_Makeid "MOCKO"))
     )

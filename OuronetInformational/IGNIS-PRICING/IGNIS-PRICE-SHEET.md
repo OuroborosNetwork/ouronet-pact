@@ -675,6 +675,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 
 | Talos entrypoint | why it is unpriced |
 |---|---|
+| AQP-FVT\|CC_InjectCurrent | no core client op reached from body |
 | AQP-POOL\|CC_VacateNonFungible | no core client op reached from body |
 | AQP-POOL\|CC_VacateOrtoFungible | no core client op reached from body |
 | AQP-POOL\|CC_VacateSemiFungible | no core client op reached from body |
@@ -693,7 +694,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | P\|A_SetIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 
 ---
-216 simple (exact price) · 197 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 16 unpriced · 481 Talos client functions
+216 simple (exact price) · 197 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 17 unpriced · 481 Talos client functions
 
 `×N` on a core op = the wrapper drives N priced core ops in a FIXED composition (still exactly knowable).
 

@@ -52,9 +52,9 @@
         (patron:string KST.ANHD)
         (creator:string KST.ANHD)
         (id:string "E|TSEQ-98c486052a51")
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-EQUITY:module{EquityV6} EQUITY)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-EQUITY:module{EquityV7} EQUITY)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
     )
     (let ((dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME)))
         ;;BASELINE. The EQUITY suite leaves the company whole: 1,000,000 shares, nothing packaged.
@@ -175,9 +175,9 @@
         (creator:string KST.ANHD)
         (stranger:string KST.EMMA)
         (id:string "E|TSEQ-98c486052a51")
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-EQUITY:module{EquityV6} EQUITY)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-EQUITY:module{EquityV7} EQUITY)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
     )
     (map print
         [
@@ -289,9 +289,9 @@
         (patron:string KST.ANHD)
         (creator:string KST.ANHD)
         (id:string "E|TSEQ-98c486052a51")
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
     )
     ;;THE POOL GOVERNOR. Twelve AQP operations derive from this one reader; before the change it
     ;;returned the DPDC smart account and a company could not run a pool over its own shares.
@@ -369,7 +369,7 @@
         (creator:string KST.ANHD)
         (heir:string KST.EMMA)
         (id:string "E|TSEQ-98c486052a51")
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
     )
     ;;ACCEPTANCE IS NOT OPTIONAL. `creator-account` is not consent-checked at issuance, so a
     ;;one-sided rotation would let anyone saddle any account with a company. With only the
@@ -390,9 +390,9 @@
         (creator:string KST.ANHD)
         (heir:string KST.EMMA)
         (id:string "E|TSEQ-98c486052a51")
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
     )
     (map print
         [

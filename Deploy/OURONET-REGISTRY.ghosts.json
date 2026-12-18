@@ -529,7 +529,7 @@
       },
       "why": "The ortofungible wipe's preflight bundle. SEPARATE FROM THE DPDC ONE BELOW AND NOT INTERCHANGEABLE: both schemas are named RemovableNonces, and this one's `r-amounts` is [decimal] while DPDC's is [integer]. Sharing a value between them would render a decimal into an integer slot, which Pact refuses -- the same two-schemas-one-name hazard the registry's partition note already records for URHC_WipePure."
     },
-    "object{DpdcManagementV3.RemovableNonces}": {
+    "object{DpdcManagementV4.RemovableNonces}": {
       "v": {
         "r-nonces": [
           1

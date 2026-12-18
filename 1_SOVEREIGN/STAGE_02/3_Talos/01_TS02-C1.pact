@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageTwo_ClientOneV6
+(interface TalosStageTwo_ClientOneV7
     @doc "Exposes Stage Two First Batch of Client Functions: \
         \ the SemiFungible Client Functions"
 
@@ -100,10 +100,10 @@
     (defun DPSF|C_WipeNonce (patron:string executor:string executee:string id:string nonce:integer))
         ;;
     (defun DPSF|CC_WipeHeavy (patron:string executor:string executee:string id:string))
-    (defun DPSF|C_WipePure (patron:string executor:string executee:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces}))
+    (defun DPSF|C_WipePure (patron:string executor:string executee:string id:string removable-nonces-obj:object{DpdcManagementV4.RemovableNonces}))
     (defun DPSF|C_WipeClean (patron:string executor:string executee:string id:string nonces:[integer]))
     (defun DPSF|C_WipeDirty (patron:string executor:string executee:string id:string nonces:[integer]))
-    (defun DPSF|Cp_WipeSlice (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces}))
+    (defun DPSF|Cp_WipeSlice (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV4.RemovableNonces}))
     ;;
     ;;  [7] DPDC-T
     ;;
@@ -217,7 +217,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageTwo_ClientOneV6)
+    (implements TalosStageTwo_ClientOneV7)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -233,7 +233,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -252,7 +252,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
@@ -267,7 +267,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -483,7 +483,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC:module{DpdcV3} DPDC)
+                    (ref-DPDC:module{DpdcV4} DPDC)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPDC::C_UpdatePendingBranding patron executor entity-id true logo description website social)
@@ -497,7 +497,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DPDC:module{DpdcV3} DPDC)
+                    (ref-DPDC:module{DpdcV4} DPDC)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (ref-DPDC::C_UpgradeBranding patron executor entity-id true months)
@@ -520,7 +520,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
+                    (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
                     (l:integer (length input-nonce-data))
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (if (= l 1)
@@ -751,7 +751,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG) 
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG) 
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPDC-MNG::C_Control patron executor id true cu cco ccc casr ctncr cf cw cp)
@@ -765,7 +765,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG) 
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG) 
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPDC-MNG::C_TogglePause patron executor id true toggle)
@@ -779,7 +779,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG) 
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG) 
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPDC-MNG::C_AddQuantity patron executor id nonce amount)
@@ -794,7 +794,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG) 
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG) 
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPDC-MNG::C_BurnSFT patron executor id nonce amount)
@@ -809,7 +809,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG) 
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG) 
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPDC-MNG::C_WipeSlim patron executor executee id nonce amount)
@@ -824,7 +824,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG)
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPDC-MNG::C_WipeNonce patron executor executee id true nonce)
@@ -838,7 +838,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG)
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DPDC-MNG::CC_WipeHeavy patron executor executee id true)
                     )
@@ -853,12 +853,12 @@
             )
         )
     )
-    (defun DPSF|C_WipePure (patron:string executor:string executee:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces})
+    (defun DPSF|C_WipePure (patron:string executor:string executee:string id:string removable-nonces-obj:object{DpdcManagementV4.RemovableNonces})
         (with-capability (P|TS)
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG)
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DPDC-MNG::C_WipePure patron executor executee id true removable-nonces-obj) 
                     )
@@ -878,7 +878,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG)
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DPDC-MNG::C_WipeClean patron executor executee id true nonces) 
                     )
@@ -898,7 +898,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG)
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DPDC-MNG::C_WipeDirty patron executor executee id true nonces)
                     )
@@ -913,7 +913,7 @@
             )
         )
     )
-    (defun DPSF|Cp_WipeSlice (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces})
+    (defun DPSF|Cp_WipeSlice (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV4.RemovableNonces})
         @doc "Hydra parallel wipe slice: wipes ONE <URHC_BuildWipeSlicePlan> slice of the SFT \
             \ <account>'s <id> nonces. The UI dirty-reads the plan and fires one such tx per \
             \ slice, all in parallel; slices are disjoint, order-independent and retryable \
@@ -922,7 +922,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG)
+                    (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DPDC-MNG::Cp_WipeSlice account id true removable-nonces-obj)
                     )
@@ -1135,7 +1135,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPDC:module{DpdcV3} DPDC)
+                    (ref-DPDC:module{DpdcV4} DPDC)
                     (ref-DPDC-S:module{DpdcSetsV3} DPDC-S)
                     (set-class:integer (ref-DPDC::UR_NonceClass id true nonce))
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
@@ -1673,7 +1673,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-EQUITY:module{EquityV6} EQUITY)
+                    (ref-EQUITY:module{EquityV7} EQUITY)
                     ;;
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-EQUITY::C_IssueShareholderCollection 
@@ -1715,8 +1715,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-EQUITY:module{EquityV6} EQUITY)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-EQUITY:module{EquityV7} EQUITY)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-AQP::UEV_AQP|NoLiveStakeOfAsset id)
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1740,8 +1740,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-EQUITY:module{EquityV6} EQUITY)
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-EQUITY:module{EquityV7} EQUITY)
+                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-AQP::UEV_AQP|NoLiveStakeOfAsset id)
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1758,7 +1758,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-EQUITY:module{EquityV6} EQUITY)
+                    (ref-EQUITY:module{EquityV7} EQUITY)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-EQUITY::C_TogglePauseShares patron executor id toggle)
@@ -1778,7 +1778,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-EQUITY:module{EquityV6} EQUITY)
+                    (ref-EQUITY:module{EquityV7} EQUITY)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-EQUITY::C_SetCompanyBranding patron executor id logo description website social)
@@ -1792,7 +1792,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-EQUITY:module{EquityV6} EQUITY)
+                    (ref-EQUITY:module{EquityV7} EQUITY)
                 )
                 (ref-EQUITY::C_UpgradeCompanyBranding patron executor id months)
                 (format "Successfully extended the branding of Company {} by {} months" [id months])
@@ -1807,7 +1807,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-EQUITY:module{EquityV6} EQUITY)
+                    (ref-EQUITY:module{EquityV7} EQUITY)
                 )
                 (ref-EQUITY::C_RotateCompanyCreator patron executor id new-creator)
             )
@@ -1823,7 +1823,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
-                    (ref-EQUITY:module{EquityV6} EQUITY)
+                    (ref-EQUITY:module{EquityV7} EQUITY)
                     ;;
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-EQUITY::C_MorphPackageShares

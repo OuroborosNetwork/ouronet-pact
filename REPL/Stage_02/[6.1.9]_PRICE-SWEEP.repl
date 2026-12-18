@@ -35,7 +35,7 @@
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-DPDC-R:module{DpdcRolesV3} DPDC-R)
-        (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG)
+        (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG)
         (ref-DPDC-S:module{DpdcSetsV3} DPDC-S)
         (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
         (sft:string "TSFS-98c486052a51")
@@ -209,7 +209,7 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+        (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (of:string "COF-98c486052a51")
     )
     (map (print)

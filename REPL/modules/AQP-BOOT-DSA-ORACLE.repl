@@ -115,9 +115,9 @@
         (map print
             [
             (expect "<<BOOT-O-05>> Step 13a set the global switch OFF"
-                false (AQP-FVT.UR_ExternalOracle))
+                false (RPS.UR_ExternalOracle))
             (expect "<<BOOT-O-06>> ...and the validity window to 90000s (25h)"
-                90000 (AQP-FVT.UR_OracleValidity))
+                90000 (RPS.UR_OracleValidity))
             ;;REWRITTEN FOR PureV41, AND THE OLD VERSION PINNED THE BUG AS A FEATURE. It read
             ;;"OFF bypasses the gate but invents nothing -- still 0", with the note: *"turn
             ;;oracling off is the obvious wrong fix for an agency that earns nothing, and it does
@@ -134,9 +134,9 @@
             (expect "<<BOOT-O-07>> OFF derives capture FROM THE SCORE, so a staked agency earns"
                 (floor (/ (RPS.URC_DelegationQuintessence anhd-triplet)
                           (dec (RPS.UR_FVT|DsaUnitScore fvt-id))) 0)
-                (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+                (RPS.URC_MemberEffectiveCapture fvt-id anhd-triplet))
             (expect "<<BOOT-O-07>> ...and it is NOT zero, which is the whole point of the round"
-                true (> (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet) 0.0))
+                true (> (RPS.URC_MemberEffectiveCapture fvt-id anhd-triplet) 0.0))
             ]
         )
         (print (format "<(AQP-BOOT.C_Step13a ON 90000)> => \"{}\""
@@ -144,9 +144,9 @@
         (map print
             [
             (expect "<<BOOT-O-08>> ...and back ON, which is the designed setting"
-                true (AQP-FVT.UR_ExternalOracle))
+                true (RPS.UR_ExternalOracle))
             (expect "<<BOOT-O-09>> the window survived the switch flip (XE_ writes preserve the sibling)"
-                90000 (AQP-FVT.UR_OracleValidity))
+                90000 (RPS.UR_OracleValidity))
             ]
         )
         ;;==== TX-DSAO-01 · 03 · negatives ====
@@ -308,14 +308,14 @@
             (expect "<<BOOT-O-19>> ...and the reported uptime"
                 800 (AQP-DSA.UR_DSA-AGN|Uptime fvt-id anhd-triplet))
             (expect "<<BOOT-O-20>> capture-units = min(floor(10,000,000/20,000), 3 nodes) = 3"
-                3.0 (AQP-FVT.UR_FVT-SEL|CaptureUnits fvt-id anhd-triplet))
+                3.0 (RPS.UR_FVT-SEL|CaptureUnits fvt-id anhd-triplet))
             (expect "<<BOOT-O-21>> capture-weight scales by uptime: 3 x 800/1000"
-                2.4 (AQP-FVT.UR_FVT-SEL|CaptureWeight fvt-id anhd-triplet))
+                2.4 (RPS.UR_FVT-SEL|CaptureWeight fvt-id anhd-triplet))
             ;;THE PAYOFF, against the designed global setting (ON at 25h) left by TX-DSAO-01:
             ;;<<BOOT-O-03>> read 0.0 from this same agency. One call is the whole difference
             ;;between an agency that earns and one that does not.
             (expect "<<BOOT-O-22>> ...and the fresh write makes it EFFECTIVE: 2.4, not 0.0"
-                2.4 (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+                2.4 (RPS.URC_MemberEffectiveCapture fvt-id anhd-triplet))
             ]
         )
         ;;==== TX-DSAO-03 · 02 · negatives ====
@@ -394,11 +394,11 @@
         (map print
             [
             (expect "<<BOOT-O-26>> the STORED weight is untouched by the passage of time"
-                2.4 (AQP-FVT.UR_FVT-SEL|CaptureWeight fvt-id anhd-triplet))
+                2.4 (RPS.UR_FVT-SEL|CaptureWeight fvt-id anhd-triplet))
             ;;Same row as <<BOOT-O-22>>, same 2.4, and now worth nothing -- because 48h > 25h.
             ;;An operator who stops reporting stops earning, which is the point of the gate.
             (expect "<<BOOT-O-27>> ...and the EFFECTIVE capture is 0: the write went stale"
-                0.0 (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+                0.0 (RPS.URC_MemberEffectiveCapture fvt-id anhd-triplet))
             ]
         )
         ;;==== TX-DSAO-04 · 02 · the window is a stored VALUE, not a constant ====
@@ -411,9 +411,9 @@
         (map print
             [
             (expect "<<BOOT-O-28>> the window is now 10 years, the switch still ON"
-                315360000 (AQP-FVT.UR_OracleValidity))
+                315360000 (RPS.UR_OracleValidity))
             (expect "<<BOOT-O-29>> ON + a wide enough window ⇒ the SAME stale write counts again"
-                2.4 (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+                2.4 (RPS.URC_MemberEffectiveCapture fvt-id anhd-triplet))
             ]
         )
         ;;AND OFF NO LONGER REACHES THE SAME PLACE -- PureV41, and the difference is the round.
@@ -432,12 +432,12 @@
             (expect "<<BOOT-O-30>> OFF ignores the window AND the stored weight -- it derives"
                 (floor (/ (RPS.URC_DelegationQuintessence anhd-triplet)
                           (dec (RPS.UR_FVT|DsaUnitScore fvt-id))) 0)
-                (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+                (RPS.URC_MemberEffectiveCapture fvt-id anhd-triplet))
             ;;THE TWO BRANCHES NOW ANSWER DIFFERENTLY, and saying so is the point: an assertion
             ;;that only checked the formula would still pass if OFF had quietly gone on reading
             ;;the mirror and the two happened to coincide.
             (expect "<<BOOT-O-30>> ...and that is NOT the stored 2.4 the ON branch reports"
-                false (= 2.4 (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet)))
+                false (= 2.4 (RPS.URC_MemberEffectiveCapture fvt-id anhd-triplet)))
             ]
         )
         ;;==== TX-DSAO-04 · 03 · rotating the guard, and the old key losing its power ====
@@ -463,9 +463,9 @@
         (map print
             [
             (expect "<<BOOT-O-33>> restored: switch ON"
-                true (AQP-FVT.UR_ExternalOracle))
+                true (RPS.UR_ExternalOracle))
             (expect "<<BOOT-O-34>> restored: 25h window"
-                90000 (AQP-FVT.UR_OracleValidity))
+                90000 (RPS.UR_OracleValidity))
             ]
         )
         ""

@@ -22,8 +22,8 @@
         (lumy:string KST.LUMY)
         (dhcd-id:string "DHCD-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
     )
@@ -75,17 +75,17 @@
         (patron:string KST.ANHD)
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
         (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
         (inject-1:decimal 100.0)
-        (claimable-pre:decimal (ref-FVT::URC_UserTier1AvailableRewards anhd fvt-id score-id wstoa-id
+        (claimable-pre:decimal (ouronet-ns.RPS.URC_UserTier1AvailableRewards anhd fvt-id score-id wstoa-id
             (ref-SCR::UR_U-SCR|UserScoreDebScore anhd pool-id score-id)
         ))
     )
@@ -96,12 +96,12 @@
     ]))
     (let
         (
-            (claimable-post:decimal (ref-FVT::URC_UserTier1AvailableRewards anhd fvt-id score-id wstoa-id
+            (claimable-post:decimal (ouronet-ns.RPS.URC_UserTier1AvailableRewards anhd fvt-id score-id wstoa-id
                 (ref-SCR::UR_U-SCR|UserScoreDebScore anhd pool-id score-id)
             ))
-            (g-post:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id wstoa-id))
-            (g-i:decimal (ref-FVT::UR_FVT-RM|LastFarmRpsG fvt-id score-id wstoa-id))
-            (li:decimal (ref-FVT::UR_FVT-RM|MemberDebRps fvt-id score-id wstoa-id))
+            (g-post:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id wstoa-id))
+            (g-i:decimal (ouronet-ns.RPS.UR_FVT-RM|LastFarmRpsG fvt-id score-id wstoa-id))
+            (li:decimal (ouronet-ns.RPS.UR_FVT-RM|MemberDebRps fvt-id score-id wstoa-id))
             (fvt-class:integer (ref-FVT::UR_FVT|FvtClass fvt-id))
             (score-total-deb:decimal (ref-SCR::UR_SCR|ScoreTotalDebScore score-id))
         )
@@ -117,7 +117,7 @@
     (let
         (
             (wstoa-pre-collect:decimal (ref-DPTF::UR_AccountSupply wstoa-id anhd))
-            (g-post:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id wstoa-id))
+            (g-post:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id wstoa-id))
         )
         (print (format "<(CC_Collect ANHD Wstoa)> => \"{}\"" [
             (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id wstoa-id)
@@ -126,8 +126,8 @@
             (
                 (post-wstoa:decimal (ref-DPTF::UR_AccountSupply wstoa-id anhd))
                 (payout:decimal (- post-wstoa wstoa-pre-collect))
-                (pending:decimal (ref-FVT::UR_FVT-RU|PendingRewards anhd fvt-id score-id wstoa-id))
-                (last-rps-post:decimal (ref-FVT::UR_FVT-RU|LastRps anhd fvt-id score-id wstoa-id))
+                (pending:decimal (ouronet-ns.RPS.UR_FVT-RU|PendingRewards anhd fvt-id score-id wstoa-id))
+                (last-rps-post:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps anhd fvt-id score-id wstoa-id))
                 (deb-anhd:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore anhd pool-id score-id))
                 (deb-total:decimal (ref-SCR::UR_SCR|ScoreTotalDebScore score-id))
                 (expected-g:decimal (/ inject-1 deb-total))
@@ -168,11 +168,11 @@
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
@@ -194,7 +194,7 @@
         (
             (wstoa-pre-collect:decimal (ref-DPTF::UR_AccountSupply wstoa-id lumy))
             (deb-lumy:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore lumy pool-id score-id))
-            (claimable-pre:decimal (ref-FVT::URC_UserTier1AvailableRewards lumy fvt-id score-id wstoa-id deb-lumy))
+            (claimable-pre:decimal (ouronet-ns.RPS.URC_UserTier1AvailableRewards lumy fvt-id score-id wstoa-id deb-lumy))
         )
         (print (format "<(claimable-pre LUMY)> => \"{}\"" [claimable-pre]))
         (print (format "<(CC_Collect LUMY Wstoa)> => \"{}\"" [
@@ -240,10 +240,10 @@
         (edh-id:string "E|DH-98c486052a51")
         (auryn-id:string "AURYN-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCompany"))
         (snakes-score:string (ref-U|DALOS::UDC_Makeid "DemiourgosSnakes"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
@@ -285,7 +285,7 @@
                     (
                         (post-auryn:decimal (ref-DPTF::UR_AccountSupply auryn-id anhd))
                         (payout:decimal (- post-auryn pre-auryn))
-                        (g-snakes:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id auryn-id))
+                        (g-snakes:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id auryn-id))
                     )
                     (map print
                         [

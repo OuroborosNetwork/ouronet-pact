@@ -130,6 +130,38 @@ Pick the height from **the mock node's own measured block rate** (`_unitylive.py
 never by analogy with mainnet. CPU mining will not match mainnet's rate. Too low and the gate
 opens during the deploy, testing nothing; too high and it is a wait rather than a test.
 
+#### The wallet must be pointed at the mocknet, and that is not the same as believing it is
+
+**2026-12-09, PureV69.** File `01` of the round was sent to **mainnet, all ten chains**, while the
+operator believed the target was Homunculus. Nothing in the UI contradicted them, for a reason
+worth stating plainly: **the Homunculus toggle existed only as uncommitted files on one
+workstation.** The build in use had no such mode, so it resolved the node URL and the `networkId`
+the only way it knew how — the real network — and the send was correct by its own lights.
+
+It cost nothing. The two interfaces are implemented by nothing on mainnet, all ten chains kept
+producing, and an interface nobody implements is inert. **The next file would not have been
+harmless.** `homunculus/03` carries the lowered genesis height, and on the live chain that starts
+native Unity emission ~183,000 blocks early, irreversibly. `05` is the coinbase mint.
+
+Three rules came out of it, all mechanical, because a rule an operator must remember at the moment
+of sending is the rule that failed here:
+
+1. **Every mock transaction says so, in its own bytes.** `--mock` stamps
+   `*** HOMUNCULUS MOCKNET TRANSACTION -- DO NOT SEND TO MAINNET ***` on **all six** files, not
+   only the one it alters. The other five are byte-identical copies, and byte-identical is exactly
+   what makes them dangerous. The mainnet files carry the counterpart stamp.
+2. **The wallet refuses on mismatch, at the transport seam.** `assertRoundTargetMatches` in
+   OuronetUI reads the stamp out of the *signed* command and throws — after every builder and hook
+   has had its say, so there is no route around it. A toast would not do: the operator must be
+   unable to proceed, not merely informed.
+3. **Verify the target before the round, not after.** The mocknet handoff's own checklist —
+   evaluate `(coin.UC_MinimumGasPriceANU)` on the mock, send one cheap transaction, confirm it
+   appears in the **Homunculus** explorer, confirm the two tips differ. Four reads. The mis-deploy
+   was visible in step 4 of that list and the list was not run.
+
+**And confirm the build you are using has the mode at all.** A toggle that is absent renders as a
+toggle that is off, and an operator cannot tell those apart from the page.
+
 ### 4. Observe behaviour
 
 Two observations, and they must be reported **separately** — a tool that conflates them lets a

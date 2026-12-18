@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `xYzchP1pskwvMugg39-ecvHTJElLytvj-XPp-qTem6U` |
-| deployed size | 58,471 characters |
+| module hash | `FuJTVVJhkZPvJpjomm0MO4ui_ATJRx8lRlQwRJ0tCTs` |
+| deployed size | 38,654 characters |
 | implements | `OuronetPolicyV2`, `SwapperMtxV6` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact` |
 

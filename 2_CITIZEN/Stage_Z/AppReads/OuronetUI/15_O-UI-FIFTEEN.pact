@@ -109,7 +109,7 @@
     (defcap GOV ()                          (compose-capability (GOV|O_UI_FIFTEEN_ADMIN)))
     (defcap GOV|O_UI_FIFTEEN_ADMIN ()       (enforce-guard GOV|MD_O-UI-FIFTEEN))
     (defun GOV|Demiurgoi ()
-        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)) (ref-DALOS::GOV|Demiurgoi))
     )
 
     ;;{5.3}  Read
@@ -120,7 +120,7 @@
             \ scan -- so unlike everything else here this one is safe inside a `try`."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
             )
             {"enabled-globally" : (ref-RPS::UR_ExternalOracle)
             ,"window-seconds"   : (ref-RPS::UR_OracleValidity)}
@@ -136,7 +136,7 @@
             \ original rather than plausibility."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
             )
             ;;ASK, DO NOT RE-IMPLEMENT (PureV42). This was a HAND COPY of
             ;;`URC_MemberEffectiveCapture` -- read the stored weight, zero it when the oracle is
@@ -165,7 +165,7 @@
             \ needs the id is the one deciding whether to take one."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
             )
             ;;`UC_SplitString` takes the SPLITTER first and the subject second -- the opposite of
@@ -189,8 +189,8 @@
             \ baked in `block-time` would hand back a number that is already stale."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
-                (ref-DSA:module{DsaV9} AQP-DSA)
+                (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+                (ref-DSA:module{DsaV10} AQP-DSA)
                 (see:string (at "score-entity-id" agency))
             )
             {"score-entity-id"          : see
@@ -223,8 +223,8 @@
             \ vault, which is what makes the vault list a `URH_` rather than a point read."
         (let
             (
-                (ref-DSA:module{DsaV9} AQP-DSA)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                (ref-DSA:module{DsaV10} AQP-DSA)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
             )
             (map
                 (lambda (v:string)
@@ -246,7 +246,7 @@
         @doc "Every agency inside one delegated aggregator, enriched for display."
         (let
             (
-                (ref-DSA:module{DsaV9} AQP-DSA)
+                (ref-DSA:module{DsaV10} AQP-DSA)
             )
             (map (lambda (a:object) (URC_15|Agency fvt-id a))
                  (ref-DSA::URH_DSA|AgenciesOfVault fvt-id))
@@ -259,7 +259,7 @@
             \ need and this one cannot work without: the caller has no vault context here."
         (let
             (
-                (ref-DSA:module{DsaV9} AQP-DSA)
+                (ref-DSA:module{DsaV10} AQP-DSA)
             )
             (map
                 (lambda (a:object)
@@ -285,7 +285,7 @@
             \ here would mean scanning every vault again to learn which triplets exist."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (map
                 (lambda (r:object)

@@ -108,7 +108,7 @@
     (defcap GOV ()                          (compose-capability (GOV|O_UI_THIRTEEN_ADMIN)))
     (defcap GOV|O_UI_THIRTEEN_ADMIN ()      (enforce-guard GOV|MD_O-UI-THIRTEEN))
     (defun GOV|Demiurgoi ()
-        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)) (ref-DALOS::GOV|Demiurgoi))
     )
 
     ;;{5}  FUNCTIONS
@@ -140,8 +140,8 @@
             \ and `DemiBunnies` tells them everything."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 ;;
                 (kind:string (URC_13|AnchorKind asset-fungibility))
             )
@@ -234,7 +234,7 @@
             \ to see which reader an arm called was to count parentheses."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (if (= asset-kind "dptf")
                 (ref-AQP::URC_BenDptfAnchorsNeedSync account asset-id)
@@ -477,7 +477,7 @@
             \ duplicate asset in the picker is indistinguishable from two real assets."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
@@ -551,8 +551,8 @@
             \ at 1,500,000, so this is `/local` only and needs a generous limit."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPDC:module{DpdcV4} DPDC)
             )
             (+
                 (+

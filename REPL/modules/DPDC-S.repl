@@ -256,7 +256,7 @@
 (let
     (
         (ref-DPDC-S:module{DpdcSetsV3} DPDC-S)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (sft:string "TSFS-98c486052a51")
     )
     (map print
@@ -296,7 +296,7 @@
 (let
     (
         (ref-DPDC-S:module{DpdcSetsV3} DPDC-S)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (sft:string "TSFS-98c486052a51")
     )
     (ref-TS02-C1::DPSF|C_ToggleSet KST.ANHD (DPDC.UR_OwnerKonto sft true) sft 1 false)
@@ -343,9 +343,9 @@
 (print "--- [DPDC-F-G1 — the fragment repurpose, merge and enable-fragmentation rules · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPDC:module{DpdcV3} DPDC)
+        (ref-DPDC:module{DpdcV4} DPDC)
         (ref-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (sft:string "TSFS-98c486052a51")
     )
     (map print
@@ -435,7 +435,7 @@
 ;;would guess wrong in either direction, so both sides are asserted.
 ;;==== DPDC-S-G4 -- UCv_TakePureWipe's size bound is STRICT · 02 · let / invocation ==== ==========
 (print "--- [DPDC-S-G4 -- UCv_TakePureWipe's size bound is STRICT · 02 · let / invocation] ---")
-(let ((obj:object{DpdcManagementV3.RemovableNonces} (DPDC-MNG.UDC_RemovableNonces [1 2] [10 20])))
+(let ((obj:object{DpdcManagementV4.RemovableNonces} (DPDC-MNG.UDC_RemovableNonces [1 2] [10 20])))
     (map print
         [
             ;;a genuinely smaller slice works, and carries BOTH parallel lists down together --
@@ -480,7 +480,7 @@
     (
         (ref-DPDC-S:module{DpdcSetsV3} DPDC-S)
         (ref-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (sft:string "TSFS-98c486052a51")
     )
     (map print
@@ -531,7 +531,7 @@
 (print "--- [DPDC-S-G6 - DPDC-MNG|C>IZ-CLASS-ZERO refuses a nonce that carries a set class · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPDC:module{DpdcV3} DPDC)
+        (ref-DPDC:module{DpdcV4} DPDC)
         (sft:string "TSFS-98c486052a51")
     )
     (map print
@@ -575,8 +575,8 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sf:string "TSFS-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -612,8 +612,8 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sf:string "TSFS-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -654,8 +654,8 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sf:string "TSFS-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -693,8 +693,8 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sf:string "TSFS-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -733,10 +733,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -779,10 +779,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -825,10 +825,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -871,10 +871,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -917,10 +917,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -963,10 +963,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1009,10 +1009,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1055,10 +1055,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1101,10 +1101,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1149,10 +1149,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1202,10 +1202,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1253,10 +1253,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1304,10 +1304,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1355,10 +1355,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1406,10 +1406,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1457,10 +1457,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1508,10 +1508,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1559,10 +1559,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1610,10 +1610,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1661,10 +1661,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1715,10 +1715,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1761,10 +1761,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1816,10 +1816,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1864,10 +1864,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1910,10 +1910,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1962,11 +1962,11 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2014,10 +2014,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2060,10 +2060,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2115,10 +2115,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2161,10 +2161,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2207,10 +2207,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2253,10 +2253,10 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (sft:string "TSFS-98c486052a51")
         (nft:string "TSFN-98c486052a51")
         (patron:string KST.ANHD)

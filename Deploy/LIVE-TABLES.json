@@ -1,5 +1,5 @@
 {
- "probed": "2026-12-04",
+ "probed": "2026-12-07",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _livetables.py --probe. Editing by hand reintroduces the assumption that lost eight tables in round V1.",
  "tables": {
@@ -188,6 +188,7 @@
   "RPS.FVT|T|PendingMember": true,
   "RPS.FVT|T|QualitySplit": true,
   "RPS.FVT|T|RPS|Global": true,
+  "RPS.FVT|T|RPS|LegWeight": true,
   "RPS.FVT|T|RPS|Member": true,
   "RPS.FVT|T|RPS|Stream": true,
   "RPS.FVT|T|RPS|User": true,

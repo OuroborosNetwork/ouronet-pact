@@ -106,6 +106,13 @@
     ;;<=========================================================================>
     ;;{3}  CST
     ;;{3.1}  constants
+    ;;THE VTT's BLIND BAND. The tax weights each digit of the amount's integer part by its
+    ;;position, and position 0 weighs EXACTLY ZERO -- its weight is log_7(1), and the log of
+    ;;1 is zero in every base. So the raw construction taxes everything under 10 at nothing.
+    ;;Inside [FLOOR, SCALE) the amount is multiplied by SCALE, taxed, and divided back, which
+    ;;borrows the tens digit the band does not have. Outside it, nothing changes.
+    (defconst VTT|RESCALE-FLOOR:decimal   1.0)
+    (defconst VTT|RESCALE-SCALE:decimal  10.0)
     ;;{3.2}  schemas
     ;;{3.3}  tables
 
@@ -207,17 +214,38 @@
         )
     )
     (defun UC_VolumetricTax (precision:integer amount:decimal)
-        @doc "Computes Volumetric-Transaction-Tax (VTT) value, given an Input Decimal <amount>"
+        @doc "Computes Volumetric-Transaction-Tax (VTT) value, given an Input Decimal <amount> \
+            \ \
+            \ CHARGES FROM 1.0, BY RESCALING THE 1--10 BAND. The amount's INTEGER part is read \
+            \ digit by digit and each digit weighted by its position -- and position 0 weighs \
+            \ EXACTLY ZERO, because its weight is `log_7(1)` and the log of 1 is zero in any \
+            \ base. Left raw, the tax is therefore nothing below 10 units, and ANY sum can be \
+            \ split into sub-10 pieces to pay nothing at all. That hole is what this closes. \
+            \ \
+            \ THE RESCALE APPLIES INSIDE [1, 10) AND NOWHERE ELSE. There, the amount is \
+            \ multiplied by ten, taxed, and the result divided by ten -- borrowing the tens \
+            \ digit the band does not have. At and above 10, `scale` is 1.0 and every line \
+            \ below is the original computation unchanged, so nothing that already paid pays \
+            \ differently. Below 1.0 it is still zero, deliberately: that is the dust floor, \
+            \ not a blind spot."
         (let*
             (
-                (amount-int:integer (floor amount))
+                ;;1] The rescale. `scale` is 10.0 only inside the blind band, 1.0 everywhere
+                ;;   else -- so at scale 1.0 this function is byte-for-byte the old one.
+                (scale:decimal
+                    (if (and (>= amount VTT|RESCALE-FLOOR) (< amount VTT|RESCALE-SCALE))
+                        VTT|RESCALE-SCALE
+                        1.0
+                    )
+                )
+                (amount-int:integer (floor (* amount scale)))
                 (amount-str:string (int-to-str 10 amount-int))
                 (amount-str-rev-lst:[string] (reverse (str-to-list amount-str)))
                 (amount-dec-rev-lst:[decimal] (map (lambda (x:string) (dec (str-to-int 10 x))) amount-str-rev-lst))
                 (integer-lst:[integer] (enumerate 0 (- (length amount-dec-rev-lst) 1)))
                 (logarithm-lst:[decimal] (map (lambda (u:integer) (UCx_VolumetricPermile precision u)) integer-lst))
                 (multiply-lst:[decimal] (zip (lambda (x:decimal y:decimal) (* x y)) amount-dec-rev-lst logarithm-lst))
-                (volumetric-fee:decimal (floor (fold (+) 0.0 multiply-lst) precision))
+                (volumetric-fee:decimal (floor (/ (fold (+) 0.0 multiply-lst) scale) precision))
             )
             volumetric-fee
         )

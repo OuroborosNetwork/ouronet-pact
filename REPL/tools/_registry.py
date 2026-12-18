@@ -706,12 +706,44 @@ def delegates_of(entry_src, fn):
 
 
 def caps_reads(source):
-    """Reads in this module that return external capability descriptions."""
+    """Reads in this module that return external capability descriptions.
+
+    REWRITTEN 2026-12-05, because the old test read DOCUMENTATION and this runs against the
+    DEPLOYED source, which PureV65 began shipping with every comment stripped.
+
+    It was: `coin.TRANSFER` OR /cap(abilit(y|ies))?/ within 700 characters of the match. Both
+    halves were unsound on deployed code:
+
+      * `coin.TRANSFER` occurs ZERO times in any live source -- the strings are composed, not
+        written -- so that branch never fired on a probe. It only ever matched repo `@doc`.
+      * the regex's group is OPTIONAL, so it matched the bare substring `cap`. `DEMIPAD-SPARK`
+        passed because the NEXT FUNCTION is called `CAP_Acquire`; `DEMIPAD-SNAKES` has
+        `UEV_AcquisitionNonce` in between, which pushes `CAP_Acquire` past 700 and failed.
+
+    So with the comments gone, two of the four launchpad buys silently lost `externalCaps`:
+    `SNAKES|C_Acquire` and `KPAY|C_BuyStoicPay`. A consumer reading that registry would not
+    fetch the `coin.TRANSFER` legs and the purchase would be unfundable -- the exact failure the
+    Integration chapter warns about, reintroduced by the generator rather than the contract.
+
+    The test is now STRUCTURAL. A capability formula is a `URC_`/`URCi_` returning `[string]`
+    (CAPS_READ) whose own BALANCED BODY either names `coin.TRANSFER` outright, or DELEGATES by
+    modref to a function of the SAME NAME on another module -- which is exactly the shape of the
+    four citizen wrappers onto the sovereign launchpad's formula. A byte window is replaced by
+    the form's real extent, so an unrelated neighbour cannot vote.
+
+    This stays a PRE-FILTER. The expensive guard is downstream: an entrypoint must be able to
+    SUPPLY the reader's arguments, which is what keeps the field off the twelve DEMIPAD
+    delegations that take no payment.
+    """
     found = []
     for m in CAPS_READ.finditer(source):
-        tail = source[m.end():m.end() + 700]
-        if "coin.TRANSFER" in tail or re.search(r'cap(abilit(y|ies))?', tail, re.I):
-            found.append(m.group(1))
+        end = balanced_at(source, source.rfind("(", 0, m.start() + 1))
+        body = source[m.start():end if end > m.start() else m.end() + 700]
+        name = m.group(1)
+        if "coin.TRANSFER" in body:
+            found.append(name); continue
+        if re.search(r'\(ref-[A-Za-z0-9|_-]+::' + re.escape(name) + r'(?![A-Za-z0-9|_-])', body):
+            found.append(name)
     return found
 
 
@@ -1421,10 +1453,25 @@ def _balanced_end(s, i):
 
 
 def _source_signatures():
-    """(module, function) -> [(param, type)], from the module BODIES in this repository.
+    """(module, function) -> ([(param, type)], return-type), from the module BODIES here.
 
     The BODY and not the interface declarations: those sit OUTSIDE the module form and may be
-    a version behind, which would make a stale interface look like a correct signature."""
+    a version behind, which would make a stale interface look like a correct signature.
+
+    THE RETURN TYPE IS CARRIED TOO, SINCE 2026-12-14, and it was not before. `returns` has been
+    WRITTEN into the registry since the artefact existed -- derived from the DEPLOYED code, like
+    everything else here -- and never COMPARED against the sources. So a round that changed only
+    a return type produced zero drift: the gate stayed green, nothing demanded a re-probe, and
+    every consumer went on reading the old shape. `Deploy/TALOS-ABI.json` cannot cover this
+    either; it records parameters only.
+
+    Found while shipping PureV70, which moves
+    `AQP-FVT|C_IssueScoreFromLatchedTemplate` from `:string` to `:[string]` so the score ids it
+    creates reach the caller. That round also changes the PARAMETERS, so its drift was caught
+    anyway -- which is exactly why the gap was invisible: the check that fires is the one next to
+    the one that does not. Measured before widening it: **one** mismatch across all 466
+    entrypoints and 478 previews, the one above. No backlog, so this is a guard and not a
+    migration."""
     import re as _re
     out = {}
     import pathlib as _pl
@@ -1438,11 +1485,11 @@ def _source_signatures():
                 mod = m.group(1)
                 body = s[m.start():_balanced_end(s, m.start())]
                 for d in _re.finditer(
-                        r"\(defun ([A-Za-z0-9_|\-\+>]+)(?::[A-Za-z0-9_\{\}\.\[\]]+)?"
+                        r"\(defun ([A-Za-z0-9_|\-\+>]+)(?::([A-Za-z0-9_\{\}\.\[\]]+))?"
                         r"\s*\n?\s*\(([^)]*)\)", body):
                     params = [(pm.group(1), _norm_type(pm.group(2))) for pm in _re.finditer(
-                        r"([A-Za-z0-9_\-|]+):([A-Za-z0-9_\[\]\{\}\.]+)", d.group(2))]
-                    out.setdefault((mod, d.group(1)), params)
+                        r"([A-Za-z0-9_\-|]+):([A-Za-z0-9_\[\]\{\}\.]+)", d.group(3))]
+                    out.setdefault((mod, d.group(1)), (params, d.group(2)))
     return out
 
 
@@ -1515,9 +1562,17 @@ def main():
                 src = src_sigs.get((mod, fn))
                 if src is None:
                     continue
+                src_params, src_ret = src
                 have = [(p["name"], _norm_type(p["type"])) for p in val["params"]]
-                if src != have:
-                    drift.append((bucket, key, src, have))
+                have_ret = val.get("returns")
+                # THE RETURN TYPE IS PART OF THE SIGNATURE A CONSUMER BUILDS AGAINST. Compared
+                # only when BOTH sides declare one: a defun with no return annotation records
+                # `returns: null` plus a `returnsNote`, and treating that as a mismatch would
+                # make this noisy on exactly the entries that say "shape unknown" honestly.
+                ret_drift = (src_ret is not None and have_ret is not None
+                             and _norm_type(src_ret) != _norm_type(have_ret))
+                if src_params != have or ret_drift:
+                    drift.append((bucket, key, src_params, have, src_ret, have_ret))
         # A DEPLOY THAT IS OWED AND NAMED IS NOT THE SAME FINDING AS ONE NOBODY NOTICED, and
         # until 2026-11-24 this check could not tell them apart. The comment above states the
         # two causes -- "the artefact is stale (regenerate) or the sources have diverged from
@@ -1588,11 +1643,13 @@ def main():
                      if pending and not unexplained else "")
             print(f"registry: {len(drift)} signature(s) differ from the Pact sources -- the "
                   f"artefact is stale (run --probe) or the sources are undeployed{label}")
-            for bucket, key, src, have in drift[:10]:
+            for bucket, key, src, have, src_ret, have_ret in drift[:10]:
                 mark = "" if _explained(key) else "   <-- NOT shipped by any pending round"
                 print(f"    [{bucket}] {key}{mark}")
-                print(f"        sources : {[n for n, _ in src]}")
-                print(f"        registry: {[n for n, _ in have]}")
+                print(f"        sources : {[n for n, _ in src]}"
+                      + (f"  -> {src_ret}" if src_ret else ""))
+                print(f"        registry: {[n for n, _ in have]}"
+                      + (f"  -> {have_ret}" if have_ret else ""))
         if unexplained:
             return 1
         if drift:

@@ -56,7 +56,7 @@
 (let*
     (
         (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TFT:module{TrueFungibleTransferV4} TFT)
         (ref-I:module{OuronetInfoV4} IGNIS)
         (asset:string "TSFS-98c486052a51")

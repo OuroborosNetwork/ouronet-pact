@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `pQQChv5WPxgMVODFTw2KCIUPlfkKqp0zlDHn37ZsMrk` |
-| deployed size | 13,651 characters |
-| implements | — |
+| module hash | `YmEsc9xpNWeMdm4Pji5P0I6mV9ih4OKJDZZEib7dEWg` |
+| deployed size | 10,099 characters |
+| implements | `KBunniesV1` |
 | repository source | `2_CITIZEN/4_BunniesMinter/02_KBunnies.pact` |
 
 **Schemas** — 1, with no tables of its own

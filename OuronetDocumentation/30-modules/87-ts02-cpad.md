@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `7OEd_6sPii9jA5KA85Bx0Jw88diIV-H5TekjzGsGa-M` |
-| deployed size | 12,333 characters |
+| module hash | `jiV-MD_U5aH8fuk4RBG0e7HmLvQeF9vHo72g34ZbQnA` |
+| deployed size | 8,072 characters |
 | implements | `OuronetPolicyV2`, `CitizenLaunchpadTalosV1` |
 | repository source | `2_CITIZEN/7_Launchpad/99_TS02-CPAD.pact` |
 

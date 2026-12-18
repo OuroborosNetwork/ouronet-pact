@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `SHNFEZTtklqelr8KAPMy4CNk5_1BeObAI2GNHyamS2o` |
-| deployed size | 136,701 characters |
+| module hash | `eZLuVH90f-NoIyJEqkVkMjA8VhfH_OOfPfy7Led2KlE` |
+| deployed size | 96,299 characters |
 | implements | `OuronetPolicyV2`, `VestingV5` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/11_VST.pact` |
 

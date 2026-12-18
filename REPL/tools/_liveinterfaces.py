@@ -58,7 +58,15 @@ LIVEMODS = os.path.join(ROOT, "Deploy", "LIVE-MODULES.json")
 SEAL     = "SHIPPED.json"
 NODE     = ("https://node2.stoachain.com/chainweb/0.0/stoa/chain/0/pact/api/v1/local"
             "?signatureVerification=false&preflight=false")
-SRC_GLOBS = ("1_SOVEREIGN/**/*.pact", "2_CITIZEN/**/*.pact")
+# `0_Stoa/**` IS NOT OPTIONAL AND ITS ABSENCE COST A MAINNET MIS-DEPLOY (2026-12-09).
+# `namespace_of()` below already walks `("0_Stoa", "1_SOVEREIGN", "2_CITIZEN")` -- somebody knew
+# the `stoa-ns` interfaces live there -- but THIS tuple, which is what `tree_interfaces()` scans,
+# listed only two of the three. So `--probe` never asked the chain about a single `stoa-ns`
+# interface, the registry held none of them, and `--check` could not possibly report one as
+# already live. PureV69 emits exactly two, both `stoa-ns`, and both were on mainnet while
+# `--check` said "none already on chain". The namespace dispatch was built and then fed nothing
+# to dispatch on.
+SRC_GLOBS = ("0_Stoa/**/*.pact", "1_SOVEREIGN/**/*.pact", "2_CITIZEN/**/*.pact")
 
 
 def balanced(code, start):
@@ -353,8 +361,7 @@ def _iface_schemas(name):
     Cheap and uncached on purpose: it runs once per stripped interface per round (25 of them in
     PureV28), and a cache here is one more thing that can disagree with the tree."""
     from _pactlex import balanced
-    for f in (glob.glob(os.path.join(ROOT, "1_SOVEREIGN", "**", "*.pact"), recursive=True)
-              + glob.glob(os.path.join(ROOT, "2_CITIZEN", "**", "*.pact"), recursive=True)):
+    for f in sum((glob.glob(os.path.join(ROOT, p), recursive=True) for p in SRC_GLOBS), []):
         txt = io.open(f, encoding="utf8", errors="replace").read()
         m = re.search(r'^\(interface\s+' + re.escape(name) + r'\b', txt, re.M)
         if m:
@@ -398,6 +405,37 @@ def active_round():
     return dirs[-1] if dirs else None
 
 
+def round_files(rnd):
+    """Every .pact TRANSACTION in a round, whatever it is called.
+
+    THIS USED TO BE `glob("*_deploy.pact")` AT THE ROUND ROOT, AND THAT PATTERN WENT BLIND ON
+    PureV69 -- the round that mis-landed two interfaces on mainnet on 2026-12-09. V69 numbers its
+    transactions `01_ALLCHAINS_interfaces.pact` .. `06_CHAIN0_o-ui-two.pact` and splits them into
+    `mainnet/` and `homunculus/` subfolders, so NOTHING matched. `--check` printed
+
+        live interfaces: clean -- PureV69 emits 0 interface(s), none already on chain
+
+    and that was not a verdict, it was an empty scan wearing a verdict's clothes. The two
+    interfaces the round does emit were invisible to the one tool in the repo whose entire purpose
+    is to say "that one is already there".
+
+    The pattern was ALREADY lossy before V69 and nobody noticed, because the files it dropped did
+    not happen to declare interfaces: across the rounds on disk it misses 23 transactions named
+    `*_repair.pact`, `*_backfill.pact`, `*_init.pact`, `*_create-table.pact`, `*_setup.pact` and
+    `*_MANUAL_*.pact`. A naming convention is not a contract, and this tool's correctness must not
+    rest on one -- so it now takes every `.pact` under the round.
+
+    `homunculus/` IS EXCLUDED BY NAME. Those are mocknet artefacts aimed at a throwaway clone;
+    they are byte-identical in their interfaces and including them would double every emitted-name
+    report while telling us nothing about mainnet. Scope is "what reaches the real chain"."""
+    out = []
+    for f in glob.glob(os.path.join(rnd, "**", "*.pact"), recursive=True):
+        if "homunculus" in os.path.relpath(f, rnd).split(os.sep)[:-1]:
+            continue
+        out.append(f)
+    return sorted(out)
+
+
 def round_contents(rnd):
     """(emitted interfaces -> file, carried .pact sources, module -> names it declares).
 
@@ -405,7 +443,7 @@ def round_contents(rnd):
     the moment the round is cut, so the evidence they support stays true after the tree moves on
     to the next round's work -- which it does within hours."""
     emitted, carried, declares = {}, set(), {}
-    for f in sorted(glob.glob(os.path.join(rnd, "*_deploy.pact"))):
+    for f in round_files(rnd):
         text = io.open(f, encoding="utf8").read()
         for n in re.findall(r'^\(interface\s+([A-Za-z0-9_]+)', text, re.M):
             emitted[n] = os.path.basename(f)
@@ -428,7 +466,7 @@ def round_fingerprint(rnd):
     is the `_patronslots.py` failure exactly: a registered excuse that outlives what it described.
     """
     h = hashlib.sha256()
-    for f in sorted(glob.glob(os.path.join(rnd, "*_deploy.pact"))):
+    for f in round_files(rnd):
         h.update(os.path.basename(f).encode())
         h.update(hashlib.sha256(io.open(f, "rb").read()).digest())
     return h.hexdigest()[:32]
@@ -529,7 +567,7 @@ def check():
     # reads like "it got all the way to authorisation", and it was read that way here. A probe
     # that stops early is not a probe that passed.
     stripped_unqualified = []
-    for f in sorted(glob.glob(os.path.join(rnd, "*_deploy.pact"))):
+    for f in round_files(rnd):
         body = io.open(f, encoding="utf8").read()
         for name in re.findall(r'^;; ([A-Za-z0-9_]+): already deployed and unchanged', body, re.M):
             for s in _iface_schemas(name):

@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `fA56VfeTPoJmkaoZciHqGVdHCrDbi8pWGjLwpMkwKBY` |
-| deployed size | 118,682 characters |
-| implements | `OuronetPolicyV2`, `DsaV9` |
+| module hash | `iXPFKHcPaw-NHuU4TZGuj86YUxWLxb_w_LA3x769tNE` |
+| deployed size | 62,393 characters |
+| implements | `OuronetPolicyV2`, `DsaV10` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact` |
 
 **Tables it owns** — 7

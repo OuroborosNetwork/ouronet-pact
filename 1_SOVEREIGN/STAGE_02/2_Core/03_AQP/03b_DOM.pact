@@ -238,7 +238,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -264,7 +264,7 @@
         @doc "Returns policy metadata key from DALOS policy module."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -972,7 +972,7 @@
             \ WHOSE standing is being read. The same resolution URC_MaxStreamLanes does."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (if (ref-DALOS::UR_AccountType user-id)
                 (ref-DALOS::UR_AccountSovereign user-id)
@@ -988,7 +988,7 @@
             \ it is passing the thing it used to pass."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (UC_DominanceDebFactor
                 (ref-DALOS::UR_Elite-DEB (URC_EliteBearer user-id)))
@@ -1013,8 +1013,8 @@
             \ against BAR is not a zero, it is a fault."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ea-id:string (ref-DALOS::UR_EliteAurynID))
             )
             (if (= ea-id BAR)
@@ -1042,7 +1042,7 @@
             \ HEAVY (`URHC_`): one AQP-SCORE read per member, three for a triplet."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
             )
             (fold (+) 0.0
                 (zip
@@ -1069,7 +1069,7 @@
             \ reading total-boosted-score alone is wrong."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
             )
             (+ (ref-SCR::UR_SCR|ScoreTotalBaseScore score-id)
                (ref-SCR::UR_SCR|ScoreTotalBoostedScore score-id))
@@ -1085,7 +1085,7 @@
             \ whole accrual to the ABOVE token; the sum is what makes them visible."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
             )
             (+ (ref-SCR::UR_U-SCR|UserScoreBaseScore user-id pool-id score-id)
                (ref-SCR::UR_U-SCR|UserScoreBoostedScore user-id pool-id score-id))
@@ -1113,7 +1113,7 @@
             \ HEAVY (`URHC_`): two AQP-SCORE reads per member, six for a triplet."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
             )
             (fold (+) 0.0
                 (zip
@@ -1138,7 +1138,7 @@
             \ across the 3 bundled scores, each at its own aqpool-link."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
                 (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
@@ -1159,7 +1159,7 @@
             \ nobody, so it carries no conservation duty against any divisor."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
                 (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
@@ -1190,7 +1190,7 @@
             \ earlier still -- and because RPS has no bytes left to spare."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (URC_TripletUserBaseSum user-id score-entity-id)

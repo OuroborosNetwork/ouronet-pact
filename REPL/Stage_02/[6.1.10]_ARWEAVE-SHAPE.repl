@@ -41,9 +41,9 @@
 ;;  which is also what makes the migration observable rather than assumed.
 (let
     (
-        (ref-DPDC:module{DpdcV3} DPDC)
+        (ref-DPDC:module{DpdcV4} DPDC)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (owner:string KST.ANHD)
         (b:string "|")
     )
@@ -265,8 +265,8 @@
 ;;  way round rather than the other.
 (let
     (
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (id:string "ARWQ-98c486052a51")
         (owner:string KST.ANHD)
     )
@@ -349,9 +349,9 @@
 (print "--- [ARW-SHAPE-03 · 02 · issue SFT ARWS] ---")
 (let
     (
-        (ref-DPDC:module{DpdcV3} DPDC)
+        (ref-DPDC:module{DpdcV4} DPDC)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (owner:string KST.ANHD)
         (b:string "|")
     )

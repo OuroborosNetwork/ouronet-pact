@@ -202,24 +202,24 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (farm:string  (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         ;;THE DOMINANCE LANE, not the plain one -- this transaction is about the epoch counter
         ;;of the lane TX-DFARM-01 created. Renamed from a hardcoded AURYN when the three tokens
         ;;had to become fresh ones (owner ruling 2026-12-02; see TX-DFARM-01).
         (vesta:string "FDLN-98c486052a51")
-        (zombie-before:decimal (ref-FVT::UR_FVT-RG|ZombieRewards farm vesta))
+        (zombie-before:decimal (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards farm vesta))
         (epoch-before:integer  (RPS.UR_FVT-RG|Epoch farm vesta))
         (_inject:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd farm vesta 500.0)]))
     )
     (map print
         [ (format "<(inject)> => {}" [_inject])
           (format "<(escrow)> zombie {} -> {} · epoch {} -> {}"
-            [zombie-before (ref-FVT::UR_FVT-RG|ZombieRewards farm vesta)
+            [zombie-before (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards farm vesta)
              epoch-before  (RPS.UR_FVT-RG|Epoch farm vesta)])
           (expect (format "<<DFARM-7>> with no stakers the amount ESCROWED as zombie" [])
-            true (> (ref-FVT::UR_FVT-RG|ZombieRewards farm vesta) zombie-before))
+            true (> (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards farm vesta) zombie-before))
           (expect (format "<<DFARM-8>> and the epoch counter did NOT advance" [])
             epoch-before (RPS.UR_FVT-RG|Epoch farm vesta))
           (expect (format "<<DFARM-9>> so no history row was written for the un-advanced epoch" [])

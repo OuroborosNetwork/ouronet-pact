@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `RbkzwQHVZBKjTa4l7f7FNfCtZoyJcbIdKPsUhDGEh4M` |
-| deployed size | 70,519 characters |
-| implements | `OuronetPolicyV2`, `BrandingUsageTertiaryV4`, `DpdcV3` |
+| module hash | `5C4eTZ-r5ydj3TeCdO3xqBAd3shMnmmcbnYTrQH3wfI` |
+| deployed size | 55,709 characters |
+| implements | `OuronetPolicyV2`, `BrandingUsageTertiaryV4`, `DpdcV4` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/02_DPDC.pact` |
 
 **Tables it owns** — 12
@@ -32,12 +32,12 @@ _To be written._
 
 `AHU`, `DPDC|C>UPDATE-BRD`, `DPDC|C>UPGRADE-BRD`, `DPDC|GOV`, `GOV`, `GOV|DPDC_ADMIN`, `P|DPDC|CALLER`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** — 171, grouped by what their prefix promises
+**Functions** — 175, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
 | `URCi_` cost readers | 2 | returns what an operation will charge | `URCi_UpdatePendingBranding`, `URCi_UpgradeBranding` |
-| `URH_` heavy reads | 6 | a scan -- expensive by construction | `URH_AS-Keys`, `URH_AccountNonces`, `URH_AccountNoncesWithSupplies`, `URH_ExistingCollectables`, `URH_HeldCollectables`, `URH_OwnedCollectables` |
+| `URH_` heavy reads | 10 | a scan -- expensive by construction | `URH_AS-Keys`, `URH_AccountNonces`, `URH_AccountNoncesWithSupplies`, `URH_DpnfNoncesCount`, `URH_DpnfPropertiesCount`, `URH_DpsfNoncesCount` …+4 |
 | `UEV_` validators | 32 | read and enforce; may abort the transaction | `UEV_AccountAddQuantityState`, `UEV_AccountBurnState`, `UEV_AccountCreateState`, `UEV_AccountExemptionState`, `UEV_AccountFreezeState`, `UEV_AccountModifyCreatorState` …+26 |
 | `UDC_` constructors | 1 | named object constructors | `UDC_Control` |
 | `UC_` pure compute | 1 | arguments only -- no reads, no enforce | `UC_ParseSignedInteger` |
@@ -54,15 +54,15 @@ _To be written._
 
 `AHU`, `DPDC|C>UPDATE-BRD`, `DPDC|C>UPGRADE-BRD`, `DPDC|GOV`, `GOV`, `GOV|DPDC_ADMIN`, `P|DPDC|CALLER`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** -- 171, grouped by what the prefix promises
+**Functions** -- 175, grouped by what the prefix promises
 
 *Cost readers* (2) — price an operation; the exec path and the preview both call these
 
 `URCi_UpdatePendingBranding`, `URCi_UpgradeBranding`
 
-*Heavy reads* (6) — scan a table -- OFF the execution path, cost grows with data
+*Heavy reads* (10) — scan a table -- OFF the execution path, cost grows with data
 
-`URH_AS-Keys`, `URH_AccountNonces`, `URH_AccountNoncesWithSupplies`, `URH_ExistingCollectables`, `URH_HeldCollectables`, `URH_OwnedCollectables`
+`URH_AS-Keys`, `URH_AccountNonces`, `URH_AccountNoncesWithSupplies`, `URH_DpnfNoncesCount`, `URH_DpnfPropertiesCount`, `URH_DpsfNoncesCount`, `URH_DpsfPropertiesCount`, `URH_ExistingCollectables`, `URH_HeldCollectables`, `URH_OwnedCollectables`
 
 *Point reads* (65) — one row or field by key
 

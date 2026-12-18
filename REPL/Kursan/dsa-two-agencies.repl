@@ -46,7 +46,7 @@
 (let
     (
         (patron:string KST.ANHD) (owner-konto:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (split-stoa:[decimal] (ref-DALOS::URC_SplitSTOAPrices patron (* 4.0 (ref-DALOS::UR_UsagePrice "smart"))))
     )
     (env-sigs
@@ -70,7 +70,7 @@
 (let
     (
         (patron:string KST.ANHD) (owner-konto:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (split-stoa:[decimal] (ref-DALOS::URC_SplitSTOAPrices patron (* 5.0 (ref-DALOS::UR_UsagePrice "smart"))))
     )
     (env-sigs
@@ -106,8 +106,8 @@
     (
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
     )
     (ref-TS02-C1::DPSF|C_MakeFragments anhd anhd dhoc 2 500)
     (ref-TS02-C1::DPSF|C_TransferNonce anhd anhd emma dhoc -2 200000 false)
@@ -152,9 +152,9 @@
         (anhd:string KST.ANHD) (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
         (ouro:string "OURO-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -214,8 +214,8 @@
         (anhd:string KST.ANHD) (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -292,8 +292,8 @@
         (anhd:string KST.ANHD) (lumy:string KST.LUMY) (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -353,7 +353,7 @@
                     ;;This is the SAME gap that left mainnet`s AncientHoldings agency reading 0
                     ;;capture against 369,920 quintessence.
                     (expect "<<2A-7>> stored capture is STILL 0 right after the delegation"
-                        0.0 (AQP-FVT.UR_FVT-SEL|CaptureUnits fvt-id tripB)) ])
+                        0.0 (RPS.UR_FVT-SEL|CaptureUnits fvt-id tripB)) ])
                 ;;MATCH MAINNET: external oracling is OFF there, so the stake alone decides
                 ;;capture (the V33 branch). With it ON and no reporter, capture is min(raw, 0) = 0
                 ;;for every agency -- which is exactly how AncientHoldings read 0 on 369,920.
@@ -363,9 +363,9 @@
                 (ref-TS02-C3::AQP-DSA|C_RecomputeCapture emma fvt-id tripB)
                 (map print
                   [ (expect "<<2A-8>> after the permissionless recompute: floor(4000/2000) = 2 units"
-                        2.0 (AQP-FVT.UR_FVT-SEL|CaptureUnits fvt-id tripB))
+                        2.0 (RPS.UR_FVT-SEL|CaptureUnits fvt-id tripB))
                     (expect "<<2A-9>> the OTHER agency is NOT recomputed by B`s call -- capture is per agency"
-                        0.0 (AQP-FVT.UR_FVT-SEL|CaptureUnits fvt-id tripA)) ])))))
+                        0.0 (RPS.UR_FVT-SEL|CaptureUnits fvt-id tripA)) ])))))
 (env-sigs [])
 (commit-tx)
 (print "")
@@ -387,12 +387,12 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-DSA:module{DsaV9} AQP-DSA)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-DSA:module{DsaV10} AQP-DSA)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     ;;EMMA's frag -2 went into poolB earlier, so she is refunded here. 150000 frag -2 at the
     ;;TwSilverModel value (10.0, x0.001 fragment scale) = 1500 quintessence, which clears
@@ -479,11 +479,11 @@
         (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-DSA:module{DsaV9} AQP-DSA)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-DSA:module{DsaV10} AQP-DSA)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -579,9 +579,9 @@
     (
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-DSA:module{DsaV9} AQP-DSA)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-DSA:module{DsaV10} AQP-DSA)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
     )
     (let
         (
@@ -693,10 +693,10 @@
         (dhoc:string "DHOC-98c486052a51")
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-DSA:module{DsaV9} AQP-DSA)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-DSA:module{DsaV10} AQP-DSA)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -844,7 +844,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ouro:string "OURO-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
     )
     (let*
         (
@@ -949,9 +949,9 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -1078,9 +1078,9 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
         (
@@ -1109,7 +1109,7 @@
         ;;===== THE ASSERTION THE OLD CODE COULD NOT PASS =====
         (let
             (
-                (stored:decimal (AQP-FVT.UR_FVT-SEL|CaptureWeight fvt-id tripA))
+                (stored:decimal (RPS.UR_FVT-SEL|CaptureWeight fvt-id tripA))
                 (effective:decimal (RPS.URC_MemberEffectiveCapture fvt-id tripA))
                 (q:decimal (RPS.URC_DelegationQuintessence tripA))
             )
@@ -1198,8 +1198,8 @@
             (map print
               [ (expect "<<2A-47b>> precondition: the stored mirror is 0, as it was on mainnet"
                     [0.0 0.0]
-                    [(AQP-FVT.UR_FVT-SEL|CaptureUnits fvt-id tripA)
-                     (AQP-FVT.UR_FVT-SEL|CaptureWeight fvt-id tripA)])
+                    [(RPS.UR_FVT-SEL|CaptureUnits fvt-id tripA)
+                     (RPS.UR_FVT-SEL|CaptureWeight fvt-id tripA)])
                 ;;ALL FOUR READERS MUST NOW IGNORE IT. The numerator was fixed by V41; the other
                 ;;three are V42, and each one of them decides something different:
                 ;;  denominator -> flush or escrow        ideal -> the royalty shortfall's sign
@@ -1374,7 +1374,7 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
     )
     (let*
         (

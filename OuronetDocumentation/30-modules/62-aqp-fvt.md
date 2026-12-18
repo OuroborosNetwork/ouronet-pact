@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `ps8k6TDFXL-Cr3OytfUj0IA3qUYT02a_n0qo6Bd1v9k` |
-| deployed size | 276,345 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionFarmsVaultsTreasuriesV12` |
+| module hash | `h2Bb8Eh2Amo2sLsm7hGwJrLFKvo04u6VEuvvag62igY` |
+| deployed size | 164,389 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionFarmsVaultsTreasuriesV14` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact` |
 
 **Tables it owns** — 5
@@ -32,17 +32,15 @@ _To be written._
 
 `FVT|C>ADD-REWARD-LINK`, `FVT|C>ADD-SCORE-ENTITY`, `FVT|C>ADMIT-SCORE-ENTITY`, `FVT|C>CLEAR-FARM-TEMPLATE`, `FVT|C>CLEAR-POOL-SWEEP`, `FVT|C>COLLECT`, `FVT|C>COLLECTABLE-STAKE-FLOW`, `FVT|C>CONTROL-FVT`, `FVT|C>INJECT`, `FVT|C>INJECT-FIX`, `FVT|C>INJECT-STREAM`, `FVT|C>ISSUE-FROM-LATCHED-TEMPLATE`, `FVT|C>ISSUE-FVT`, `FVT|C>ISSUE-MULTIPLET-FAMILY`, `FVT|C>LATCH-FARM-TEMPLATE`, `FVT|C>LATCH-STREAM-ELIGIBLE`, `FVT|C>ORTO-FUNGIBLE-STAKE-FLOW`, `FVT|C>REASSIGN-COLLECTABLE-BENEFICIARY`, `FVT|C>REASSIGN-ORTO-BENEFICIARY`, `FVT|C>REASSIGN-TRUE-FUNGIBLE-BENEFICIARY`, `FVT|C>RECOMPUTE-MEMBER-COUNTS`, `FVT|C>REGISTER-SCORE-ENTITY`, `FVT|C>REJECT-SCORE-ENTITY`, `FVT|C>RELEASE-SPECIAL-CUSTODIAL`, `FVT|C>ROTATE-OWNERSHIP-FVT`, `FVT|C>SET-COMMON-DENOMINATOR`, `FVT|C>SET-MIN-INJECT-AMOUNT`, `FVT|C>SET-MOSAIC`, `FVT|C>SET-QUALITY-SPLIT`, `FVT|C>SET-SPLIT-MODE`, `FVT|C>SWEEP-DRAIN`, `FVT|C>SWEEP-REVOKE`, `FVT|C>TOGGLE-REWARD-LINK`, `FVT|C>TOGGLE-SCORE-ENTITY-LINK`, `FVT|C>TRUE-FUNGIBLE-STAKE-FLOW`, `FVT|C>UNSTALE-ALL`, `FVT|C>UNSTALE-MY-SCORES`, `FVT|C>UNSTALED`, `FVT|C>WITHDRAW-SCORE-ENTITY`, `FVT|XE>EVICT-BULK-PAY`, `FVT|XE>EVICT-REWARD`, `FVT|XE>SWEEP-BRACKET`, `GOV`, `GOV|FVT_ADMIN`, `P|FVT|CALLER`, `P|FVT|REMOTE-GOV`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** — 199, grouped by what their prefix promises
+**Functions** — 153, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
-| `URCi_` cost readers | 11 | returns what an operation will charge | `URCi_ClearPoolSweep`, `URCi_CollectFull`, `URCi_Issue`, `URCi_IssueMultipletFamily`, `URCi_IssueStoa`, `URCi_LatchStreamEligible` …+5 |
+| `URCi_` cost readers | 10 | returns what an operation will charge | `URCi_ClearPoolSweep`, `URCi_Issue`, `URCi_IssueMultipletFamily`, `URCi_IssueStoa`, `URCi_LatchStreamEligible`, `URCi_ReassignCollectableStakeBeneficiary` …+4 |
 | `URH_` heavy reads | 3 | a scan -- expensive by construction | `URH_FvtEnabledScoreEntityIdsForFvt`, `URH_FvtPresentUsers`, `URH_FvtStalePresentUsers` |
-| `URC_` derived reads | 19 | read and derive; no enforce | `URC_CollectClaimableRewards`, `URC_CollectPoolId`, `URC_EvictLegIsLadder`, `URC_FarmTemplateBoostShape`, `URC_FarmTemplateBuildable`, `URC_FvtUserStillPresent` …+13 |
+| `URC_` derived reads | 9 | read and derive; no enforce | `URC_CollectClaimableRewards`, `URC_CollectPoolId`, `URC_EvictLegMustNotBulk`, `URC_FarmTemplateBoostShape`, `URC_FarmTemplateBuildable`, `URC_PoolEmployedScoresFvtStakeReady` …+3 |
 | `UEV_` validators | 17 | read and enforce; may abort the transaction | `UEV_AddScoreEntityContext`, `UEV_AddScoreEntityContextFor`, `UEV_AddScoreEntityScoreContext`, `UEV_AddScoreEntityScoreContextFor`, `UEV_AddScoreEntityTripletContext`, `UEV_AddScoreEntityTripletContextFor` …+11 |
-| `UCk_` pure compute (key) | 4 | builds a composite table key | `UCk_RpsGlobal`, `UCk_RpsMember`, `UCk_RpsUser`, `UCk_ScoreEntityLink` |
-| `UC_` pure compute | 1 | arguments only -- no reads, no enforce | `UC_EmptyOc` |
-| `UR_` readers | 2 | table reads; no enforce, no writes | `UR_ExternalOracle`, `UR_OracleValidity` |
+| `UC_` pure compute | 2 | arguments only -- no reads, no enforce | `UC_EmptyOc`, `UC_NameFromScoreId` |
 | `WI_` writers (insert) | 1 | one write site each | `WI_Fvt` |
 | `WU_` writers (update) | 2 | one write site each | `WU_FvtSweepProgress`, `WU_FvtVacateFreeze` |
 | `XI_` protected (internal) | 14 | this module only | `XI_AdmitMember`, `XI_CollectDrip`, `XI_CollectForcedFixPenalty`, `XI_CollectPay`, `XI_CollectPayNoMove`, `XI_CollectableStakePhases` …+8 |
@@ -52,33 +50,33 @@ _To be written._
 | `CC_` client (heavy) | 17 | client entrypoint; reaches a scan | `CC_ClearPoolSweep`, `CC_Collect`, `CC_CollectableStakeFlow`, `CC_Inject`, `CC_InjectFinalize`, `CC_InjectStream` …+11 |
 | `C_` client | 19 | reached via Talos, never called directly | `C_AddRewardLink`, `C_AddScoreEntity`, `C_AdmitScoreEntity`, `C_ClearFarmTemplate`, `C_Control`, `C_Issue` …+13 |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
-| *(unclassified)* | 63 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi`, `UDC_FVT|RewardAggregate`, `UDC_FVT|Schema`, `UEV_FVT|PoolReleasable` …+57 |
+| *(unclassified)* | 33 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi`, `UDC_FVT|RewardAggregate`, `UDC_FVT|Schema`, `UEV_FVT|PoolReleasable` …+27 |
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
-> - **functions** in the repository only: `REPL_BootstrapLane`, `REPL_BootstrapTreasury`, `REPL_BootstrapVault`
+> - **functions** in the repository only: `REPL_BootstrapLane`, `REPL_BootstrapTreasury`, `REPL_BootstrapVault`, `UEV_FarmTemplateExemplarUniform`, `URC_ScoreEntityRungTemplateFields`
 
 **Capabilities** -- 48
 
 `FVT|C>ADD-REWARD-LINK`, `FVT|C>ADD-SCORE-ENTITY`, `FVT|C>ADMIT-SCORE-ENTITY`, `FVT|C>CLEAR-FARM-TEMPLATE`, `FVT|C>CLEAR-POOL-SWEEP`, `FVT|C>COLLECT`, `FVT|C>COLLECTABLE-STAKE-FLOW`, `FVT|C>CONTROL-FVT`, `FVT|C>INJECT`, `FVT|C>INJECT-FIX`, `FVT|C>INJECT-STREAM`, `FVT|C>ISSUE-FROM-LATCHED-TEMPLATE`, `FVT|C>ISSUE-FVT`, `FVT|C>ISSUE-MULTIPLET-FAMILY`, `FVT|C>LATCH-FARM-TEMPLATE`, `FVT|C>LATCH-STREAM-ELIGIBLE`, `FVT|C>ORTO-FUNGIBLE-STAKE-FLOW`, `FVT|C>REASSIGN-COLLECTABLE-BENEFICIARY`, `FVT|C>REASSIGN-ORTO-BENEFICIARY`, `FVT|C>REASSIGN-TRUE-FUNGIBLE-BENEFICIARY`, `FVT|C>RECOMPUTE-MEMBER-COUNTS`, `FVT|C>REGISTER-SCORE-ENTITY`, `FVT|C>REJECT-SCORE-ENTITY`, `FVT|C>RELEASE-SPECIAL-CUSTODIAL`, `FVT|C>ROTATE-OWNERSHIP-FVT`, `FVT|C>SET-COMMON-DENOMINATOR`, `FVT|C>SET-MIN-INJECT-AMOUNT`, `FVT|C>SET-MOSAIC`, `FVT|C>SET-QUALITY-SPLIT`, `FVT|C>SET-SPLIT-MODE`, `FVT|C>SWEEP-DRAIN`, `FVT|C>SWEEP-REVOKE`, `FVT|C>TOGGLE-REWARD-LINK`, `FVT|C>TOGGLE-SCORE-ENTITY-LINK`, `FVT|C>TRUE-FUNGIBLE-STAKE-FLOW`, `FVT|C>UNSTALE-ALL`, `FVT|C>UNSTALE-MY-SCORES`, `FVT|C>UNSTALED`, `FVT|C>WITHDRAW-SCORE-ENTITY`, `FVT|XE>EVICT-BULK-PAY`, `FVT|XE>EVICT-REWARD`, `FVT|XE>SWEEP-BRACKET`, `GOV`, `GOV|FVT_ADMIN`, `P|FVT|CALLER`, `P|FVT|REMOTE-GOV`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** -- 199, grouped by what the prefix promises
+**Functions** -- 153, grouped by what the prefix promises
 
-*Cost readers* (11) — price an operation; the exec path and the preview both call these
+*Cost readers* (10) — price an operation; the exec path and the preview both call these
 
-`URCi_ClearPoolSweep`, `URCi_CollectFull`, `URCi_Issue`, `URCi_IssueMultipletFamily`, `URCi_IssueStoa`, `URCi_LatchStreamEligible`, `URCi_ReassignCollectableStakeBeneficiary`, `URCi_ReassignOrtoStakeBeneficiary`, `URCi_ReassignTrueFungibleStakeBeneficiary`, `URCi_ReleaseSpecialCustodial`, `URCi_UnstaleMyScores`
+`URCi_ClearPoolSweep`, `URCi_Issue`, `URCi_IssueMultipletFamily`, `URCi_IssueStoa`, `URCi_LatchStreamEligible`, `URCi_ReassignCollectableStakeBeneficiary`, `URCi_ReassignOrtoStakeBeneficiary`, `URCi_ReassignTrueFungibleStakeBeneficiary`, `URCi_ReleaseSpecialCustodial`, `URCi_UnstaleMyScores`
 
 *Heavy reads* (4) — scan a table -- OFF the execution path, cost grows with data
 
 `URH_FVT|ActiveSweepCoversPool`, `URH_FvtEnabledScoreEntityIdsForFvt`, `URH_FvtPresentUsers`, `URH_FvtStalePresentUsers`
 
-*Derived reads* (19) — read and compute; no enforce
+*Derived reads* (9) — read and compute; no enforce
 
-`URC_CollectClaimableRewards`, `URC_CollectPoolId`, `URC_EvictLegIsLadder`, `URC_FarmTemplateBoostShape`, `URC_FarmTemplateBuildable`, `URC_FvtUserStillPresent`, `URC_InjectDenominator`, `URC_LiveClaimable`, `URC_MaxStreamLanes`, `URC_MemberEffectiveCapture`, `URC_MemberLevel2Weight`, `URC_PoolEmployedScoresFvtStakeReady`, `URC_ResolvePoolScoreId`, `URC_ResolveScoreEntitySwpair`, `URC_ScoreClassMatchesFvtClass`, `URC_ScoreEntityUserWeight`, `URC_StakeScoreDeltaSum`, `URC_StreamStatus`, `URC_UserTier1AvailableRewards`
+`URC_CollectClaimableRewards`, `URC_CollectPoolId`, `URC_EvictLegMustNotBulk`, `URC_FarmTemplateBoostShape`, `URC_FarmTemplateBuildable`, `URC_PoolEmployedScoresFvtStakeReady`, `URC_ResolvePoolScoreId`, `URC_ResolveScoreEntitySwpair`, `URC_ScoreClassMatchesFvtClass`
 
-*Point reads* (54) — one row or field by key
+*Point reads* (22) — one row or field by key
 
-`P|UR_IMP`, `UR_ExternalOracle`, `UR_FVT-FFC|Count`, `UR_FVT-MV|AvailableRewards`, `UR_FVT-MV|DormantClaimCount`, `UR_FVT-QS|BronzeSplit`, `UR_FVT-QS|GoldSplit`, `UR_FVT-QS|Mode`, `UR_FVT-RG|AvailableRewards`, `UR_FVT-RG|CurrentRps`, `UR_FVT-RG|DormantClaimCount`, `UR_FVT-RG|MinInjectAmount`, `UR_FVT-RG|RewardEnabled`, `UR_FVT-RG|RewardKind`, `UR_FVT-RG|RoyaltyRewards`, `UR_FVT-RG|StreamCount`, `UR_FVT-RG|StreamUnreleased`, `UR_FVT-RG|UnclaimedCount`, `UR_FVT-RG|ZombieRewards`, `UR_FVT-RM|LastFarmRpsG`, `UR_FVT-RM|MemberDebRps`, `UR_FVT-RU|LastRps`, `UR_FVT-RU|PendingRewards`, `UR_FVT-SEL|CaptureUnits`, `UR_FVT-SEL|CaptureWeight`, `UR_FVT-SEL|Delegation`, `UR_FVT-SEL|EarningUserCount`, `UR_FVT-SEL|Enabled`, `UR_FVT-SEL|GhostTvlWeight`, `UR_FVT-SEL|OracleTs`, `UR_FVT-SEL|ScoreEntityType`, `UR_FVT-SEL|Swpair`, `UR_FVT-SEL|TotalLaneWeight`, `UR_FVT-UP|IsPresent`, `UR_FVT|CanChangeOwner`, `UR_FVT|CanUpgrade`, `UR_FVT|CommonDenominator`, `UR_FVT|EarningLegCount`, `UR_FVT|EnabledRewardCount`, `UR_FVT|Fvt`, `UR_FVT|FvtClass`, `UR_FVT|FvtId`, `UR_FVT|MembershipMode`, `UR_FVT|Mosaic`, `UR_FVT|OracleOn`, `UR_FVT|OwnerKonto`, `UR_FVT|SplitMode`, `UR_FVT|StreamEligible`, `UR_FVT|SweepActive`, `UR_FVT|SweepProgress`, `UR_FVT|TotalDebScore`, `UR_FVT|TotalGhostTvlWeight`, `UR_FVT|VacateFrozen`, `UR_OracleValidity`
+`P|UR_IMP`, `UR_FVT-FFC|Count`, `UR_FVT-MV|AvailableRewards`, `UR_FVT-RG|AvailableRewards`, `UR_FVT-RG|MinInjectAmount`, `UR_FVT-RG|RewardEnabled`, `UR_FVT-RG|RewardKind`, `UR_FVT-SEL|ScoreEntityType`, `UR_FVT|CanChangeOwner`, `UR_FVT|CanUpgrade`, `UR_FVT|CommonDenominator`, `UR_FVT|Fvt`, `UR_FVT|FvtClass`, `UR_FVT|FvtId`, `UR_FVT|MembershipMode`, `UR_FVT|Mosaic`, `UR_FVT|OracleOn`, `UR_FVT|OwnerKonto`, `UR_FVT|StreamEligible`, `UR_FVT|SweepActive`, `UR_FVT|SweepProgress`, `UR_FVT|VacateFrozen`
 
 *Validators* (19) — read and enforce; failure aborts
 
@@ -88,9 +86,9 @@ _To be written._
 
 `UDC_FVT|RewardAggregate`, `UDC_FVT|Schema`
 
-*Pure compute* (1) — arguments only; no reads, no enforce
+*Pure compute* (2) — arguments only; no reads, no enforce
 
-`UC_EmptyOc`
+`UC_EmptyOc`, `UC_NameFromScoreId`
 
 *Heavy recipes* (6) — multi-transaction, reaches a heavy read
 
@@ -128,9 +126,9 @@ _To be written._
 
 `GOV|Demiurgoi`
 
-*Unclassified* (13) — no known prefix -- worth asking why
+*Unclassified* (9) — no known prefix -- worth asking why
 
-`CT_AqpScName`, `CT_Bar`, `UCk_RpsGlobal`, `UCk_RpsMember`, `UCk_RpsUser`, `UCk_ScoreEntityLink`, `WI_Fvt`, `WU2_Fvt|Control`, `WU_FvtSweepProgress`, `WU_FvtVacateFreeze`, `WU_Fvt|CommonDenominator`, `WU_Fvt|OracleOn`, `WU_Fvt|StreamEligible`
+`CT_AqpScName`, `CT_Bar`, `WI_Fvt`, `WU2_Fvt|Control`, `WU_FvtSweepProgress`, `WU_FvtVacateFreeze`, `WU_Fvt|CommonDenominator`, `WU_Fvt|OracleOn`, `WU_Fvt|StreamEligible`
 <!-- @end:module-page:AQP-FVT -->
 
 ## Traps

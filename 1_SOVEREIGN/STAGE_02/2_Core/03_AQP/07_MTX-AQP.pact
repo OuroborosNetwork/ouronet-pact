@@ -76,7 +76,7 @@
     (defcap GOV|MTX-AQP_ADMIN ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (master:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
                 (g1:guard GOV|MD_MTX-AQP)
                 (g2:guard (ref-DALOS::UR_AccountGuard master))
@@ -94,7 +94,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -128,7 +128,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -334,11 +334,12 @@
             \ recompute-set size. Read-only; sweep-in-progress keeps it fixed across defpact steps."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
             )
             (fold (+) 0
                 (map
-                    (lambda (sid:string) (length (RPS.URH_FvtPresentUsers (ref-SCR::UR_SCR|ScoreFvtLink sid))))
+                    (lambda (sid:string) (length (ref-RPS::URH_FvtPresentUsers (ref-SCR::UR_SCR|ScoreFvtLink sid))))
                     score-ids))
         )
     )
@@ -358,7 +359,8 @@
                 (lambda (acc:object sid:string)
                     (let
                         (
-                            (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                            (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                            (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
                             (seen-before:integer (at "seen" acc))
                             (fvt:string (ref-SCR::UR_SCR|ScoreFvtLink sid))
                             (member:string
@@ -366,7 +368,7 @@
                         )
                         (let
                             (
-                                (users:[string] (RPS.URH_FvtPresentUsers fvt))
+                                (users:[string] (ref-RPS::URH_FvtPresentUsers fvt))
                             )
                             (let
                                 (
@@ -382,7 +384,7 @@
                                             (
                                                 (slice:[string] (take (- hi lo) (drop (- lo seen-before) users)))
                                             )
-                                            (RPS.XE_FvtSweepRecomputeChunk fvt member boost-class-id slice)
+                                            (ref-RPS::XE_FvtSweepRecomputeChunk fvt member boost-class-id slice)
                                             {
                                             "seen"
                                             :
@@ -442,13 +444,14 @@
         (step
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                    (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
                 )
                 (require-capability (MTX-AQP|C>INJECT patron fvt-id reward-dptf-id amount))
               (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (stale:[string] (RPS.URH_FvtStalePresentUsers fvt-id))
+                    (stale:[string] (ref-RPS::URH_FvtStalePresentUsers fvt-id))
                     ;; WHO CAUSED THE FIX DECIDES WHO PAYS (owner ruling, 2026-10-23) — the same
                     ;; rule AQP-FVT's own CC_Inject applies, enforced here too because THIS is the
                     ;; other permissionless way to reach the fix loop. Leaving it unconditional
@@ -456,7 +459,7 @@
                     ;; FVT's stale members just injects through the spike-load defpact instead.
                     ;; `XE_FvtFixUserChunk` is the BULK PENALIZED fixer; the non-owner branch maps
                     ;; the already-deployed non-penalized single-user fixer over the same list.
-                    (iz-owner:bool (= executor (RPS.UR_FVT|OwnerKonto fvt-id)))
+                    (iz-owner:bool (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id)))
                 )
                 (if (<= (length stale) N_FIX)
                     (let
@@ -464,8 +467,8 @@
                             (n:integer (length stale))
                         )
                         (if iz-owner
-                            (RPS.XE_FvtFixUserChunk fvt-id reward-dptf-id stale)
-                            (map (lambda (u:string) (RPS.XE_FixUserFvtDeb u fvt-id)) stale)
+                            (ref-RPS::XE_FvtFixUserChunk fvt-id reward-dptf-id stale)
+                            (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDeb u fvt-id)) stale)
                         )
                         (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::XB_FvtInject patron executor fvt-id reward-dptf-id amount))
                         (yield {"injected" : true})
@@ -476,8 +479,8 @@
                             (remaining:integer (- (length stale) N_FIX))
                         )
                         (if iz-owner
-                            (RPS.XE_FvtFixUserChunk fvt-id reward-dptf-id (take N_FIX stale))
-                            (map (lambda (u:string) (RPS.XE_FixUserFvtDeb u fvt-id)) (take N_FIX stale))
+                            (ref-RPS::XE_FvtFixUserChunk fvt-id reward-dptf-id (take N_FIX stale))
+                            (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDeb u fvt-id)) (take N_FIX stale))
                         )
                         (yield {"injected" : false})
                         (format "MTX Inject 1|2: fixed {} of {} stale — {} remain, continue to step 2." [N_FIX (length stale) remaining])
@@ -496,20 +499,24 @@
                         (let
                             (
                                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-                                (stale:[string] (RPS.URH_FvtStalePresentUsers fvt-id))
+                                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                                (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+                            )
+                          (let
+                            (
+                                (stale:[string] (ref-RPS::URH_FvtStalePresentUsers fvt-id))
                                 ;; Same owner/non-owner split as step 0 — see its note. A defpact
                                 ;; that penalized only on its SECOND step would be the same
                                 ;; loophole wearing a continuation.
-                                (iz-owner:bool (= executor (RPS.UR_FVT|OwnerKonto fvt-id)))
+                                (iz-owner:bool (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id)))
                             )
                             (if iz-owner
-                                (RPS.XE_FvtFixUserChunk fvt-id reward-dptf-id stale)
-                                (map (lambda (u:string) (RPS.XE_FixUserFvtDeb u fvt-id)) stale)
+                                (ref-RPS::XE_FvtFixUserChunk fvt-id reward-dptf-id stale)
+                                (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDeb u fvt-id)) stale)
                             )
                             (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::XB_FvtInject patron executor fvt-id reward-dptf-id amount))
                             (format "MTX Inject 2|2: fixed {} remaining stale staker(s) and INJECTED {} {}." [(length stale) amount reward-dptf-id])
-                        )
+                          ))
                     )
                 )
             )
@@ -532,7 +539,7 @@
             (let
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 )
                 (require-capability (MTX-AQP|C>SWEEP-REVOKE patron executor anchor-id))
                 (let
@@ -578,7 +585,7 @@
                     (with-capability (MTX-AQP|C>SWEEP-REVOKE patron executor anchor-id)
                         (let
                             (
-                                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                                 (total:integer (URC_SweepTotalPresent score-ids))
                             )
                             (let

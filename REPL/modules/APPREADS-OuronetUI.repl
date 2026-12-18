@@ -551,10 +551,17 @@
 ;;     a seventh card in URC_01|EliteAccount.
 (map print
     [
-        (expect-failure "<<RDUI-10>> the scan is admin-gated -- which is WHY it cannot be a \
-            \ try-wrapped card in the panel"
-            "Module admin necessary for operation but has not been acquired:ouronet-ns.DALOS"
-            (O-UI-THREE.URH_02|RichList))
+        ;;CHANGED 2026-12-05 by the modref sweep. The gate was never about this reader: it fired
+        ;;because the reader scanned DALOS's table from OUTSIDE DALOS. That scan is now
+        ;;DALOS::URH_AccountKeys, reached by `::`, because a table cannot be named on an interface
+        ;;and a foreign scan therefore can never be written as `::` at all. So the admin dependency
+        ;;is GONE and the read runs in a plain transaction. The structural reason it stays a
+        ;;separate client read rather than a seventh card still holds -- it is a FULL KEY SCAN and
+        ;;belongs on its own budget -- but it is no longer `/local`-only, and point 1 above (the
+        ;;grant proving a real dependency) no longer describes this call.
+        (expect "<<RDUI-10>> the rich list runs with NO module admin -- the key scan moved into DALOS"
+            true
+            (> (length (O-UI-THREE.URH_02|RichList)) 0))
     ]
 )
 (env-module-admin ouronet-ns.DALOS)

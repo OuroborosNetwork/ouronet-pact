@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `Afc1Vt1GVwuND_CWt68Hlmg-W1NYiH_G9SzjcH2HgYY` |
-| deployed size | 74,171 characters |
+| module hash | `YwC7tHrCOQopqzkxO2DOP3tVNZpkkuF2elaBdUjQTfs` |
+| deployed size | 51,327 characters |
 | implements | `OuronetPolicyV2`, `BrandingUsageSecondaryV4`, `SwapperLiquidityClientV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/18_SWPLC.pact` |
 

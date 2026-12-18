@@ -51,7 +51,7 @@
 (print "--- [FIXTURE mock-tf-supply — postcondition · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
     )
     (map print
         [

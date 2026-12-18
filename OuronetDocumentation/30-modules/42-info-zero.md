@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `bBnrYKcWrxNCMyjyGJjiRI1sB5Ty463-bG3kQfk_-ps` |
-| deployed size | 1,854 characters |
+| module hash | `4mzaIaGCypsr8VWgeNSCNNYJ1-myEULE6aKW10nDSeE` |
+| deployed size | 386 characters |
 | implements | — |
 | repository source | `1_SOVEREIGN/STAGE_01/Z_Reads/01_INFO-ZERO.pact` |
 

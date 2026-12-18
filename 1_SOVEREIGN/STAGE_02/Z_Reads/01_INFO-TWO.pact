@@ -90,7 +90,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -98,7 +98,7 @@
     (defun GOV|SWP|SC_NAME ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|SWP|SC_NAME)
         )
@@ -370,7 +370,7 @@
     (defun INFO_DPNF|Control:object{OuronetInfoV4.ClientInfo} (patron:string id:string cu:bool cco:bool ccc:bool casr:bool ctncr:bool cf:bool cw:bool cp:bool)
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|Simple patron (format "Operation: Controls Boolean Properties of NFT {}" [id]) (format "Succesfully controlled Properties of NFT {}" [id]) (r::URCi_Control id false))
         )
@@ -378,7 +378,7 @@
     (defun INFO_DPSF|Control:object{OuronetInfoV4.ClientInfo} (patron:string id:string cu:bool cco:bool ccc:bool casr:bool ctncr:bool cf:bool cw:bool cp:bool)
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|Simple patron (format "Operation: Controls Boolean Properties of SFT {}" [id]) (format "Succesfully controlled Properties of SFT {}" [id]) (r::URCi_Control id true))
         )
@@ -386,7 +386,7 @@
     (defun INFO_DPNF|TogglePause:object{OuronetInfoV4.ClientInfo} (patron:string id:string toggle:bool)
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|Simple patron (if toggle (format "Operation: Pauses NFT {}" [id]) (format "Operation: Unpauses NFT {}" [id])) (format "NFT {} pause toggled" [id]) (r::URCi_TogglePause id false))
         )
@@ -394,7 +394,7 @@
     (defun INFO_DPSF|TogglePause:object{OuronetInfoV4.ClientInfo} (patron:string id:string toggle:bool)
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|Simple patron (if toggle (format "Operation: Pauses SFT {}" [id]) (format "Operation: Unpauses SFT {}" [id])) (format "SFT {} pause toggled" [id]) (r::URCi_TogglePause id true))
         )
@@ -402,7 +402,7 @@
     (defun INFO_DPNF|Respawn:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer)
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|Simple patron (format "Operation: Respawns NFT {} Nonce {}" [id nonce]) (format "Succesfully respawned NFT {} Nonce {}" [id nonce]) (r::URCi_RespawnNFT id))
         )
@@ -410,7 +410,7 @@
     (defun INFO_DPSF|AddQuantity:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer amount:integer)
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|Simple patron (format "Operation: Adds {} quantity to SFT {} Nonce {}" [amount id nonce]) (format "Succesfully added {} quantity to SFT {} Nonce {}" [amount id nonce]) (r::URCi_AddQuantity id))
         )
@@ -485,11 +485,11 @@
     (defun INFO_DPSF|UpdateSetNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool new-nonce-data:object{DpdcUdcV2.DPDC|NonceData}) (INFO_DPDC-N|Bulk patron id account true "Set-Nonce" 1))
     (defun INFO_DPSF|UpdateSetNonces:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-classes:[integer] nos:bool new-nonces-data:[object{DpdcUdcV2.DPDC|NonceData}]) (INFO_DPDC-N|Bulk patron id account true "Set-Nonces" (length set-classes)))
     ;;  [DPDC wipes] — DPDC-MNG single (URCi_WipeNonce/WipeSlim) + multi (URCi_WipeCumulator)
-    (defun INFO_DPDC-MNG|WipeMulti:object{OuronetInfoV4.ClientInfo} (patron:string id:string son:bool obj:object{DpdcManagementV3.RemovableNonces} label:string)
+    (defun INFO_DPDC-MNG|WipeMulti:object{OuronetInfoV4.ClientInfo} (patron:string id:string son:bool obj:object{DpdcManagementV4.RemovableNonces} label:string)
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
                 (n:integer (length (at "r-nonces" obj)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -501,7 +501,7 @@
     (defun INFO_DPNF|WipeNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer)
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|Simple patron (format "Operation: Wipes NFT {} Nonce {}" [id nonce]) (format "NFT {} Nonce {} wiped" [id nonce]) (r::URCi_WipeNonce id false))
         )
@@ -509,7 +509,7 @@
     (defun INFO_DPSF|WipeNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer)
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|Simple patron (format "Operation: Wipes SFT {} Nonce {}" [id nonce]) (format "SFT {} Nonce {} wiped" [id nonce]) (r::URCi_WipeNonce id true))
         )
@@ -517,7 +517,7 @@
     (defun INFO_DPSF|WipeNoncePartialy:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer amount:integer)
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|Simple patron (format "Operation: Partially wipes {} of SFT {} Nonce {}" [amount id nonce]) (format "Partially wiped {} of SFT {} Nonce {}" [amount id nonce]) (r::URCi_WipeSlim id))
         )
@@ -525,7 +525,7 @@
     (defun INFO_DPNF|WipeHeavy:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string)
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|WipeMulti patron id false (r::URHC_WipePure account id false) "Heavy")
         )
@@ -533,18 +533,18 @@
     (defun INFO_DPSF|WipeHeavy:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string)
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|WipeMulti patron id true (r::URHC_WipePure account id true) "Heavy")
         )
     )
-    (defun INFO_DPNF|WipePure:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id false removable-nonces-obj "Pure"))
-    (defun INFO_DPSF|WipePure:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id true removable-nonces-obj "Pure"))
+    (defun INFO_DPNF|WipePure:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV4.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id false removable-nonces-obj "Pure"))
+    (defun INFO_DPSF|WipePure:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV4.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id true removable-nonces-obj "Pure"))
     (defun INFO_DPNF|WipeClean:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer])
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
-                (d:module{DpdcV3} DPDC)
+                (r:module{DpdcManagementV4} DPDC-MNG)
+                (d:module{DpdcV4} DPDC)
             )
             (INFO_DPDC-MNG|WipeMulti patron id false (r::UDC_RemovableNonces nonces (d::UR_AccountNoncesSupplies account id false nonces)) "Clean")
         )
@@ -552,8 +552,8 @@
     (defun INFO_DPSF|WipeClean:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer])
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
-                (d:module{DpdcV3} DPDC)
+                (r:module{DpdcManagementV4} DPDC-MNG)
+                (d:module{DpdcV4} DPDC)
             )
             (INFO_DPDC-MNG|WipeMulti patron id true (r::UDC_RemovableNonces nonces (d::UR_AccountNoncesSupplies account id true nonces)) "Clean")
         )
@@ -561,7 +561,7 @@
     (defun INFO_DPNF|WipeDirty:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer])
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|WipeMulti patron id false (r::URC_FilterAccountViableNonces account id false nonces) "Dirty")
         )
@@ -569,26 +569,26 @@
     (defun INFO_DPSF|WipeDirty:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer])
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|WipeMulti patron id true (r::URC_FilterAccountViableNonces account id true nonces) "Dirty")
         )
     )
-    (defun INFO_DPNF|WipeSlice:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id false removable-nonces-obj "Hydra-Slice"))
-    (defun INFO_DPSF|WipeSlice:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id true removable-nonces-obj "Hydra-Slice"))
-    (defun INFO_DPDC-MNG|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string id:string son:bool plan:object{DpdcManagementV3.DPDC-MNG|WipeSlicePlan})
+    (defun INFO_DPNF|WipeSlice:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV4.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id false removable-nonces-obj "Hydra-Slice"))
+    (defun INFO_DPSF|WipeSlice:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV4.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id true removable-nonces-obj "Hydra-Slice"))
+    (defun INFO_DPDC-MNG|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string id:string son:bool plan:object{DpdcManagementV4.DPDC-MNG|WipeSlicePlan})
         @doc "Hydra wipe FULL preview: grand-total IGNIS across the whole <URHC_BuildWipeSlicePlan> \
             \ plan = the sum of every slice's own ifp (mirrors the per-slice executor byte-for-byte)."
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
                 (slice-count:integer (at "slice-count" plan))
                 (total-ifp:decimal
                     (fold (+) 0.0
                         (map
                             (lambda
-                                (slice:object{DpdcManagementV3.RemovableNonces})
+                                (slice:object{DpdcManagementV4.RemovableNonces})
                                 (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (r::URCi_WipeCumulator id son slice))
                             )
                             (at "slices" plan)
@@ -602,14 +602,14 @@
                 (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron total-ifp)
                 (ref-I|OURONET::OI|UDC_NoStoaCosts) [slice-count])
         ))
-    (defun INFO_DPNF|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string plan:object{DpdcManagementV3.DPDC-MNG|WipeSlicePlan}) (INFO_DPDC-MNG|WipeFull patron id false plan))
-    (defun INFO_DPSF|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string plan:object{DpdcManagementV3.DPDC-MNG|WipeSlicePlan}) (INFO_DPDC-MNG|WipeFull patron id true plan))
+    (defun INFO_DPNF|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string plan:object{DpdcManagementV4.DPDC-MNG|WipeSlicePlan}) (INFO_DPDC-MNG|WipeFull patron id false plan))
+    (defun INFO_DPSF|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string plan:object{DpdcManagementV4.DPDC-MNG|WipeSlicePlan}) (INFO_DPDC-MNG|WipeFull patron id true plan))
     ;;  [DPDC burn] — DPDC-MNG single-nonce burn
     (defun INFO_DPNF|Burn:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer)
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
-                (d:module{DpdcV3} DPDC)
+                (r:module{DpdcManagementV4} DPDC-MNG)
+                (d:module{DpdcV4} DPDC)
             )
             ;;STRUCTURAL check only -- the SAME function the exec's capability calls, so the two
             ;;refuse in one wording. Deliberately NOT the burn-ROLE check the exec also runs: a role
@@ -624,7 +624,7 @@
     (defun INFO_DPSF|Burn:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer amount:integer)
         (let
             (
-                (r:module{DpdcManagementV3} DPDC-MNG)
+                (r:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|Simple patron (format "Operation: Burns {} of SFT {} Nonce {}" [amount id nonce]) (format "Burned {} of SFT {} Nonce {}" [amount id nonce]) (r::URCi_BurnSFT id))
         )
@@ -913,7 +913,7 @@
     (defun INFO_DPNF|Create:object{OuronetInfoV4.ClientInfo} (patron:string id:string input-nonce-data:[object{DpdcUdcV2.DPDC|NonceData}])
         (let
             (
-                (c:module{DpdcCreateV3} DPDC-C)
+                (c:module{DpdcCreateV4} DPDC-C)
             )
             (INFO_DPDC-MNG|Simple patron (format "Operation: Creates {} new Nonces for NFT {}" [(length input-nonce-data) id]) (format "{} new Nonces created for NFT {}" [(length input-nonce-data) id]) (c::URCi_CreateNewNonces id false (make-list (length input-nonce-data) 1)))
         )
@@ -921,7 +921,7 @@
     (defun INFO_DPSF|Create:object{OuronetInfoV4.ClientInfo} (patron:string id:string amount:[integer] input-nonce-data:[object{DpdcUdcV2.DPDC|NonceData}])
         (let
             (
-                (c:module{DpdcCreateV3} DPDC-C)
+                (c:module{DpdcCreateV4} DPDC-C)
             )
             (INFO_DPDC-MNG|Simple patron (format "Operation: Creates {} new Nonces for SFT {}" [(length input-nonce-data) id]) (format "{} new Nonces created for SFT {}" [(length input-nonce-data) id]) (c::URCi_CreateNewNonces id true amount))
         )
@@ -944,7 +944,7 @@
     (defun INFO_DPNF|UpdatePendingBranding:object{OuronetInfoV4.ClientInfo} (patron:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}])
         (let
             (
-                (d:module{DpdcV3} DPDC)
+                (d:module{DpdcV4} DPDC)
             )
             (INFO_DPDC-MNG|Simple patron (format "Operation: Updates pending Branding of NFT {}" [entity-id]) (format "Pending Branding of NFT {} updated" [entity-id]) (d::URCi_UpdatePendingBranding entity-id false))
         )
@@ -952,7 +952,7 @@
     (defun INFO_DPSF|UpdatePendingBranding:object{OuronetInfoV4.ClientInfo} (patron:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}])
         (let
             (
-                (d:module{DpdcV3} DPDC)
+                (d:module{DpdcV4} DPDC)
             )
             (INFO_DPDC-MNG|Simple patron (format "Operation: Updates pending Branding of SFT {}" [entity-id]) (format "Pending Branding of SFT {} updated" [entity-id]) (d::URCi_UpdatePendingBranding entity-id true))
         )
@@ -961,7 +961,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (d:module{DpdcV3} DPDC)
+                (d:module{DpdcV4} DPDC)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
                 [(format "Operation: Upgrades Branding of {} {} for {} months" [(if son "SFT" "NFT") entity-id months])]
@@ -994,10 +994,10 @@
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-MNG:module{DpdcManagementV3} DPDC-MNG)
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-MNG:module{DpdcManagementV4} DPDC-MNG)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
-                (ref-EQUITY:module{EquityV6} EQUITY)
+                (ref-EQUITY:module{EquityV7} EQUITY)
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
                 (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
                 ;;THE HOLDER'S LEG, which is what actually moves between accounts. Per million,
@@ -1028,7 +1028,7 @@
     (defun INFO_DPSF|PauseCompany:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string toggle:bool)
         (let
             (
-                (ref-MNG:module{DpdcManagementV3} DPDC-MNG)
+                (ref-MNG:module{DpdcManagementV4} DPDC-MNG)
             )
             (INFO_DPDC-MNG|Simple patron
                 (if toggle
@@ -1042,7 +1042,7 @@
     (defun INFO_DPSF|SetCompanyBranding:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string)
         (let
             (
-                (d:module{DpdcV3} DPDC)
+                (d:module{DpdcV4} DPDC)
             )
             (INFO_DPDC-MNG|Simple patron
                 (format "Operation: Updates the public identity of Company {}" [id])
@@ -1088,7 +1088,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
@@ -1136,7 +1136,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1149,7 +1149,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1240,7 +1240,7 @@
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DPDC-I:module{DpdcIssueV4} DPDC-I)
-                (ref-EQUITY:module{EquityV6} EQUITY)
+                (ref-EQUITY:module{EquityV7} EQUITY)
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount creator-account))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1255,7 +1255,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-EQUITY:module{EquityV6} EQUITY)
+                (ref-EQUITY:module{EquityV7} EQUITY)
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo

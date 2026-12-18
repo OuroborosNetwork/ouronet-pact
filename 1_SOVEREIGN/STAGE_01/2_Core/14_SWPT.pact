@@ -224,7 +224,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -247,7 +247,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -466,7 +466,7 @@
         (filter (lambda (s:string) (not (contains s exclude))) swpairs)
     )
     (defun UC_MakeGraphFromRaw:[object{BreadthFirstSearchV2.GraphNode}]
-        (input:string output:string swpairs:[string] raw-graph:[object{RawGraphNode}])
+        (input:string output:string swpairs:[string] raw-graph:[object{SwapTracerV4.RawGraphNode}])
         @doc "#65bL Phase 2: pure (zero table reads) equivalent of <URC_MakeGraph> — \
             \ builds the identical active-filtered [GraphNode] shape, but derives \
             \ every node's links from an ALREADY-FETCHED <raw-graph> \
@@ -500,10 +500,10 @@
                                 ;;this scan (see URC_FetchRawGraph's own doc) — measured as a
                                 ;;real regression on the actual integrated call, not shipped.
                                 ;;Linear filter stays, unchanged from Phase 2.
-                                (raw-matches:[object{RawGraphNode}]
-                                    (filter (lambda (rg:object{RawGraphNode}) (= (at "node" rg) this-node)) raw-graph)
+                                (raw-matches:[object{SwapTracerV4.RawGraphNode}]
+                                    (filter (lambda (rg:object{SwapTracerV4.RawGraphNode}) (= (at "node" rg) this-node)) raw-graph)
                                 )
-                                (neighbours:[object{NeighbourEdge}]
+                                (neighbours:[object{SwapTracerV4.NeighbourEdge}]
                                     (if (= 0 (length raw-matches)) [] (at "neighbours" (at 0 raw-matches)))
                                 )
                             )
@@ -514,7 +514,7 @@
                                     "links":
                                         (map (at "token")
                                             (filter
-                                                (lambda (ne:object{NeighbourEdge})
+                                                (lambda (ne:object{SwapTracerV4.NeighbourEdge})
                                                     (!=
                                                         (filter
                                                             (lambda (sp:string) (contains sp swpairs))
@@ -725,13 +725,13 @@
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                 (full-nodes:[string] (ref-U|SWP::UC_MakeGraphNodes input output swpairs))
-                (raw-graph:[object{RawGraphNode}] (URC_FetchRawGraph full-nodes))
+                (raw-graph:[object{SwapTracerV4.RawGraphNode}] (URC_FetchRawGraph full-nodes))
             )
             (URC_ComputeAlternateRoutesFromRaw input output swpairs raw-graph)
         )
     )
     (defun URC_ComputeAlternateRoutesFromRaw:[[string]]
-        (input:string output:string swpairs:[string] raw-graph:[object{RawGraphNode}])
+        (input:string output:string swpairs:[string] raw-graph:[object{SwapTracerV4.RawGraphNode}])
         @doc "#65bL Phase 2/4 fix: <URC_ComputeAlternateRoutes>'s real logic, \
             \ parameterized on an ALREADY-FETCHED <raw-graph> instead of fetching its \
             \ own — see <URC_ComputeAlternateRoutes>'s own doc for the full best-of-3 \
@@ -919,7 +919,7 @@
             )
         )
     )
-    (defun URC_FetchRawGraph:[object{RawGraphNode}] (nodes:[string])
+    (defun URC_FetchRawGraph:[object{SwapTracerV4.RawGraphNode}] (nodes:[string])
         @doc "#65bL Phase 2: reads each of <nodes>'s SWPT|Graph row exactly once — \
             \ the read-fetch half of the raw-fetch/pure-filter split. A caller doing \
             \ multiple best-of-K attempts over the SAME node universe calls this \
@@ -942,7 +942,7 @@
         )
     )
     (defun URC_ShortestChainPerNodeFromRaw:[[string]]
-        (input:string output:string swpairs:[string] raw-graph:[object{RawGraphNode}])
+        (input:string output:string swpairs:[string] raw-graph:[object{SwapTracerV4.RawGraphNode}])
         @doc "#65bL Phase 2: <URC_ShortestChainPerNode>, sourcing its graph via \
             \ <UC_MakeGraphFromRaw> (an already-fetched <raw-graph>) instead of \
             \ <URC_MakeGraph> (a fresh read per node, every call)."
@@ -958,7 +958,7 @@
         )
     )
     (defun URCx_ShortestChainToTargetFromRaw:[[string]]
-        (input:string output:string swpairs:[string] raw-graph:[object{RawGraphNode}])
+        (input:string output:string swpairs:[string] raw-graph:[object{SwapTracerV4.RawGraphNode}])
         @doc "#65hL: <URCx_ShortestChainToTarget>, sourcing its graph via an \
             \ ALREADY-FETCHED <raw-graph> instead of a fresh self-fetch — same \
             \ early-exit-on-<output> shape as <UC_BFSTargeted>, mirroring \
@@ -976,7 +976,7 @@
         )
     )
     (defun URC_ComputeGraphPathFromRaw:[string]
-        (input:string output:string swpairs:[string] raw-graph:[object{RawGraphNode}])
+        (input:string output:string swpairs:[string] raw-graph:[object{SwapTracerV4.RawGraphNode}])
         @doc "#65bL Phase 2: <URC_ComputeGraphPath>, sourcing its graph via \
             \ <URC_ShortestChainPerNodeFromRaw> instead of \
             \ <URC_ShortestChainPerNode> — same post-filter-down-to-<output> logic, \

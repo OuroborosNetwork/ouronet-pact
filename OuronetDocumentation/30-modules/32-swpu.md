@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `Qv4cZwm7ZsQkg0p9OcGIOL1PJt_RfX54Na5O7FrhFxY` |
-| deployed size | 132,722 characters |
+| module hash | `rblZyjwQnXBa07JuPkFgR-W4tZRjfNgYJhDa_-MPjT0` |
+| deployed size | 87,127 characters |
 | implements | `OuronetPolicyV2`, `SwapperUsageV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/19_SWPU.pact` |
 

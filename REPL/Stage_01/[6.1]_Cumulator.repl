@@ -54,8 +54,8 @@
         (ats:string KST.ATSTK)
         (vst:string KST.VESTG)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
 
         (cum1:object{IgnisCollectorV4.ModularCumulator} (ref-IGNIS::UDC_MakeModularCumulator 5.0 patron false))
@@ -328,7 +328,7 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         ;;snapshot the GLOBAL stoa switch: flipping ours must not disturb it, whatever it is
         (global-before:bool (ref-DALOS::UR_NativeToggle))
@@ -373,9 +373,9 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
     )
     (map (print)
@@ -416,8 +416,8 @@
 (let*
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ouro:string (ref-DALOS::UR_OuroborosID))
     )
@@ -450,8 +450,8 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ouro:string (ref-DALOS::UR_OuroborosID))
     )
     (map (print)
@@ -527,8 +527,8 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
         ;;the AURYN reward-bearing pair — deterministic, exists right after deploy-stage01
         (atspair:string (at 0 (ref-DPTF::UR_RewardBearingToken (ref-DALOS::UR_AurynID))))
@@ -609,8 +609,8 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-VST:module{VestingV5} VST)
         (ouro:string (ref-DALOS::UR_OuroborosID))
     )

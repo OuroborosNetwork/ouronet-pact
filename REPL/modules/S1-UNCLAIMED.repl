@@ -51,11 +51,11 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         ;;
         (patron:string KST.ANHD)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
@@ -72,7 +72,7 @@
         [
             (expect "<<TX-S1-01>> fixture: two earning legs, two present users, one lane"
                 [2 2]
-                [(ref-FVT::UR_FVT|EarningLegCount fvt-id) (length users)])
+                [(ouronet-ns.RPS.UR_FVT|EarningLegCount fvt-id) (length users)])
         ]
     )
     ;;==== TX-S1-01 · 03 · inject — the RESTORE fires (T1) ====
@@ -87,10 +87,10 @@
             ;;THE ASSERTION THAT FAILS WITHOUT THE PHASE-4.1 RESTORE. Before S1 that slot was a
             ;;COMMENT -- "Do not reset unclaimed-count" -- inherited from the canonical `coin` vault
             ;;without the reason it was removed there, so nothing ever raised the count at accrual.
-            (expect (format "<<TX-S1-01>> inject RESTORES the count to earning + dormant got={}" [(ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane)])
-                2 (ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane))
+            (expect (format "<<TX-S1-01>> inject RESTORES the count to earning + dormant got={}" [(ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane)])
+                2 (ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane))
             (expect "<<TX-S1-01>> ...and nothing is dormant yet — nobody has exited owed"
-                0 (ref-FVT::UR_FVT-RG|DormantClaimCount fvt-id lane))
+                0 (ouronet-ns.RPS.UR_FVT-RG|DormantClaimCount fvt-id lane))
         ]
     )
     ;;==== TX-S1-01 · 04 · first collect — the count DESCENDS (T3) ====
@@ -107,8 +107,8 @@
         (ref-TS02-C3::AQP-FVT|CC_Collect u1 u1 fvt-id 1 score-id lane)
         (map print
             [
-                (expect (format "<<TX-S1-01>> a STAKED collector is retired — count 2 -> 1 got={}" [(ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane)])
-                    1 (ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane))
+                (expect (format "<<TX-S1-01>> a STAKED collector is retired — count 2 -> 1 got={}" [(ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane)])
+                    1 (ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane))
                 (expect (format "<<TX-S1-01>> ...and the lane still holds a remainder got={}" [(ref-FVT::UR_FVT-RG|AvailableRewards fvt-id lane)])
                     true (> (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id lane) 0.0))
                 (expect (format "<<TX-S1-01>> the first collector was PAID got={}" [(- (DPTF.UR_AccountSupply lane u1) pre-1)])
@@ -137,13 +137,13 @@
                     ;;collector received exactly what the lane held, not a floored share of it.
                     (expect (format "<<TX-S1-01>> ...and received exactly the lane's remainder got={}" [(- (DPTF.UR_AccountSupply lane u2) pre-2)])
                         lane-pre (- (DPTF.UR_AccountSupply lane u2) pre-2))
-                    (expect (format "<<TX-S1-01>> the count is now 0 — no leg is owed anything got={}" [(ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane)])
-                        0 (ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane))
+                    (expect (format "<<TX-S1-01>> the count is now 0 — no leg is owed anything got={}" [(ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane)])
+                        0 (ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane))
                     ;;AND THE EARNING COUNT IS UNTOUCHED: both accounts are still staked, so the
                     ;;next injection restores the count to 2 and the cycle repeats. A fix that
                     ;;retired them from EARNING too would silently stop paying them.
-                    (expect (format "<<TX-S1-01>> both legs are still EARNING — the next accrual will count them again got={}" [(ref-FVT::UR_FVT|EarningLegCount fvt-id)])
-                        2 (ref-FVT::UR_FVT|EarningLegCount fvt-id))
+                    (expect (format "<<TX-S1-01>> both legs are still EARNING — the next accrual will count them again got={}" [(ouronet-ns.RPS.UR_FVT|EarningLegCount fvt-id)])
+                        2 (ouronet-ns.RPS.UR_FVT|EarningLegCount fvt-id))
                 ]
             )
         )
@@ -213,10 +213,10 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
         ;;
         (patron:string KST.ANHD)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
@@ -238,8 +238,8 @@
         (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id lane 5.000000000000000000000001)
         (map print
             [
-                (expect (format "<<TX-S1-03>> both legs are claimable after the inject got={}" [(ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane)])
-                    2 (ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane))
+                (expect (format "<<TX-S1-03>> both legs are claimable after the inject got={}" [(ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane)])
+                    2 (ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane))
             ]
         )
         ;;u1 exits completely. It is still OWED -- its pending was banked by the unstake -- so T5
@@ -255,16 +255,16 @@
             [(round (AQP-POOL.UR_AQP|DPSFTrackerBalance pool-id dhcd-id u1 u1 6))])
         (map print
             [
-                (expect (format "<<TX-S1-03>> T5: the exiting leg stops EARNING got={}" [(ref-FVT::UR_FVT|EarningLegCount fvt-id)])
-                    1 (ref-FVT::UR_FVT|EarningLegCount fvt-id))
-                (expect (format "<<TX-S1-03>> T5: ...and becomes DORMANT, not retired got={}" [(ref-FVT::UR_FVT-RG|DormantClaimCount fvt-id lane)])
-                    1 (ref-FVT::UR_FVT-RG|DormantClaimCount fvt-id lane))
-                (expect (format "<<TX-S1-03>> T5: so it is STILL counted as claimable got={}" [(ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane)])
-                    2 (ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane))
+                (expect (format "<<TX-S1-03>> T5: the exiting leg stops EARNING got={}" [(ouronet-ns.RPS.UR_FVT|EarningLegCount fvt-id)])
+                    1 (ouronet-ns.RPS.UR_FVT|EarningLegCount fvt-id))
+                (expect (format "<<TX-S1-03>> T5: ...and becomes DORMANT, not retired got={}" [(ouronet-ns.RPS.UR_FVT-RG|DormantClaimCount fvt-id lane)])
+                    1 (ouronet-ns.RPS.UR_FVT-RG|DormantClaimCount fvt-id lane))
+                (expect (format "<<TX-S1-03>> T5: so it is STILL counted as claimable got={}" [(ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane)])
+                    2 (ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane))
                 (expect (format "<<TX-S1-03>> ...and it really is owed something got={}" [(ref-FVT::URC_CollectClaimableRewards u1 pool-id fvt-id 1 score-id lane)])
                     true (> (ref-FVT::URC_CollectClaimableRewards u1 pool-id fvt-id 1 score-id lane) 0.0))
-                (expect (format "<<TX-S1-03>> ...while holding NO stake — which is what the old guard refused got={}" [(ref-FVT::URC_ScoreEntityUserWeight u1 fvt-id pool-id 1 score-id)])
-                    0.0 (ref-FVT::URC_ScoreEntityUserWeight u1 fvt-id pool-id 1 score-id))
+                (expect (format "<<TX-S1-03>> ...while holding NO stake — which is what the old guard refused got={}" [(ouronet-ns.RPS.URC_ScoreEntityUserWeight u1 fvt-id pool-id 1 score-id)])
+                    0.0 (ouronet-ns.RPS.URC_ScoreEntityUserWeight u1 fvt-id pool-id 1 score-id))
             ]
         )
         ;;==== TX-S1-03 · 02 · the staked leg collects — count 2 -> 1 ====
@@ -272,8 +272,8 @@
         (ref-TS02-C3::AQP-FVT|CC_Collect u2 u2 fvt-id 1 score-id lane)
         (map print
             [
-                (expect (format "<<TX-S1-03>> the staked leg is retired — count 2 -> 1 got={}" [(ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane)])
-                    1 (ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane))
+                (expect (format "<<TX-S1-03>> the staked leg is retired — count 2 -> 1 got={}" [(ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane)])
+                    1 (ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane))
                 (expect (format "<<TX-S1-03>> the lane still holds a remainder got={}" [(ref-FVT::UR_FVT-RG|AvailableRewards fvt-id lane)])
                     true (> (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id lane) 0.0))
             ]
@@ -296,10 +296,10 @@
                         0.0 (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id lane))
                     ;;T4: a dormant leg leaves BOTH counters, or the restore would count it forever
                     ;;and stall every future sweep on this lane.
-                    (expect (format "<<TX-S1-03>> T4: it leaves the dormant set too got={}" [(ref-FVT::UR_FVT-RG|DormantClaimCount fvt-id lane)])
-                        0 (ref-FVT::UR_FVT-RG|DormantClaimCount fvt-id lane))
-                    (expect (format "<<TX-S1-03>> ...and the claimant count is 0 got={}" [(ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane)])
-                        0 (ref-FVT::UR_FVT-RG|UnclaimedCount fvt-id lane))
+                    (expect (format "<<TX-S1-03>> T4: it leaves the dormant set too got={}" [(ouronet-ns.RPS.UR_FVT-RG|DormantClaimCount fvt-id lane)])
+                        0 (ouronet-ns.RPS.UR_FVT-RG|DormantClaimCount fvt-id lane))
+                    (expect (format "<<TX-S1-03>> ...and the claimant count is 0 got={}" [(ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane)])
+                        0 (ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane))
                 ]
             )
         )

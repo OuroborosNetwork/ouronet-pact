@@ -260,7 +260,11 @@ def deps_of(src, universe, interfaces):
 
     # AND THE MODULE EACH MODREF BINDS. Corrected 2026-10-24 by the replay itself:
     # `BRD.pact:364: Cannot find module: ouronet-ns.DALOS` on the line
-    #     (ref-DALOS:module{OuronetDalosV3} DALOS)
+    #     (ref-DALOS:module{OuronetDalosV3} DALOS)   <- V3, and it must stay V3: this is a
+    #                                                      VERBATIM quote of a 2026-10-24 source
+    #                                                      line, not a live reference. A blanket
+    #                                                      V3->V4 rename falsified it (and broke
+    #                                                      `_livesandbox_test.py`'s fixture).
     # A modref names an interface as the TYPE and a concrete module as the VALUE, and Pact needs
     # BOTH loaded -- the interface for the shape, the module because it is being bound. The first
     # version here took only the interface, on the theory that modrefs decouple load order. They
@@ -309,13 +313,51 @@ def sandbox_declares():
     IT IS NEEDED BECAUSE INTERFACES CANNOT BE REDEPLOYED. `stoa-ns.fungible-v1` is live on chain
     AND loaded by `00_StoaSandbox`, so fetching it from the chain and loading it again aborts the
     whole sandbox on interface immutability -- the opposite of the gap this is here to close."""
-    out = set()
-    for q in glob.glob(os.path.join(ROOT, "00_StoaSandbox", "**", "*.pact"), recursive=True):
+    # ── FOLLOW WHAT STAGE00 LOADS, DO NOT GLOB WHERE IT LIVES ────────────────────────────────
+    #
+    # CORRECTED 2026-12-18. This globbed `00_StoaSandbox/**/*.pact` and asked which modules those
+    # files declare. That answers "what .pact sits in this directory", which is NOT the question:
+    # Stage00's own `init-phase-02-stoa-ns.repl` loads
+    #
+    #     (load "../../0_Stoa/unity/0_Interfaces/06_StoaChainIdsV1.pact")
+    #
+    # -- a file OUTSIDE the globbed tree. So `StoaChainIdsV1` was reported as not provided by the
+    # sandbox, fetched from the chain, and loaded a second time, which aborts the entire run on
+    # `Interface cannot be upgraded: stoa-ns.StoaChainIdsV1` before a single transaction replays.
+    # The tool's own foreign-namespace line said "13 already provided by Stage00" while being
+    # wrong about the fourteenth, so the failure read as chain breakage.
+    #
+    # This is the hardcoded-root-list failure CLAUDE.md already records twice (`_bandplan`'s Talos
+    # blindness, `_executorplan`'s citizen directory), one directory over: a list of WHERE cannot
+    # report its own incompleteness. The fix is to read WHAT IS LOADED -- walk the Stage00 `.repl`
+    # files' own `(load ...)` directives, resolve them relative to the loading file, and scan
+    # those. A source Stage00 loads from anywhere in the tree is then found by construction.
+    out, seen = set(), set()
+
+    def scan(path):
+        path = os.path.normpath(path)
+        if path in seen:
+            return
+        seen.add(path)
         try:
-            txt = open(q, encoding="utf-8", errors="ignore").read()
+            txt = open(path, encoding="utf-8", errors="ignore").read()
         except OSError:
-            continue
-        out |= set(re.findall(r'^\((?:module|interface)\s+([\w|-]+)', txt, re.M))
+            return
+        if path.endswith(".pact"):
+            out.update(re.findall(r'^\((?:module|interface)\s+([\w|-]+)', txt, re.M))
+            return
+        # A `.repl` may load further `.repl`s as well as `.pact`s -- phased genesis does exactly
+        # that -- so this recurses rather than reading one level.
+        here = os.path.dirname(path)
+        for rel in re.findall(r'\(load\s+"([^"]+)"', txt):
+            scan(os.path.join(here, rel))
+
+    for q in glob.glob(os.path.join(ROOT, "00_StoaSandbox", "**", "*.repl"), recursive=True):
+        scan(q)
+    # The directory's own `.pact` files too -- a source present but not loaded by any phase is
+    # still not something to fetch from the chain and stack a second copy of.
+    for q in glob.glob(os.path.join(ROOT, "00_StoaSandbox", "**", "*.pact"), recursive=True):
+        scan(q)
     return out
 
 
@@ -538,19 +580,123 @@ def toposort(sources):
     return out
 
 
+def declares_a_deploy(src):
+    """Does this transaction source DEPLOY a module or an interface?
+
+    THE ONE QUESTION THIS TOOL CAN ANSWER IS ABOUT DEPLOYS, so this predicate decides what is
+    judgeable and what is merely skipped. Structural rather than by filename: `*_MANUAL_*` and
+    `*_THEN_fixup_*` are conventions, and a convention is a thing someone forgets.
+
+    Column 0 only. An indented `(module` inside a string or a `@doc` is not a deploy, and a
+    deploy is never indented -- `write_chain` relies on the same anchoring to map a line back to
+    its owning module.
+
+    MODULE-LEVEL, AND THAT IS DELIBERATE. It was two nested copies of one regex in `main`, which
+    is how the top-of-run skip and the bottom-of-run data-file filter could have drifted apart
+    and disagreed about the same file. It is also the only way a unit test can reach it.
+    """
+    return bool(re.search(r'^\((module|interface)\s', src, re.M))
+
+
+def declares_a_deploy_file(path):
+    """`declares_a_deploy` for a path, with the tool's usual tolerant decoding."""
+    return declares_a_deploy(io.open(path, encoding="utf8", errors="replace").read())
+
+
 def main():
-    if "--round" not in sys.argv:
+    # ── CHAIN MODE ───────────────────────────────────────────────────────────────────────────
+    # `--chain spec.json` replays an ordered list of REAL USER TRANSACTIONS instead of a deploy
+    # round. Everything up to the virtual chain is identical and is REUSED rather than forked --
+    # the live-source fetch, the dependency sort, the foreign-namespace closure and, importantly,
+    # the HEAL LOOP, which is the part no second implementation would get right. Only the tail of
+    # `build_replay` differs. See `_txchain.py` for the chain spec and why a step is its own
+    # transaction.
+    chain_spec = None
+    if "--chain" in sys.argv:
+        tx = _imp("txchain", os.path.join(TOOLS, "_txchain.py"))
+        chain_spec = tx.ChainSpec.from_json(sys.argv[sys.argv.index("--chain") + 1])
+    if "--round" not in sys.argv and chain_spec is None:
         sys.exit(__doc__)
-    round_dir = sys.argv[sys.argv.index("--round") + 1]
+    # A chain spec carries its own namespace and needs no round directory. `Deploy` is passed as
+    # a harmless stand-in only so the glob below finds nothing, rather than threading an
+    # `Optional[str]` through forty lines that all assume a path.
+    round_dir = (sys.argv[sys.argv.index("--round") + 1] if "--round" in sys.argv
+                 else os.path.join(ROOT, "Deploy", "__no_round__"))
     t0 = time.time()
     reg = _imp("registry_livesandbox", os.path.join(TOOLS, "_registry.py"))
 
     rfiles_pre = sorted(glob.glob(os.path.join(round_dir, "*.pact")),
                         key=lambda q: int(re.match(r"(\d+)", os.path.basename(q)).group(1))
                         if re.match(r"(\d+)", os.path.basename(q)) else 0)
-    ns = round_namespace(round_dir)
-    progress("namespace", 1, 1, ns)
-    print(f"namespace (from the round): {ns}")
+    # ---- "CAN THIS TOOL JUDGE THIS ROUND AT ALL?" COMES FIRST ---------------------------------
+    #
+    # ORDER FIX, 2026-12-08. The nothing-to-replay short-circuit below was written for exactly
+    # this case and was UNREACHABLE, because `round_namespace()` ran first and `sys.exit`s when
+    # no file carries `(namespace "...")`. Only a DEPLOY file opens with that line, so a round of
+    # pure transactions -- the very rounds the short-circuit exists to skip -- died on the way to
+    # it, reporting:
+    #
+    #     no (namespace "...") found in any file under /tmp/ouronet-round-XXXX
+    #     -- cannot target a chain
+    #
+    # Which reads as a malformed round, on a round that is simply not this tool's business.
+    # Reported from the UI 2026-12-08: a 28-transaction Blessed^Vesta manifest -- Talos calls,
+    # no deploys -- where "Sequential Simulation" failed with that message while chain-simulate
+    # composed clean. A guard placed after the thing it guards against is not a guard.
+    #
+    # So the question is asked in the right order: a round that deploys nothing needs no
+    # namespace, because there is nothing to build a sandbox FOR.
+    deploys_something = any(declares_a_deploy_file(p_) for p_ in rfiles_pre)
+    ns = chain_spec.ns if chain_spec else round_namespace(round_dir) if (rfiles_pre and deploys_something) else ""
+    if ns:
+        progress("namespace", 1, 1, ns)
+        print(f"namespace (from the round): {ns}")
+
+    # ---- NOTHING TO REPLAY IS A SKIP, NEVER A PASS -------------------------------------------
+    #
+    # This tool judges ONE thing: does a round of module/interface DEPLOYS compose against live
+    # code. A transaction that declares neither deploys nothing, so there is nothing here to
+    # judge -- the reason is spelled out at the `_deploys` filter further down, where such files
+    # are separated out and reported.
+    #
+    # WHAT WENT WRONG WITHOUT THIS CHECK, 2026-12-07. An operator queued 24 ordinary function
+    # calls (`AQP-FVT|CC_Inject` x24) and pressed full-round simulate. Every file was a data
+    # transaction, so the replay list came out EMPTY -- and the tail of this function then printed
+    # `ROUND OK -- 0 transaction(s) composed clean` and returned `ok: true`. A green verdict over
+    # an empty replay. That is the same defect class this repo spent V68 removing from its own
+    # counters: a check that cannot fail is not a check.
+    #
+    # It also cost MINUTES for that non-answer. The closure below seeds from what the round
+    # REFERENCES, not only from what it declares, so 24 calls into the AQP family pulled a large
+    # live closure, fetched every source in it, and found 22 modules that do not load into one
+    # blank database -- all reported as caveats on a round that deploys nothing and therefore
+    # repairs nothing. Red lines and a green verdict, both meaningless, after a long wait.
+    #
+    # So: short-circuit BEFORE the fetch, and say plainly that this tool is the wrong instrument.
+    # Only when EVERY file is a data transaction -- a mixed round still has deploys to judge.
+    if rfiles_pre and not deploys_something:
+        skipped_names = [os.path.basename(p_) for p_ in rfiles_pre]
+        result = {"namespace": ns, "live": 0, "files": [],
+                  "ok": True, "failed_file": None,
+                  "nothing_to_replay": True,
+                  "skipped_data_files": skipped_names,
+                  "message": "no transaction in this round deploys a module or an interface, so "
+                             "there is nothing for a deploy-round replayer to judge"}
+        progress("done", 0, 0, "nothing to replay")
+        print(f"\nROUND NOT SIMULATABLE -- none of the {len(skipped_names)} transaction(s) "
+              f"deploys a module or an interface:")
+        for n_ in skipped_names:
+            print(f"   {n_}")
+        print("\n  This tool builds a virtual chain from live SOURCE and replays DEPLOYS on it.\n"
+              "  It cannot judge a function call: the sandbox's tables come up EMPTY, so such a\n"
+              "  transaction either aborts on its own guard or silently no-ops, and neither\n"
+              "  outcome tells you anything about the real chain.\n"
+              "\n  NOT A VERDICT ON YOUR TRANSACTIONS -- they were not run. Use a /local\n"
+              "  simulation against the real chain for those; that is what the per-transaction\n"
+              "  simulate does, and unlike this tool it reads real rows.")
+        if "--json" in sys.argv:
+            print("@@RESULT " + json.dumps(result))
+        return 0
 
     names = enumerate_live(ns, reg.rpc)
     progress("enumerate", len(names), len(names), f"{len(names)} names")
@@ -661,12 +807,8 @@ def main():
     # than by filename (`*_THEN_fixup_*` is a convention, and a convention is a thing someone
     # forgets): a round transaction that declares no `(module` and no `(interface` at column 0
     # deploys nothing, and deploying is the only thing this tool can judge.
-    def _deploys(path):
-        src = io.open(path, encoding="utf8", errors="replace").read()
-        return bool(re.search(r'^\((module|interface)\s', src, re.M))
-
-    data_files = [p for p in rfiles if not _deploys(p)]
-    rfiles = [p for p in rfiles if _deploys(p)]
+    data_files = [p for p in rfiles if not declares_a_deploy_file(p)]
+    rfiles = [p for p in rfiles if declares_a_deploy_file(p)]
     names = [os.path.basename(p) for p in rfiles]
     if data_files:
         print(f"\nSKIPPING {len(data_files)} data/config transaction(s) -- this sandbox is built "
@@ -677,7 +819,11 @@ def main():
               "populated\n   chain (PureV28's is executed by `modules/VST.repl <<VST-B9>>`), not "
               "here.")
     result = {"namespace": ns, "live": len(order), "files": names,
-              "ok": False, "failed_file": None, "message": ""}
+              "ok": False, "failed_file": None, "message": "",
+              # CARRIED, NOT ONLY PRINTED. A consumer showing a green "all N replay clean" needs
+              # to be able to say which transactions that N does NOT cover; printing it to stdout
+              # only tells the human reading the log, not the UI drawing the badge.
+              "skipped_data_files": [os.path.basename(p_) for p_ in data_files]}
     signer = sandbox_signer()
 
     # THE ENVIRONMENT COMES FROM THE TREE; THE MODULES COME FROM THE CHAIN.
@@ -780,6 +926,19 @@ def main():
         out.append(f'(namespace "{ns}")')
         out.append(f'(load "{cat_path}")')
         out.append("(commit-tx)")
+        # CHAIN MODE: the tail is a chain of user transactions, not a set of deploy files.
+        # Everything above this line is the virtual chain and is shared verbatim -- including the
+        # heal loop that calls this function, which is the whole reason chain mode lives here
+        # rather than in a tool of its own.
+        if chain_spec is not None:
+            tx_ = _imp("txchain", os.path.join(TOOLS, "_txchain.py"))
+            # FILTERED BY WHAT IS STILL IN THE SANDBOX ON THIS PASS -- the same reason this whole
+            # function is rebuilt rather than patched. If the heal loop drops a module, loading
+            # its hydration file would `write` to a table that no longer exists and abort the
+            # run, blaming the chain for the sandbox having shrunk under it.
+            mine = [f for m_, f in sorted(hydrate_files.items()) if m_ in present]
+            return tx_.build_chain_replay(chain_spec, out, mine)
+
         # ONLY MODULES STILL IN THE SANDBOX. A grant for an absent module is itself an error.
         admin = [f'(env-module-admin {ns}.{u})' for u in upgrades if u in present]
         for p_, n_ in zip(rfiles, names):
@@ -789,6 +948,52 @@ def main():
             out.append(f'(load "{os.path.abspath(p_)}")')
             out.append("(commit-tx)")
         return "\n".join(out) + "\n"
+
+    # ── S7: FILL THE TABLES WITH LIVE ROWS ───────────────────────────────────────────────────
+    #
+    # SPEC S5.3 called empty tables "the honest limit" of this tool, and `_livesandbox` printed
+    # that to the operator. The reason given was about table CREATION -- a deployed upgrade has
+    # its `create-table` forms stripped -- and it is correct about that. What it never asked is
+    # whether the ROWS are readable, and they are: a cross-module `keys` and `read` both succeed
+    # from an unsigned `/local` (measured 2026-12-17; see `_livetables.py`). So the limit was in
+    # what the bootstrap asked for, not in the chain.
+    #
+    # ASKED FOR, NEVER ASSUMED. Hydration is driven by the chain spec's own `hydrate` list,
+    # because the right answer differs by two orders of magnitude -- `SWP` is 21 rows and an AQP
+    # score table can hold tens of thousands. A tool that pulled "everything" would be unusable
+    # on exactly the chains that need it most.
+    hydrate_files = {}
+    if chain_spec is not None and chain_spec.hydrate:
+        lt = _imp("livetables", os.path.join(TOOLS, "_livetables.py"))
+        lt.set_substitute(chain_spec.substitute_guards)
+        if chain_spec.substitute_guards:
+            print("  hydrate: capability guards will be SUBSTITUTED -- any check against one is "
+                  "a formality\n           in this run; every substituted column is listed below.")
+        for modname in chain_spec.hydrate:
+            if modname not in set(order):
+                # A module the heal loop dropped has no tables in the sandbox to seed, and
+                # `write` to an absent table aborts the whole run. Reported, because a chain
+                # simulated without a module's rows is a weaker result than one with them.
+                print(f"  hydrate: SKIPPED {modname} -- not present in the virtual chain")
+                continue
+            hf = os.path.join(out_dir, f"_hydrate_{modname.replace('|', '_')}.repl")
+            rows = {}
+            for t in lt.tables_of(ns, modname, reg.rpc):
+                ks, err = lt.row_keys(ns, modname, t, reg.rpc)
+                if err or not ks:
+                    continue
+                data = lt.read_rows(ns, modname, t, ks, reg.rpc)
+                ok, why = lt.encodable(modname, t, data, lt.schema_types(ns, modname, t, reg.rpc))
+                if not ok:
+                    print(f"  hydrate: {modname}.{t} EXCLUDED -- {why[:120]}")
+                    continue
+                rows[t] = data
+            if rows:
+                n_ = lt.emit_repl(ns, {modname: rows}, hf,
+                                  {t: lt.schema_types(ns, modname, t, reg.rpc) for t in rows})
+                print(f"  hydrate: {modname} -- {n_} row(s) from live")
+                hydrate_files[modname] = hf
+        progress("hydrate", len(hydrate_files), len(chain_spec.hydrate), "live rows seeded")
 
     repl_path = os.path.join(out_dir, "_replay.repl")
 
@@ -934,7 +1139,64 @@ def main():
                   + " -- the round is what fixes them.")
     seen = re.findall(r'--- \[([\w.\-]+)\] ---', combined)
     reached = len([n for n in names if n in seen])
-    if r.returncode == 0:
+
+    # ── CHAIN MODE REPORT ────────────────────────────────────────────────────────────────────
+    #
+    # A chain's verdict is PER STEP, not one bit for the run. The first failing step is the whole
+    # answer -- it names which transaction of thirteen will refuse, and every step after it is
+    # UNKNOWN rather than failed, because the chain stopped. Reporting those as failures would
+    # blame twelve innocent transactions for one, which is the same attribution mistake this file
+    # already documents for module exclusions.
+    if chain_spec is not None:
+        tx_ = _imp("txchain", os.path.join(TOOLS, "_txchain.py"))
+        rows = tx_.parse_run(combined, chain_spec)
+        ran = [x for x in rows if x["ok"]]
+        total_gas = sum(x["gas"] or 0 for x in ran)
+        print(f"\nCHAIN -- {len(ran)}/{len(rows)} step(s) executed on the virtual chain\n")
+        for x in rows:
+            if x["ok"]:
+                # A STEP CAN PRINT ITS RESULT AND STILL HAVE NO GAS FIGURE -- the `@@GAS` marker
+                # is a separate form, so a transaction that aborts between the two leaves the
+                # result without a cost. Shown as `?`, never as 0: a zero would read as a free
+                # transaction, which is the one thing it is not.
+                g = f"{x['gas']:>9}" if x["gas"] is not None else f"{'?':>9}"
+                print(f"  {x['n']:>2}. {x['label'][:44]:<44} {g} gas   "
+                      f"-> {str(x['result'])[:60]}")
+            else:
+                print(f"  {x['n']:>2}. {x['label'][:44]:<44} {'--':>9}       NOT REACHED")
+        print(f"\n  {'EXEC GAS, whole chain':<48} {total_gas:>9}")
+        # STATED, NOT IMPLIED. The size charge is seventh-power in the SIGNED envelope's bytes
+        # (CLAUDE.md), which a REPL has no envelope to measure -- so this figure is execution
+        # only, and a caller that presents it as "what the chain will charge" is overstating it.
+        print("  (execution only -- the per-transaction SIZE charge belongs to the signed\n"
+              "   envelope and is measured by a /local preflight, not by a REPL)")
+        result["chain"] = rows
+        result["chain_exec_gas"] = total_gas
+        first_bad = next((x for x in rows if not x["ok"]), None)
+        result["ok"] = first_bad is None and r.returncode == 0
+        if first_bad is not None:
+            result["message"] = (f"chain stops at step {first_bad['n']} ({first_bad['label']})")
+            print(f"\n  FIRST FAILING STEP: {first_bad['n']} -- {first_bad['label']}")
+        else:
+            result["message"] = f"all {len(rows)} chained transaction(s) composed clean"
+        progress("done", len(ran), len(rows), result["message"])
+        if "--json" in sys.argv:
+            print("@@RESULT " + json.dumps(result))
+        return 0 if result["ok"] else 1
+
+    if r.returncode == 0 and not names:
+        # UNREACHABLE VIA THE NORMAL PATH -- the short-circuit near the top of `main` catches a
+        # round whose every file is a data transaction. This covers the remaining way to get
+        # here: a round directory with no `*.pact` at all. Kept because the thing being guarded
+        # against is a GREEN VERDICT OVER AN EMPTY REPLAY, and that must not depend on one
+        # earlier branch staying correct.
+        result["ok"] = True
+        result["nothing_to_replay"] = True
+        result["message"] = "no deploy transaction was replayed, so nothing was proven"
+        progress("done", 0, 0, "nothing to replay")
+        print("\nROUND NOT SIMULATABLE -- 0 deploy transaction(s) were replayed. Nothing was "
+              "proven; this is a SKIP, not a pass.")
+    elif r.returncode == 0:
         result["ok"] = True
         result["message"] = "round composes clean on the live-built chain"
         progress("done", len(names), len(names), result["message"])

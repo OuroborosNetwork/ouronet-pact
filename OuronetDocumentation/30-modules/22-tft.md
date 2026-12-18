@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `ZgX0MSOt1c0J2JOidRREV57AzKQTrAzrlBFPPyVYFfs` |
-| deployed size | 93,008 characters |
+| module hash | `aXWEFC6GUaFdI0Md4YVSujERk4RvCZg5BOxXplshYlQ` |
+| deployed size | 70,621 characters |
 | implements | `OuronetPolicyV2`, `TrueFungibleTransferV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/09_TFT.pact` |
 

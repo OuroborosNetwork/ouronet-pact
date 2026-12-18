@@ -55,7 +55,7 @@
 ;; with AQP-DOM's own DOM|T|Mint ledger (the elite expansion on the way IN), the two
 ;; together give the expansion coefficient the owner asked for: Primal funded -> Primal
 ;; consumed -> native VESTA minted, each leg measured rather than inferred.
-(interface DispenserV11
+(interface DispenserV13
 
 
 
@@ -124,6 +124,7 @@
     (defun URC_OuroEmissionLegExecuted:bool (day:integer leg:integer))
     (defun URC_OuroEmissionSettled:bool (day:integer))
     (defun URC_OuroEmissionLastSettled:integer ())
+    (defun URC_OuroEmissionRecorded:bool (day:integer))
     (defun URC_OuroEmissionFirstUnsettled:integer ())
     ;;
     ;;  [UR/URC]  -- the Ignis distribution ledger. UR_IgnisDistributionDay/Leg are
@@ -135,6 +136,7 @@
     (defun URC_IgnisDistributionLegExecuted:bool (day:integer leg:integer))
     (defun URC_IgnisDistributionSettled:bool (day:integer))
     (defun URC_IgnisDistributionLastSettled:integer ())
+    (defun URC_IgnisDistributionRecorded:bool (day:integer))
     (defun URC_IgnisDistributionFirstUnsettled:integer ())
     ;;
     ;;  [UR/URC]  -- the VESTA emission ledger. UR_VestaEmissionDay/Leg(s) are MODULE-ONLY
@@ -144,6 +146,7 @@
     (defun URC_VestaEmissionLegExecuted:bool (day:integer leg:integer))
     (defun URC_VestaEmissionSettled:bool (day:integer))
     (defun URC_VestaEmissionLastSettled:integer ())
+    (defun URC_VestaEmissionRecorded:bool (day:integer))
     (defun URC_VestaEmissionFirstUnsettled:integer ())
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     ;;
@@ -196,21 +199,21 @@
     (defun A_KosonMinterStageOne_1of3 ())
     (defun A_KosonMinterStageOne_2of3 ())
     (defun A_KosonMinterStageOne_3of3 ())
-    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer))
+    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer fresh:bool))
     (defun AA_OuroMinterStageTwoFullFlow:string ())
     (defun A_StoicismRewardFlowStepOne:decimal ())
     (defun AA_StoicismFullRewardFlow:string (fvt-id:string))
-    (defun AA_CustodiansDrainStep:string (fvt-id:string))
+    (defun AA_CustodiansDrainStep:string (fvt-id:string fresh:bool))
     (defun A_IgnisDistributorRecord:[decimal] ())
     (defun A_IgnisDistributorStepZero:string ())
-    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer))
+    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer fresh:bool))
     (defun AA_IgnisDistributorFullFlow:string ())
     (defun A_SetIgnisDistributionLimits:string (min-threshold:decimal max-daily:decimal))
     (defun A_SetVestaTokens:string
         (primal-id:string raw-id:string condensed-id:string native-id:string))
     (defun A_VestaMinterRecord:[decimal] ())
     (defun A_VestaMinterStepZero:string ())
-    (defun AA_VestaMinterLeg:string (day:integer leg:integer))
+    (defun AA_VestaMinterLeg:string (day:integer leg:integer fresh:bool))
     (defun AA_VestaMinterFullFlow:string ())
     ;;
     ;;  [C]  -- the VESTA forge's four doors
@@ -227,7 +230,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DispenserV11)
+    (implements DispenserV13)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -253,7 +256,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -316,7 +319,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -509,7 +512,7 @@
     (defun URC_Gassless ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|DALOS|SC_NAME)
         )
@@ -864,7 +867,7 @@
             \ the FUEL leg takes its auryndex as a parameter -- both were always correct."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             ;;1..7 -- the SAME order the cronoton settles them in. `emission` keeps its own
             ;;canonical shape, so the indices into it are deliberately NOT 1..7.
@@ -953,20 +956,61 @@
             d
         )
     )
-    (defun URC_OuroEmissionFirstUnsettled:integer ()
-        @doc "The OLDEST day that is minted but not fully distributed, or 0 when there is \
-            \ no outstanding debt at all. \
+    (defun URC_OuroEmissionRecorded:bool (day:integer)
+        @doc "Does this day have a record AT ALL? \
             \ \
-            \ THIS IS WHAT THE CRONOTON'S DISTRIBUTION STEPS CALL. Oldest-first is \
-            \ deliberate: it drains a backlog in order rather than stranding the earliest \
-            \ failure forever, and because every leg re-derives its share from the day's \
-            \ recorded `amount`, a leg settled hours or days late still pays exactly what \
-            \ that day's split said it should."
-        (let
+            \ THE GAP PREDICATE. `UR_OuroEmissionDay` is a STRICT point read and aborts the whole \
+            \ transaction on a day that was never written, so any walk over a day RANGE has \
+            \ to ask this first -- a range derived from cursors can contain days that do not \
+            \ exist. \
+            \ \
+            \ A DAY NUMBER TRACKS THE CALENDAR, NOT THE FIRE COUNT, so one missed fire leaves \
+            \ a permanent hole. Uses the day field as its own sentinel: a real record always \
+            \ carries its own day, and an absent one defaults to 0."
+        (with-default-read OuroEmission (int-to-str 10 day)
+            { "day" : 0 } { "day" := d } (!= d 0))
+    )
+
+    (defun URC_OuroEmissionFirstUnsettled:integer ()
+        @doc "The OLDEST day that is recorded but not fully settled, or 0 when there is none. \
+            \ \
+            \ IT SCANS FOR A DAY THAT EXISTS, and that is the fix. This used to return \
+            \ `last-settled + 1` -- positional arithmetic over a sequence ASSUMED gapless. \
+            \ One missed fire breaks that assumption permanently: the cursor points at a day \
+            \ with no row, the settle step feeds it to a strict read, and the transaction \
+            \ aborts with `No value found in table ... for key: N`. It cannot recover on its \
+            \ own, because nothing can ever settle a day that does not exist. \
+            \ \
+            \ MEASURED ON MAINNET 2026-12-06, on the IgnisDistributor: day 1 settled, day 2 \
+            \ MISSING -- no fire on Dec 5, the schedule having moved from 18:00 to 14:00 so a \
+            \ calendar day was skipped -- and day 3 recorded with 100,000 IGNIS across 6 legs \
+            \ owed. The cursor returned 2, every settle leg reverted, the recipients could not \
+            \ be paid, and every subsequent fire failed identically. \
+            \ \
+            \ ALL THREE DSP SETTLE FAMILIES HAD IT -- Ignis, Ouro and Vesta compute the same \
+            \ way off the same shape of cursor, so this is fixed in all three rather than \
+            \ where it happened to surface first. \
+            \ \
+            \ BOUNDED BY THE OPEN WINDOW, not by history: it walks `(last-settled, \
+            \ last-recorded]`, the span still owed, so cost does not grow with the chain's \
+            \ age. A HOLE IS NOT AN ERROR -- it is a day on which nothing was distributed, so \
+            \ there is nothing to settle and skipping it is the correct answer."
+        (let*
             (
-                (next:integer (+ 1 (URC_OuroEmissionLastSettled)))
+                (ls:integer (URC_OuroEmissionLastSettled))
+                (hi:integer (URC_OuroEmissionLastMinted))
             )
-            (if (> next (URC_OuroEmissionLastMinted)) 0 next)
+            (if (> (+ 1 ls) hi)
+                0
+                (fold
+                    (lambda (acc:integer d:integer)
+                        (if (!= acc 0)
+                            acc
+                            (if (and (URC_OuroEmissionRecorded d) (not (URC_OuroEmissionSettled d)))
+                                d
+                                acc)))
+                    0
+                    (enumerate (+ 1 ls) hi)))
         )
     )
     (defun URCv_OuroEmissionRange:[object{OuroEmission|Schema}] (from-day:integer to-day:integer)
@@ -1057,10 +1101,35 @@
             { "last-minted-day"  : (URC_OuroEmissionLastMinted)
             ;;Reads the row written one form above, so `settled` already counts this leg.
             , "last-settled-day" :
-                (if (and (URC_OuroEmissionSettled day)
-                         (= day (+ 1 (URC_OuroEmissionLastSettled))))
-                    day
-                    (URC_OuroEmissionLastSettled)) })
+                ;;ADVANCE OVER HOLES, NOT JUST OVER THE NEXT DAY. This used to demand
+                ;;`day == last-settled + 1` -- strict CONTIGUITY -- so a day settled across a
+                ;;gap could never move the mark, and the cursor would hand out the same day
+                ;;forever. Fixing the cursor alone was not enough: both halves assumed a
+                ;;gapless sequence and both had to stop.
+                ;;
+                ;;WHAT IT NOW DOES: walk `(last-settled, last-recorded]` and advance through
+                ;;every day that is MISSING or FULLY SETTLED, stopping at the first real
+                ;;unsettled one. A hole is walked over because nothing was distributed on it;
+                ;;a recorded-but-owed day still blocks, which is the property the old guard
+                ;;was protecting and which is kept -- settling day 5 out of order cannot
+                ;;skip an owed day 4.
+                (let*
+                    (
+                        (ls:integer (URC_OuroEmissionLastSettled))
+                        (hi:integer (URC_OuroEmissionLastMinted))
+                    )
+                    (if (> (+ 1 ls) hi)
+                        ls
+                        (fold
+                            (lambda (acc:integer d:integer)
+                                (if (!= acc (- d 1))
+                                    acc
+                                    (if (or (not (URC_OuroEmissionRecorded d))
+                                            (URC_OuroEmissionSettled d))
+                                        d
+                                        acc)))
+                            ls
+                            (enumerate (+ 1 ls) hi)))) })
     )
     (defun URC_DailyOURO ()
         @doc "Today's Stage Two emission, read from live supply. The CURVE itself is not here: \
@@ -1069,8 +1138,8 @@
             \ Returns the daily alone; UC_StageTwoEmission returns the daily AND its split."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
             )
             (at 0 (UC_StageTwoEmission (ref-DPTF::UR_Supply ouro) (ref-DPTF::UR_Decimals ouro)))
@@ -1090,8 +1159,8 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
@@ -1173,8 +1242,8 @@
         (with-capability (DSP|STAGE-TWO-MINT)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
@@ -1343,7 +1412,7 @@
             )
         )
     )
-    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer)
+    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer fresh:bool)
         @doc "Settle ONE leg of ONE day's emission, and mark it settled, in ONE transaction. \
             \ The unit of distribution, the unit of recovery, and one chained cronoton step. \
             \ \
@@ -1365,7 +1434,32 @@
             \ would abort the leg. CC_Inject repairs inline and is immune. The unstall step is \
             \ a gas optimisation; this is the correctness backstop. \
             \ \
-            \ AA_: CC_Inject is a heavy scan."
+            \ `fresh` CHOOSES THE INJECT, and the caller owns the claim. \
+            \ \
+            \   false -> AQP-FVT|CC_Inject. Scans every present user against every enabled \
+            \            member, fixes whatever is stale, then injects. Self-healing and \
+            \            correct with no help from the caller -- and its cost is users x \
+            \            members whether or not anything is stale. \
+            \   true  -> AQP-FVT|CC_InjectCurrent. No scan at all. Injects on the divisor as it \
+            \            stands, so the CALLER must have established freshness already. \
+            \ \
+            \ WHY THE FLAG EXISTS. MEASURED on CustodiansVault-ps_bB-76OYCJ, 2026-12-14: 69 \
+            \ present users x 8 members = 552 probes = 1,838,819 gas to establish that ZERO \
+            \ users were stale, against a 2,000,000 block-gas ceiling. Every inject into that \
+            \ vault was rejected at simulation, and the figure rises ~26,648 gas per new \
+            \ staker -- so the vault broke by GAINING USERS, with nothing wrong inside it. \
+            \ A scan that costs the same when it finds nothing cannot live in a transaction. \
+            \ \
+            \ PASS true ONLY FROM A CALLER THAT CHECKED. The intended driver is a cronoton: \
+            \ read RPS.URH_FvtStalePresentUsers at /local (charged against 100,000,000, not \
+            \ 2,000,000, so it is free and stays free at ten times the users), fan \
+            \ AQP-FVT|CCp_FvtFixSlice over any accounts it returns, then settle with true. \
+            \ Passing true WITHOUT that read is not an error the chain can catch: it will \
+            \ inject on a stale divisor and mis-state that injection's reward SHARES -- never \
+            \ the base, never anyone's principal -- and a mis-split is not corrected later. \
+            \ \
+            \ STILL AA_. The prefix states the WORST case, and `fresh` false reaches a heavy \
+            \ scan. A reader must be able to trust the prefix without reading the argument."
         (if (or (< day 1)
                 (or (> day (URC_OuroEmissionLastMinted))
                     (URC_OuroEmissionLegExecuted day leg)))
@@ -1377,7 +1471,7 @@
                     (
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                         ;;
                         (dispenser:string S2-BUCKET|SC_NAME)
                         (l:object{EmissionLeg|Schema} (UR_OuroEmissionLeg day leg))
@@ -1392,8 +1486,12 @@
                         ;;1]MOVE IT, by kind.
                         (cond
                             ((= kind "inject")
-                                (ref-TS02-C3::AQP-FVT|CC_Inject
-                                    GASLESS-PATRON dispenser target rt amount))
+                                ;;FRESH PICKS THE SCAN-FREE TWIN -- see this function's @doc.
+                                (if fresh
+                                    (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                                        GASLESS-PATRON dispenser target rt amount)
+                                    (ref-TS02-C3::AQP-FVT|CC_Inject
+                                        GASLESS-PATRON dispenser target rt amount)))
                             ((= kind "transfer")
                                 (ref-TS01-C1::DPTF|C_BulkTransfer
                                     GASLESS-PATRON dispenser [target] rt [amount]))
@@ -1436,7 +1534,14 @@
             (
                 (m:[decimal] (A_OuroMinterStageTwo_Mint))
             )
-            (if (= 0 (length m))
+            ;;A NO-OP RECORD MUST NOT SKIP THE SETTLE -- the same defect found and fixed on
+            ;;`AA_IgnisDistributorFullFlow`. Recording a NEW day and settling an OLD one are
+            ;;INDEPENDENT; bundling them made a recorded-but-unsettled day unreachable by this
+            ;;function however often it fired. Measured on the Ignis family 2026-12-06:
+            ;;100,000 IGNIS owed on a recorded day, and the flow reported "already recorded"
+            ;;and settled nothing. Fixed here too, rather than waiting for this family to be
+            ;;the one that strands a payout.
+            (if (and (= 0 (length m)) (= 0 (URC_OuroEmissionFirstUnsettled)))
                 ;;THE SAME TWO CASES STEP 0 REPORTS, worded identically -- the single-tx and
                 ;;chained variants must never describe one state in two ways.
                 (if (< (UC_EmissionDay (at "block-height" (chain-data))) 1)
@@ -1455,12 +1560,18 @@
                          EMISSION-LEG|COUNT]))
                 (let
                     (
-                        (day:integer (URC_OuroEmissionLastMinted))
+                        ;;THE OLDEST DAY STILL OWED, not the newest -- the settle mark advances
+                        ;;only through a contiguous run, so settling the newest while an older
+                        ;;day is owed would strand the older one.
+                        (day:integer (URC_OuroEmissionFirstUnsettled))
                     )
                     ;;SETTLEMENT ORDER, not row order: the four OURO injects, the AURYN
                     ;;inject, the treasury transfer, and the fuel LAST.
                     (map
-                        (lambda (leg:integer) (AA_OuroMinterStageTwoLeg day leg))
+                        ;;FALSE, DELIBERATELY. The single-tx flow has no off-chain step ahead
+                        ;;of it to establish freshness, so it takes the self-healing inject --
+                        ;;the whole point of `fresh` is that someone CHECKED, and nobody did here.
+                        (lambda (leg:integer) (AA_OuroMinterStageTwoLeg day leg false))
                         [ EMISSION-LEG|CUSTODIANS
                           EMISSION-LEG|SNAKES
                           EMISSION-LEG|COMPANYSHARES
@@ -1471,7 +1582,8 @@
                     (format
                         "OuroMinterStageTwo day {} complete -- {} OURO minted, {} leg(s) \
                         \ outstanding"
-                        [day (at 0 m) (length (URC_OuroEmissionOutstanding day))])
+                        [day (at "amount" (UR_OuroEmissionDay day))
+                         (length (URC_OuroEmissionOutstanding day))])
                 )
             )
         )
@@ -1562,7 +1674,7 @@
         (with-capability (DSP|STOICISM-FLOW)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-coin:module{stoa-ns.stoic-fungible-v1} coin)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     ;;
@@ -1606,9 +1718,9 @@
         (with-capability (DSP|STOICISM-FLOW)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                     ;;
                     (dispenser:string DSP1|SC_NAME)
                     ;;1+2]Drain and wrap -- the SAME function the chained step one runs.
@@ -1672,7 +1784,7 @@
     (defun URC_DailyKOSON (iz-game-live:bool)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                 ;;
                 (PrimordialKosonID:string       (ref-AOZ::UR_PrimalTrueFungible 1))
@@ -1717,8 +1829,8 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     ;;
@@ -1806,8 +1918,8 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     ;;
@@ -1841,7 +1953,7 @@
         (with-capability (DSP|STAGE-ONE-MINTER)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     ;;
@@ -1874,7 +1986,7 @@
         (with-capability (DSP|STAGE-ONE-MINTER)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     ;;
@@ -1936,7 +2048,7 @@
     )
     ;;<=======>
     ;;FUNCTIONS
-    (defun AA_CustodiansDrainStep:string (fvt-id:string)
+    (defun AA_CustodiansDrainStep:string (fvt-id:string fresh:bool)
         @doc "Drain up to CUSTODIANS-DRAIN|DAILY-AMOUNT OURO from CST1 into fvt-id, once per \
             \ firing. THREE NO-OP SHAPES, in order: before genesis; CST1 already at 0; and -- \
             \ there isn't a third refusal, a short balance just injects what remains and the \
@@ -1953,7 +2065,12 @@
             \ inline. The cronoton's own unstall step ahead of this one is a gas optimisation, \
             \ not the correctness guarantee. \
             \ \
-            \ AA_: CC_Inject is a heavy scan."
+            \ `fresh` CHOOSES THE INJECT -- false = AQP-FVT|CC_Inject (scans and self-heals), \
+            \ true = AQP-FVT|CC_InjectCurrent (no scan, caller owns freshness). Full reasoning and the \
+            \ measured numbers are on AA_OuroMinterStageTwoLeg. Pass true only from a caller \
+            \ that has read RPS.URH_FvtStalePresentUsers off-chain and cleared it. \
+            \ \
+            \ STILL AA_: the prefix states the WORST case, and false reaches a heavy scan."
         (let
             (
                 (bh:integer (at "block-height" (chain-data)))
@@ -1965,8 +2082,8 @@
                     [bh CUSTODIANS-DRAIN|GENESIS-BLOCK (- CUSTODIANS-DRAIN|GENESIS-BLOCK bh)])
                 (let
                     (
-                        (ref-DALOS:module{OuronetDalosV3} DALOS)
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                        (ref-DALOS:module{OuronetDalosV4} DALOS)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     )
                     (let
                         (
@@ -1988,10 +2105,14 @@
                                     (with-capability (DSP|CUSTODIANS-DRAIN amount (- balance amount))
                                         (let
                                             (
-                                                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                                                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                                             )
-                                            (ref-TS02-C3::AQP-FVT|CC_Inject
-                                                GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount)
+                                            ;;FRESH PICKS THE SCAN-FREE TWIN -- see the @doc.
+                                            (if fresh
+                                                (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                                                    GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount)
+                                                (ref-TS02-C3::AQP-FVT|CC_Inject
+                                                    GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount))
                                             (format
                                                 "CustodiansDrain injected {} OURO into {} --\
                                                 \ {} OURO remaining in CST1"
@@ -2090,15 +2211,17 @@
             \ elsewhere in this tree -- and enforces an either/or over all four through the \
             \ existing guard-combinator utility (U|G::UEV_GuardOfAny)."
         @event
-        (let
-            (
-                (ref-U|G:module{OuronetGuardsV2} U|G)
+        (let ((ref-DALOS:module{OuronetDalosV4} DALOS))
+            (let
+                (
+                    (ref-U|G:module{OuronetGuardsV2} U|G)
+                )
+                (enforce-guard
+                    (ref-U|G::UEV_GuardOfAny
+                        [ (ref-DALOS::GOV|MD_DALOS|GUARD) (ref-DALOS::GOV|SC_DALOS|GUARD) GOV|MD_DSP GOV|SC_DSP ]))
             )
-            (enforce-guard
-                (ref-U|G::UEV_GuardOfAny
-                    [ DALOS.GOV|MD_DALOS DALOS.GOV|SC_DALOS GOV|MD_DSP GOV|SC_DSP ]))
-        )
-    )
+        
+        ))
     (defcap DSP|IGNIS-DISTRIBUTOR-RECORD ()
         @doc "Gates writing one day's Ignis distribution row. Composes GOV|DSP_ADMIN only -- \
             \ nothing has moved yet, the Ignis is still sitting on DALOS; this cap only \
@@ -2259,14 +2382,61 @@
             d
         )
     )
+    (defun URC_IgnisDistributionRecorded:bool (day:integer)
+        @doc "Does this day have a record AT ALL? \
+            \ \
+            \ THE GAP PREDICATE. `UR_IgnisDistributionDay` is a STRICT point read and aborts the whole \
+            \ transaction on a day that was never written, so any walk over a day RANGE has \
+            \ to ask this first -- a range derived from cursors can contain days that do not \
+            \ exist. \
+            \ \
+            \ A DAY NUMBER TRACKS THE CALENDAR, NOT THE FIRE COUNT, so one missed fire leaves \
+            \ a permanent hole. Uses the day field as its own sentinel: a real record always \
+            \ carries its own day, and an absent one defaults to 0."
+        (with-default-read IgnisDistribution (int-to-str 10 day)
+            { "day" : 0 } { "day" := d } (!= d 0))
+    )
+
     (defun URC_IgnisDistributionFirstUnsettled:integer ()
-        @doc "The OLDEST day that is recorded but not fully distributed, or 0 when there is \
-            \ no outstanding debt. THIS IS WHAT THE CRONOTON'S SETTLEMENT STEPS CALL."
-        (let
+        @doc "The OLDEST day that is recorded but not fully settled, or 0 when there is none. \
+            \ \
+            \ IT SCANS FOR A DAY THAT EXISTS, and that is the fix. This used to return \
+            \ `last-settled + 1` -- positional arithmetic over a sequence ASSUMED gapless. \
+            \ One missed fire breaks that assumption permanently: the cursor points at a day \
+            \ with no row, the settle step feeds it to a strict read, and the transaction \
+            \ aborts with `No value found in table ... for key: N`. It cannot recover on its \
+            \ own, because nothing can ever settle a day that does not exist. \
+            \ \
+            \ MEASURED ON MAINNET 2026-12-06, on the IgnisDistributor: day 1 settled, day 2 \
+            \ MISSING -- no fire on Dec 5, the schedule having moved from 18:00 to 14:00 so a \
+            \ calendar day was skipped -- and day 3 recorded with 100,000 IGNIS across 6 legs \
+            \ owed. The cursor returned 2, every settle leg reverted, the recipients could not \
+            \ be paid, and every subsequent fire failed identically. \
+            \ \
+            \ ALL THREE DSP SETTLE FAMILIES HAD IT -- Ignis, Ouro and Vesta compute the same \
+            \ way off the same shape of cursor, so this is fixed in all three rather than \
+            \ where it happened to surface first. \
+            \ \
+            \ BOUNDED BY THE OPEN WINDOW, not by history: it walks `(last-settled, \
+            \ last-recorded]`, the span still owed, so cost does not grow with the chain's \
+            \ age. A HOLE IS NOT AN ERROR -- it is a day on which nothing was distributed, so \
+            \ there is nothing to settle and skipping it is the correct answer."
+        (let*
             (
-                (next:integer (+ 1 (URC_IgnisDistributionLastSettled)))
+                (ls:integer (URC_IgnisDistributionLastSettled))
+                (hi:integer (URC_IgnisDistributionLastRecorded))
             )
-            (if (> next (URC_IgnisDistributionLastRecorded)) 0 next)
+            (if (> (+ 1 ls) hi)
+                0
+                (fold
+                    (lambda (acc:integer d:integer)
+                        (if (!= acc 0)
+                            acc
+                            (if (and (URC_IgnisDistributionRecorded d) (not (URC_IgnisDistributionSettled d)))
+                                d
+                                acc)))
+                    0
+                    (enumerate (+ 1 ls) hi)))
         )
     )
     ;;Protection: Class 3 — Custom: DSP|IGNIS-DISTRIBUTOR-RECORD
@@ -2310,10 +2480,35 @@
             { "last-recorded-day" : (URC_IgnisDistributionLastRecorded)
             ;;Reads the row written one form above, so `settled` already counts this leg.
             , "last-settled-day" :
-                (if (and (URC_IgnisDistributionSettled day)
-                         (= day (+ 1 (URC_IgnisDistributionLastSettled))))
-                    day
-                    (URC_IgnisDistributionLastSettled)) })
+                ;;ADVANCE OVER HOLES, NOT JUST OVER THE NEXT DAY. This used to demand
+                ;;`day == last-settled + 1` -- strict CONTIGUITY -- so a day settled across a
+                ;;gap could never move the mark, and the cursor would hand out the same day
+                ;;forever. Fixing the cursor alone was not enough: both halves assumed a
+                ;;gapless sequence and both had to stop.
+                ;;
+                ;;WHAT IT NOW DOES: walk `(last-settled, last-recorded]` and advance through
+                ;;every day that is MISSING or FULLY SETTLED, stopping at the first real
+                ;;unsettled one. A hole is walked over because nothing was distributed on it;
+                ;;a recorded-but-owed day still blocks, which is the property the old guard
+                ;;was protecting and which is kept -- settling day 5 out of order cannot
+                ;;skip an owed day 4.
+                (let*
+                    (
+                        (ls:integer (URC_IgnisDistributionLastSettled))
+                        (hi:integer (URC_IgnisDistributionLastRecorded))
+                    )
+                    (if (> (+ 1 ls) hi)
+                        ls
+                        (fold
+                            (lambda (acc:integer d:integer)
+                                (if (!= acc (- d 1))
+                                    acc
+                                    (if (or (not (URC_IgnisDistributionRecorded d))
+                                            (URC_IgnisDistributionSettled d))
+                                        d
+                                        acc)))
+                            ls
+                            (enumerate (+ 1 ls) hi)))) })
     )
     (defun A_SetIgnisDistributionLimits:string (min-threshold:decimal max-daily:decimal)
         @doc "Nudge the floor (below which a day's balance is left untouched) and ceiling \
@@ -2357,8 +2552,8 @@
                             []
                             (let
                                 (
-                                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                                 )
                                 (let
                                     (
@@ -2431,8 +2626,8 @@
                             [(length (URC_IgnisDistributionOutstanding today)) IGNIS-DIST-LEG|COUNT])
                         (let
                             (
-                                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                             )
                             (let
                                 (
@@ -2464,7 +2659,7 @@
             )
         )
     )
-    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer)
+    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer fresh:bool)
         @doc "Settle ONE leg of ONE day's Ignis distribution, and mark it settled, in ONE \
             \ transaction. Same shape as AA_OuroMinterStageTwoLeg: dispatches on the leg's \
             \ own `kind`, the amount/token/target all come from the row RECORD wrote and are \
@@ -2485,7 +2680,15 @@
             \ for its own OURO-denominated Auryndex leg, just sourced from DSP1 instead of \
             \ DALOS because that is where the compress left the OURO. \
             \ \
-            \ AA_: CC_Inject and C_Compress are both heavy scans."
+            \ `fresh` CHOOSES THE INJECT -- false = AQP-FVT|CC_Inject (scans and self-heals), \
+            \ true = AQP-FVT|CC_InjectCurrent (no scan, caller owns freshness). Full reasoning and the \
+            \ measured numbers are on AA_OuroMinterStageTwoLeg. THIS LEG MATTERS MOST FOR IT: \
+            \ the 70% share lands in CustodiansVault, the very vault whose scan crossed the \
+            \ block-gas ceiling, so this settle is on the same path to failure as the Ouro one \
+            \ even though it has not failed yet. \
+            \ \
+            \ STILL AA_: the prefix states the WORST case -- false reaches a heavy scan, and \
+            \ C_Compress is heavy on the Autostake leg regardless of `fresh`."
         (if (or (< day 1)
                 (or (> day (URC_IgnisDistributionLastRecorded))
                     (URC_IgnisDistributionLegExecuted day leg)))
@@ -2495,10 +2698,10 @@
             (with-capability (DSP|IGNIS-DISTRIBUTOR-SETTLE day leg)
                 (let
                     (
-                        (ref-DALOS:module{OuronetDalosV3} DALOS)
+                        (ref-DALOS:module{OuronetDalosV4} DALOS)
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                         (ref-ORBR:module{OuroborosV4} OUROBOROS)
                         ;;
                         (dalos-sc:string (ref-DALOS::GOV|DALOS|SC_NAME))
@@ -2514,8 +2717,12 @@
                         ;;1]MOVE IT, by kind.
                         (cond
                             ((= kind "inject")
-                                (ref-TS02-C3::AQP-FVT|CC_Inject
-                                    GASLESS-PATRON dalos-sc target rt amount))
+                                ;;FRESH PICKS THE SCAN-FREE TWIN -- see the @doc.
+                                (if fresh
+                                    (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                                        GASLESS-PATRON dalos-sc target rt amount)
+                                    (ref-TS02-C3::AQP-FVT|CC_Inject
+                                        GASLESS-PATRON dalos-sc target rt amount)))
                             ((= kind "compress-fuel")
                                 (let
                                     (
@@ -2565,7 +2772,20 @@
             (
                 (r:[decimal] (A_IgnisDistributorRecord))
             )
-            (if (= 0 (length r))
+            ;;A NO-OP RECORD MUST NOT SKIP THE SETTLE, and that it used to is the third
+            ;;defect of this family. The flow was `record, and IF the record produced
+            ;;something, settle` -- so a day that was RECORDED BUT NEVER SETTLED could not be
+            ;;reached by this function at all, however many times it fired. Measured on
+            ;;mainnet 2026-12-06: day 3 held 100,000 IGNIS across 6 owed legs, the record
+            ;;correctly no-op'd because day 3 already existed, and the flow reported
+            ;;"today's distribution is already recorded" and settled nothing. The owner fired
+            ;;it and watched it do exactly that.
+            ;;
+            ;;RECORDING AND SETTLING ARE INDEPENDENT. Whether a NEW day needs writing has no
+            ;;bearing on whether an OLD one is owed, and bundling them made the obvious button
+            ;;unable to finish a half-done day. The settle now runs whenever anything is owed;
+            ;;the record's outcome only decides the wording.
+            (if (and (= 0 (length r)) (= 0 (URC_IgnisDistributionFirstUnsettled)))
                 ;;THE SAME THREE CASES STEP ZERO REPORTS, worded identically -- the single-tx
                 ;;and chained variants must never describe one state in two ways.
                 (if (< (UC_IgnisDistributionDay (at "block-height" (chain-data))) 1)
@@ -2584,8 +2804,8 @@
                              IGNIS-DIST-LEG|COUNT])
                         (let
                             (
-                                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                             )
                             (format
                                 "IgnisDistributor no-op -- {} IGNIS is below the {} IGNIS\
@@ -2598,21 +2818,33 @@
                 )
                 (let
                     (
-                        (day:integer (URC_IgnisDistributionLastRecorded))
+                        ;;THE OLDEST DAY STILL OWED, NOT THE ONE JUST RECORDED. This read
+                        ;;`last-recorded`, which is only the same thing when every earlier day
+                        ;;is already settled -- the gapless assumption again, one level up.
+                        ;;Settling the newest day while an older one is still owed would leave
+                        ;;the older one unreachable, because the settle mark advances only
+                        ;;through a contiguous run.
+                        (day:integer (URC_IgnisDistributionFirstUnsettled))
                     )
                     ;;SETTLEMENT ORDER: the five FVT injects, then the FUEL LAST.
                     (map
-                        (lambda (leg:integer) (AA_IgnisDistributorLeg day leg))
+                        ;;FALSE, for the reason on AA_OuroMinterStageTwoFullFlow's own caller:
+                        ;;a single-tx flow has no off-chain step ahead of it, so nobody has
+                        ;;established freshness and it takes the self-healing inject.
+                        (lambda (leg:integer) (AA_IgnisDistributorLeg day leg false))
                         [ IGNIS-DIST-LEG|CUSTODIANS
                           IGNIS-DIST-LEG|SNAKES
                           IGNIS-DIST-LEG|COMPANYSHARES
                           IGNIS-DIST-LEG|FARM
                           IGNIS-DIST-LEG|SUBSIDIARY
                           IGNIS-DIST-LEG|AUTOSTAKE ])
+                    ;;`r` IS EMPTY ON THE CATCH-UP PATH, so the amount comes from the day's
+                    ;;own record rather than from the record call's return.
                     (format
                         "IgnisDistributor day {} complete -- {} IGNIS distributed, {} leg(s)\
                         \ outstanding"
-                        [day (at 0 r) (length (URC_IgnisDistributionOutstanding day))])
+                        [day (at "amount" (UR_IgnisDistributionDay day))
+                         (length (URC_IgnisDistributionOutstanding day))])
                 )
             )
         )
@@ -2751,15 +2983,17 @@
             \ either/or over the same four governance guards as DSP|IGNIS-DISTRIBUTOR-CONFIG, \
             \ and for the same reason."
         @event
-        (let
-            (
-                (ref-U|G:module{OuronetGuardsV2} U|G)
+        (let ((ref-DALOS:module{OuronetDalosV4} DALOS))
+            (let
+                (
+                    (ref-U|G:module{OuronetGuardsV2} U|G)
+                )
+                (enforce-guard
+                    (ref-U|G::UEV_GuardOfAny
+                        [ (ref-DALOS::GOV|MD_DALOS|GUARD) (ref-DALOS::GOV|SC_DALOS|GUARD) GOV|MD_DSP GOV|SC_DSP ]))
             )
-            (enforce-guard
-                (ref-U|G::UEV_GuardOfAny
-                    [ DALOS.GOV|MD_DALOS DALOS.GOV|SC_DALOS GOV|MD_DSP GOV|SC_DSP ]))
-        )
-    )
+        
+        ))
     (defcap DSP|VESTA-FORGE-GOV ()
         @doc "Governor capability for VESTA-FORGE|CONDUIT, the forge's pass-through account. \
             \ Trivially true and composed ONLY from DSP|C>FORGE-VESTA, exactly like \
@@ -2943,7 +3177,7 @@
             \ zero maximum refuses every year through UEV_VestaSleepYears' own range check."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
             )
             (ref-DOM::UC_MaxSleepYears
@@ -2959,7 +3193,7 @@
             \ so a client can preview this and URCv_VestaFrozenOutput through one shape."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
             )
             (UC_VestaForgeOutput amount
@@ -2976,8 +3210,8 @@
             \ a multiplier."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
             )
             (UC_VestaForgeOutput amount
@@ -3015,7 +3249,7 @@
             \ reason as URC_VestaForgeIds -- DPTF::UR_Decimals on an empty id would fault."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (native:string (at 3 (URC_VestaForgeIds)))
             )
             (if (= native "") 0 (ref-DPTF::UR_Decimals native))
@@ -3041,7 +3275,7 @@
             \ for why 'cannot freeze' must not be spelled as a zero multiplier."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
                 (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
             )
@@ -3103,7 +3337,7 @@
             \ not reach it to find out whether it may open."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
             )
             (enforce (>= major 3)
@@ -3189,7 +3423,7 @@
         (with-capability (DSP|VESTA-FORGE-CONFIG)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ids:[string] [primal-id raw-id condensed-id native-id])
                 )
                 (map (lambda (i:string) (ref-DPTF::UEV_id i)) ids)
@@ -3576,14 +3810,61 @@
             d
         )
     )
+    (defun URC_VestaEmissionRecorded:bool (day:integer)
+        @doc "Does this day have a record AT ALL? \
+            \ \
+            \ THE GAP PREDICATE. `UR_VestaEmissionDay` is a STRICT point read and aborts the whole \
+            \ transaction on a day that was never written, so any walk over a day RANGE has \
+            \ to ask this first -- a range derived from cursors can contain days that do not \
+            \ exist. \
+            \ \
+            \ A DAY NUMBER TRACKS THE CALENDAR, NOT THE FIRE COUNT, so one missed fire leaves \
+            \ a permanent hole. Uses the day field as its own sentinel: a real record always \
+            \ carries its own day, and an absent one defaults to 0."
+        (with-default-read VestaEmission (int-to-str 10 day)
+            { "day" : 0 } { "day" := d } (!= d 0))
+    )
+
     (defun URC_VestaEmissionFirstUnsettled:integer ()
-        @doc "The OLDEST day that is recorded but not fully distributed, or 0 when there is \
-            \ no outstanding debt. THIS IS WHAT THE CRONOTON'S SETTLEMENT STEPS CALL."
-        (let
+        @doc "The OLDEST day that is recorded but not fully settled, or 0 when there is none. \
+            \ \
+            \ IT SCANS FOR A DAY THAT EXISTS, and that is the fix. This used to return \
+            \ `last-settled + 1` -- positional arithmetic over a sequence ASSUMED gapless. \
+            \ One missed fire breaks that assumption permanently: the cursor points at a day \
+            \ with no row, the settle step feeds it to a strict read, and the transaction \
+            \ aborts with `No value found in table ... for key: N`. It cannot recover on its \
+            \ own, because nothing can ever settle a day that does not exist. \
+            \ \
+            \ MEASURED ON MAINNET 2026-12-06, on the IgnisDistributor: day 1 settled, day 2 \
+            \ MISSING -- no fire on Dec 5, the schedule having moved from 18:00 to 14:00 so a \
+            \ calendar day was skipped -- and day 3 recorded with 100,000 IGNIS across 6 legs \
+            \ owed. The cursor returned 2, every settle leg reverted, the recipients could not \
+            \ be paid, and every subsequent fire failed identically. \
+            \ \
+            \ ALL THREE DSP SETTLE FAMILIES HAD IT -- Ignis, Ouro and Vesta compute the same \
+            \ way off the same shape of cursor, so this is fixed in all three rather than \
+            \ where it happened to surface first. \
+            \ \
+            \ BOUNDED BY THE OPEN WINDOW, not by history: it walks `(last-settled, \
+            \ last-recorded]`, the span still owed, so cost does not grow with the chain's \
+            \ age. A HOLE IS NOT AN ERROR -- it is a day on which nothing was distributed, so \
+            \ there is nothing to settle and skipping it is the correct answer."
+        (let*
             (
-                (next:integer (+ 1 (URC_VestaEmissionLastSettled)))
+                (ls:integer (URC_VestaEmissionLastSettled))
+                (hi:integer (URC_VestaEmissionLastRecorded))
             )
-            (if (> next (URC_VestaEmissionLastRecorded)) 0 next)
+            (if (> (+ 1 ls) hi)
+                0
+                (fold
+                    (lambda (acc:integer d:integer)
+                        (if (!= acc 0)
+                            acc
+                            (if (and (URC_VestaEmissionRecorded d) (not (URC_VestaEmissionSettled d)))
+                                d
+                                acc)))
+                    0
+                    (enumerate (+ 1 ls) hi)))
         )
     )
     ;;Protection: Class 3 — Custom: DSP|VESTA-MINTER-RECORD
@@ -3629,10 +3910,35 @@
             { "last-recorded-day" : (URC_VestaEmissionLastRecorded)
             ;;Reads the row written one form above, so `settled` already counts this leg.
             , "last-settled-day" :
-                (if (and (URC_VestaEmissionSettled day)
-                         (= day (+ 1 (URC_VestaEmissionLastSettled))))
-                    day
-                    (URC_VestaEmissionLastSettled)) })
+                ;;ADVANCE OVER HOLES, NOT JUST OVER THE NEXT DAY. This used to demand
+                ;;`day == last-settled + 1` -- strict CONTIGUITY -- so a day settled across a
+                ;;gap could never move the mark, and the cursor would hand out the same day
+                ;;forever. Fixing the cursor alone was not enough: both halves assumed a
+                ;;gapless sequence and both had to stop.
+                ;;
+                ;;WHAT IT NOW DOES: walk `(last-settled, last-recorded]` and advance through
+                ;;every day that is MISSING or FULLY SETTLED, stopping at the first real
+                ;;unsettled one. A hole is walked over because nothing was distributed on it;
+                ;;a recorded-but-owed day still blocks, which is the property the old guard
+                ;;was protecting and which is kept -- settling day 5 out of order cannot
+                ;;skip an owed day 4.
+                (let*
+                    (
+                        (ls:integer (URC_VestaEmissionLastSettled))
+                        (hi:integer (URC_VestaEmissionLastRecorded))
+                    )
+                    (if (> (+ 1 ls) hi)
+                        ls
+                        (fold
+                            (lambda (acc:integer d:integer)
+                                (if (!= acc (- d 1))
+                                    acc
+                                    (if (or (not (URC_VestaEmissionRecorded d))
+                                            (URC_VestaEmissionSettled d))
+                                        d
+                                        acc)))
+                            ls
+                            (enumerate (+ 1 ls) hi)))) })
     )
     (defun A_VestaMinterRecord:[decimal] ()
         @doc "CORE: mint today's PVESTA (94 or 100, by UnityVault's own genesis) and write \
@@ -3723,7 +4029,7 @@
             )
         )
     )
-    (defun AA_VestaMinterLeg:string (day:integer leg:integer)
+    (defun AA_VestaMinterLeg:string (day:integer leg:integer fresh:bool)
         @doc "Settle ONE leg of ONE day's VESTA emission, and mark it settled, in ONE \
             \ transaction. Same shape as AA_OuroMinterStageTwoLeg/AA_IgnisDistributorLeg: the \
             \ amount/token/target come from the row RECORD wrote and are never re-derived, \
@@ -3734,7 +4040,12 @@
             \ ONE KIND ONLY: \"inject\", straight out of DSP1 -- a STANDARD account, so \
             \ (unlike IgnisDistributor's Autostake leg) no relay is ever needed here. \
             \ \
-            \ AA_: CC_Inject is a heavy scan."
+            \ `fresh` CHOOSES THE INJECT -- false = AQP-FVT|CC_Inject (scans and self-heals), \
+            \ true = AQP-FVT|CC_InjectCurrent (no scan, caller owns freshness). Full reasoning and the \
+            \ measured numbers are on AA_OuroMinterStageTwoLeg. Pass true only from a caller \
+            \ that has read RPS.URH_FvtStalePresentUsers off-chain and cleared it. \
+            \ \
+            \ STILL AA_: the prefix states the WORST case, and false reaches a heavy scan."
         (if (or (< day 1)
                 (or (> day (URC_VestaEmissionLastRecorded))
                     (or (not (URC_VestaEmissionLegExists day leg))
@@ -3746,7 +4057,7 @@
             (with-capability (DSP|VESTA-MINTER-SETTLE day leg)
                 (let
                     (
-                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
                         (l:object{VestaEmissionLeg|Schema} (UR_VestaEmissionLeg day leg))
                     )
                     (let
@@ -3755,8 +4066,12 @@
                             (amount:decimal (at "amount" l))
                             (target:string (at "target" l))
                         )
-                        (ref-TS02-C3::AQP-FVT|CC_Inject
-                            GASLESS-PATRON DSP1|SC_NAME target rt amount)
+                        ;;FRESH PICKS THE SCAN-FREE TWIN -- see the @doc.
+                        (if fresh
+                            (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                                GASLESS-PATRON DSP1|SC_NAME target rt amount)
+                            (ref-TS02-C3::AQP-FVT|CC_Inject
+                                GASLESS-PATRON DSP1|SC_NAME target rt amount))
                         (XI_MarkVestaEmissionLeg day leg)
                         (format
                             "VestaMinter day {} leg {} settled -- {} {} to {}{}"
@@ -3785,7 +4100,14 @@
             (
                 (r:[decimal] (A_VestaMinterRecord))
             )
-            (if (= 0 (length r))
+            ;;A NO-OP RECORD MUST NOT SKIP THE SETTLE -- the same defect found and fixed on
+            ;;`AA_IgnisDistributorFullFlow`. Recording a NEW day and settling an OLD one are
+            ;;INDEPENDENT; bundling them made a recorded-but-unsettled day unreachable by this
+            ;;function however often it fired. Measured on the Ignis family 2026-12-06:
+            ;;100,000 IGNIS owed on a recorded day, and the flow reported "already recorded"
+            ;;and settled nothing. Fixed here too, rather than waiting for this family to be
+            ;;the one that strands a payout.
+            (if (and (= 0 (length r)) (= 0 (URC_VestaEmissionFirstUnsettled)))
                 ;;THE SAME TWO CASES STEP ZERO REPORTS, worded identically.
                 (if (< (at "block-height" (chain-data)) VESTA-MINT|GENESIS-BLOCK)
                     (format
@@ -3801,15 +4123,22 @@
                 )
                 (let
                     (
-                        (day:integer (URC_VestaEmissionLastRecorded))
+                        ;;THE OLDEST DAY STILL OWED, not the newest -- the settle mark advances
+                        ;;only through a contiguous run, so settling the newest while an older
+                        ;;day is owed would strand the older one.
+                        (day:integer (URC_VestaEmissionFirstUnsettled))
                         (n:integer (length (UR_VestaEmissionLegs (URC_VestaEmissionLastRecorded))))
                     )
                     (map
-                        (lambda (leg:integer) (AA_VestaMinterLeg day leg))
+                        ;;FALSE, for the reason on AA_OuroMinterStageTwoFullFlow's own caller:
+                        ;;a single-tx flow has no off-chain step ahead of it, so nobody has
+                        ;;established freshness and it takes the self-healing inject.
+                        (lambda (leg:integer) (AA_VestaMinterLeg day leg false))
                         (enumerate 1 n))
                     (format
                         "VestaMinter day {} complete -- {} PVESTA minted, {} leg(s) outstanding"
-                        [day (at 0 r) (length (URC_VestaEmissionOutstanding day))])
+                        [day (at "amount" (UR_VestaEmissionDay day))
+                         (length (URC_VestaEmissionOutstanding day))])
                 )
             )
         )

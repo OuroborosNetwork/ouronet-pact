@@ -193,7 +193,7 @@ def main():
     # file 00 lands, so "cannot read it" is the expected answer before the round and a fatal
     # one after it:
     #
-    #   capability absent      -> round 00 has not landed here. A NOTE, not a problem.
+    #   capability absent      -> round file 02 has not landed here. A NOTE, not a problem.
     #   present, unregistered  -> FATAL once the coinbase calls the mint: it aborts every block.
     #   present, registered    -> wired.
     print("[2] WIRING -- is the mint reachable, and by coin alone?")
@@ -208,7 +208,7 @@ def main():
         if isinstance(g, dict) and "__ERR__" in g:
             noyet = "no such member" in g["__ERR__"]
             print(f"    chain {c}: critical guards={val(n)}  sealed={sealed}   "
-                  + ("coin has no UNITY|MINT yet -- round 00 NOT landed here" if noyet
+                  + ("coin has no UNITY|MINT yet -- round file 02 NOT landed here" if noyet
                      else f"guard unreadable: {g['__ERR__'][:60]}"))
             (warn if noyet else bad).append(
                 f"chain {c}: " + ("`coin.GOV|UNITY|GUARD` does not exist, so round file 00 has "
@@ -282,6 +282,11 @@ def main():
             elif f < PREMINE:
                 bad.append(f"chain 0: the foundation holds {f}, less than the {PREMINE} premine. "
                            f"The Unity-height-0 branch did not pay.")
+            # Read the emission decomposition BEFORE the vault block, which now needs the
+            # stake leg to bound what the vault may hold.
+            e0 = Q("0", f'(stoa-ns.UNITY.URC_Emissions {h1.get("0")})')
+            st = dec(e0.get("stake-emission")) if isinstance(e0, dict) and "__ERR__" not in e0 else None
+
             if isinstance(vau, dict) and "__ERR__" not in vau:
                 drift, books = dec(vau.get("drift")), dec(vau.get("books-drift"))
                 bal = dec(vb) if not (isinstance(vb, dict) and "__ERR__" in vb) else None
@@ -296,6 +301,37 @@ def main():
                 if bal is not None and supply is not None and bal < supply:
                     bad.append(f"chain 0: the vault's ACCOUNT holds {bal} but its BOOKS promise "
                                f"{supply}. Claims are unbacked.")
+
+                # THE 90% LEG MUST ACTUALLY PAY, AND EVERY CHECK ABOVE PASSES IF IT PAYS NOTHING.
+                #
+                # That is not a hypothetical. With a vault that never received a credit, `books`
+                # and `balance` are both 0, so `drift` is 0, `books-drift` is 0 and
+                # `balance >= books` holds; the per-chain test only looks at LOCAL supply, which
+                # the miners' 10% satisfies on its own. So the one headline requirement of this
+                # round -- *"10 percent split between however many chains there are, and the rest
+                # 90 percent inject it in the unity vesta vault"* -- had no assertion anywhere,
+                # while four assertions stood around it reporting that the money added up.
+                #
+                # Read from the deployed module at unity height 1: block 100.00455232346 =
+                # 10 x 1.000045523234 (chains) + 90.00409709112 (stake). The stake leg is the
+                # vault's, and it is 90% of every block.
+                blocks_past = (h1.get("0") or 0) - genesis
+                if blocks_past > 0 and bal is not None and st is not None:
+                    if bal <= 0:
+                        bad.append(
+                            f"chain 0: {blocks_past} block(s) past genesis and the VAULT HOLDS "
+                            f"{bal}. The 90% stake leg is not being paid -- miners are getting "
+                            f"their 10% and the vault's share is going nowhere.")
+                    # UPPER BOUND CATCHES THE DANGEROUS DIRECTION. `stake-emission` rises slowly
+                    # with height, so the CURRENT value is an over-estimate of every earlier
+                    # block's -- which makes `blocks_past x st` a ceiling the honest case cannot
+                    # exceed. Breaching it means Unity was minted more than once per block, which
+                    # is precisely what a stale chain count does.
+                    elif bal > st * Decimal(blocks_past):
+                        bad.append(
+                            f"chain 0: the vault holds {bal}, more than the {st} x {blocks_past} "
+                            f"= {st * Decimal(blocks_past)} ceiling for blocks since genesis. "
+                            f"Unity is being minted more than once per block.")
             else:
                 bad.append("chain 0: URH_UVV|ScoreAudit unreadable")
 
@@ -334,7 +370,7 @@ def main():
     if wired:
         print("   [2] wiring      coin's guard is registered on every chain")
     else:
-        print("   [2] wiring      NOT YET WIRED -- round 00 has not landed (see NOTEs above).")
+        print("   [2] wiring      NOT YET WIRED -- round file 02/04 has not landed (see NOTEs above).")
         print("                   That is the expected state BEFORE the round, and it is NOT")
         print("                   a pass of the ruling's second observation.")
     print("   [4] correctness " + ("the money adds up past the boundary" if any_past else

@@ -18,17 +18,17 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
         (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
     )
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
-    (print (expect (format "<<TX-AQP-FA01>> score-entity-link enabled pre got={}" [(ref-FVT::UR_FVT-SEL|Enabled fvt-id score-id)]) true (ref-FVT::UR_FVT-SEL|Enabled fvt-id score-id)))
+    (print (expect (format "<<TX-AQP-FA01>> score-entity-link enabled pre got={}" [(ouronet-ns.RPS.UR_FVT-SEL|Enabled fvt-id score-id)]) true (ouronet-ns.RPS.UR_FVT-SEL|Enabled fvt-id score-id)))
     (print (format "<(C_ToggleScoreEntityLink disable)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|C_ToggleScoreEntityLink patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id 1 score-id false)]))
-    (print (expect (format "<<TX-AQP-FA01>> score-entity-link disabled got={}" [(ref-FVT::UR_FVT-SEL|Enabled fvt-id score-id)]) false (ref-FVT::UR_FVT-SEL|Enabled fvt-id score-id)))
+    (print (expect (format "<<TX-AQP-FA01>> score-entity-link disabled got={}" [(ouronet-ns.RPS.UR_FVT-SEL|Enabled fvt-id score-id)]) false (ouronet-ns.RPS.UR_FVT-SEL|Enabled fvt-id score-id)))
     ;;--- window 1: the score-entity-link is DISABLED for exactly these two lines.
     ;;
     ;;THIS ASSERTION USED TO EXPECT A REFUSAL, AND THAT PINNED THE DEFECT AS CORRECT BEHAVIOUR.
@@ -50,7 +50,7 @@
         ]
     )
     (print (format "<(C_ToggleScoreEntityLink enable)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|C_ToggleScoreEntityLink patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id 1 score-id true)]))
-    (print (expect (format "<<TX-AQP-FA01>> score-entity-link re-enabled got={}" [(ref-FVT::UR_FVT-SEL|Enabled fvt-id score-id)]) true (ref-FVT::UR_FVT-SEL|Enabled fvt-id score-id)))
+    (print (expect (format "<<TX-AQP-FA01>> score-entity-link re-enabled got={}" [(ouronet-ns.RPS.UR_FVT-SEL|Enabled fvt-id score-id)]) true (ouronet-ns.RPS.UR_FVT-SEL|Enabled fvt-id score-id)))
     (print (format "<(C_ToggleRewardLink Wstoa disable)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|C_ToggleRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id wstoa-id false)]))
     (print (expect (format "<<TX-AQP-FA01>> reward disabled got={}" [(ref-FVT::UR_FVT-RG|RewardEnabled fvt-id wstoa-id)]) false (ref-FVT::UR_FVT-RG|RewardEnabled fvt-id wstoa-id)))
     ;;--- guard family, window 2: the WSTOA reward link is DISABLED for exactly these two lines,
@@ -111,8 +111,8 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
         (can-upgrade-pre:bool (ref-FVT::UR_FVT|CanUpgrade fvt-id))
     )
@@ -167,10 +167,10 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         (farm-class:integer (try -1 (ref-FVT::UR_FVT|FvtClass farm-id)))
-        (denom:decimal (try 0.0 (ref-FVT::URC_InjectDenominator farm-id)))
+        (denom:decimal (try 0.0 (ouronet-ns.RPS.URC_InjectDenominator farm-id)))
     )
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
     (if (!= farm-class -1)
@@ -206,10 +206,10 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
     )
     (let

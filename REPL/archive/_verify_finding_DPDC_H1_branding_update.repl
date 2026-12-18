@@ -3,7 +3,7 @@
 ;; leading `patron` argument in 01_TS02-C1.pact to match the correct DPNF sibling's call shape.
 ;; This probe: (1) proves the SFT path now actually succeeds (it never did before, on any input), and
 ;; (2) settles the secondary question flagged in the finding — does the cross-module call actually
-;; resolve when `ref-DPDC` is typed `module{DpdcV3}` but C_UpdatePendingBranding is declared on the
+;; resolve when `ref-DPDC` is typed `module{DpdcV4}` but C_UpdatePendingBranding is declared on the
 ;; different interface BrandingUsageTertiaryV2? (Answered empirically by whether this even loads.)
 (load "../Stage00_Sanboxes.repl")
 (load "../Stage01_Tester.repl")
@@ -21,7 +21,7 @@
 (let
     (
         (ref-BRD:module{BrandingV3} BRD)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (id:string "DHOC-98c486052a51")
     )
     (print (format "BEFORE pending logo = {}" [(ref-BRD::UR_Logo id true)]))
@@ -40,7 +40,7 @@
 (let
     (
         (ref-BRD:module{BrandingV3} BRD)
-        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (id:string "DHN-98c486052a51")
     )
     ;; DHN's collection-owner is LUMY (per genesis), not ANHD

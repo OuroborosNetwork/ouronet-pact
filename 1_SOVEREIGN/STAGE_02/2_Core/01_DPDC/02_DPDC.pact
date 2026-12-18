@@ -50,7 +50,7 @@
 )
 
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DpdcV3
+(interface DpdcV4
     @doc "Exposes Collectables Functions"
 
     ;;<=========================================================================>
@@ -291,6 +291,11 @@
     ;;<=========================================================================>
     (defun UC_ParseSignedInteger:integer (value:string))
     (defun URH_AS-Keys:[string] (son:bool))
+
+    (defun URH_DpsfPropertiesCount:integer ())
+    (defun URH_DpsfNoncesCount:integer ())
+    (defun URH_DpnfPropertiesCount:integer ())
+    (defun URH_DpnfNoncesCount:integer ())
 )
 ;;
 (module DPDC GOV
@@ -307,7 +312,7 @@
     ;;
     (implements OuronetPolicyV2)
     (implements BrandingUsageTertiaryV4)
-    (implements DpdcV3)
+    (implements DpdcV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -323,7 +328,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -358,7 +363,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -519,7 +524,7 @@
     (defcap AHU ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ah:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
             )
             (ref-DALOS::CAP_EnforceAccountOwnership ah)
@@ -970,6 +975,34 @@
             )
         )
     )
+    (defun URH_DpsfPropertiesCount:integer ()
+        @doc "Row count. A FULL KEY SCAN, hence `URH_`. It exists so a reader in ANOTHER \
+            \ module does not reach into this table directly: `(length (keys DPSF|T|Properties))` \
+            \ written from outside is a cross-module TABLE touch, and no interface can \
+            \ declare a table, so `::` cannot express it at all -- the AppReads dashboard \
+            \ counters were doing exactly that. Counts every SEMI-fungible collectable that exists."
+        (length (keys DPSF|T|Properties)))
+    (defun URH_DpsfNoncesCount:integer ()
+        @doc "Row count. A FULL KEY SCAN, hence `URH_`. It exists so a reader in ANOTHER \
+            \ module does not reach into this table directly: `(length (keys DPSF|T|Nonces))` \
+            \ written from outside is a cross-module TABLE touch, and no interface can \
+            \ declare a table, so `::` cannot express it at all -- the AppReads dashboard \
+            \ counters were doing exactly that. Counts every SEMI-fungible nonce element that exists."
+        (length (keys DPSF|T|Nonces)))
+    (defun URH_DpnfPropertiesCount:integer ()
+        @doc "Row count. A FULL KEY SCAN, hence `URH_`. It exists so a reader in ANOTHER \
+            \ module does not reach into this table directly: `(length (keys DPNF|T|Properties))` \
+            \ written from outside is a cross-module TABLE touch, and no interface can \
+            \ declare a table, so `::` cannot express it at all -- the AppReads dashboard \
+            \ counters were doing exactly that. Counts every NON-fungible collectable that exists."
+        (length (keys DPNF|T|Properties)))
+    (defun URH_DpnfNoncesCount:integer ()
+        @doc "Row count. A FULL KEY SCAN, hence `URH_`. It exists so a reader in ANOTHER \
+            \ module does not reach into this table directly: `(length (keys DPNF|T|Nonces))` \
+            \ written from outside is a cross-module TABLE touch, and no interface can \
+            \ declare a table, so `::` cannot express it at all -- the AppReads dashboard \
+            \ counters were doing exactly that. Counts every NON-fungible nonce element that exists."
+        (length (keys DPNF|T|Nonces)))
     ;;
     (defun URCi_UpdatePendingBranding:object{IgnisCollectorV4.OutputCumulator}
         (entity-id:string son:bool)
@@ -1193,8 +1226,8 @@
     (defun UEV_IgnisRoyalty (royalty:decimal)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 ;;
                 (ignis-id:string (ref-DALOS::UR_IgnisID))
                 (ignis-pr:integer (ref-DPTF::UR_Decimals ignis-id))
@@ -1382,7 +1415,7 @@
         @doc "Enforces DPSF or DPNF Token ID Ownership"
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (UR_OwnerKonto id son))
         )
@@ -1391,7 +1424,7 @@
         @doc "Enforces DPSF or DPNF Token ID Creator Ownership"
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (UR_CreatorKonto id son))
         )
@@ -1422,7 +1455,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
             )
             (ref-DALOS::UEV_EnforceAccountExists account)
@@ -1455,7 +1488,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
             )
             (ref-DALOS::UEV_EnforceAccountExists account)

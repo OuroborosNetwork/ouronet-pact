@@ -111,7 +111,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -444,23 +444,25 @@
         )
     )
     (defun C_SetupKosonicATS (index-name:string hot-rbt:string decay:integer)
-        (let
-            (
-                (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                (patron:string AOZ|SC_NAME)
-                (EsothericKosonID:string (UR_PrimalTrueFungible 2))
-                (AncientKosonID:string (UR_PrimalTrueFungible 3))
+        (let ((ref-ATS:module{AutostakeV4} ATS))
+            (let
+                (
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                    (patron:string AOZ|SC_NAME)
+                    (EsothericKosonID:string (UR_PrimalTrueFungible 2))
+                    (AncientKosonID:string (UR_PrimalTrueFungible 3))
+                )
+                (ref-TS01-C2::ATS|C_AddSecondary patron (ref-ATS::UR_OwnerKonto index-name) index-name EsothericKosonID false)
+                (ref-TS01-C2::ATS|C_AddSecondary patron (ref-ATS::UR_OwnerKonto index-name) index-name AncientKosonID false)
+                (ref-TS01-C2::ATS|C_AddHotRBT patron (ref-ATS::UR_OwnerKonto index-name) index-name hot-rbt)
+                (if (!= decay 0)
+                    (ref-TS01-C2::ATS|C_SetHotRecoveryFee patron (ref-ATS::UR_OwnerKonto index-name) index-name 900.0 decay)
+                    true
+                )
+                (ref-TS01-C2::ATS|C_SwitchHotRecovery patron (ref-ATS::UR_OwnerKonto index-name) index-name true)
             )
-            (ref-TS01-C2::ATS|C_AddSecondary patron (ATS.UR_OwnerKonto index-name) index-name EsothericKosonID false)
-            (ref-TS01-C2::ATS|C_AddSecondary patron (ATS.UR_OwnerKonto index-name) index-name AncientKosonID false)
-            (ref-TS01-C2::ATS|C_AddHotRBT patron (ATS.UR_OwnerKonto index-name) index-name hot-rbt)
-            (if (!= decay 0)
-                (ref-TS01-C2::ATS|C_SetHotRecoveryFee patron (ATS.UR_OwnerKonto index-name) index-name 900.0 decay)
-                true
-            )
-            (ref-TS01-C2::ATS|C_SwitchHotRecovery patron (ATS.UR_OwnerKonto index-name) index-name true)
-        )
-    )
+        
+        ))
 
 )
 

@@ -62,8 +62,8 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "AurynRain"))
         (silver-class:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
         (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
@@ -77,7 +77,7 @@
         )
         (let
             (
-                (lane-pre:decimal (ref-FVT::UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
+                (lane-pre:decimal (ouronet-ns.RPS.UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
             )
             (map print
                 [
@@ -143,11 +143,11 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         (kbn-id:string "KBN-98c486052a51")
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "AurynRain"))
         (silver-class:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
@@ -162,7 +162,7 @@
         )
         (let
             (
-                (lane-pre:decimal (ref-FVT::UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
+                (lane-pre:decimal (ouronet-ns.RPS.UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
                 (stale-pre:bool (ref-RPS::URC_FvtUserHasStaleMember farm-id anhd))
             )
             (map print
@@ -186,7 +186,7 @@
                     (expect "<<RP-10>> the class aggregate is UNCHANGED by the unstale"
                         agg-pre (ref-ANK::UR_UB|AggregatePromile anhd silver-class))
                     (expect "<<RP-11>> the true-triplet lane weight is UNCHANGED by the unstale"
-                        lane-pre (ref-FVT::UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
+                        lane-pre (ouronet-ns.RPS.UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
                 ]
             )
             ;; ===== AND THE DELTA HAZARD IN THE SAME WINDOW =====
@@ -250,8 +250,8 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (kbn-id:string "KBN-98c486052a51")
         (silver-class:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
         (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
@@ -299,10 +299,10 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
-        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
         (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
     )
@@ -312,7 +312,7 @@
         )
         (let
             (
-                (lane-pre:decimal (ref-FVT::UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
+                (lane-pre:decimal (ouronet-ns.RPS.UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
             )
             ;; ===== STEP 3 — the OWNER-side mass unstale: fixes EVERY stale present staker,
             ;; WITHOUT injecting and WITHOUT any holder signature. This is the call the
@@ -336,7 +336,7 @@
             )
             (let
                 (
-                    (lane-post:decimal (ref-FVT::UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
+                    (lane-post:decimal (ouronet-ns.RPS.UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
                 )
                 (map print
                     [

@@ -43,6 +43,53 @@ import tempfile
 # explicitly about what is PENDING rather than about what exists on disk.
 # ---------------------------------------------------------------------------------------------
 PENDING = [
+    # CUT 2026-12-14, NOT SENT. One module, no interface: renames the cost reader
+    # `INFO_AQP-FVT|LightInject` -> `INFO_AQP-FVT|InjectCurrent` so the registry can PAIR it
+    # with the entrypoint PureV71 shipped. The reader is live and correct; only the name is
+    # wrong, and the registry pairs by name. Keep it here until it lands -- while it is pending,
+    # `_registry.py` reads the round's own emitted files and treats the preview as a DEPLOY
+    # OWED rather than a gap, a tolerance that evaporates the moment the round is sealed.
+    ("2026-12-v72-inject-preview-name", "Deploy/PureV72"),
+    # 2026-12-v71-light-inject / Deploy/PureV71 DROPPED 2026-12-14: SENT and SEALED.
+    # The CustodiansVault gas-ceiling fix -- `AQP-FVT|CC_InjectCurrent` on Talos routing to the
+    # already-live `XB_FvtInject`, plus `fresh:bool` on DSP's four settle entrypoints. Two
+    # transactions, four modules, 424,361 gas. Seal confirmed 2 interfaces live and all 4
+    # modules carrying every declared name.
+    #
+    # THE SEAL REFUSED ONCE FIRST, as V67's and V68's did, for the same reason: the cached
+    # module probe predated the deploy, so it reported `AQP-FVT|CC_InjectCurrent` and
+    # `INFO_AQP-FVT|InjectCurrent` missing for names that were live -- the INFO_ one was
+    # answering a cost preview on chain at the time. `_livemodules.py --probe` then let it
+    # through. Recorded because the message reads like a failed deploy and is not one.
+    # 2026-12-v68-leg-classifier / Deploy/PureV68 DROPPED 2026-12-07: SENT and SEALED.
+    # One module (04_RPS, no interface bump), one new table, and FOURTEEN per-FVT backfill
+    # sends plus two repair steps -- none of which `--check-pending` can diff. Verified on
+    # chain after landing: all 14 FVTs `coherent TRUE / unmirrored 0 / mirror-drift 0`,
+    # 454 mirror rows, and `unclaimed-count == evictable legs` on the lane the round was
+    # diagnosed from (10 == 10, against 28 before).
+    #
+    # THE SEAL REFUSED ONCE FIRST, exactly as V67's did, and for the same reason: the cached
+    # module probe predated the deploy, so it reported `module RPS: missing 13 declared
+    # name(s)` for names that were demonstrably live. `_livemodules.py --probe` then let it
+    # through. Recorded here because the message reads like a failed deploy and is not one.
+    # 2026-12-v67-fee-and-strays / Deploy/PureV67 DROPPED 2026-12-07: SENT and SEALED.
+    # `_liveinterfaces.py --seal PureV67` confirmed 1 interface live and 5 modules on chain
+    # with every declared name, and wrote SHIPPED.json.
+    #
+    # THE SEAL REFUSED ONCE FIRST, and the refusal was right to be loud even though it was
+    # wrong: it reported `DispenserV12 NOT live`, because the cached probe predated the round.
+    # Asked directly, the chain answered that DispenserV12 IS live and DSP implements it.
+    # `--probe` then refreshed the cache (106 interfaces, 105 live) and the seal went through.
+    # Worth recording because the failure mode reads exactly like "the deploy did not land",
+    # and the owner HAD deployed only the DSP module that round -- so the stale cache and a
+    # real partial deploy are indistinguishable from the message alone. Re-probe before
+    # believing it.
+    # 2026-12-v66-agency-name-stem / Deploy/PureV66 DROPPED 2026-12-05: SEALED the same day it
+    # was cut. One module, one transaction, no interface -- `AQP-DSA.URC_AgencyDisplayName`
+    # derives the triplet's rung stem on chain instead of answering BAR. Confirmed by reading
+    # the five live CustodiansVault agencies back: "MythicUnicorn" (the vault owner's
+    # admin-name, invisible until this round) plus four derived stems, where every one had
+    # read "|" before. `Deploy/PureV66/SHIPPED.json`.
     # IN FLIGHT 2026-12-02 -- the elite-capacity round. Eleven modules, two interface bumps
     # (AcquisitionDominanceV1 -> V2, DispenserV10 -> V11) and one hand-authored create-table
     # step, which `--check-pending` does not and cannot diff. Drop this the moment the owner
@@ -151,7 +198,44 @@ PENDING = [
     # injection into BloodshedTreasury was stranded on arrival). Drop this entry the moment the
     # owner reports it sent and `_liveinterfaces.py --seal PureV64` has written SHIPPED.json --
     # and note the seal will confirm ZERO interfaces, which is correct here, not a failed probe.
-    ("2026-12-v64-inject-denominator", "Deploy/PureV64"),
+    # 2026-12-v64-inject-denominator / Deploy/PureV64 DROPPED 2026-12-05: SENT, and it BROKE
+    # MAINNET. It shipped 04_RPS.pact ALONE and left the eight modules that dot-call RPS running
+    # a pinned copy; staking and every step of the evictor aborted on `hash not blessed`. The
+    # bytes in that folder ARE what reached the chain and must not be re-cut. PureV65 is the
+    # repair -- the same nine files `_dotpin.py --cover` names.
+    #
+    # 2026-12-v65-dotpin-repair / Deploy/PureV65 DROPPED 2026-12-05: SENT and SEALED.
+    # `_liveinterfaces.py --seal` confirmed 19 interfaces live and 67 modules on chain carrying
+    # every name the round's files declare -- `Deploy/PureV65/SHIPPED.json`, fingerprint
+    # c8c83ac0a284964f50e224e1600e975a -- and `_registry.py --probe` reports 0 deployed/repo
+    # divergences across the tree.
+    #
+    # THE ENTRY GOES, AND HERE RE-CUTTING WOULD DO REAL DAMAGE RATHER THAN MERELY FOLD IN LATER
+    # WORK. The round's own 19 interfaces were pinned into `_deploybundle.py`'s LIVE_INTERFACES
+    # immediately after the seal, which is correct -- they are live, and the next round that
+    # ships a file co-hosting one must NOT re-emit it. But that pin makes the generator STRIP
+    # those interfaces from emitted output, so a re-cut of PureV65 would produce files with the
+    # interfaces MISSING: the record would claim the round shipped modules against contracts it
+    # never carried, and it was the round that INTRODUCED them.
+    #
+    # The note it replaces said "NINE modules, NO source change", which was true of the repair
+    # as first cut and false of what shipped. The owner redefined the round
+    # ("v65 is a multideploy stage that 1) deploys ALL existing ouronet-ns modules anew with
+    # zero comments 2) fixes all the fucking dot calls") and it went out as 15 transactions /
+    # 67 modules / 19 interfaces, with 534 dot calls converted to modrefs, 47 dead facades
+    # deleted and `@doc` stripped at emit.
+    #
+    # 2026-12-v70-latched-score-names / Deploy/PureV70 DROPPED 2026-12-14: SENT and SEALED, the
+    # same day it was cut. `_liveinterfaces.py --seal PureV70` confirmed 2 interfaces live and 11
+    # modules on chain with every declared name; `_registrylive.py --record` reports 12 current,
+    # 0 drifted. The registry now carries `(patron, executor, fvt-id) -> [string]`.
+    #
+    # THE SEAL REFUSED ONCE FIRST, for the third round running and for the same reason every
+    # time: the INTERFACE probe is a separate cache from the module probe, and it predated the
+    # deploy, so it reported `AcquisitionFarmsVaultsTreasuriesV14 NOT live` for an interface
+    # `describe-module` answers for directly. `_livemodules.py --probe` does NOT refresh it --
+    # `_liveinterfaces.py --probe` does. Recorded again because the message reads exactly like a
+    # round that did not land.
 ]
 
 SEAL = "SHIPPED.json"

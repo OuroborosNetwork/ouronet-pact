@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `vVDkDUyqh-HU29vCgauAnsDyRMTt4qqw7v3NlmDk_zU` |
-| deployed size | 75,194 characters |
+| module hash | `orAwuAfWBMh2A79ApFWbJuLQ3DNdjdvEDRlGborWBTg` |
+| deployed size | 50,886 characters |
 | implements | `PythiaV7`, `PythiaLedgerV4`, `OuronetPolicyV2` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/22_PYTHIA.pact` |
 

@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `wfuEsVG8tTeouuGhmSUFWWN6Yd9q66Gg9acPgdoPE90` |
-| deployed size | 91,638 characters |
-| implements | `gas-payer-v1`, `StoaAccountReaderV1`, `OuronetPolicyV2`, `OuronetDalosV3` |
+| module hash | `W84DAxNRZDoJrEK0kE2PejJwnHysWpeTDCyzw4lNmv4` |
+| deployed size | 60,698 characters |
+| implements | `gas-payer-v1`, `StoaAccountReaderV1`, `OuronetPolicyV2`, `OuronetDalosV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact` |
 
 **Tables it owns** — 7
@@ -36,11 +36,11 @@ _To be written._
 
 `AHU`, `DALOS|A>DEPLOY-SMART-OURONET-ACCOUNT`, `DALOS|C>CONTROL-SMART-OURONET-ACCOUNT`, `DALOS|C>DEPLOY-SMART-OURONET-ACCOUNT`, `DALOS|C>DEPLOY-STANDARD-OURONET-ACCOUNT`, `DALOS|C>ROTATE-OA-GUARD`, `DALOS|C>ROTATE-OA-STOA`, `DALOS|C>ROTATE-OA_GOVERNOR`, `DALOS|C>TOGGLE-ACCOUNT-CREATION-STOA`, `DALOS|C>TOGGLE-GAS-COLLECTION`, `DALOS|F>GOV`, `DALOS|F>OWNER`, `DALOS|NATIVE-AUTOMATIC`, `DALOS|S>ROTATE-OA-SOVEREIGN`, `DALOS|S>SET-OURO-PRICE`, `GAS_PAYER`, `GOV`, `GOV|DALOS_ADMIN`, `GOV|GAP`, `GOV|MIGRATE`, `SECURE`, `SECURE-ADMIN`
 
-**Functions** — 159, grouped by what their prefix promises
+**Functions** — 163, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
-| `URH_` heavy reads | 1 | a scan -- expensive by construction | `URH_AccountCounter` |
+| `URH_` heavy reads | 3 | a scan -- expensive by construction | `URH_AccountCount`, `URH_AccountCounter`, `URH_AccountKeys` |
 | `URC_` derived reads | 6 | read and derive; no enforce | `URC_GasDiscount`, `URC_IgnisGasDiscount`, `URC_SplitSTOAPrices`, `URC_SplitSTOAPricesFull`, `URC_StoaGasDiscount`, `URC_Transferability` |
 | `UEV_` validators | 13 | read and enforce; may abort the transaction | `UEV_EnforceAccountExists`, `UEV_EnforceAccountType`, `UEV_EnforceGuardProtocol`, `UEV_EnforceTransferability`, `UEV_Glyph`, `UEV_IgnisCollectionRequirements` …+7 |
 | `UDC_` constructors | 2 | named object constructors | `UDC_BlankTrueFungible`, `UDC_TrueFungibleAccount` |
@@ -53,7 +53,7 @@ _To be written._
 | `A_` admin | 11 | admin-key mutations | `A_DeploySmartAccount`, `A_DeployStandardAccount`, `A_MigrateLiquidFunds`, `A_SetAutoFueling`, `A_SetIgnisSourcePrice`, `A_ToggleAccountCreationStoa` …+5 |
 | `C_` client | 7 | reached via Talos, never called directly | `C_ControlSmartAccount`, `C_DeploySmartAccount`, `C_DeployStandardAccount`, `C_RotateGovernor`, `C_RotateGuard`, `C_RotateSovereign` …+1 |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
-| *(unclassified)* | 34 | carries no StoicSyntax prefix | `AU_OuronetAccount`, `AU_OuronetAccounts`, `AUx_UpdateTrueFungibleObject`, `CT_Bar`, `CT_Info`, `CT_Namespace` …+28 |
+| *(unclassified)* | 36 | carries no StoicSyntax prefix | `AU_OuronetAccount`, `AU_OuronetAccounts`, `AUx_UpdateTrueFungibleObject`, `CT_Bar`, `CT_Info`, `CT_Namespace` …+30 |
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
@@ -65,11 +65,11 @@ _To be written._
 
 `AHU`, `DALOS|A>DEPLOY-SMART-OURONET-ACCOUNT`, `DALOS|C>CONTROL-SMART-OURONET-ACCOUNT`, `DALOS|C>DEPLOY-SMART-OURONET-ACCOUNT`, `DALOS|C>DEPLOY-STANDARD-OURONET-ACCOUNT`, `DALOS|C>ROTATE-OA-GUARD`, `DALOS|C>ROTATE-OA-STOA`, `DALOS|C>ROTATE-OA_GOVERNOR`, `DALOS|C>TOGGLE-ACCOUNT-CREATION-STOA`, `DALOS|C>TOGGLE-GAS-COLLECTION`, `DALOS|F>GOV`, `DALOS|F>OWNER`, `DALOS|NATIVE-AUTOMATIC`, `DALOS|S>ROTATE-OA-SOVEREIGN`, `DALOS|S>SET-OURO-PRICE`, `GAS_PAYER`, `GOV`, `GOV|DALOS_ADMIN`, `GOV|GAP`, `GOV|MIGRATE`, `SECURE`, `SECURE-ADMIN`
 
-**Functions** -- 159, grouped by what the prefix promises
+**Functions** -- 163, grouped by what the prefix promises
 
-*Heavy reads* (1) — scan a table -- OFF the execution path, cost grows with data
+*Heavy reads* (3) — scan a table -- OFF the execution path, cost grows with data
 
-`URH_AccountCounter`
+`URH_AccountCount`, `URH_AccountCounter`, `URH_AccountKeys`
 
 *Derived reads* (6) — read and compute; no enforce
 
@@ -119,9 +119,9 @@ _To be written._
 
 `P|Info`, `P|UR`
 
-*Governance* (26) — keysets and protocol constants
+*Governance* (28) — keysets and protocol constants
 
-`GOV|AQP|SC_NAME`, `GOV|ATS|PBL`, `GOV|ATS|SC_NAME`, `GOV|AutostakeKey`, `GOV|DALOS|GUARD`, `GOV|DALOS|PBL`, `GOV|DALOS|SC_NAME`, `GOV|DALOS|SC_STOA-NAME`, `GOV|DHV1|SC_NAME`, `GOV|DHV2|SC_NAME`, `GOV|DHVKey`, `GOV|DHV|PBL`, `GOV|DalosKey`, `GOV|Demiurgoi`, `GOV|LIQUID|PBL`, `GOV|LIQUID|SC_NAME`, `GOV|LiquidKey`, `GOV|OUROBOROS|PBL`, `GOV|OUROBOROS|SC_NAME`, `GOV|OuroborosKey`, `GOV|SWP|PBL`, `GOV|SWP|SC_NAME`, `GOV|SwapKey`, `GOV|VST|PBL`, `GOV|VST|SC_NAME`, `GOV|VestingKey`
+`GOV|AQP|SC_NAME`, `GOV|ATS|PBL`, `GOV|ATS|SC_NAME`, `GOV|AutostakeKey`, `GOV|DALOS|GUARD`, `GOV|DALOS|PBL`, `GOV|DALOS|SC_NAME`, `GOV|DALOS|SC_STOA-NAME`, `GOV|DHV1|SC_NAME`, `GOV|DHV2|SC_NAME`, `GOV|DHVKey`, `GOV|DHV|PBL`, `GOV|DalosKey`, `GOV|Demiurgoi`, `GOV|LIQUID|PBL`, `GOV|LIQUID|SC_NAME`, `GOV|LiquidKey`, `GOV|MD_DALOS|GUARD`, `GOV|OUROBOROS|PBL`, `GOV|OUROBOROS|SC_NAME`, `GOV|OuroborosKey`, `GOV|SC_DALOS|GUARD`, `GOV|SWP|PBL`, `GOV|SWP|SC_NAME`, `GOV|SwapKey`, `GOV|VST|PBL`, `GOV|VST|SC_NAME`, `GOV|VestingKey`
 
 *Unclassified* (8) — no known prefix -- worth asking why
 

@@ -1,3 +1,9 @@
+(interface KBunniesV1
+    @doc "Interface for the KBunnies citizen minter. AUTHORED 2026-12-05 for one reason: `04_AQP-BOOT.pact` reached `A_BunnyRGBSet` with a DOT call, which pins KBN's compiled code into AQP-BOOT -- the exact edge that caused the 2026-10-02 incident, where KBN was upgraded at block 621,458 and AQP-BOOT's Step 1 ran fourteen blocks later still writing the OLD placeholder artwork. KBN survived only because it owns no tables; a dot edge whose callee touches its own tables ABORTS instead. Citizen modules are free to shape their own functions (owner ruling 2026-09-26), but a function another module CALLS must be declarable, so this exists to make that call expressible as `::`."
+
+    (defun A_BunnyRGBSet (patron:string kbn-id:string))
+)
+;;
 (module KBN GOV
 
 
@@ -13,6 +19,8 @@
     ;;{G1}  constants
     ;;
     ;;
+    (implements KBunniesV1)
+
     (defconst GOV|MD_KBN                                (keyset-ref-guard (GOV|Demiurgoi)))
     ;;{G2}  schemas
     ;;{G3}  tables
@@ -24,7 +32,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -208,9 +216,9 @@
     (defun A_BunnyRGBSet (patron:string kbn-id:string)
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC:module{DpdcV4} DPDC)
                 (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-                (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+                (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
                 ;;
                 ;;CORRECTED 2026-10-02: was <(* 0.9R)>. Pact's lexer splits at the
                 ;;digit->letter boundary, so <0.9R> and <0.9 R> are the SAME
@@ -277,51 +285,53 @@
     )
     ;;
     (defun C_Spawn (patron:string kbn-id:string starting-position:integer number-of-positions:integer mdm:[[string]])
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-                (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
-                ;;
-                (l:integer (length mdm))
-                (legendary:[integer] [25 175 274 388 407 873 880 954 1033 1095])
-                (iz-legendary ())
-            )
-            (enforce (= l number-of-positions) "Invalid Number of Positions")
-            (ref-TS02-C2::DPNF|C_Create
-                patron (DPDC.UR_Verum5 kbn-id false) kbn-id
-                (fold
-                    (lambda
-                        (acc:[object{DpdcUdcV2.DPDC|NonceData}] idx:integer)
-                        (let
-                            (
-                                (element-number:integer (+ starting-position idx))
-                                (iz-legendary:bool (contains element-number legendary))
-                                (rarity:string (if iz-legendary "Legendary" "Common"))
-                                (ignis-royalty:decimal (if iz-legendary IR-L IR-C))
-                                (element-name:string (format "{} Bunny #{}" [rarity element-number]))
-                                (description:string (if iz-legendary D-L D-C))
-                            )
-                            (ref-U|LST::UC_AppL acc
-                                (ref-DPDC-UDC::UDC_NonceData
-                                    R
-                                    ignis-royalty
-                                    element-name
-                                    description
-                                    (ref-DPDC-UDC::UDC_MetaData (UDC_MetaData (at idx mdm)))
-                                    TYPE
-                                    (ref-DPDC-UDC::UDC_URI|Data (UC_IpfsLink starting-position idx true) B B B B B B)
-                                    (ref-DPDC-UDC::UDC_URI|Data (UC_IpfsLink starting-position idx false) B B B B B B)
-                                    ZD
+        (let ((ref-DPDC:module{DpdcV4} DPDC))
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
+                    (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
+                    ;;
+                    (l:integer (length mdm))
+                    (legendary:[integer] [25 175 274 388 407 873 880 954 1033 1095])
+                    (iz-legendary ())
+                )
+                (enforce (= l number-of-positions) "Invalid Number of Positions")
+                (ref-TS02-C2::DPNF|C_Create
+                    patron (ref-DPDC::UR_Verum5 kbn-id false) kbn-id
+                    (fold
+                        (lambda
+                            (acc:[object{DpdcUdcV2.DPDC|NonceData}] idx:integer)
+                            (let
+                                (
+                                    (element-number:integer (+ starting-position idx))
+                                    (iz-legendary:bool (contains element-number legendary))
+                                    (rarity:string (if iz-legendary "Legendary" "Common"))
+                                    (ignis-royalty:decimal (if iz-legendary IR-L IR-C))
+                                    (element-name:string (format "{} Bunny #{}" [rarity element-number]))
+                                    (description:string (if iz-legendary D-L D-C))
+                                )
+                                (ref-U|LST::UC_AppL acc
+                                    (ref-DPDC-UDC::UDC_NonceData
+                                        R
+                                        ignis-royalty
+                                        element-name
+                                        description
+                                        (ref-DPDC-UDC::UDC_MetaData (UDC_MetaData (at idx mdm)))
+                                        TYPE
+                                        (ref-DPDC-UDC::UDC_URI|Data (UC_IpfsLink starting-position idx true) B B B B B B)
+                                        (ref-DPDC-UDC::UDC_URI|Data (UC_IpfsLink starting-position idx false) B B B B B B)
+                                        ZD
+                                    )
                                 )
                             )
                         )
+                        []
+                        (enumerate 0 (- (length mdm) 1))
                     )
-                    []
-                    (enumerate 0 (- (length mdm) 1))
                 )
             )
-        )
-    )
+        
+        ))
 
 )

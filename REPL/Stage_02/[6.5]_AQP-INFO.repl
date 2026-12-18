@@ -60,7 +60,7 @@
 (let
     (
         (anhd:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
     )
     (let
@@ -147,7 +147,7 @@
 (let
     (
         (anhd:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
     )
     (let
         (
@@ -255,7 +255,7 @@
 (let
     (
         (anhd:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
     )
     (let
         (
@@ -323,7 +323,7 @@
 (let
     (
         (anhd:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
     )
     (let
         (

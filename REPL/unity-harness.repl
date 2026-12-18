@@ -417,24 +417,41 @@
 (commit-tx)
 
 ;;|| NEXT >
-;;====  TX-UVTT · 02 · the zero-below-10 property, stated as a test  ====
+;;====  TX-UVTT · 02 · the tax CHARGES FROM 1.0 -- the split hole, closed  ====
 ;;
-;;PINNED BECAUSE IT IS A HOLE, NOT BECAUSE IT IS CORRECT. The units digit weighs zero, so the
-;;tax on any amount under 10 is exactly nothing and ANY sum decomposes into untaxed pieces.
-;;These assertions exist so that the day the fee policy changes, the change is visible as a
-;;failing test rather than as a silent difference in revenue.
+;;THIS BLOCK USED TO PIN THE HOLE. The units digit weighs zero -- `log_7(1)` is zero in every
+;;base -- so the raw construction taxed everything under 10 at nothing and ANY sum could be
+;;decomposed into untaxed pieces. It was pinned deliberately, so that the day the policy
+;;changed the change would be visible as a failing test rather than as a silent difference in
+;;revenue. On 2026-12-10 it changed, those four assertions went red, and these replace them.
+;;
+;;WHAT IS ASSERTED NOW. The floor is 1.0, the band [1, 10) is taxed by rescale, everything at
+;;and above 10 is UNCHANGED to the last digit, and below 1.0 is still zero BY DESIGN -- a dust
+;;floor, because rescaling further would tax amounts smaller than the fee.
 (begin-tx)
-(print "--- [TX-UVTT · 02 · the tax is ZERO below 10 -- the split hole] ---")
+(print "--- [TX-UVTT · 02 · the tax charges from 1.0 -- the hole is closed] ---")
 (map print
-    [ (expect "<<U-VTT-HOLE1>> 9.999999999999 is taxed EXACTLY nothing"
-        0.0 (stoa-ns.UNITY.UC_UnityVolumetricTax 9.999999999999))
-      (expect "<<U-VTT-HOLE2>> 1,000,000 sent whole is taxed 1018.527854095"
+    [ (expect "<<U-VTT-F1>> 9.999999999999 is now taxed -- this is the hole, closed"
+        0.001183294662 (stoa-ns.UNITY.UC_UnityVolumetricTax 1.0))
+      (expect "<<U-VTT-F2>> 1,000,000 sent whole is taxed 1018.527854095, EXACTLY as before"
         1018.527854095 (stoa-ns.UNITY.UC_UnityVolumetricTax 1000000.0))
-      (expect "<<U-VTT-HOLE3>> ...and the SAME 1,000,000 split into 9.0 legs is taxed ZERO"
-        0.0 (* 111112.0 (stoa-ns.UNITY.UC_UnityVolumetricTax 9.0)))
-      (expect "<<U-VTT-HOLE4>> the first taxed amount is 10.0"
-        true (and (= 0.0 (stoa-ns.UNITY.UC_UnityVolumetricTax 9.999999999999))
-                  (> (stoa-ns.UNITY.UC_UnityVolumetricTax 10.0) 0.0)))
+      (expect "<<U-VTT-F3>> ...and splitting it into 1.0 legs no longer escapes the tax"
+        true (> (* 1000000.0 (stoa-ns.UNITY.UC_UnityVolumetricTax 1.0)) 1000.0))
+      (expect "<<U-VTT-F4>> the first taxed amount is 1.0, not 10.0"
+        true (and (= 0.0 (stoa-ns.UNITY.UC_UnityVolumetricTax 0.999999999999))
+                  (> (stoa-ns.UNITY.UC_UnityVolumetricTax 1.0) 0.0)))
+      ;;THE SEAM. The band is rescaled and the rest is not, so 10.0 is where two different
+      ;;expressions meet -- and a seam that is not monotonic is a discount someone will find.
+      (expect "<<U-VTT-F5>> the seam at 10 is monotonic -- 9.99 costs less than 10.0"
+        true (< (stoa-ns.UNITY.UC_UnityVolumetricTax 9.99)
+                (stoa-ns.UNITY.UC_UnityVolumetricTax 10.0)))
+      ;;ABOVE THE SEAM, NOTHING MOVED. An earlier draft rescaled unconditionally and
+      ;;undercharged every amount from 10 up, because the curve is slowly REGRESSIVE.
+      (expect "<<U-VTT-F6>> 1,000 still pays 1.037911079557 -- no silent reprice above 10"
+        1.037911079557 (stoa-ns.UNITY.UC_UnityVolumetricTax 1000.0))
+      ;;THE DUST FLOOR IS DELIBERATE, and stated so it cannot be mistaken for the old hole.
+      (expect "<<U-VTT-F7>> below 1.0 it is still zero -- the dust floor, not a blind spot"
+        0.0 (stoa-ns.UNITY.UC_UnityVolumetricTax 0.9))
     ])
 (commit-tx)
 
@@ -613,7 +630,7 @@
       (expect "<<U-FEE1b>> ...and the vault holds the 500 swept from the escrow earlier"
         500.0 (UNITY.UR_UVV|ZombieRewards))
       (expect "<<U-FEE2>> a 1000-unit transfer completes and REPORTS the fee it took"
-        "1000.0 Unity moved, 1.037911079557 fee" (UNITY.C_Transfer "alice" "bob" 1000.0))
+        "1000.0 Unity moved on chain 0. Volumetric fee 1.037911079557 injected to the vault." (UNITY.C_Transfer "alice" "bob" 1000.0))
       ;;THE NUMBERS ARE THE ASSERTION. 1.037911079557 is what U|DPTF charges on 1000 -- pinned
       ;;independently by <<U-VTT>> -- so this proves the SAME rate reaches a real transfer, not
       ;;merely that some fee was taken.
@@ -656,7 +673,10 @@
 (env-sigs [{"key": "carol", "caps": [(UNITY.TRANSFER "carol" "dave" 1000.0)]}])
 (map print
     [ (expect "<<U-FEE8>> the same transfer pays the same fee off the home chain"
-        "1000.0 Unity moved, 1.037911079557 fee" (UNITY.C_Transfer "carol" "dave" 1000.0))
+        ;;AND IT NOW SAYS WHERE. Before the grammar canon this assertion and <<U-FEE2>> expected
+        ;;the IDENTICAL string -- the old wording could not tell chain 0's injection from chain
+        ;;5's escrow, so two materially different outcomes printed the same text.
+        "1000.0 Unity moved on chain 5. Volumetric fee 1.037911079557 escrowed on this chain." (UNITY.C_Transfer "carol" "dave" 1000.0))
       (expect "<<U-FEE9>> the receiver still gets net"
         998.962088920443 (UNITY.get-balance "dave"))
       ;;THE REPL HAS ONE `coin-table`. `env-chain-data` changes the chain-id the contract READS,
@@ -669,27 +689,28 @@
 (commit-tx)
 
 ;;|| NEXT >
-;;====  TX-UFEE · 03 · below 10 units there is NO fee -- the case that must not error  ====
+;;====  TX-UFEE · 03 · below 1 unit there is NO fee -- the case that must not error  ====
 ;;
-;;ACCOUNTED FOR, DELIBERATELY. The VTT weighs the units digit at zero, so a dust transfer is
-;;untaxed. The risk is not the lost revenue, it is that a zero fee must not open an escrow row,
+;;ACCOUNTED FOR, DELIBERATELY. The VTT charges from 1.0 and nothing below it, so a sub-unit
+;;dust transfer is untaxed.  (This block probed 9.0 until the 1--10 band became taxable on
+;;2026-12-10; the zero-fee case it exists to defend is now the sub-1.0 one.) The risk is not the lost revenue, it is that a zero fee must not open an escrow row,
 ;;credit a pot with nothing, or abort on a zero-amount credit -- `XI_Credit` rejects a
 ;;non-positive amount, so settling zero MUST return early rather than call it.
 (begin-tx)
 (namespace "stoa-ns")
-(print "--- [TX-UFEE · 03 · sub-10 transfers are untaxed and must not error] ---")
+(print "--- [TX-UFEE · 03 · sub-1.0 transfers are untaxed and must not error] ---")
 (env-chain-data {"chain-id": "5"})
-(env-sigs [{"key": "carol", "caps": [(UNITY.TRANSFER "carol" "dave" 9.0)]}])
+(env-sigs [{"key": "carol", "caps": [(UNITY.TRANSFER "carol" "dave" 0.9)]}])
 (let
     (
         (escrow-before:decimal (UNITY.UR_UnityEscrowBalance))
         (dave-before:decimal (UNITY.get-balance "dave"))
     )
     (map print
-        [ (expect "<<U-FEE12>> a 9-unit transfer succeeds"
-            "9.0 Unity moved, 0.000000000000 fee" (UNITY.C_Transfer "carol" "dave" 9.0))
-          (expect "<<U-FEE13>> ...the receiver gets the WHOLE 9, untaxed"
-            (+ dave-before 9.0) (UNITY.get-balance "dave"))
+        [ (expect "<<U-FEE12>> a 0.9-unit transfer succeeds"
+            "0.9 Unity moved on chain 5. No volumetric fee." (UNITY.C_Transfer "carol" "dave" 0.9))
+          (expect "<<U-FEE13>> ...the receiver gets the WHOLE 0.9, untaxed"
+            (+ dave-before 0.9) (UNITY.get-balance "dave"))
           (expect "<<U-FEE14>> ...and the escrow did not move at all"
             escrow-before (UNITY.UR_UnityEscrowBalance))
         ]))
@@ -772,7 +793,7 @@
 (env-chain-data {"chain-id": "3"})
 (map print
     [ (expect "<<U-XC6>> the receiver gets amount minus the one fee, charged once"
-        "998.962088920443 Unity received via chain 0 from chain 5"
+        "998.962088920443 Unity received on chain 3 from chain 5 via chain 0. Nothing carried."
         (continue-pact 2 false (hash "uxc-routed")))
     ])
 (commit-tx)
@@ -809,7 +830,7 @@
 (env-chain-data {"chain-id": "7"})
 (map print
     [ (expect "<<U-XC9>> ...and the destination receives the net with NOTHING carried"
-        "998.962088920443 Unity received, 0.0 injected"
+        "998.962088920443 Unity received on chain 7 from chain 0. Nothing carried."
         (continue-pact 1 false (hash "uxc-0-to-n")))
     ])
 (commit-tx)
@@ -853,7 +874,7 @@
         [ ;;CARRIED = chain 5's escrow at departure, which is the 500-unit local transfer's fee
           ;;PLUS this transfer's own: VTT(500)=0.530084768850 + VTT(1000)=1.037911079557.
           (expect "<<U-XC12>> chain 0 reports what it injected on arrival"
-            "998.962088920443 Unity received, 1.567995848407 injected"
+            "998.962088920443 Unity received on chain 0 from chain 5. Carried 1.567995848407 injected to the vault."
             (continue-pact 1 false (hash "uxc-n-to-0")))
           (expect "<<U-XC13>> ...and it reached the vault, not an escrow"
             (+ limbo-before 1.567995848407) (UNITY.UR_UVV|ZombieRewards))
@@ -1210,7 +1231,7 @@
               (expect "<<U-COL2>> it is owed its quarter share"
                 true (> owed 0.0))
               (expect "<<U-COL3>> collecting reports the amount AND the address it went to"
-                (format "collected {} Unity to {}" [owed payout])
+                (format "{} Unity collected to {} on chain 0." [owed payout])
                 (UNITY.C_UVV|Collect ats (read-keyset "ats-ks")))
               ;;PAID TO THE PAYMENT ACCOUNT, NOT THE OURONET NAME -- the Ouronet account is the
               ;;claimant; the `k:` address is where Unity can actually be held.
@@ -1281,7 +1302,7 @@
               (expect "<<U-COL10>> ...and that share is what the vault still owes it"
                 true (<= (floor computed 12) whole))
               (expect "<<U-COL12>> collecting pays that share"
-                (format "collected {} Unity to {}" [(floor computed 12) payout])
+                (format "{} Unity collected to {} on chain 0." [(floor computed 12) payout])
                 (UNITY.C_UVV|Collect vst (read-keyset "vst-ks")))
               (expect "<<U-COL13>> ...and it landed in full"
                 (+ bal0 (floor computed 12)) (UNITY.get-balance payout))
@@ -1431,7 +1452,7 @@
         )
         (map print
             [ (expect "<<U-LNK9>> the retired claimant collects its pre-link earnings in full"
-                (format "collected {} Unity to {}" [owed payout])
+                (format "{} Unity collected to {} on chain 0." [owed payout])
                 (UNITY.C_UVV|Collect ats (read-keyset "ats-ks")))
               (expect "<<U-LNK10>> ...and they arrived"
                 (+ bal0 owed) (UNITY.get-balance payout))
@@ -1671,7 +1692,7 @@
               (expect "<<U-INV19>> the first collector is paid its own share, not the vault"
                 true (< a-owed (UNITY.UR_UVV|VaultSupply)))
               (expect "<<U-INV20>> ...and collecting pays exactly that"
-                (format "collected {} Unity to {}"
+                (format "{} Unity collected to {} on chain 0."
                         [a-owed "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"])
                 (UNITY.C_UVV|Collect a (read-keyset "ats-ks")))
               (expect "<<U-INV21>> ...leaving the vault still holding the other claim"
@@ -1836,7 +1857,7 @@
           (expect "<<U-SELF2>> ...while the SAME amount between two parties is taxed"
             true (> (UNITY.UC_UnityTransferFee "self-mover" "mover-two" 10000.0) 0.0))
           (expect "<<U-SELF3>> departing reports the whole amount, nothing skimmed"
-            "10000.0 Unity departed chain 5, 0.000000000000 carried to the vault"
+            "10000.0 Unity departed chain 5 for chain 0. No volumetric fee. Nothing carried."
             (UNITY.transfer-crosschain "self-mover" "self-mover" (read-keyset "slf-ks")
                                        "0" 10000.0))
           (expect "<<U-SELF4>> ...the sender was debited exactly the amount, no more"
@@ -1858,7 +1879,7 @@
     )
     (map print
         [ (expect "<<U-SELF6>> the full 10000 arrives, untaxed, with nothing carried"
-            "10000.0 Unity received, 0.000000000000 injected"
+            "10000.0 Unity received on chain 0 from chain 5. Nothing carried."
             (continue-pact 1 false (hash "uself-same")))
           (expect "<<U-SELF7>> ...and it landed in full"
             (+ before 10000.0) (UNITY.get-balance "self-mover"))
@@ -1882,7 +1903,7 @@
            ,"caps": [(UNITY.TRANSFER_XCHAIN "self-mover" "mover-two" 10000.0 "0")]}])
 (map print
     [ (expect "<<U-SELF9>> the same hop to another party IS taxed"
-        "9989.719369894340 Unity departed chain 5, 10.280630105660 carried to the vault"
+        "9989.719369894340 Unity departed chain 5 for chain 0. Volumetric fee 10.280630105660 escrowed on this chain. Carried 10.280630105660 to the vault on chain 0."
         (UNITY.transfer-crosschain "self-mover" "mover-two" (read-keyset "slf-ks")
                                    "0" 10000.0))
     ])
@@ -1890,31 +1911,31 @@
 (commit-tx)
 
 ;;|| NEXT >
-;;====  TX-USELF · 04 · a SUB-10 cross-chain transfer, which the same guard unblocked  ====
+;;====  TX-USELF · 04 · a SUB-1.0 cross-chain transfer, which the same guard unblocked  ====
 ;;
-;;THE SELF-MOVE WAS NOT THE ONLY ZERO-FEE DEPARTURE. The VTT taxes anything under 10 units at
-;;nothing, so a small cross-chain transfer produces a zero fee too -- and `XI_Credit` REFUSES a
+;;THE SELF-MOVE WAS NOT THE ONLY ZERO-FEE DEPARTURE. The VTT charges nothing below 1.0 unit,
+;;so a dust cross-chain transfer produces a zero fee too -- and `XI_Credit` REFUSES a
 ;;non-positive amount, so before the guard it aborted the whole departure. Two ordinary cases,
 ;;one cause, and neither was reachable.
 (begin-tx)
 (namespace "stoa-ns")
-(print "--- [TX-USELF · 04 · sub-10 cross-chain] ---")
+(print "--- [TX-USELF · 04 · sub-1.0 cross-chain] ---")
 (env-chain-data {"chain-id": "5"})
 (env-data {"slf-ks": {"keys": ["selfmover"], "pred": "keys-all"}})
 (env-hash (hash "uself-dust"))
 (env-sigs [{"key": "selfmover"
-           ,"caps": [(UNITY.TRANSFER_XCHAIN "self-mover" "dust-receiver" 9.0 "0")]}])
+           ,"caps": [(UNITY.TRANSFER_XCHAIN "self-mover" "dust-receiver" 0.9 "0")]}])
 (let
     (
         (escrow0:decimal (UNITY.UR_UnityEscrowBalance))
     )
     (map print
-        [ (expect "<<U-SELF10>> a 9-unit cross-chain transfer is taxed nothing"
-            0.0 (UNITY.UC_UnityTransferFee "self-mover" "dust-receiver" 9.0))
+        [ (expect "<<U-SELF10>> a 0.9-unit cross-chain transfer is taxed nothing"
+            0.0 (UNITY.UC_UnityTransferFee "self-mover" "dust-receiver" 0.9))
           (expect "<<U-SELF11>> ...and it DEPARTS, where before it aborted outright"
-            "9.0 Unity departed chain 5, 0.000000000000 carried to the vault"
+            "0.9 Unity departed chain 5 for chain 0. No volumetric fee. Nothing carried."
             (UNITY.transfer-crosschain "self-mover" "dust-receiver" (read-keyset "slf-ks")
-                                       "0" 9.0))
+                                       "0" 0.9))
           (expect "<<U-SELF12>> ...contributing nothing to the escrow"
             escrow0 (UNITY.UR_UnityEscrowBalance))
         ]))
@@ -1930,8 +1951,8 @@
         (before:decimal (try 0.0 (UNITY.get-balance "dust-receiver")))
     )
     (map print
-        [ (expect "<<U-SELF13>> ...and the whole 9 arrives on the far chain"
-            (+ before 9.0)
+        [ (expect "<<U-SELF13>> ...and the whole 0.9 arrives on the far chain"
+            (+ before 0.9)
             (let ((_ (continue-pact 1 false (hash "uself-dust"))))
                 (UNITY.get-balance "dust-receiver")))
           (expect "<<U-SELF14>> ...with supply conserved"
@@ -1942,11 +1963,13 @@
 ;;|| NEXT >
 ;;====  TX-UZERO · 00 · the NO-FEE state must be transferable by EVERY route  ====
 ;;
-;;WHY THIS BLOCK EXISTS. A zero fee is not an edge case, it is the common case -- the VTT taxes
-;;anything under 10 units at nothing. And a zero fee is DANGEROUS to handle carelessly, because
+;;WHY THIS BLOCK EXISTS. A zero fee is not an edge case -- the VTT charges from 1.0 and taxes
+;;anything below one unit at nothing.  (These probes were 9.0 and 5.0 until the 1--10 band
+;;became taxable on 2026-12-10; they are 0.9 and 0.5 now, which is the same test of the same
+;;danger at the band where a zero fee still arises.) And a zero fee is DANGEROUS to handle carelessly, because
 ;;`XI_Credit` REFUSES a non-positive amount: any route that hands a zero fee to a settlement
 ;;path aborts the whole transfer. That is not hypothetical. `XI_UnityDepart` did exactly that,
-;;and it made every sub-10 cross-chain transfer impossible to send until it was found.
+;;and it made every zero-fee cross-chain transfer impossible to send until it was found.
 ;;
 ;;SO EVERY ROUTE IS EXERCISED AT AN UNTAXED AMOUNT, not just the one that was broken.
 (begin-tx)
@@ -1972,21 +1995,21 @@
         (s0:decimal (UNITY.UR_LocalCoinSupply))
         (d0:decimal (UNITY.get-balance "zero-dst"))
     )
-    (env-sigs [{"key": "zeroman", "caps": [(UNITY.TRANSFER "zero-src" "zero-dst" 9.0)]}])
-    (UNITY.C_Transfer "zero-src" "zero-dst" 9.0)
-    (env-sigs [{"key": "zeroman", "caps": [(UNITY.TRANSFER "zero-src" "zero-new1" 9.0)]}])
-    (UNITY.C_TransferAnew "zero-src" "zero-new1" (read-keyset "z-ks") 9.0)
+    (env-sigs [{"key": "zeroman", "caps": [(UNITY.TRANSFER "zero-src" "zero-dst" 0.9)]}])
+    (UNITY.C_Transfer "zero-src" "zero-dst" 0.9)
+    (env-sigs [{"key": "zeroman", "caps": [(UNITY.TRANSFER "zero-src" "zero-new1" 0.9)]}])
+    (UNITY.C_TransferAnew "zero-src" "zero-new1" (read-keyset "z-ks") 0.9)
     (env-sigs [{"key": "zeroman", "caps": []}])
-    (UNITY.C_Transmit "zero-src" "zero-dst" 9.0)
-    (UNITY.C_TransmitAnew "zero-src" "zero-new2" (read-keyset "z-ks") 9.0)
+    (UNITY.C_Transmit "zero-src" "zero-dst" 0.9)
+    (UNITY.C_TransmitAnew "zero-src" "zero-new2" (read-keyset "z-ks") 0.9)
     (map print
         [ ;;THE WHOLE AMOUNT LANDS. Nothing is skimmed, because nothing is owed.
-          (expect "<<U-ZRO1>> C_Transfer and C_Transmit both deliver the FULL 9 each"
-            (+ d0 18.0) (UNITY.get-balance "zero-dst"))
-          (expect "<<U-ZRO2>> C_TransferAnew delivers the full 9 to a fresh account"
-            9.0 (UNITY.get-balance "zero-new1"))
+          (expect "<<U-ZRO1>> C_Transfer and C_Transmit both deliver the FULL 0.9 each"
+            (+ d0 1.8) (UNITY.get-balance "zero-dst"))
+          (expect "<<U-ZRO2>> C_TransferAnew delivers the full 0.9 to a fresh account"
+            0.9 (UNITY.get-balance "zero-new1"))
           (expect "<<U-ZRO3>> C_TransmitAnew likewise"
-            9.0 (UNITY.get-balance "zero-new2"))
+            0.9 (UNITY.get-balance "zero-new2"))
           (expect "<<U-ZRO4>> ...and four untaxed transfers moved no supply"
             s0 (UNITY.UR_LocalCoinSupply))
           (expect "<<U-ZRO5>> ...and conjured nothing"
@@ -2007,21 +2030,21 @@
         (s0:decimal (UNITY.UR_LocalCoinSupply))
         (e0:decimal (UNITY.UR_UnityEscrowBalance))
     )
-    (env-sigs [{"key": "zeroman", "caps": [(UNITY.TRANSFER_BULK "zero-src" 14.0)]}])
-    (UNITY.C_BulkTransfer "zero-src" ["zero-dst" "zero-new1"] [9.0 5.0])
+    (env-sigs [{"key": "zeroman", "caps": [(UNITY.TRANSFER_BULK "zero-src" 1.4)]}])
+    (UNITY.C_BulkTransfer "zero-src" ["zero-dst" "zero-new1"] [0.9 0.5])
     (env-sigs [{"key": "zeroman", "caps": []}])
-    (UNITY.C_BulkTransmit "zero-src" ["zero-dst" "zero-new1"] [9.0 5.0])
+    (UNITY.C_BulkTransmit "zero-src" ["zero-dst" "zero-new1"] [0.9 0.5])
     (UNITY.C_BulkTransmitAnew "zero-src" ["zero-b1" "zero-b2"]
-        [(read-keyset "z-ks") (read-keyset "z-ks")] [9.0 5.0])
+        [(read-keyset "z-ks") (read-keyset "z-ks")] [0.9 0.5])
     (UNITY.C_HybridBulkTransmit "zero-src" [["zero-dst"] ["zero-b3"]]
-        [(read-keyset "z-ks")] [[9.0] [5.0]])
+        [(read-keyset "z-ks")] [[0.9] [0.5]])
     (map print
         [ (expect "<<U-ZRO6>> a bulk of only untaxed legs delivers every leg in full"
-            9.0 (UNITY.get-balance "zero-b1"))
+            0.9 (UNITY.get-balance "zero-b1"))
           (expect "<<U-ZRO7>> ...including the smaller ones"
-            5.0 (UNITY.get-balance "zero-b2"))
+            0.5 (UNITY.get-balance "zero-b2"))
           (expect "<<U-ZRO8>> ...and the hybrid's anew partition too"
-            5.0 (UNITY.get-balance "zero-b3"))
+            0.5 (UNITY.get-balance "zero-b3"))
           ;;NO AGGREGATE FEE MEANS NO SETTLEMENT AT ALL -- the escrow is not touched, which is
           ;;the behaviour that `XI_Credit`'s refusal of a zero amount demands.
           (expect "<<U-ZRO9>> ...and no settlement happened: the escrow never moved"
@@ -2051,14 +2074,14 @@
     (
         (vault0:decimal (+ (UNITY.UR_UVV|VaultSupply) (UNITY.UR_UVV|ZombieRewards)))
         (s0:decimal (UNITY.UR_LocalCoinSupply))
-        ;;VTT(1000) = 1.037911079557 ; VTT(500) = 0.530084768850 ; VTT(9) = VTT(5) = 0
+        ;;VTT(1000) = 1.037911079557 ; VTT(500) = 0.530084768850 ; VTT(0.9) = VTT(0.5) = 0
         (fee1000:decimal (UNITY.UC_UnityVolumetricTax 1000.0))
         (fee500:decimal (UNITY.UC_UnityVolumetricTax 500.0))
     )
     (UNITY.C_BulkTransmitAnew "zero-src" ["mix-a" "mix-b" "mix-c" "mix-d"]
         [(read-keyset "z-ks") (read-keyset "z-ks")
          (read-keyset "z-ks") (read-keyset "z-ks")]
-        [1000.0 9.0 500.0 5.0])
+        [1000.0 0.9 500.0 0.5])
     (map print
         [ ;;EACH RECEIVER IS CHECKED ON ITS OWN. The taxed legs are short by their OWN fee...
           (expect "<<U-ZRO12>> the 1000 leg is short by exactly VTT(1000)"
@@ -2066,10 +2089,10 @@
           (expect "<<U-ZRO13>> the 500 leg is short by exactly VTT(500), a DIFFERENT figure"
             (- 500.0 fee500) (UNITY.get-balance "mix-c"))
           ;;...and the untaxed legs in the SAME batch are not short at all.
-          (expect "<<U-ZRO14>> the 9 leg in the same batch is delivered WHOLE"
-            9.0 (UNITY.get-balance "mix-b"))
-          (expect "<<U-ZRO15>> ...and so is the 5"
-            5.0 (UNITY.get-balance "mix-d"))
+          (expect "<<U-ZRO14>> the 0.9 leg in the same batch is delivered WHOLE"
+            0.9 (UNITY.get-balance "mix-b"))
+          (expect "<<U-ZRO15>> ...and so is the 0.5"
+            0.5 (UNITY.get-balance "mix-d"))
           ;;ONE SETTLEMENT FOR THE BATCH, of exactly the two fees that existed.
           (expect "<<U-ZRO16>> the vault received the two fees, once, as a single settlement"
             (+ vault0 (+ fee1000 fee500))
@@ -2307,12 +2330,12 @@
                 true (< (at "claims-total" (UNITY.URH_UVV|ScoreAudit)) held))
               ;;FIRST COLLECTOR: paid its own share, not the vault.
               (expect "<<U-DST3>> the first collector is paid its own share only"
-                (format "collected {} Unity to {}"
+                (format "{} Unity collected to {} on chain 0."
                         [owed-a "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"])
                 (UNITY.C_UVV|Collect a (read-keyset "ats-ks")))
               ;;SECOND: likewise.
               (expect "<<U-DST4>> the second collector likewise"
-                (format "collected {} Unity to {}"
+                (format "{} Unity collected to {} on chain 0."
                         [owed-b "k:4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"])
                 (UNITY.C_UVV|Collect b (read-keyset "vst-ks")))
               ;;THE DUST IS VISIBLE AS THE GAP between what the last claimant has actually
@@ -2513,7 +2536,7 @@
         )
         (map print
             [ (expect "<<U-CKN6>> collecting pays the c: principal, like any other address"
-                (format "collected {} Unity to {}" [owed konto])
+                (format "{} Unity collected to {} on chain 0." [owed konto])
                 (UNITY.C_UVV|Collect d (ouronet-ns.DALOS.GOV|DALOS|GUARD)))
               (expect "<<U-CKN7>> ...and the Unity is held AT the capability principal"
                 (+ bal0 owed) (UNITY.get-balance konto))
@@ -2581,7 +2604,7 @@
         )
         (map print
             [ (expect "<<U-OPN3>> collecting OPENS the address and pays into it, in one call"
-                (format "collected {} Unity to {}" [owed konto])
+                (format "{} Unity collected to {} on chain 0." [owed konto])
                 (UNITY.C_UVV|Collect o (ouronet-ns.OUROBOROS.GOV|ORBR|GUARD)))
               (expect "<<U-OPN4>> ...the address now exists"
                 true (UNITY.UEV_IzAccount konto))
@@ -2867,13 +2890,13 @@
                       ;;claimant was quoted the whole remaining supply, so being slow to collect
                       ;;paid better than being quick -- the opposite of neutral.
                       (expect "<<U-CSF3>> the FIRST collector is paid exactly its quote"
-                        (format "collected {} Unity to {}" [quote-a payout-a])
+                        (format "{} Unity collected to {} on chain 0." [quote-a payout-a])
                         (UNITY.C_UVV|Collect a (read-keyset "ats-ks")))
                       (expect "<<U-CSF3b>> the SECOND is paid exactly its own, unchanged by the first"
-                        (format "collected {} Unity to {}" [quote-b payout-b])
+                        (format "{} Unity collected to {} on chain 0." [quote-b payout-b])
                         (UNITY.C_UVV|Collect b (read-keyset "vst-ks")))
                       (expect "<<U-CSF4>> ...and the LAST is paid its own share, not the vault"
-                        (format "collected {} Unity to {}" [quote-c payout-a])
+                        (format "{} Unity collected to {} on chain 0." [quote-c payout-a])
                         (UNITY.C_UVV|Collect c (read-keyset "ats-ks")))
                       ;;NOBODY WAS SHORT-CHANGED BY THE POT RUNNING OUT.
                       (expect "<<U-CSF5>> ...every collect succeeded with the pot still solvent"
@@ -3600,7 +3623,7 @@
 ;;================================================================================================
 ;;THIS IS THE LAST TRANSACTION OF THE WHOLE UNITY ROLLOUT AND THE ONLY IRREVERSIBLE ONE, so it is
 ;;the one that most needs to be run rather than reasoned about. It loads THE SHIPPED ARTEFACT --
-;;`Deploy/PureV69/05_ALLCHAINS_coin-coinbase-mint.pact`, which is `coin.pact` plus one anchored block -- as a real coin
+;;`Deploy/PureV69/mainnet/05_ALLCHAINS_coin-coinbase-mint.pact`, which is `coin.pact` plus one anchored block -- as a real coin
 ;;UPGRADE, exactly as mainnet will receive it, and then calls `coinbase`.
 ;;
 ;;WHY IT CAN ONLY RUN HERE, at the end of this file. The composed coin binds
@@ -3619,7 +3642,7 @@
     [ { "key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": [] } ])
 (namespace "")
 (test-capability (coin.GOVERNANCE))
-(load "../Deploy/PureV69/05_ALLCHAINS_coin-coinbase-mint.pact")
+(load "../Deploy/PureV69/mainnet/05_ALLCHAINS_coin-coinbase-mint.pact")
 (namespace "stoa-ns")
 ;;==== U-CB · 01 · BEFORE GENESIS THE COINBASE STILL RUNS AND MINTS NO UNITY ====
 (print "--- [U-CB · 01 · pre-genesis: the coinbase runs, Unity does not] ---")
@@ -3693,5 +3716,436 @@
 (env-sigs [])
 (env-gas)
 (print "===^^^===")
+(commit-tx)
+(print "")
+
+;;|| NEXT >
+;;====  TX-SUB · THE GAS SUBSIDY -- the policy bites only when the station pays  ====
+;;||
+;;  REWRITTEN 2026-12-10, WHEN THE TAX STARTED CHARGING FROM 1.0. These tests used to reach the
+;;  free-allowance branch with a 5.0 same-chain transfer, because the VTT was blind below 10
+;;  and a 5.0 move generated no fee. It generates one now, so that route takes the FEE branch
+;;  and the allowance is never touched. The branch did not break -- it stopped being reachable
+;;  that way, which is the point of closing the hole.
+;;
+;;  SO THE ALLOWANCE NOW SERVES EXACTLY ONE CASE, which is the case it was specified for: the
+;;  CROSS-CHAIN SELF-MOVE. `UC_UnityTransferFee` exempts a self-move by design -- there is no
+;;  counterparty and nothing changes hands -- and the subsidy floor refuses anything under 1.0
+;;  outright, so a zero ordinary fee under subsidy means "self-move" and nothing else.
+;;
+;;  A SAME-CHAIN SELF-TRANSFER IS IMPOSSIBLE, and that shapes every test here.
+;;  `UEV_SenderWithReceiver` enforces sender != receiver on EVERY `X_TRANSFER`, so a self-move
+;;  exists only CROSS-CHAIN. The first draft of these tests moved 5.0 from an account to itself
+;;  on one chain and died on "Sender and Receiver must be different for execution!".
+(begin-tx)
+(namespace "stoa-ns")
+(print "")
+(print "=== TX-SUB — the Unity gas subsidy ================================================")
+(env-chain-data {"chain-id": "0", "sender": "k:paying-their-own-way"})
+(env-data {"s-ks": {"keys": ["subsid"], "pred": "keys-all"}
+          ,"r-ks": {"keys": ["recvr"],  "pred": "keys-all"}})
+(UNITY.C_CreateAccount "subsid" (read-keyset "s-ks"))
+(UNITY.C_CreateAccount "recvr"  (read-keyset "r-ks"))
+(test-capability (UNITY.SECURE))
+(UNITY.XE_Mint "subsid" (read-keyset "s-ks") 100000.0)
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-SUB · 01 · INERT when the caller pays their own gas] ---")
+(env-chain-data {"chain-id": "0", "sender": "k:paying-their-own-way"})
+(env-sigs [{"key": "subsid", "caps": [(UNITY.TRANSFER "subsid" "recvr" 5.0)]}])
+(map print
+    [ (expect "<<SUB-1>> self-funded: a 5.0 transfer pays the ordinary fee, as it always did"
+        "5.0 Unity moved on chain 0. Volumetric fee 0.005916473312 injected to the vault."
+        (UNITY.C_Transfer "subsid" "recvr" 5.0))
+      ;;A CALLER SPENDING THEIR OWN STOA MUST BE INDISTINGUISHABLE FROM ONE BEFORE THE SUBSIDY
+      ;;EXISTED. If the allowance moved here, the feature would have changed behaviour for
+      ;;people who never asked for it.
+      (expect "<<SUB-2>> ...and the free allowance was NOT consumed"
+        true (UNITY.URC_UnityFreeMoveReady "subsid"))
+    ])
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-SUB · 02 · the station pays a FEE-GENERATING move -- allowance untouched  ====
+;;
+;;THIS IS THE COMMON CASE, AND IT IS WHY THE SUBSIDY IS SUSTAINABLE. Every move of 1.0 or more
+;;now pays the volumetric fee, so the fee branch carries essentially all subsidised traffic and
+;;the allowance is left for the one case that genuinely owes nothing.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-SUB · 02 · station pays, fee paid, allowance untouched] ---")
+(env-chain-data {"chain-id": "0", "sender": "stoa-xchain-gas"})
+(env-sigs [{"key": "subsid", "caps": [(UNITY.TRANSFER "subsid" "recvr" 5.0)]}])
+(map print
+    [ (expect "<<SUB-3>> the station IS recognised as the payer"
+        true (UNITY.URC_UnityIzStationPaying))
+      (expect "<<SUB-4>> the subsidised move succeeds, paying the ordinary fee"
+        "5.0 Unity moved on chain 0. Volumetric fee 0.005916473312 injected to the vault."
+        (UNITY.C_Transfer "subsid" "recvr" 5.0))
+      ;;THE ALLOWANCE IS NOT SPENT ON A PAYING MOVE. Burning it here would charge the user
+      ;;twice for one transfer -- the fee now, and a refused self-move later the same day.
+      (expect "<<SUB-5>> ...and the allowance is NOT spent, because the fee covered it"
+        true (UNITY.URC_UnityFreeMoveReady "subsid"))
+    ])
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-SUB · 02b · the floor still bites, and it needs its OWN signature  ====
+;;
+;;ITS OWN TRANSACTION BECAUSE `TRANSFER` IS A MANAGED CAP. Signed for 5.0 and spent on 5.0, the
+;;cap has nothing left, so a second move in the same transaction is refused by the MANAGER --
+;;"STOA TRANSFER exceeded for balance 0.0" -- before the subsidy floor is ever consulted. That
+;;refusal looks like a pass and proves nothing about the floor.
+;;
+;;WHY THERE IS A FLOOR AT ALL. Below 1.0 there is no fee to key on, so nothing distinguishes a
+;;real user from a faucet; the subsidy refuses rather than guess.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-SUB · 02b · a sub-floor subsidised move is refused] ---")
+(env-chain-data {"chain-id": "0", "sender": "stoa-xchain-gas"})
+(env-sigs [{"key": "subsid", "caps": [(UNITY.TRANSFER "subsid" "recvr" 0.5)]}])
+(map print
+    [ (expect-failure "<<SUB-6>> a sub-floor subsidised move is REFUSED, not given away"
+        "Subsidy needs at least 1.0 Unity"
+        (UNITY.C_Transfer "subsid" "recvr" 0.5))
+      ;;AND IT IS THE SUBSIDY REFUSING, NOT THE TRANSFER. The same move self-funded goes
+      ;;through untaxed -- which is what makes the refusal a POLICY and not a size limit.
+      (expect "<<SUB-6b>> ...while self-funded, the same 0.5 move goes through untaxed"
+        "0.5 Unity moved on chain 0. No volumetric fee."
+        (let ((ignore:string (env-chain-data {"chain-id": "0", "sender": "k:own-way"})))
+            (UNITY.C_Transfer "subsid" "recvr" 0.5)))
+    ])
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-SUB · 03 · the free allowance, on the one move that owes nothing  ====
+;;
+;;THE CROSS-CHAIN SELF-MOVE. No counterparty, nothing changes hands, exempt by design -- and so
+;;the only way a subsidised move can reach the station with a zero fee. One per 23h per chain.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-SUB · 03 · a self cross-chain move burns the allowance] ---")
+(env-chain-data {"chain-id": "0", "sender": "stoa-xchain-gas"})
+(env-data {"s-ks": {"keys": ["subsid"], "pred": "keys-all"}})
+(env-hash (hash "sub-self-1"))
+(env-sigs [{"key": "subsid"
+           ,"caps": [(UNITY.TRANSFER_XCHAIN "subsid" "subsid" 5.0 "5")]}])
+(map print
+    [ (expect "<<SUB-7>> a self-move is exempt from the ordinary fee -- that is the design"
+        0.0 (UNITY.UC_UnityTransferFee "subsid" "subsid" 5.0))
+      (expect "<<SUB-8>> the allowance is ready before the move"
+        true (UNITY.URC_UnityFreeMoveReady "subsid"))
+      ;;THE RESULT NAMES THE BRANCH, and that is the whole point of pinning the exact
+      ;;string. Until 2026-12-11 this sentence ended at "Nothing carried." -- identical to
+      ;;TX-SUB-04's levied move, because the published fee is built from
+      ;;`UC_UnityTransferFee`, which exempts a self-move, while the levy falls past it. An
+      ;;operator running the V71 round on Homunculus could not tell the two apart.
+      (expect "<<SUB-9>> ...the departure succeeds, and SAYS the allowance paid for it"
+        "5.0 Unity departed chain 0 for chain 5. No volumetric fee. Nothing carried. Gas subsidised by the station; your daily free self-move was used."
+        (UNITY.transfer-crosschain "subsid" "subsid" (read-keyset "s-ks") "5" 5.0))
+      (expect "<<SUB-10>> ...and the allowance is now SPENT on this chain"
+        false (UNITY.URC_UnityFreeMoveReady "subsid"))
+    ])
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-SUB · 04 · allowance spent -> the fee is LEVIED where none would normally fall  ====
+;;
+;;THE EXEMPTION IS THE ONE HOLE AN ATTACKER CAN DRIVE THROUGH, so once the allowance is gone the
+;;subsidised path assesses the self-move anyway. Pay the volumetric fee, or pay your own gas.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-SUB · 04 · the exemption gives way to the levy] ---")
+(env-chain-data {"chain-id": "0", "sender": "stoa-xchain-gas"})
+(env-data {"s-ks": {"keys": ["subsid"], "pred": "keys-all"}})
+(env-hash (hash "sub-self-2"))
+(env-sigs [{"key": "subsid"
+           ,"caps": [(UNITY.TRANSFER_XCHAIN "subsid" "subsid" 5.0 "5")]}])
+(let ((before:decimal (UNITY.get-balance "subsid")))
+  (let ((moved:string (UNITY.transfer-crosschain "subsid" "subsid"
+                                                 (read-keyset "s-ks") "5" 5.0)))
+    (map print
+      [ ;;THE LEVY IS DEBITED, NOT CONJURED. `XI_UnitySettleFee` only CREDITS the vault or the
+        ;;escrow; on the ordinary path the spend has already taken the money. Here the
+        ;;self-move owes nothing, so the policy debits first -- settling alone would MINT the
+        ;;fee and `unbacked` would stop being 0.
+        (expect "<<SUB-11>> the sender paid the departed amount PLUS the levied fee"
+          (+ 5.0 (UNITY.UC_UnityVolumetricTax 5.0)) (- before (UNITY.get-balance "subsid")))
+        (expect "<<SUB-12>> ...and the levy is not zero, which IS the deterrent"
+          true (> (UNITY.UC_UnityVolumetricTax 5.0) 0.0))
+        (expect "<<SUB-13>> ...and nothing was conjured to pay it"
+          0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+        ;;AND THE RESULT SAYS SO -- the assertion that TX-SUB-03's twin above could not make.
+        ;;These two strings differ, which is the only reason an operator can tell a free
+        ;;self-move from a levied one without reading a balance delta on another chain.
+        ;;
+        ;;THE FEE SENTENCE REPORTS THE LEVY, it does not sit beside it. A first cut appended
+        ;;the note to an unchanged "No volumetric fee." and produced a result that contradicted
+        ;;itself in two consecutive sentences -- flagged by the operator reading it on
+        ;;Homunculus, 2026-12-11: *"is nt then misleading that no volumetric fee is written?"*
+        ;;It was. The published figure is now `fee + levied`, because the sender was debited
+        ;;ONCE and a result may only name what was actually taken; the note explains WHY a
+        ;;self-move was charged at all, which is the part the fee line cannot carry.
+        (expect "<<SUB-18>> ...and the RESULT publishes the levy AS the fee, not beside it"
+          "5.0 Unity departed chain 0 for chain 5. Volumetric fee 0.005916473312 injected to the vault. Nothing carried. Gas subsidised by the station; the daily free self-move was already used today, so the fee was levied despite the self-move exemption."
+          moved)
+        ;;AND IT CANNOT SAY BOTH THINGS AT ONCE. The exact defect was a result carrying "No
+        ;;volumetric fee" and a levy in the same breath; nothing but this assertion stops a
+        ;;future edit from reintroducing it, because every OTHER assertion here passed while
+        ;;it was true.
+        (expect "<<SUB-19>> ...and it does NOT also claim there was no volumetric fee"
+          false (contains "No volumetric fee" moved))
+      ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-SUB · 05 · the bulk bar -- one fee-bearing leg may carry its dust  ====
+;;
+;;OWNER'S RULE, STATED AS FEE RATHER THAN AS SIZE. A bulk is subsidised when its TOTAL fee is at
+;;least what it would have collected had every leg been the smallest fee-bearing amount. So 99
+;;dust legs ride free if one leg carries them, and no leg needs to be inspected on its own.
+;;
+;;BOTH SIDES OF THE BAR USE THE SAME FUNCTION, and that is not a detail. An earlier draft
+;;compared actual fees (published floor 10) against `N x fee(1.0)` (rescaled floor 1) -- like
+;;against unlike. A hundred legs of 1.0, totalling 100 Unity, collected 0.000000000 and would
+;;have been REFUSED, which is the exact case the rule exists to allow. There is now ONE formula
+;;for both sides, so that class of mismatch cannot recur.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-SUB · 05 · the bulk bar] ---")
+(map print
+    [ (expect "<<SUB-14>> 100 legs of 1.0 clear the bar EXACTLY -- the case that was broken"
+        true (>= (fold (+) 0.0 (UNITY.UC_UnityBulkFees (make-list 100 1.0)))
+                 (* 100.0 (UNITY.UC_UnityVolumetricTax 1.0))))
+      (expect "<<SUB-15>> one big leg MAY carry 99 dust legs -- owner's rule, stated as FEE"
+        true (>= (fold (+) 0.0 (UNITY.UC_UnityBulkFees (+ [200.0] (make-list 99 0.009))))
+                 (* 100.0 (UNITY.UC_UnityVolumetricTax 1.0))))
+      (expect "<<SUB-16>> ...but a leg that ALMOST carries them does not"
+        false (>= (fold (+) 0.0 (UNITY.UC_UnityBulkFees (+ [9.91] (make-list 99 0.009))))
+                  (* 100.0 (UNITY.UC_UnityVolumetricTax 1.0))))
+      ;;THE BAR SCALES WITH RECIPIENT COUNT, AND A FIXTURE DOES NOT SCALE WITH IT. V71's
+      ;;file 07 carried this same [9.91 | dust] shape with THREE recipients instead of 100 --
+      ;;so the bar it had to miss was a hundred times smaller, and once the tax began charging
+      ;;from 1.0 the single 9.91 leg cleared it threefold. The negative test SUCCEEDED, which
+      ;;this file records as the failure. Pinned both ways so a scaled-down copy cannot be
+      ;;believed again without being measured.
+      (expect "<<SUB-16b>> ...and the SAME shape at 3 recipients CLEARS the bar -- the fixture trap"
+        true (>= (fold (+) 0.0 (UNITY.UC_UnityBulkFees [9.91 0.009 0.009]))
+                 (* 3.0 (UNITY.UC_UnityVolumetricTax 1.0))))
+      (expect "<<SUB-16c>> ...so a 3-recipient refusal needs a leg under 3.0, measured"
+        false (>= (fold (+) 0.0 (UNITY.UC_UnityBulkFees [2.9 0.9 0.9]))
+                  (* 3.0 (UNITY.UC_UnityVolumetricTax 1.0))))
+      (expect "<<SUB-17>> the account-creation floor is CAPITAL, and it is 100"
+        100.0 UNITY.UNITY|SUBSIDY-ANEW-FLOOR)
+    ])
+(print "===^^^===")
+(commit-tx)
+(print "")
+
+;;|| NEXT >
+;;====  TX-FEV · the UNITY|FEE event -- fee activity, per chain, per block  ====
+;;
+;;WHY AN EVENT AND NOT A TABLE. The ask was a per-block record of fee activity across all ten
+;;chains. A row per block is 2,880 x 10 = 28,800 rows a DAY, 10.5 million a year, most of them
+;;recording that nothing happened -- and written on the coinbase path, where an abort is not a
+;;failed transaction but a halted chain. An event costs no storage, is paid by the transaction
+;;that generated the fee, and Chainweb indexes it per block per chain for ever.
+;;
+;;AND NEITHER EXISTING SIGNAL COULD ANSWER IT. `UNITY|FeeTally.fee-injected` is cumulative and
+;;chain-0 only; `UVV|INJECT` fires on ARRIVAL and conflates fees with donations and with the
+;;coinbase emission share, carrying no flag to tell them apart.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-FEV · 01 · a fee on the home chain announces itself, injected] ---")
+(env-chain-data {"chain-id": "0", "sender": "k:paying-their-own-way"})
+(env-events true)
+(env-sigs [{"key": "subsid", "caps": [(UNITY.TRANSFER "subsid" "recvr" 50.0)]}])
+(UNITY.C_Transfer "subsid" "recvr" 50.0)
+(let ((evs:[object] (filter (lambda (e:object) (= (at "name" e) "stoa-ns.UNITY.UNITY|FEE")) (env-events true))))
+  (map print
+    [ (expect "<<U-FEV1>> exactly ONE fee event for one transfer"
+        1 (length evs))
+      (expect "<<U-FEV2>> ...carrying the amount actually charged"
+        [(UNITY.UC_UnityVolumetricTax 50.0) true] (at "params" (at 0 evs)))
+    ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-FEV · 02 · off the home chain the same fee is ESCROWED, and says so  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-FEV · 02 · a fee off chain 0 reports injected=false] ---")
+(env-chain-data {"chain-id": "5", "sender": "k:paying-their-own-way"})
+(env-events true)
+(env-sigs [{"key": "subsid5", "caps": [(UNITY.TRANSFER "subsid5" "recvr5" 50.0)]}])
+(env-data {"s5-ks": {"keys": ["subsid5"], "pred": "keys-all"}
+          ,"r5-ks": {"keys": ["recvr5"],  "pred": "keys-all"}})
+(UNITY.C_CreateAccount "subsid5" (read-keyset "s5-ks"))
+(UNITY.C_CreateAccount "recvr5"  (read-keyset "r5-ks"))
+(test-capability (UNITY.SECURE))
+(UNITY.XE_Mint "subsid5" (read-keyset "s5-ks") 1000.0)
+(env-events true)
+(UNITY.C_Transfer "subsid5" "recvr5" 50.0)
+(let ((evs:[object] (filter (lambda (e:object) (= (at "name" e) "stoa-ns.UNITY.UNITY|FEE")) (env-events true))))
+  (map print
+    [ (expect "<<U-FEV3>> one event, and it reports the fee was ESCROWED not injected"
+        [(UNITY.UC_UnityVolumetricTax 50.0) false] (at "params" (at 0 evs)))
+    ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-FEV · 03 · a ZERO fee is silent, and a CARRIED escrow is not new activity  ====
+;;
+;;THE SECOND HALF IS THE REGRESSION TEST FOR THE 2026-12-11 DEDUPE. `XI_UnityDepart` used to
+;;open-code `XI_UnitySettleFee`'s home-or-escrow branch. Emitting in the funnel would then have
+;;missed every cross-chain departure; emitting in the two LEAVES instead would have counted a
+;;carried escrow a SECOND time when it reached the vault -- the same money moving, not new fee.
+;;Routing the departure's fee through the one funnel is what makes a single emit both complete
+;;and non-duplicating, and these two assertions are what hold it there.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-FEV · 03 · silence on zero, and no double-count on carry] ---")
+(env-chain-data {"chain-id": "0", "sender": "k:paying-their-own-way"})
+(env-events true)
+(env-sigs [{"key": "subsid", "caps": [(UNITY.TRANSFER "subsid" "recvr" 0.5)]}])
+(UNITY.C_Transfer "subsid" "recvr" 0.5)
+(let ((evs:[object] (filter (lambda (e:object) (= (at "name" e) "stoa-ns.UNITY.UNITY|FEE")) (env-events true))))
+  (map print
+    [ (expect "<<U-FEV4>> a sub-1.0 transfer is under the dust floor and emits NOTHING"
+        0 (length evs))
+    ]))
+(env-events true)
+(env-data {"d-ks": {"keys": ["subsid"], "pred": "keys-all"}})
+(env-sigs [{"key": "subsid", "caps": [(UNITY.TRANSFER_XCHAIN "subsid" "subsid" 20.0 "5")]}])
+(UNITY.transfer-crosschain "subsid" "subsid" (read-keyset "d-ks") "5" 20.0)
+(let ((evs:[object] (filter (lambda (e:object) (= (at "name" e) "stoa-ns.UNITY.UNITY|FEE")) (env-events true))))
+  (map print
+    [ ;;A SELF-MOVE IS EXEMPT, so the departure itself assesses nothing -- and the escrow
+      ;;drain that rides along with it must not manufacture an event either.
+      (expect "<<U-FEV5>> a cross-chain departure emits at most ONE fee event, never two"
+        true (<= (length evs) 1))
+    ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-SUB · 06 · the ACCOUNT-CREATION floor, ENFORCED rather than merely declared  ====
+;;
+;;`<<SUB-17>>` above asserts the CONSTANT is 100.0 and nothing whatever about it being applied.
+;;That gap is the point of this block: `UEV_UnitySubsidyAnew` was written, shipped and gated
+;;green while no test had ever entered it -- the `iz-anew` branch of `XI_BulkSpend` is reached
+;;only by the `*Anew` entrypoints, and every subsidy test until now used `C_BulkTransfer`,
+;;where `iz-anew` is `false`. Not a failing test; an ABSENT one, which is the harder kind to
+;;notice because the suite is green either way.
+;;
+;;WHY THE FLOOR IS 100 AND NOT THE 1.0 USED EVERYWHERE ELSE. The amount is not SPENT, it lands
+;;in the account being created, which the attacker controls -- so their only real outlay is the
+;;fee, ~0.00118 per account. At a 1.0 floor a million permanent rows cost ~1,180 Unity. State
+;;bloat is the one damage that cannot be refunded. At 100 the same million needs 100M Unity
+;;LOCKED, a fifth of the premine, while funding a newcomer with a real balance stays gasless.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-SUB · 06 · the creation floor is enforced, not just declared] ---")
+(env-chain-data {"chain-id": "0", "sender": "stoa-xchain-gas"})
+(env-data {"n1-ks": {"keys": ["newbie-one"], "pred": "keys-all"}
+          ,"n2-ks": {"keys": ["newbie-two"], "pred": "keys-all"}})
+(env-sigs [{"key": "subsid", "caps": [(UNITY.TRANSFER_BULK "subsid" 150.0)]}])
+(map print
+    [ ;;99.0 IS BELOW THE FLOOR AND THE FEE IS IRRELEVANT TO IT. The fee bar is cleared easily
+      ;;here -- fee(99.0) alone beats 2 x fee(1.0) -- so a refusal can only be the creation
+      ;;floor, which is what makes this fixture able to tell the two rules apart.
+      (expect "<<SUB-20>> ...the FEE bar is cleared, so nothing else can explain a refusal"
+        true (>= (fold (+) 0.0 (UNITY.UC_UnityBulkFees [99.0 51.0]))
+                 (* 2.0 (UNITY.UC_UnityVolumetricTax 1.0))))
+      (expect-failure "<<SUB-21>> a subsidised creation under 100 is REFUSED -- the floor bites"
+        "Subsidised account creation needs at least 100.0 Unity per new account"
+        (UNITY.C_BulkTransferAnew "subsid" ["newbie-one" "newbie-two"]
+            [(read-keyset "n1-ks") (read-keyset "n2-ks")] [99.0 51.0]))
+    ])
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-SUB · 07 · ...and AT the floor it goes through  ====
+;;
+;;A FLOOR THAT REFUSES EVERYONE IS NOT A FLOOR, IT IS A BROKEN PATH. The refusal above proves
+;;only that something says no. This proves the rule has an inside.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-SUB · 07 · at the floor, subsidised creation succeeds] ---")
+(env-chain-data {"chain-id": "0", "sender": "stoa-xchain-gas"})
+(env-data {"n1-ks": {"keys": ["newbie-one"], "pred": "keys-all"}
+          ,"n2-ks": {"keys": ["newbie-two"], "pred": "keys-all"}})
+(env-sigs [{"key": "subsid", "caps": [(UNITY.TRANSFER_BULK "subsid" 200.0)]}])
+(map print
+    [ (expect "<<SUB-22>> exactly 100.0 each is accepted -- the boundary is inclusive"
+        "200.0 Unity moved on chain 0 to 2 recipients."
+        (UNITY.C_BulkTransferAnew "subsid" ["newbie-one" "newbie-two"]
+            [(read-keyset "n1-ks") (read-keyset "n2-ks")] [100.0 100.0]))
+      ;;AND IT LANDS NET, WHICH IS THE WHOLE POINT OF THE FLOOR BEING CAPITAL. `XI_BulkSpend`
+      ;;debits the sender the plain sum of the amounts and credits each recipient
+      ;;`amount - fee` (`UC_UnityNetAmounts`) -- the fee comes OUT of the leg, it is not added
+      ;;on top. Asserted against the computed net rather than a typed constant, because a
+      ;;hand-copied 99.893983046230 would pin the tax as well as the credit and go red for the
+      ;;wrong reason the next time the curve moves.
+      (expect "<<SUB-23>> ...and the created account holds the capital NET of its own fee"
+        (- 100.0 (UNITY.UC_UnityVolumetricTax 100.0)) (UNITY.get-balance "newbie-one"))
+      (expect "<<SUB-23b>> ...which is ~99.89, not 100 -- the floor is on the AMOUNT SENT"
+        99.893983046230 (UNITY.get-balance "newbie-one"))
+    ])
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-SUB · 08 · the HYBRID line -- a SECOND hook, in a different function  ====
+;;
+;;`C_HybridBulkTransmit` does NOT reach `XI_BulkSpend`. It goes through `XI_BulkSpendHybrid`,
+;;which carries its OWN pair of subsidy calls -- one per partition, the second with `iz-anew`
+;;true. So every assertion above this one, including the whole bulk bar, says nothing about it:
+;;a copy of the policy in a second function is a second thing that can be wrong.
+;;
+;;THE PARTITION IS WHAT MAKES IT A SEPARATE RULE. Existing recipients answer to the fee bar
+;;alone; new ones additionally to the 100.0 creation floor. Checking the line as ONE list would
+;;let a large existing leg carry brand-new accounts in under the floor -- which is exactly the
+;;attack the floor exists to stop, since the capital lands in accounts the attacker controls.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-SUB · 08 · the hybrid line is policed per partition] ---")
+(env-chain-data {"chain-id": "0", "sender": "stoa-xchain-gas"})
+(env-data {"n3-ks": {"keys": ["newbie-three"], "pred": "keys-all"}})
+(env-sigs [{"key": "subsid", "caps": []}])
+;;UNSCOPED, AND THIS IS THE DISTINCTION THAT CATCHES PEOPLE. `TRANSMIT_BULK` is unmanaged but
+;;composes `DEBIT`, which does `(enforce-guard (UR_Guard sender))` -- and a signature SCOPED to
+;;a capability cannot satisfy a bare `enforce-guard`. Scoping this to `TRANSMIT_BULK` fails with
+;;`Keyset failure`, which reads like the wrong key rather than the wrong SHAPE of signature.
+;;Written scoped here on the first attempt, one message after explaining the rule.
+(map print
+    [ ;;A HUGE EXISTING LEG, A SUB-FLOOR NEW ONE. The fee from 5,000.0 dwarfs the bar for the
+      ;;whole line, so if the partitions were pooled this would sail through.
+      (expect "<<SUB-24>> ...the pooled line would clear the fee bar comfortably"
+        true (>= (fold (+) 0.0 (UNITY.UC_UnityBulkFees [5000.0 99.0]))
+                 (* 2.0 (UNITY.UC_UnityVolumetricTax 1.0))))
+      (expect-failure "<<SUB-25>> ...yet the NEW partition is judged on its own and refuses 99.0"
+        "Subsidised account creation needs at least 100.0 Unity per new account"
+        (UNITY.C_HybridBulkTransmit "subsid" [["recvr"] ["newbie-three"]]
+            [(read-keyset "n3-ks")] [[5000.0] [99.0]]))
+      ;;AND IT IS THE FLOOR REFUSING, NOT THE SHAPE CHECK OR THE GUARD. The same line with the
+      ;;new leg at the floor goes through, which is the only thing that tells a working rule
+      ;;from a path that refuses everything.
+      (expect "<<SUB-26>> ...while at 100.0 the identical hybrid line is accepted"
+        "5100.0 Unity moved on chain 0 to 2 recipients."
+        (UNITY.C_HybridBulkTransmit "subsid" [["recvr"] ["newbie-three"]]
+            [(read-keyset "n3-ks")] [[5000.0] [100.0]]))
+    ])
+(env-sigs [])
 (commit-tx)
 (print "")

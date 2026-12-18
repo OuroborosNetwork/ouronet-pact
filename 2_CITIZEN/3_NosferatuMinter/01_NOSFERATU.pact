@@ -24,7 +24,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -462,21 +462,23 @@
         (C_Spawn patron dhn-id "Common" 771 30 mdm)
     )
     (defun C_Spawn (patron:string dhn-id:string rarity:string starting-position:integer number-of-positions:integer mdm:[[string]])
-        (let
-            (
-                (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
-                (l:integer (length mdm))
+        (let ((ref-DPDC:module{DpdcV4} DPDC))
+            (let
+                (
+                    (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
+                    (l:integer (length mdm))
+                )
+                (enforce (= l number-of-positions) "Invalid Number of Positions")
+                (ref-TS02-C2::DPNF|C_Create patron (ref-DPDC::UR_Verum5 dhn-id false) dhn-id
+                    (UDC_NonceData rarity starting-position mdm)
+                )
             )
-            (enforce (= l number-of-positions) "Invalid Number of Positions")
-            (ref-TS02-C2::DPNF|C_Create patron (DPDC.UR_Verum5 dhn-id false) dhn-id
-                (UDC_NonceData rarity starting-position mdm)
-            )
-        )
-    )
+        
+        ))
     (defun C_Fix (patron:string dhn-id:string account:string rarity:string starting-position:integer number-of-positions:integer mdm:[[string]])
         (let
             (
-                (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+                (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
                 (l:integer (length mdm))
                 (nonces:[integer] (UC_Nonces rarity starting-position number-of-positions))
             )

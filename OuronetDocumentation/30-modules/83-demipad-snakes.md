@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `aW-fBn_ptsageqVfaBxyaNr-hAl_O8fwTKMG_J_Qe6U` |
-| deployed size | 22,323 characters |
+| module hash | `rgK7YNuSmA1k9JF9_wRRj1jfPTjUbesQEFgCHE6SMmU` |
+| deployed size | 14,321 characters |
 | implements | `OuronetPolicyV2`, `SaleSnakesV4` |
 | repository source | `2_CITIZEN/7_Launchpad/2_Snakes/02_Snakes.pact` |
 

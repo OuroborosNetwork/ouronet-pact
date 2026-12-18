@@ -1,6 +1,25 @@
 (module coin GOVERNANCE
-    @doc "Stoa represents the StoaChain Coin Contract \
-        \ Forked from the latest original coin contract on Kadena Chain"
+    @doc "COIN-V1 -- the StoaChain Coin Contract. \
+        \ \
+        \ Forked from the latest original coin contract on Kadena Chain. \
+        \ \
+        \ WHY IT IS CALLED V1 HERE AND NOT V7. Owner ruling, 2026-12-12: this round is the \
+        \ first SETTLED shape of the contract, and the name records that rather than a \
+        \ deploy count. Everything before it was StoaChain finding out what the contract \
+        \ had to be -- the UrStoa vault's last-claimant sweep retired, the zombie-rewards \
+        \ field added, the coinbase Unity mint wired. Those are not revisions of a design; \
+        \ they are the design arriving. \
+        \ \
+        \ NO `bless` IN THIS VERSION, DELIBERATELY. A module upgrade changes its hash, and a \
+        \ cross-chain yield's provenance is bound to the hash that minted it -- so an \
+        \ upgrade performed while a transfer is mid-flight makes that transfer permanently \
+        \ unresumable, with no rollback. Safe to omit HERE only because nothing is in \
+        \ flight: native STOA is mined by one operator and is not in public circulation. \
+        \ \
+        \ FROM V2 ONWARD IT IS NOT OPTIONAL. A `coin-v2` must `(bless)` v1's hash, v3 must \
+        \ bless v2 AND v1, and so on CUMULATIVELY -- a defpact has no expiry, so a yield \
+        \ sits unredeemed for as long as nobody continues it. Kadena's own `coin-v5` does \
+        \ exactly this, blessing v2, v3 and v4 by name. See `Deploy/PureV69/DEPLOY.md`."
     ;;
     (implements stoa-ns.fungible-v1)                ;;former <fungible-v2>, starting on StoaChain as v1
     (implements stoa-ns.fungible-xchain-v1)         ;;former <fungible-xchain-v1>
