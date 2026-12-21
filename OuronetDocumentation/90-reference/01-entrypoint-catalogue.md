@@ -7,7 +7,7 @@ Every client entrypoint Ouronet exposes — **467** of them — with the preview
 that prices it and whether the gas station pays for it.
 
 **Bind preview arguments by NAME, never by position.** A preview's parameter list
-differs from its entrypoint's in **445**
+differs from its entrypoint's in **446**
 cases. Positional binding does not fail — the values are mostly strings, so a wrong
 mapping type-checks and returns a confident price for a different question.
 
@@ -427,7 +427,7 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-FVT|CC_ClearPoolSweep` | `AQP-INFO.INFO_AQP-FVT|ClearPoolSweep` | yes |
 | `AQP-FVT|CC_Collect` | `AQP-INFO.INFO_AQP-FVT|Collect` | yes |
 | `AQP-FVT|CC_Inject` | `AQP-INFO.INFO_AQP-FVT|Inject` | yes |
-| `AQP-FVT|CC_InjectCurrent` | `—` | yes |
+| `AQP-FVT|CC_InjectCurrent` | `AQP-INFO.INFO_AQP-FVT|InjectCurrent` | yes |
 | `AQP-FVT|CC_InjectFinalize` | `AQP-INFO.INFO_AQP-FVT|InjectFinalize` | yes |
 | `AQP-FVT|CC_InjectStream` | `AQP-INFO.INFO_AQP-FVT|InjectStream` | yes |
 | `AQP-FVT|CC_LatchFarmTemplate` | `AQP-INFO.INFO_AQP-FVT|LatchFarmTemplate` | yes |

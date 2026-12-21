@@ -5,8 +5,8 @@ Ouronet's code is split in two, and the split is not organisational. It is the d
 one is shaped the way it is.
 
 ```
-1_SOVEREIGN/    75 files · 107,583 lines    the protocol. maintained by the project.
-2_CITIZEN/      30 files ·  15,386 lines    built ON the protocol. anyone may write one.
+1_SOVEREIGN/    78 files · 125,679 lines    the protocol. maintained by the project.
+2_CITIZEN/      33 files ·  21,169 lines    built ON the protocol. anyone may write one.
 ```
 
 ---

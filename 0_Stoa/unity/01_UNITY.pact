@@ -2766,8 +2766,8 @@
             )
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by XI_UnitySubsidy, XI_Debit, XI_Credit,
-    ;;Protection:          XI_UnitySettleFee
+    ;;Protection: Class 1 — Innate protection offered by XI_UnitySubsidy, XI_Debit,
+    ;;Protection:          XI_Credit, XI_UnitySettleFee
     (defun XI_UnitySpend:string (sender:string receiver:string receiver-guard:guard amount:decimal)
         @doc "ONE taxed movement of Unity: debit the sender the FULL <amount>, credit the \
             \ receiver the NET, and settle the fee. Returns the fee taken. \

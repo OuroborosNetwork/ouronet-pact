@@ -16,19 +16,27 @@ over live state — tier discounts, fee toggles, per-pool settings, route length
 concatenation that exists nowhere outside its reader.
 
 So the only honest way to show a cost is to **ask the chain**, through the `INFO_` reader paired
-with the operation. The registry carries **479** of them, paired with **465 of the 467** client
+with the operation. The registry carries **479** of them, paired with **466 of the 467** client
 entrypoints.
 
-**TWO ARE UNPAIRED NOW, as of PureV71, and the second one is a NAMING MISTAKE rather than a
-missing reader.** `AQP-FVT|CC_InjectCurrent` shipped WITH a preview -- `INFO_AQP-FVT|InjectCurrent`
-answers on chain today -- but the registry pairs by name, and `LightInject` is not
-`InjectCurrent`. So a preview that exists, is correct and is reachable reads as absent. The
-entrypoint was renamed late in the round (`_heavy.py` refused the original `C_` prefix) and the
-`INFO_` was not renamed with it; the one thing that would have caught it is this figure, after
-the fact. The remedy is a one-module redeploy of AQP-INFO -- it implements no interface, so there
-is no cascade -- renaming the reader to `INFO_AQP-FVT|InjectCurrent`. Nothing is mispriced in the
-meantime: the entrypoint is called by the DSP cronotons, which do not read previews, and
-`INFO_AQP-FVT|InjectCurrent` remains callable by name for anyone who wants the figure.
+**ONE IS UNPAIRED, down from two: the NAMING MISTAKE is fixed and shipped.** For a stretch
+after PureV71 this read TWO, and the second was never a missing reader at all --
+`AQP-FVT|CC_InjectCurrent` shipped WITH a preview that answered correctly on chain, but the
+registry pairs BY NAME and the reader was called `INFO_AQP-FVT|LightInject`. The entrypoint had
+been renamed late in the round (`_heavy.py` refused the original `C_` prefix) and the `INFO_` did
+not move with it, so a preview that existed, was correct and was reachable read as absent.
+PureV72 renamed it; `_registry.py --probe` on 2026-12-19 read
+`AQP-INFO.INFO_AQP-FVT|InjectCurrent` off the chain and the pair formed.
+
+**AND THE DELAY IN NOTICING IS THE MORE USEFUL PART OF THE STORY.** The round shipped well
+before this figure moved. `Deploy/OURONET-REGISTRY.json` is generated from the CHAIN, but both
+guards on it compare it to a COPY OF ITSELF -- so after the deploy the artefact stayed as
+generated, every guard reported "in sync", and everything derived from it, this chapter
+included, went on agreeing with itself about the OLD surface. The figure did not go stale when
+the chain moved; it went stale and said nothing until somebody ran the probe. Re-probing did not
+cause this drift, it REVEALED it, which is exactly why `_registrylive.py --record` prints a DATE
+rather than a verdict: the question a reader needs answered is not "does the artefact agree with
+itself" but "when was it last confirmed against mainnet".
 
 **ONE IS UNPAIRED AGAIN, as of PureV63, and the claim below is kept because being wrong is the
 point of it.** `AQP-FVT|C_IssueScoreFromLatchedTemplate` shipped with no `INFO_` reader. It is
@@ -86,7 +94,7 @@ SEE will hide anything misnamed, and it will hide it silently.
 
 ## 1. The hazard that dominates everything else
 
-**445 of the 465 entrypoints have a preview whose parameter list differs from their own.**
+**446 of the 466 entrypoints have a preview whose parameter list differs from their own.**
 Only 20 match. Different names, different order, different arity.
 
 A live example — the two are not close:

@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `W84DAxNRZDoJrEK0kE2PejJwnHysWpeTDCyzw4lNmv4` |
-| deployed size | 60,698 characters |
+| module hash | `xixI_85_S6ZdXH54lpIguM4G87mNegyUeV5Yv6O61Ak` |
+| deployed size | 60,750 characters |
 | implements | `gas-payer-v1`, `StoaAccountReaderV1`, `OuronetPolicyV2`, `OuronetDalosV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact` |
 

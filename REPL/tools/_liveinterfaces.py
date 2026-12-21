@@ -704,8 +704,28 @@ def check():
     return 0
 
 
-def seal():
-    """Record that the highest-numbered round has SHIPPED -- but only if the chain agrees.
+def seal(want=None):
+    """Record that a round has SHIPPED -- but only if the chain agrees.
+
+    `want` NAMES THE ROUND, AND IT USED TO BE IGNORED. This took `--seal PureV73` on
+    2026-12-20 and sealed **PureV75**, reporting success in PureV75's name. The argument had
+    never been read: `seal()` took none and used `active_round()`, the HIGHEST-NUMBERED round,
+    on the stated assumption that "ONLY THE HIGHEST-NUMBERED ROUND IS EVER PENDING".
+
+    That assumption held for every round until it didn't. Rounds normally ship in the order they
+    are cut, so the named round WAS the highest one and the ignored argument was invisible --
+    `_cutround.py`'s own history records `--seal PureV74`, `--seal PureV67` and `--seal PureV56`
+    as though the name mattered. PureV73 broke it by being cut on 2026-12-15, left unsent, and
+    then shipped AFTER PureV75 was cut. An out-of-order ship is legitimate and the tool could
+    not express it.
+
+    The failure is the dangerous shape: it does not error, it seals a DIFFERENT round and says
+    so in wording that reads like confirmation of what you asked for. Had PureV75 not genuinely
+    been deployed and verifiable, this would have written a false shipping record -- the exact
+    "unverified claim about the chain" the docstring below warns caused the V26 outage.
+
+    With no `want` the old behaviour stands, because the documented post-deploy sequence runs a
+    bare `--seal` and that is right in the normal case.
 
     A seal is EVIDENCE, not a declaration. It is refused unless every interface the round emits is
     live in the probe registry AND every module it carries is on chain carrying every name the
@@ -714,7 +734,13 @@ def seal():
 
     Run it as the last step of the post-deploy sequence, after `--probe` and
     `_livemodules.py --probe`, which are what give it something to read."""
-    rnd = active_round()
+    if want:
+        rnd = os.path.join(ROOT, "Deploy", os.path.basename(want))
+        if not os.path.isdir(rnd):
+            print(f"seal: no such round folder: Deploy/{os.path.basename(want)}")
+            return 1
+    else:
+        rnd = active_round()
     if rnd is None:
         print("seal: no Deploy/PureV*/ round found.")
         return 1
@@ -784,5 +810,8 @@ if __name__ == "__main__":
     if "--check" in sys.argv:
         sys.exit(check())
     if "--seal" in sys.argv:
-        sys.exit(seal())
+        # READ THE ARGUMENT. It was accepted and discarded until 2026-12-20 -- see seal().
+        _i = sys.argv.index("--seal") + 1
+        _w = sys.argv[_i] if _i < len(sys.argv) and not sys.argv[_i].startswith("-") else None
+        sys.exit(seal(_w))
     print(__doc__)

@@ -5,7 +5,7 @@
 - per-transaction gas budget: **1,700,000** (StoaChain block limit 2,000,000)
 - module-deploy transactions: **17**
 - modules deployed: **88**
-- measured module gas: **7,266,800**
+- measured module gas: **7,224,776**
 
 ## Read this before deploying
 
@@ -99,21 +99,21 @@ Read top to bottom. **`step`** is the position in the full sequence; **`file`** 
 
 | step | file | what | gas | source |
 |---:|:---:|---|---:|---|
-| 1 | **01** | DEPLOY 20 modules: 04_StoaPolicyV1, 05_StoaAccountReaderV1, 01_UnityMakerV2, 02_UnityVestaVaultV1, 03_UnityWrapV1, 01_UNITY, 01_U_CT, 02_U_G, 03_U_ST, 04_U_RS, 05_U_LST, 06_U_INT, 07_U_DEC, 08_U_DALOS, 09_U_ATS, 10_U_DPTF, 11_U_VST, 12_U_SWP, 13_U_BFS, 01_DALOS | 381,213 | `Deploy/1_Pure/01_deploy.pact` |
-| 2 | **02** | DEPLOY 5 modules: 02_IGNIS, 04_BRD, 05_DPTF, 06_DPOF, 07_ELITE | 468,812 | `Deploy/1_Pure/02_deploy.pact` |
-| 3 | **03** | DEPLOY 3 modules: 08_ATS, 09_TFT, 10_ATSU | 464,281 | `Deploy/1_Pure/03_deploy.pact` |
-| 4 | **04** | DEPLOY 5 modules: 11_VST, 12_LIQUID, 13_OUROBOROS, 14_SWPT, 15_SWP | 473,447 | `Deploy/1_Pure/04_deploy.pact` |
-| 5 | **05** | DEPLOY 4 modules: 16_SWPI, 17_SWPL, 18_SWPLC, 19_SWPU | 503,884 | `Deploy/1_Pure/05_deploy.pact` |
-| 6 | **06** | DEPLOY 7 modules: 20_MTX-SWP, 21_CODEX, 22_PYTHIA, 01_TS01-A, 02_TS01-C1, 03_TS01-C2, 04_TS01-C3 | 566,228 | `Deploy/1_Pure/06_deploy.pact` |
-| 7 | **07** | DEPLOY 6 modules: 06_TS01-C4, 05_TS01-P, 01_INFO-ZERO, 02_INFO-ONE+, 01_AOZ+, 01_DPDC-UDC | 563,602 | `Deploy/1_Pure/07_deploy.pact` |
-| 8 | **08** | DEPLOY 9 modules: 02_DPDC, 03_DPDC-C, 04_DPDC-I, 05_DPDC-R, 06_DPDC-MNG, 07_DPDC-T, 08_DPDC-S, 09_DPDC-F, 10_DPDC-N | 654,817 | `Deploy/1_Pure/08_deploy.pact` |
-| 9 | **09** | DEPLOY 4 modules: 11_EQUITY+, 00_Demipad, 00_AQP-SCHEMAS, 01_ANK | 339,613 | `Deploy/1_Pure/09_deploy.pact` |
-| 10 | **10** | DEPLOY 2 modules: 02_SCORE, 03_AQP | 553,811 | `Deploy/1_Pure/10_deploy.pact` |
-| 11 | **11** | DEPLOY 3 modules: 03b_DOM, 04_RPS, 04b_RPSC | 568,010 | `Deploy/1_Pure/11_deploy.pact` |
-| 12 | **12** | DEPLOY 3 modules: 05_FVT, 06_VCT, 07_MTX-AQP | 615,709 | `Deploy/1_Pure/12_deploy.pact` |
-| 13 | **13** | DEPLOY 4 modules: 08_DSA, 08b_EVCT, 01_TS02-C1, 02_TS02-C2 | 426,546 | `Deploy/1_Pure/13_deploy.pact` |
-| 14 | **14** | DEPLOY 3 modules: 04_TS02-C3, 09_AQP-INFO, 05_TS02-DPAD | 295,139 | `Deploy/1_Pure/14_deploy.pact` |
-| 15 | **15** | DEPLOY 8 modules: 01_Spark, 02_Snakes, 03_Custodians, 04_STOICPAY, 05_STOAICO, 99_TS02-CPAD, 01_INFO-TWO, 02_KBunnies | 235,111 | `Deploy/1_Pure/15_deploy.pact` |
+| 1 | **01** | DEPLOY 20 modules: 04_StoaPolicyV1, 05_StoaAccountReaderV1, 01_UnityMakerV2, 02_UnityVestaVaultV1, 03_UnityWrapV1, 01_UNITY, 01_U_CT, 02_U_G, 03_U_ST, 04_U_RS, 05_U_LST, 06_U_INT, 07_U_DEC, 08_U_DALOS, 09_U_ATS, 10_U_DPTF, 11_U_VST, 12_U_SWP, 13_U_BFS, 01_DALOS | 398,646 | `Deploy/1_Pure/01_deploy.pact` |
+| 2 | **02** | DEPLOY 5 modules: 02_IGNIS, 04_BRD, 05_DPTF, 06_DPOF, 07_ELITE | 469,462 | `Deploy/1_Pure/02_deploy.pact` |
+| 3 | **03** | DEPLOY 3 modules: 08_ATS, 09_TFT, 10_ATSU | 464,638 | `Deploy/1_Pure/03_deploy.pact` |
+| 4 | **04** | DEPLOY 5 modules: 11_VST, 12_LIQUID, 13_OUROBOROS, 14_SWPT, 15_SWP | 474,428 | `Deploy/1_Pure/04_deploy.pact` |
+| 5 | **05** | DEPLOY 4 modules: 16_SWPI, 17_SWPL, 18_SWPLC, 19_SWPU | 504,205 | `Deploy/1_Pure/05_deploy.pact` |
+| 6 | **06** | DEPLOY 7 modules: 20_MTX-SWP, 21_CODEX, 22_PYTHIA, 01_TS01-A, 02_TS01-C1, 03_TS01-C2, 04_TS01-C3 | 567,567 | `Deploy/1_Pure/06_deploy.pact` |
+| 7 | **07** | DEPLOY 6 modules: 06_TS01-C4, 05_TS01-P, 01_INFO-ZERO, 02_INFO-ONE+, 01_AOZ+, 01_DPDC-UDC | 563,804 | `Deploy/1_Pure/07_deploy.pact` |
+| 8 | **08** | DEPLOY 9 modules: 02_DPDC, 03_DPDC-C, 04_DPDC-I, 05_DPDC-R, 06_DPDC-MNG, 07_DPDC-T, 08_DPDC-S, 09_DPDC-F, 10_DPDC-N | 656,007 | `Deploy/1_Pure/08_deploy.pact` |
+| 9 | **09** | DEPLOY 4 modules: 11_EQUITY+, 00_Demipad, 00_AQP-SCHEMAS, 01_ANK | 340,119 | `Deploy/1_Pure/09_deploy.pact` |
+| 10 | **10** | DEPLOY 2 modules: 02_SCORE, 03_AQP | 556,497 | `Deploy/1_Pure/10_deploy.pact` |
+| 11 | **11** | DEPLOY 3 modules: 03b_DOM, 04_RPS, 04b_RPSC | 568,242 | `Deploy/1_Pure/11_deploy.pact` |
+| 12 | **12** | DEPLOY 3 modules: 05_FVT, 06_VCT, 07_MTX-AQP | 570,811 | `Deploy/1_Pure/12_deploy.pact` |
+| 13 | **13** | DEPLOY 4 modules: 08_DSA, 08b_EVCT, 01_TS02-C1, 02_TS02-C2 | 409,331 | `Deploy/1_Pure/13_deploy.pact` |
+| 14 | **14** | DEPLOY 3 modules: 04_TS02-C3, 09_AQP-INFO, 05_TS02-DPAD | 291,552 | `Deploy/1_Pure/14_deploy.pact` |
+| 15 | **15** | DEPLOY 8 modules: 01_Spark, 02_Snakes, 03_Custodians, 04_STOICPAY, 05_STOAICO, 99_TS02-CPAD, 01_INFO-TWO, 02_KBunnies | 229,029 | `Deploy/1_Pure/15_deploy.pact` |
 | 16 | **16** | DEPLOY 1 modules: 04_AQP-BOOT | 0 | `Deploy/1_Pure/16_deploy.pact` |
 | 17 | — | *init* — deploy-stage02 · AQP-BOOT Step0 WireImcAndGovernor | — | `Deploy/2_Init/` · `REPL/deploy-stage02.repl:63` |
-| 18 | **17** | DEPLOY 1 modules: 03_DSP+ | 156,577 | `Deploy/1_Pure/17_deploy.pact` |
+| 18 | **17** | DEPLOY 1 modules: 03_DSP+ | 160,438 | `Deploy/1_Pure/17_deploy.pact` |

@@ -267,6 +267,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-U|G:module{OuronetGuardsV2} U|G)
         (key-ref:guard (keyset-ref-guard "ouronet-ns.dh_master-keyset"))
         (key-read:guard (read-keyset "KEY_TEST_SingleKey"))
         (user-g:guard (create-user-guard (DALOS.P|UEV_IMC)))
@@ -306,13 +307,33 @@
                 (format "<<TX-04 expect>> <(DALOS|UEV_EnforceGuardProtocol read-keyset true)> must pass" [])
                 true
                 (ref-DALOS::UEV_EnforceGuardProtocol key-read true))
-            (expect-failure
-                (format "<<TX-04 expect-failure>> <(DALOS|UEV_EnforceGuardProtocol user-guard true)> must reject u:" [])
-                "Guard must be key-based (keyset/keyset-ref); got 'u:"
+            ;;OWNER RULING 2026-12-18: `u:` is ADMITTED in the guard slot. This was an
+            ;;expect-failure until that date -- the refusal was the "anti-footgun" that also
+            ;;made Master Admin CUSTODY inexpressible, since a custody guard is a composite
+            ;;user-guard and therefore derives `u:`.
+            (expect
+                (format "<<TX-04 expect>> <(DALOS|UEV_EnforceGuardProtocol user-guard true)> admits u:" [])
+                true
                 (ref-DALOS::UEV_EnforceGuardProtocol user-g true))
+            ;;...and the CUSTODY SHAPE SPECIFICALLY, which is the assertion that earns its place.
+            ;;The one above proves only that the PREFIX is accepted, using a user-guard over
+            ;;`P|UEV_IMC` that nobody would ever put in an account. This one builds the thing the
+            ;;ruling was actually made for -- `UEV_GuardOfAny [master-keyset-ref, owner-keyset]`,
+            ;;admin OR owner -- so the test fails if a future narrowing admits bare user-guards
+            ;;while rejecting composites. `U|G::UEV_GuardOfAny` wraps in `create-user-guard`,
+            ;;hence u:; its either/or semantics are pinned in `modules/UTILS.repl`.
+            (expect
+                (format "<<TX-04 expect>> a UEV_GuardOfAny CUSTODY composite is a legal account guard" [])
+                true
+                (ref-DALOS::UEV_EnforceGuardProtocol
+                    (ref-U|G::UEV_GuardOfAny [key-ref key-read]) true))
+            ;;THE HALF THAT MUST NEVER BE RELAXED. A capability guard here would make the account
+            ;;owned by whoever can ACQUIRE a capability -- which no key holder can be shown to be,
+            ;;so the sovereign could never recover it. Message-checked, so a refusal for any
+            ;;other reason fails this assertion rather than passing it.
             (expect-failure
                 (format "<<TX-04 expect-failure>> <(DALOS|UEV_EnforceGuardProtocol capability-guard true)> must reject c:" [])
-                "Guard must be key-based (keyset/keyset-ref); got 'c:"
+                "Guard must be key-based or a composite user-guard (k:/w:/r:/u:); got 'c:"
                 (ref-DALOS::UEV_EnforceGuardProtocol cap-g true))
             (expect
                 (format "<<TX-04 expect>> <(DALOS|UEV_EnforceGuardProtocol capability-guard false)> must pass" [])

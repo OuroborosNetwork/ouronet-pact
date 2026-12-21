@@ -300,7 +300,9 @@
 ;;<safe> true additionally ENFORCES the incoming guard, so only a guard the caller can satisfy
 ;;right now can be installed -- the anti-footgun that stops an account being rotated into a
 ;;guard nobody holds. Exercised in the true direction here; [2.1]_Dalos covers the guard-TYPE
-;;rejections (u:, c:, r: prefixes) on the core function.
+;;protocol on the core function. NOTE since 2026-12-18 that is "c:/m:/p: rejected, u: ADMITTED"
+;;-- `u:` moved to the allowed set so Master Admin custody composites can be installed, and
+;;TX-DA-004 below proves the whole add/prove/remove cycle end to end.
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
@@ -532,23 +534,143 @@
 )
 ;;==== TX-DA-004 · 02 · the primary guard must be key-based ==== ===================================
 (print "--- [TX-DA-004 · 02 · the primary guard must be key-based] ---")
+;;OWNER RULING 2026-12-18 -- `u:` IS NOW ADMITTED HERE, and this block is the end-to-end proof
+;;of what that buys. It used to assert that a user-guard primary guard is REFUSED.
+;;
+;;The refusal was described (correctly) as an anti-footgun, and it was also the single thing
+;;that made Ouronet Master Admin CUSTODY inexpressible: a custody guard is
+;;`(U|G::UEV_GuardOfAny [master-keyset-ref, owner-guard])`, which `create-user-guard` wraps, so
+;;it derives `u:` and was turned away in the guard slot at BOTH creation and rotation.
+;;
+;;WHY ADMITTING IT IS NOT A WEAKENING, and this is the claim the assertions below have to earn:
+;;`UEV_GuardOfAny` is an EITHER/OR over guards that can actually be HELD, so installing one ADDS
+;;the admin's door WITHOUT closing the owner's. That is three separate facts -- admin alone
+;;opens it, owner alone still opens it, a stranger still cannot -- and each is asserted
+;;separately below, because any two of them hold for a guard that has silently lost the third.
+;;
+;;`c:` stays refused, and step 06 still pins that. A capability guard is NOT the same kind of
+;;thing: it is satisfied by whoever can ACQUIRE a capability, which no key holder can be shown
+;;to be, so an account rotated into one could never be recovered by its sovereign. THAT is the
+;;footgun the original rule was protecting against; `u:` was collateral.
+;;
+;;The block restores EMMA's original guard in step 05 on purpose -- downstream suites in
+;;Stage_01 and Stage_02 sign as EMMA, and a test that leaves the fixture mutated makes the NEXT
+;;failure look like it belongs to whatever file happens to run after this one.
+;;==== TX-DA-004 · 02 · ADD CUSTODY: rotate EMMA into a master-admin composite ==== ================
+(print "--- [TX-DA-004 · 02 · ADD CUSTODY: rotate EMMA into a master-admin composite] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
+(let
+    (
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-U|G:module{OuronetGuardsV2} U|G)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (patron:string KST.ANHD)
+    )
+    (let
+        (
+            ;;the custody shape exactly as the Codex package composes it: master admin FIRST,
+            ;;the account|s existing guard SECOND.
+            (custody-g:guard
+                (ref-U|G::UEV_GuardOfAny
+                    [ (keyset-ref-guard "ouronet-ns.dh_master-keyset")
+                      (keyset-ref-guard "ouronet-ns.us-0001_emma-keyset") ]))
+        )
+        (map print
+            [
+                ;;<safe> true ENFORCES the incoming guard, so this also proves a composite can be
+                ;;satisfied at install time -- EMMA signs, and her leg of the either/or carries it.
+                (expect "<<TX-DA-004>> a CUSTODY composite is accepted as a primary guard on the Talos path"
+                    (format "Ouronet Account {} Primary-Guard rotated succesfully!"
+                        [(ouronet-ns.IGNIS.OI|UC_ShortAccount KC.EMMA)])
+                    (ref-TS01-C1::DALOS|C_RotateGuard patron KC.EMMA custody-g true))
+                (expect "<<TX-DA-004>> ...and the stored guard really is the composite supplied"
+                    custody-g (ref-DALOS::UR_AccountGuard KC.EMMA))
+                ;;EMMA is a STANDARD account, so XI_RotateGuard writes the governor too --
+                ;;UEV_StandardAccOwn enforces (= guard governor) and would refuse every future
+                ;;operation on the account if these two had drifted apart.
+                (expect "<<TX-DA-004>> INVARIANT: a standard account|s governor tracks its guard"
+                    custody-g (ref-DALOS::UR_AccountGovernor KC.EMMA))
+            ]
+        )
+    )
+    ""
+)
+;;==== TX-DA-004 · 03 · the CUSTODY door: the admin ALONE is now the owner ==== ====================
+(print "--- [TX-DA-004 · 03 · the CUSTODY door: the admin ALONE is now the owner] ---")
+;;PK_Florean, not PK_AncientHodler. Both are in `dh_master-keyset` (keys-any), but AncientHodler
+;;is also the PATRON that signs every Talos call in this suite -- so a pass under its signature
+;;could not distinguish "custody works" from "the patron signature leaked into the check".
+;;Florean is in the master keyset and nothing else here, which makes the pass mean one thing.
+(env-sigs [{ "key": "PK_Florean", "caps": [] }])
+(let
+    (
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+    )
+    (map print
+        [
+            (expect "<<TX-DA-004>> CUSTODY: the master admin alone satisfies account ownership"
+                true (ref-DALOS::CAP_EnforceAccountOwnership KC.EMMA))
+        ]
+    )
+    ""
+)
+;;==== TX-DA-004 · 04 · ...and the OWNER|s door is still open, and only those two ==== =============
+(print "--- [TX-DA-004 · 04 · ...and the OWNER|s door is still open, and only those two] ---")
+;;The half that makes custody ADDITIVE rather than a seizure. Without this assertion, a change
+;;that replaced the guard outright instead of composing it would pass step 03 unchanged.
+(env-sigs [{ "key": "PK_Emma", "caps": [] }])
+(map print
+    [
+        (expect "<<TX-DA-004>> the OWNER alone still satisfies ownership under custody"
+            true (ouronet-ns.DALOS.CAP_EnforceAccountOwnership KC.EMMA))
+    ]
+)
+(env-sigs [{ "key": "PK_Ouroboros", "caps": [] }])
+(map print
+    [
+        ;;and the composite is not a skeleton key: a signer in NEITHER leg is still refused.
+        (expect-failure "<<TX-DA-004>> a stranger is still refused by the custody composite"
+            "None of the guards passed"
+            (ouronet-ns.DALOS.CAP_EnforceAccountOwnership KC.EMMA))
+    ]
+)
+;;==== TX-DA-004 · 05 · REMOVE CUSTODY: rotate back to the bare owner guard ==== ===================
+(print "--- [TX-DA-004 · 05 · REMOVE CUSTODY: rotate back to the bare owner guard] ---")
+;;This is the "Remove Custody" button, and it is the assertion that proves custody is REVERSIBLE
+;;-- an irreversible one would pass every assertion above.
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (patron:string KST.ANHD)
-        (user-g:guard (create-user-guard (DALOS.P|UEV_IMC)))
+        (owner-g:guard (keyset-ref-guard "ouronet-ns.us-0001_emma-keyset"))
     )
     (map print
         [
-            ;;the mirror image of the governor rule: a user guard and a capability guard are both
-            ;;refused where a KEY is required. Both messages are checked.
-            (expect-failure "<<TX-DA-004>> a user-guard primary guard is refused"
-                "Guard must be key-based (keyset/keyset-ref); got 'u:"
-                (ref-TS01-C1::DALOS|C_RotateGuard patron KC.EMMA user-g false))
+            (expect "<<TX-DA-004>> custody is REMOVABLE: rotate back to the bare owner guard"
+                (format "Ouronet Account {} Primary-Guard rotated succesfully!"
+                    [(ouronet-ns.IGNIS.OI|UC_ShortAccount KC.EMMA)])
+                (ref-TS01-C1::DALOS|C_RotateGuard patron KC.EMMA owner-g true))
+            (expect "<<TX-DA-004>> ...and EMMA|s fixture guard is restored for downstream suites"
+                owner-g (ref-DALOS::UR_AccountGuard KC.EMMA))
+        ]
+    )
+    ""
+)
+;;==== TX-DA-004 · 06 · a capability guard is STILL refused in the guard slot ==== =================
+(print "--- [TX-DA-004 · 06 · a capability guard is STILL refused in the guard slot] ---")
+(let
+    (
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (patron:string KST.ANHD)
+    )
+    (map print
+        [
+            ;;message-checked, so a refusal for any other reason fails this rather than passing it.
             (expect-failure "<<TX-DA-004>> a capability-guard primary guard is refused"
-                "Guard must be key-based (keyset/keyset-ref); got 'c:"
+                "Guard must be key-based or a composite user-guard (k:/w:/r:/u:); got 'c:"
                 (ref-TS01-C1::DALOS|C_RotateGuard patron KC.EMMA
                     (create-capability-guard (ref-DALOS::SECURE)) false))
         ]

@@ -3,6 +3,11 @@
 
     python3 REPL/tools/_livesandbox.py --round Deploy/PureV13
     python3 REPL/tools/_livesandbox.py --round Deploy/PureV13 --progress   (emit @@PROGRESS lines)
+    python3 REPL/tools/_livesandbox.py --chain spec.json --maxrows 0        (capture EVERY row)
+
+`--maxrows N` caps the per-table row capture (default 2,000; `0` = no cap). The virtual chain is
+seeded with the WHOLE live database by default -- every table of every module, in every namespace
+-- because the caller cannot enumerate the rows its own entrypoints will touch. See S7.
 
 Implements OuronetInformational/SPEC-round-simulator.md S1+S2. Replaces `_chaintxsim.py`'s
 git-worktree bootstrap, which is the architectural defect that cost 2026-10-24:
@@ -40,6 +45,67 @@ TOOLS = os.path.join(ROOT, "REPL", "tools")
 SRC_CACHE = os.path.join(ROOT, "Deploy", ".live-source-cache.json")
 
 PROGRESS = "--progress" in sys.argv
+
+
+def node_arg():
+    """`--node URL` -- the Pact `/local` endpoint every chain READ goes to.
+
+    ──────────────────────────────────────────────────────────────────────────────────────────
+    WHY THIS EXISTS, AND WHY IT IS AN ARGUMENT RATHER THAN AN ENVIRONMENT VARIABLE
+    ──────────────────────────────────────────────────────────────────────────────────────────
+    Owner, 2026-12-19: *"any simulator for that matter, must follow the exact node the UI is set
+    up to use. through that toggle. if the toggle is over homunculus, everything has to be over
+    homunculus, logic."* Correct, and it was not true of this tool: OuronetUI routes every read
+    and every send through one resolver (`src/lib/homunculus.ts`, enforced by a test), but this
+    simulator is not a browser fetch -- the app POSTs to its own backend, which SPAWNS this
+    script. A separate process never sees the browser's network selector, so it silently built
+    its virtual chain from mainnet while the user was pointed at homunculus. A simulator reading
+    a different chain than the one it is about to advise on is the "two instruments disagreeing"
+    defect this whole feature exists to remove.
+
+    AN ARGUMENT, NOT AN ENV VAR, DELIBERATELY. `_registry.py`'s `NODE` is imported by every
+    live-probe tool in the repo -- `_registrylive.py --record`, `_liveinterfaces.py --probe`,
+    `_livemodules.py --diff`, `_tableevidence.py --probe` -- and those write EVIDENCE the gate
+    trusts. If the default became ambient, one stray variable could record homunculus state into
+    an artefact labelled mainnet, and nothing downstream could tell. So: explicit, per
+    invocation, mainnet default untouched, and the override is applied to this process only.
+
+    Returns None when absent, so every existing caller is unchanged."""
+    if "--node" in sys.argv:
+        i = sys.argv.index("--node") + 1
+        if i < len(sys.argv) and sys.argv[i].startswith("http"):
+            return normalise_node(sys.argv[i])
+        sys.exit("--node needs an http(s) Pact URL")
+    return None
+
+
+def normalise_node(url):
+    """Accept a Pact BASE url or a full `/local` endpoint, and return the endpoint.
+
+    THIS IS A FIX FOR A REGRESSION I SHIPPED, 2026-12-19, and the shape of it is worth keeping.
+    OuronetUI's resolver returns a BASE — `…/chain/0/pact` — because every call site in the app
+    appends its own verb (`/api/v1/local`, `/api/v1/send`). These tools' own `NODE` constants
+    are the FULL endpoint. Wiring the two together without reconciling that produced a POST to
+    the base url and the only symptom the operator saw was
+
+        urllib.error.HTTPError: HTTP Error 404: Not Found
+
+    — a Python traceback in a pool wizard, naming nothing about nodes or URLs.
+
+    NORMALISED HERE RATHER THAN IN THE CLIENT, so both shapes keep working: an operator running
+    this by hand pastes the full endpoint they already have, and the app sends the base its own
+    resolver produces. One of them being reshaped to suit the other would break the other.
+
+    THE QUERY PARAMETERS ARE PART OF THE CONTRACT. `_registry.NODE` carries
+    `signatureVerification=false&preflight=false` because every read here is UNSIGNED; without
+    them a node may refuse. They are added only when the caller supplied none, so an explicit
+    choice is never overridden."""
+    u = url.rstrip("/")
+    if "/api/v1/" not in u:
+        u += "/api/v1/local"
+    if "?" not in u:
+        u += "?signatureVerification=false&preflight=false"
+    return u
 
 
 def workdir_arg():
@@ -240,6 +306,116 @@ def strip_noise(src):
             out.append(c)
             i += 1
     return "".join(out)
+
+
+def modref_bindings(src):
+    """-> {local-ref-name: ACTUAL module name} for every modref bound in this source.
+
+    THE LOCAL NAME IS NOT THE MODULE NAME, and assuming it is was the first version's bug:
+
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesVn} AQP-FVT)
+        (ref-DSA:module{DsaVn}                              AQP-DSA)
+
+    `ref-FVT::XYZ` is a call into `AQP-FVT`, not into a module called `FVT` -- and there is no
+    module called `FVT`, so an unresolved edge looks exactly like a module missing from the
+    chain. Resolved from the binding, never guessed from the name.
+
+    THE `Vn` IS DELIBERATE AND MUST STAY. These were written with the real live versions (V14
+    and V10) and `_ifacecascade.py --generators` flagged the first one the day the tree reached
+    V15, correctly: it cannot tell prose from an EMIT, and a generator that emits a superseded
+    modref regenerates its artefact back to the old name. The interface VERSION is incidental to
+    the point being made here -- the local ref name differs from the bound module name -- so the
+    honest fix is to stop quoting a version at all rather than to register an exemption. That
+    registry exists and already carries eleven docstring entries; its own header says it is
+    'supposed to be short enough to read', and an entry that has to be re-reasoned at every
+    interface bump is the kind that stops being read."""
+    return {m.group(1): m.group(3) for m in re.finditer(
+        r"\(ref-([\w|.\-]+)\s*:\s*module\{([\w|.\-]+)\}\s+([\w|.\-]+)\)", src)}
+
+
+def defs_of(src):
+    """-> {name: body} for every `defun` / `defcap` / `defpact` in this source.
+
+    Bodies are taken by walking to the matching close paren, not by regex: a body contains
+    `object{X.Y}` and `[integer]`, both of which carry brackets a lazy match mangles."""
+    out = {}
+    for m in re.finditer(r"\((?:defun|defcap|defpact)\s+([\w|.\-]+)", src):
+        i, depth, j = m.start(), 0, m.start()
+        while j < len(src):
+            if src[j] == "(":
+                depth += 1
+            elif src[j] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        out[m.group(1)] = src[i:j + 1]
+    return out
+
+
+def callgraph_modules(seeds, sources, budget=20_000):
+    """-> (modules touched, functions traced, unresolved refs) from (module, function) seeds.
+
+    WHAT A SIMULATED FUNCTION ACTUALLY TOUCHES, which is a DIFFERENT QUESTION from what must be
+    loaded first, and the tool only ever answered the second one. Owner, 2026-12-19:
+
+        "for each function ... see what `::` calls it has, trace the `::` calls to each module,
+         and for each function dig deeper until every `::` is resolved. that gives you the list
+         of modules that are needed for each function."
+
+    Two edge kinds, and MISSING THE SECOND MAKES THE FIRST USELESS:
+
+      (a) `ref-X::fn`  -- a cross-module dispatch, resolved through `modref_bindings`.
+      (b) a call to a function IN THE SAME MODULE. `TS01-C3.SWP|C_IssueStandard` contains NO `::`
+          at all -- its whole body is `(SWP|C_IssueStable patron executor ... -1.0 p)`. Following
+          only `::` reported that the chain's main entrypoint touches ONE module, which is how
+          the first version of this measured 1 module where the answer is 16.
+
+    WHY IT IS WORTH HAVING ON TOP OF `deps_of`. The load-order closure follows interfaces, so it
+    finds what must COMPILE; it does not find what a `C_` DISPATCHES INTO at runtime. Measured on
+    `SWP|C_IssueStandard`: the call graph reaches `coin`, `stoa-ns.UNITY`, `OUROBOROS`, `ELITE`
+    and `LIQUID`, none of which the load closure needs. Those used to be discovered the expensive
+    way -- by the replay failing with `Cannot find module` and the heal loop adding them one
+    round-trip at a time. Resolving them up front turns N extra replays into none.
+
+    IT IS AN OVER-APPROXIMATION, DELIBERATELY. Edge (b) matches any token that names a function
+    in the same module, so a name appearing in a `let` binding counts as a call. Measured, it
+    visits 26% and 17% of the functions in the modules it reaches -- selective, but a SUPERSET of
+    the true call set. For deciding what to load that is the safe direction: an extra module costs
+    a fetch, a missing one costs a failed run.
+
+    `budget` bounds the walk. A cycle cannot occur (`seen` is checked), but a pathological source
+    should degrade to "load more" rather than hang."""
+    seen, mods, unresolved = set(), set(), set()
+    cache = {}
+    frontier = list(seeds)
+    while frontier and len(seen) < budget:
+        mod, fn = frontier.pop()
+        if (mod, fn) in seen:
+            continue
+        seen.add((mod, fn))
+        mods.add(mod)
+        if mod not in cache:
+            bare = strip_noise(sources.get(mod, ""))
+            cache[mod] = (defs_of(bare), modref_bindings(bare))
+        defs, binds = cache[mod]
+        body = defs.get(fn)
+        if body is None:
+            # Not a function of this module: an interface-only name, or a module not fetched.
+            # Reported through `mods` anyway -- the MODULE is still touched.
+            continue
+        for m in re.finditer(r"ref-([\w|.\-]+)::([\w|.\-]+)", body):
+            tgt = binds.get(m.group(1))
+            if tgt is None:
+                unresolved.add(m.group(1))
+                continue
+            if (tgt, m.group(2)) not in seen:
+                frontier.append((tgt, m.group(2)))
+        for m in re.finditer(r"[(\s]([\w|.\-]+)", body):
+            nm = m.group(1)
+            if nm in defs and (mod, nm) not in seen:
+                frontier.append((mod, nm))
+    return mods, seen, unresolved
 
 
 def deps_of(src, universe, interfaces):
@@ -622,8 +798,26 @@ def main():
     # `Optional[str]` through forty lines that all assume a path.
     round_dir = (sys.argv[sys.argv.index("--round") + 1] if "--round" in sys.argv
                  else os.path.join(ROOT, "Deploy", "__no_round__"))
+    # PER-TABLE ROW CAP for the database capture in S7. Default 2,000 is chosen from the measured
+    # distribution, not picked: the live chain has nothing between 1,574 and 15,771 rows, so the
+    # cap sits in an empty band and moving it a few hundred either way changes nothing. `0` means
+    # no cap -- capture every row of every table. See the S7 block for the full measurement.
+    maxrows = 2_000
+    if "--maxrows" in sys.argv:
+        _i = sys.argv.index("--maxrows") + 1
+        if _i < len(sys.argv) and sys.argv[_i].lstrip("-").isdigit():
+            maxrows = int(sys.argv[_i])
     t0 = time.time()
     reg = _imp("registry_livesandbox", os.path.join(TOOLS, "_registry.py"))
+    # THE NODE OVERRIDE IS APPLIED AT THE ONE PLACE BOTH READERS RESOLVE IT. `_registry.py`
+    # fetches module SOURCE and `_livetables.py` fetches ROWS, and they carry SEPARATE defaults
+    # (node2 and node1 respectively). Setting only one would build a virtual chain whose code
+    # came from one chain and whose rows came from another -- which would not error, it would
+    # just be quietly wrong. `lt` is imported later, inside the hydration branch, so it is set
+    # there too; this is the half that cannot wait, because the source fetch runs first.
+    _node = node_arg()
+    if _node:
+        reg.NODE = _node
 
     rfiles_pre = sorted(glob.glob(os.path.join(round_dir, "*.pact")),
                         key=lambda q: int(re.match(r"(\d+)", os.path.basename(q)).group(1))
@@ -731,12 +925,85 @@ def main():
     for p_ in rfiles_pre:
         txt_ = open(p_, encoding="utf-8", errors="ignore").read()
         seed |= deps_of(txt_, uni_all, ifaces_all)
+
+    # ── CHAIN MODE SEEDS FROM THE STEPS, BECAUSE THERE IS NO ROUND TO SEED FROM ──────────────
+    #
+    # THE DEFECT THIS FIXES, 2026-12-19, owner: *"the capture engine has to capture only the
+    # module the simulated functions operate ON, and their interfaces ... not fetch the whole
+    # fucking namespace."* Exactly right, and the narrowing this block feeds has existed since
+    # the tool was written -- CHAIN MODE JUST NEVER REACHED IT. Every seed above comes from
+    # `rfiles_pre`, which globs the ROUND directory; a chain spec has no round, so `rfiles_pre`
+    # is empty, `seed` is empty, `closure` is empty, and the `if closure:` below is False. The
+    # filter is skipped in silence and the ENTIRE live surface loads.
+    #
+    # MEASURED on the live chain: 550 live names = 102 modules + 448 interfaces, because every
+    # historical interface version stays live for ever (a deployed interface cannot be removed).
+    # The closure of a pool-issuance chain is 103 of them -- 41 modules + 62 interfaces -- so
+    # 447 names were being fetched, written and parsed to no purpose.
+    #
+    # A STEP IS NOT MODULE SOURCE, so `deps_of` cannot read it: that function looks for
+    # `implements`, `module{I}` and `object{I.Schema}`, the LOAD-ORDER edges inside a module. A
+    # step is a call -- `(ouronet-ns.SWP.UR_PrimordialPool)` -- so the seed is the set of modules
+    # it NAMES, and `deps_of` then expands each of those into what it needs. Capture expressions
+    # are scanned too: a captured value is threaded into a later step and can name a module the
+    # step bodies never mention.
+    #
+    # FOREIGN NAMESPACES ARE NOT SEEDED HERE. `foreign_closure()` already walks what the loaded
+    # sources reach into, and it keys on the namespace prefix, so a `stoa-ns.UNITY` call in a
+    # step is picked up there rather than being forced into this namespace's universe.
+    if chain_spec is not None:
+        # (module, function) PAIRS, because the engine traces FUNCTIONS. A step is a call --
+        # `(ouronet-ns.TS01-C3.SWP|C_IssueStandard patron executor ...)` -- so the namespace, the
+        # module and the entrypoint are all right there in the text; nothing has to be inferred.
+        _fnseeds, _modseeds = set(), set()
+        for _st in chain_spec.steps:
+            _txt = str(_st.get("code") or "")
+            _cap = _st.get("capture") or {}
+            if isinstance(_cap, dict):
+                _txt += " " + str(_cap.get("expr") or "")
+            _txt = strip_noise(_txt)
+            for _m in re.finditer(r'\b([a-z][\w-]*)\.([\w|-]+)\.([\w|.\-]+)', _txt):
+                if _m.group(1) == ns and _m.group(2) in uni_all:
+                    _modseeds.add(_m.group(2))
+                    _fnseeds.add((_m.group(2), _m.group(3)))
+            # A module named WITHOUT a function (a bare `ns.Module.` in a type position, say)
+            # still has to be present.
+            for _m in re.finditer(r'\b([a-z][\w-]*)\.([\w|-]+)\.', _txt):
+                if _m.group(1) == ns and _m.group(2) in uni_all:
+                    _modseeds.add(_m.group(2))
+        seed |= _modseeds
+        if _fnseeds:
+            _touched, _traced, _unres = callgraph_modules(_fnseeds, sources)
+            _hit = {m for m in _touched if m in uni_all}
+            seed |= _hit
+            print(f"call graph: {len(_fnseeds)} entrypoint(s) -> {len(_hit)} module(s) touched "
+                  f"({len(_traced)} function(s) traced)")
+            progress("callgraph", len(_hit), len(_hit),
+                     f"{len(_hit)} modules from {len(_fnseeds)} entrypoint(s)")
+            # A REF THAT DOES NOT RESOLVE IS REPORTED, NEVER SWALLOWED. It means a `ref-X::` whose
+            # binding this scan could not find -- which would silently under-report the module set,
+            # the one direction that produces a failed run rather than a slow one.
+            _real = {r for r in _unres if r not in uni_all}
+            if _real:
+                print(f"  call graph: {len(_real)} unresolved modref name(s) -- the module set may "
+                      f"be short;\n              the heal loop will add what the replay asks for: "
+                      f"{', '.join(sorted(_real)[:6])}")
     closure, frontier = set(seed), list(seed)
     while frontier:
         nxt = frontier.pop()
         for d in deps_of(sources.get(nxt, ""), uni_all, ifaces_all):
             if d not in closure:
                 closure.add(d); frontier.append(d)
+    # KEPT WHOLE, SO THE NARROWING CAN BE UNDONE ONE MODULE AT A TIME. The closure follows
+    # LOAD-ORDER edges (`implements`, `module{I}`, `object{I.Schema}` and the module each modref
+    # binds). That is the right graph for "what must load first", and it is a STATIC
+    # approximation of what a step actually reaches at RUNTIME -- a `C_` can dispatch into a
+    # module no interface in the closure names. If that happens the replay says
+    # `Cannot find module: ouronet-ns.X`, and the heal loop ADDS X from this full map and retries,
+    # rather than failing. Narrow by default, grow on demand -- the same shape as the on-demand
+    # row fetch, and for the same reason: the caller cannot enumerate what its own entrypoints
+    # will touch, so the tool must discover it from the failure instead of guessing up front.
+    all_sources = dict(sources)
     if closure:
         skipped = len(sources) - len(closure)
         sources = {n: v for n, v in sources.items() if n in closure}
@@ -936,8 +1203,26 @@ def main():
             # function is rebuilt rather than patched. If the heal loop drops a module, loading
             # its hydration file would `write` to a table that no longer exists and abort the
             # run, blaming the chain for the sandbox having shrunk under it.
-            mine = [f for m_, f in sorted(hydrate_files.items()) if m_ in present]
-            return tx_.build_chain_replay(chain_spec, out, mine)
+            # THE `P:` PREFIX MARKS A POLICY-TABLE FILE, whose key is `P:<module>` rather than
+            # the bare module name. Stripping it before the membership test is not cosmetic: a
+            # key that fails `in present` is silently dropped, so without this every policy file
+            # this run just fetched would be discarded and the IMC gate would fail exactly as it
+            # did before — with the fetch cost paid and no benefit.
+            # HYDRATION KEYS CARRY A KIND PREFIX: bare `<module>` for the caller's requested
+            # set, `P:<module>` for a policy table, `R:<module>:<n>` for a row fetched on
+            # demand. The membership test is on the MODULE, so the prefix is stripped first — a
+            # key that fails `in present` is dropped SILENTLY, which would pay every fetch cost
+            # and deliver none of the rows. That exact mistake was made once already with `P:`.
+            def _owner(k):
+                return k.split(":")[1] if k.startswith(("P:", "R:")) else k
+            # `present` holds THIS namespace's surviving modules only, so a foreign file keyed
+            # `F:<ns>:<module>` must never be filtered against it -- see the hydration block.
+            mine = [f for m_, f in sorted(hydrate_files.items())
+                    if m_.startswith("F:") or _owner(m_) in present]
+            # THE SANDBOX KEY IS THREADED IN, not rediscovered: every keyset Stage00 defines is
+            # a keys-all over exactly this one, so a step that does not sign with it cannot pass
+            # any ownership check at all. See `build_chain_replay`'s note.
+            return tx_.build_chain_replay(chain_spec, out, mine, sandbox_key=signer)
 
         # ONLY MODULES STILL IN THE SANDBOX. A grant for an absent module is itself an error.
         admin = [f'(env-module-admin {ns}.{u})' for u in upgrades if u in present]
@@ -958,42 +1243,139 @@ def main():
     # from an unsigned `/local` (measured 2026-12-17; see `_livetables.py`). So the limit was in
     # what the bootstrap asked for, not in the chain.
     #
-    # ASKED FOR, NEVER ASSUMED. Hydration is driven by the chain spec's own `hydrate` list,
-    # because the right answer differs by two orders of magnitude -- `SWP` is 21 rows and an AQP
-    # score table can hold tens of thousands. A tool that pulled "everything" would be unusable
-    # on exactly the chains that need it most.
+    # CAPTURE THE DATABASE, DO NOT ASK FOR IT. This block used to be driven ENTIRELY by the chain
+    # spec's own `hydrate` list, under the doctrine "asked for, never assumed" -- justified by the
+    # spread between a 21-row `SWP` table and an AQP score table that "can hold tens of thousands",
+    # and by the fear that pulling everything would be "unusable on exactly the chains that need it
+    # most". That doctrine was wrong, and it was wrong because nobody had measured it.
+    #
+    # MEASURED 2026-12-19 against node1.stoachain.com, every `deftable` on the live chain:
+    #
+    #     246 tables ·  98,246 rows total
+    #      81 tables EMPTY · 107 hold 1-10 rows · 33 hold 11-100 · 18 hold 101-1k
+    #       7 tables hold more than 1,000 rows, and FOUR hold 88% of all rows on the chain:
+    #         36,089  DPDC.DPNF|T|AccountSupplies      17,491  AQP-POOL.AQP|T|DPNFTracker
+    #         17,491  AQP-POOL.AQP|T|BenDpnfNonceTotal 15,771  DPDC.DPNF|T|Nonces
+    #
+    # So "it differs by two orders of magnitude" is true and yet leads to the opposite conclusion:
+    # the distribution is not spread, it is CONCENTRATED. Excluding those four leaves 11,404 rows
+    # across 242 tables -- the whole rest of the database, for about a minute of fetching. The
+    # REPL cost is not the problem either: an 8 MB virtual chain parses and loads in 2.0s, so the
+    # four-minute run is NETWORK, and row fetching is the same network the sources already use.
+    #
+    # WHY THE OLD DOCTRINE COULD NOT WORK, which is the real argument. A caller cannot enumerate
+    # the rows a chain will touch, because it cannot enumerate the transitive call path of its own
+    # entrypoints. `SWP|C_IssueStandard` descends through a dozen modules and reads rows from
+    # several more; the caller named five. Each miss cost a four-minute run to learn ONE table
+    # name, and the failure it produced said nothing about hydration -- the policy-table case
+    # surfaced as "None of the guards passed" and the ATS case as a bare missing key. Getting the
+    # list wrong does not degrade the result, it destroys it. A sandbox is supposed to be a clone
+    # of the chain's database; a clone is not something you request field by field.
+    #
+    # THE CAP IS MEASURED, NOT GUESSED, AND IT IS NOT A SILENT ONE. Every table is asked for its
+    # key list first -- one call, and the key list IS the row count, so no separate counting pass
+    # exists to drift from the fetch. A table over `--maxrows` (default 2,000, which sits in the
+    # empty band between 1,574 and 15,771) is NAMED ON SCREEN with its size and left to the
+    # on-demand row heal below, which fetches exactly the keys the replay turns out to touch.
+    # Those four tables are per-account indexes, so a simulation only ever wants its own rows.
+    # `--maxrows 0` means no cap: the true full clone, for whoever is willing to wait for it.
+    #
+    # ALL NAMESPACES, because the chain has more than one. UNITY -- the staking money of
+    # StoaChain -- lives in `stoa-ns`, not `ouronet-ns`, and its `P|MT` holds exactly the one
+    # policy row the IMC gate reads. Capture has handled foreign namespaces since
+    # `foreign_closure()`; hydration did not, so a chain touching UNITY failed on that gate one
+    # namespace over from the one that had just been fixed. Discovered by a sweep that assumed a
+    # single namespace and got "Module ouronet-ns.UNITY has no such member" for all 12 of its
+    # tables -- the tool reporting, correctly, that it was looking in the wrong place.
     hydrate_files = {}
-    if chain_spec is not None and chain_spec.hydrate:
+
+    if chain_spec is not None:
         lt = _imp("livetables", os.path.join(TOOLS, "_livetables.py"))
+        # SAME OVERRIDE, SECOND READER -- see `node_arg()`. Source and rows must come from the
+        # SAME chain or the sandbox is a hybrid of two.
+        if _node:
+            lt.NODE = _node
         lt.set_substitute(chain_spec.substitute_guards)
         if chain_spec.substitute_guards:
             print("  hydrate: capability guards will be SUBSTITUTED -- any check against one is "
                   "a formality\n           in this run; every substituted column is listed below.")
-        for modname in chain_spec.hydrate:
-            if modname not in set(order):
-                # A module the heal loop dropped has no tables in the sandbox to seed, and
-                # `write` to an absent table aborts the whole run. Reported, because a chain
-                # simulated without a module's rows is a weaker result than one with them.
-                print(f"  hydrate: SKIPPED {modname} -- not present in the virtual chain")
+
+        # PRIME THE SOURCE CACHE RATHER THAN REFETCH IT. `lt.schema_types()` resolves a column's
+        # declared type out of the module source, and reaches it through `lt.live_source()` --
+        # which asks the CHAIN and memoises per (ns, name). Every one of those sources is already
+        # in hand here: this process fetched them to build the virtual chain, mostly from
+        # `.live-source-cache.json`. Left unprimed, a full-database capture re-downloads the
+        # source of every module it seeds -- and these are not small (`RPS` alone is ~300 KB),
+        # so it is minutes of network for bytes already in memory. Interfaces are included
+        # because a qualified schema is followed INTO its interface.
+        for _pns, _pmods in [(ns, sources)] + sorted(foreign.items()):
+            for _pn, _psrc in _pmods.items():
+                if isinstance(_psrc, str) and _psrc:
+                    lt._SRC.setdefault((_pns, _pn), _psrc)
+
+        # (namespace, {module: source}) for every namespace in the virtual chain. The ouronet set
+        # is restricted to `order`, which is what SURVIVED the heal loop -- seeding a table of a
+        # module the loop dropped aborts the whole replay.
+        _spaces = [(ns, {m: (sources.get(m) or "") for m in order})]
+        for _fns, _got in sorted(foreign.items()):
+            _spaces.append((_fns, dict(_got)))
+
+        _cap = maxrows
+        _plan = []          # (ns, module, table, keys)
+        _deferred = []      # (ns, module, table, n) -- over the cap, left to the heal loop
+        for _xns, _mods in _spaces:
+            for _m, _src in sorted(_mods.items()):
+                # DISCOVERY IS FREE: the sources are already fetched, so the `deftable` forms are
+                # parsed from memory rather than asked of the chain.
+                for _t in re.findall(r"\(deftable\s+([\w|.\-]+)",
+                                     re.sub(r";[^\n]*", "", _src)):
+                    try:
+                        _ks, _e = lt.row_keys(_xns, _m, _t, reg.rpc)
+                    except Exception:
+                        continue
+                    if _e or not _ks:
+                        continue
+                    if _cap and len(_ks) > _cap:
+                        _deferred.append((_xns, _m, _t, len(_ks)))
+                        continue
+                    _plan.append((_xns, _m, _t, _ks))
+        _nrows = sum(len(k) for _, _, _, k in _plan)
+        print(f"  hydrate: capturing the live database -- {len(_plan)} table(s), "
+              f"{_nrows} row(s), across {len(_spaces)} namespace(s)")
+        for _xns, _m, _t, _n in sorted(_deferred, key=lambda x: -x[3]):
+            print(f"  hydrate: DEFERRED {_xns}.{_m}.{_t} -- {_n} rows > --maxrows {_cap}; "
+                  f"rows fetched on demand as the replay touches them")
+
+        _by_mod = {}
+        for _xns, _m, _t, _ks in _plan:
+            _by_mod.setdefault((_xns, _m), {})[_t] = _ks
+        _done = 0
+        for (_xns, _m), _tbls in sorted(_by_mod.items()):
+            _rows, _types = {}, {}
+            for _t, _ks in sorted(_tbls.items()):
+                try:
+                    _d = lt.read_rows(_xns, _m, _t, _ks, reg.rpc)
+                    _ty = lt.schema_types(_xns, _m, _t, reg.rpc)
+                    _ok, _why = lt.encodable(_m, _t, _d, _ty)
+                except Exception as _ex:
+                    print(f"  hydrate: {_xns}.{_m}.{_t} FAILED -- {str(_ex)[:100]}")
+                    continue
+                if not _ok:
+                    print(f"  hydrate: {_xns}.{_m}.{_t} EXCLUDED -- {_why[:120]}")
+                    continue
+                _rows[_t] = _d
+                _types[_t] = _ty
+            if not _rows:
                 continue
-            hf = os.path.join(out_dir, f"_hydrate_{modname.replace('|', '_')}.repl")
-            rows = {}
-            for t in lt.tables_of(ns, modname, reg.rpc):
-                ks, err = lt.row_keys(ns, modname, t, reg.rpc)
-                if err or not ks:
-                    continue
-                data = lt.read_rows(ns, modname, t, ks, reg.rpc)
-                ok, why = lt.encodable(modname, t, data, lt.schema_types(ns, modname, t, reg.rpc))
-                if not ok:
-                    print(f"  hydrate: {modname}.{t} EXCLUDED -- {why[:120]}")
-                    continue
-                rows[t] = data
-            if rows:
-                n_ = lt.emit_repl(ns, {modname: rows}, hf,
-                                  {t: lt.schema_types(ns, modname, t, reg.rpc) for t in rows})
-                print(f"  hydrate: {modname} -- {n_} row(s) from live")
-                hydrate_files[modname] = hf
-        progress("hydrate", len(hydrate_files), len(chain_spec.hydrate), "live rows seeded")
+            _tag = ("" if _xns == ns else _xns + "_") + _m
+            _hf = os.path.join(out_dir, f"_hydrate_{_tag.replace('|', '_')}.repl")
+            _n = lt.emit_repl(_xns, {_m: _rows}, _hf, _types)
+            # A FOREIGN FILE IS NEVER FILTERED BY `present`, which holds only this namespace's
+            # modules -- see `_owner()`. Keyed `F:` so the replay includes it unconditionally.
+            hydrate_files[(f"F:{_xns}:{_m}" if _xns != ns else _m)] = _hf
+            _done += 1
+            progress("hydrate", _done, len(_by_mod), f"{_xns}.{_m}: {_n} row(s)")
+        print(f"  hydrate: {_done} module(s) seeded with live rows")
 
     repl_path = os.path.join(out_dir, "_replay.repl")
 
@@ -1047,6 +1429,15 @@ def main():
     # dropped in turn. What remains is the largest subset of live state that actually loads, and
     # every exclusion is REPORTED -- a silent drop would hide real chain breakage.
     discovered, excluded, combined, r = [], [], "", None
+    # Rows already fetched on demand, so a key that STILL fails after seeding does not loop.
+    fetched_rows = set()
+    # Hydration files dropped because they would not load -- (filename, reason). Reported after
+    # the loop as well as when it happens: an unseeded table is INVISIBLE at the point a step
+    # reads it, because an empty table is a legal table.
+    unseeded = []
+    # Modules added back after the closure missed them at runtime -- added at most once each, so
+    # a name genuinely absent from the chain terminates instead of looping.
+    added_back = set()
     cur_order = list(order)
     for _ in range(80):
         open(repl_path, "w", encoding="utf-8").write(build_replay(discovered, set(cur_order)))
@@ -1063,10 +1454,107 @@ def main():
             progress("replay", 0, len(names), f"defining sandbox keyset {mk.group(1)}")
             continue
 
+        # (a2) A ROW THE CHAIN READS THAT THE SANDBOX DOES NOT HAVE — fetched on demand.
+        #
+        # ASKS THE FAILURE, exactly like the keyset heal above, and for the same reason: the
+        # alternative is a hand-maintained list of "which tables does this chain touch", which
+        # nobody can write correctly. `SWP|C_IssueStandard` descends through a dozen modules and
+        # reads rows from several more; the caller's `hydrate` list named five. Each miss cost a
+        # full four-minute run to discover ONE table name, which is whack-a-mole paid for in
+        # wall-clock.
+        #
+        # Pact names the table and the key exactly:
+        #
+        #     No value found in table ouronet-ns.ATS_ATS|Pairs for key: Auryndex-O136CBn22ncY
+        #
+        # so the row is fetched from the chain, appended to a per-module hydration file, and the
+        # replay retried. Converges in as many passes as there are distinct missing rows.
+        #
+        # ONE ROW, NOT THE WHOLE TABLE -- and since S7 this is the DEFERRED-TABLE path, not the
+        # general one. S7 captures every table under `--maxrows`; what reaches here is a read
+        # against one of the four tables that hold 88% of the chain's rows (36,089 in
+        # `DPDC.DPNF|T|AccountSupplies` alone). Those are per-account indexes, so a simulation
+        # wants a handful of their rows and never the table. Fetching the named key keeps the
+        # cost proportional to what the chain actually reads.
+        #
+        # THE MODULE IS MATCHED AGAINST THE SANDBOX'S OWN LIST, longest first, rather than split
+        # on the first `_`. Both module and table names contain `|` and `-` freely (`AQP-FVT`,
+        # `FVT|T|RPS|User`), so a positional split guesses; `cur_order` is the authority on what
+        # a module is actually called.
+        mr = re.search(r"No value found in table ([\w.\-]+)\.([^\s]+) for key: (\S+)", combined)
+        if mr and chain_spec is not None and mr.group(1) == ns:
+            rest, key = mr.group(2), mr.group(3).rstrip(".,'\"")
+            owner_m = next((m_ for m_ in sorted(cur_order, key=len, reverse=True)
+                            if rest.startswith(m_ + "_")), None)
+            tbl = rest[len(owner_m) + 1:] if owner_m else None
+            if owner_m and tbl and (owner_m, tbl, key) not in fetched_rows:
+                fetched_rows.add((owner_m, tbl, key))
+                try:
+                    _lt1 = _imp("livetables", os.path.join(TOOLS, "_livetables.py"))
+                    if _node:
+                        _lt1.NODE = _node
+                    _lt1.set_substitute(chain_spec.substitute_guards)
+                    d = _lt1.read_rows(ns, owner_m, tbl, [key], reg.rpc)
+                    ty = _lt1.schema_types(ns, owner_m, tbl, reg.rpc)
+                    ok_, why_ = _lt1.encodable(owner_m, tbl, d, ty)
+                    if ok_ and d:
+                        hf = os.path.join(out_dir,
+                                          f"_row_{owner_m.replace('|', '_')}_"
+                                          f"{tbl.replace('|', '_')}_{len(fetched_rows)}.repl")
+                        _lt1.emit_repl(ns, {owner_m: {tbl: d}}, hf, {tbl: ty})
+                        hydrate_files[f"R:{owner_m}:{len(fetched_rows)}"] = hf
+                        progress("hydrate", len(fetched_rows), len(fetched_rows),
+                                 f"fetching {owner_m}.{tbl}[{key[:24]}]")
+                        print(f"  hydrate: on demand {owner_m}.{tbl} key {key[:40]}")
+                        continue
+                    print(f"  hydrate: CANNOT seed {owner_m}.{tbl} key {key[:40]} -- "
+                          f"{(why_ or 'no row on chain')[:90]}")
+                except Exception as e:                       # noqa: BLE001 - reported, not fatal
+                    print(f"  hydrate: FAILED to fetch {owner_m}.{tbl} key {key[:40]} -- "
+                          f"{str(e)[:90]}")
+
+        # (a2) A HYDRATION FILE THAT WILL NOT LOAD IS DROPPED AND NAMED, NOT FATAL.
+        #
+        # Added 2026-12-19, after the S7 switch to full capture. The encoder is a total function
+        # over the shapes Pact tags, and an unrecognised one RAISES rather than guessing -- but
+        # that refusal only fires for shapes it fails to RECOGNISE. A value it encodes into
+        # well-formed-but-wrong Pact sails past `encodable()` and is caught by the REPL instead,
+        # at load, where it kills the run. Three did, in a row, each costing a full 3.5-minute
+        # run to learn ONE table name:
+        #
+        #   `[integer]`              emitted untyped      -> "untyped integer 8, schema not resolved"
+        #   `{"timep": "...676206Z"}` emitted as `(time ..)` -> "time default format parse failure"
+        #   `module{Iface}`           emitted as an object  -> "schema mismatch, expected module{...}"
+        #
+        # All three are now fixed, and each is pinned. The POINT of this branch is the shape of
+        # that hunt: capture went from ~5 tables to 242, so meeting a new one is roughly fifty
+        # times likelier, and a fatal turns a parallel problem into a serial one. Dropping the
+        # file and retrying reports EVERY bad table in a single run.
+        #
+        # IT IS DELIBERATELY LOUD, AND THAT IS THE WHOLE JUSTIFICATION FOR IT BEING SURVIVABLE.
+        # An unseeded table reads as EMPTY, and a step over an empty table can SUCCEED with a
+        # zero -- the "confidently wrong" outcome this tool refuses everywhere else. So the
+        # table is named here, and again in the summary, every run. A quiet version of this
+        # branch would be worse than the fatal it replaces.
+        # Resolved HERE rather than reusing the `origin` below, because this branch must run
+        # BEFORE the exclusion logic -- a bad hydration file is not a broken live module.
+        origin0 = error_origin(combined)
+        if origin0 and os.path.basename(origin0[0]).startswith(("_hydrate_", "_policy_", "_row_")):
+            _bad = os.path.abspath(origin0[0])
+            _key = next((k for k, v_ in hydrate_files.items() if os.path.abspath(v_) == _bad), None)
+            if _key is not None:
+                hydrate_files.pop(_key)
+                _w = re.sub(r"\s+", " ", origin0[2] or "")[:150].strip()
+                unseeded.append((os.path.basename(_bad), _w))
+                print(f"  hydrate: DROPPED {os.path.basename(_bad)} -- will not load: {_w}\n"
+                      f"           its tables are EMPTY in this run; a step reading one may "
+                      f"succeed with a zero")
+                continue
+
         # (b) a failure INSIDE the virtual chain -> whichever live module owns that line is
         #     broken on chain. Drop it, rebuild, retry. Only `_chain.pact` lines qualify: a
         #     failure in one of the round's own files is the ANSWER, not something to heal.
-        origin = error_origin(combined)
+        origin = origin0
         in_chain = bool(origin) and os.path.basename(origin[0]) == "_chain.pact"
 
         # ...AND ONLY FOR A GENUINE RESOLUTION FAILURE.
@@ -1089,6 +1577,43 @@ def main():
         # as broken on chain, from one absent interface. foreign_closure() is the fix; this is
         # the guard that makes the same mistake impossible to repeat quietly if it ever cannot
         # fetch what a module asks for.
+        # ── GROW ON DEMAND: A MODULE THE CLOSURE MISSED IS ADDED, NOT BLAMED ────────────────
+        #
+        # The pair to the narrowing in S-closure. That closure follows LOAD-ORDER edges, which is
+        # a static approximation of what a step reaches at RUNTIME -- a `C_` can dispatch into a
+        # module no interface in the closure names. Without this branch the narrowing would turn
+        # every such case into `Cannot find module: ouronet-ns.X` and the exclusion logic below
+        # would then blame whichever live module NAMED it, which is how twenty healthy modules
+        # once got reported as broken.
+        #
+        # Checked against `all_sources` -- the FULL live surface, kept precisely for this -- and
+        # each name is added at most once, so a module that is genuinely absent from the chain
+        # still terminates. Deliberately placed BEFORE the step-banner guard: a runtime miss
+        # happens AFTER a banner has printed, so a branch sitting after that guard could never
+        # fire for the case it exists to handle.
+        _mfa = re.search(r'Cannot find module: ([a-z][\w-]*)\.([\w|-]+)', origin[2] or "") if origin else None
+        if (_mfa and _mfa.group(1) == ns and _mfa.group(2) in all_sources
+                and _mfa.group(2) not in cur_order and _mfa.group(2) not in excluded
+                and _mfa.group(2) not in added_back):
+            _add = _mfa.group(2)
+            added_back.add(_add)
+            # ITS OWN DEPENDENCIES COME WITH IT, or the next pass just asks for those instead.
+            _need, _fr = {_add}, [_add]
+            while _fr:
+                _n2 = _fr.pop()
+                for _d2 in deps_of(all_sources.get(_n2, ""), set(all_sources), ifaces_all):
+                    if _d2 not in _need and _d2 not in cur_order:
+                        _need.add(_d2); _fr.append(_d2)
+            for _n2 in _need:
+                sources.setdefault(_n2, all_sources.get(_n2, ""))
+            cur_order = toposort(sources)
+            spans = write_chain(cat_path, cur_order, sources)
+            progress("closure", len(cur_order), len(cur_order), f"adding {_add}")
+            print(f"  closure: ADDING {_add} (+{len(_need) - 1} dep(s)) -- reached at runtime "
+                  f"but not named by\n           any interface in the closure; narrow by "
+                  f"default, grow on demand")
+            continue
+
         mfx = re.match(r'Cannot find module: ([a-z][\w-]*)\.', origin[2] or "") if in_chain else None
         if mfx and mfx.group(1) != ns:
             print(f"\n  NOT excluding anything -- the sandbox is MISSING A NAMESPACE, not the "
@@ -1098,6 +1623,34 @@ def main():
             print(f"\n  NOT excluding anything -- this failure is a gap in the SANDBOX, not in "
                   f"the live\n  module it points at: {origin[2][:140]}")
             break
+        # ── CHAIN MODE: A STEP THAT FAILS IS THE ANSWER, NOT A BROKEN MODULE ────────────────
+        #
+        # THIS TORE THE SANDBOX APART, 2026-12-19, and the mechanism is worth stating because
+        # the guard it defeats was written against exactly this family of mistake.
+        #
+        # In ROUND mode the round's transactions are their own `.pact` files, so "origin is in
+        # `_chain.pact`" genuinely means "a LIVE module failed while loading" and excluding its
+        # owner is right. CHAIN mode breaks that equivalence: a user step's code calls INTO a
+        # live module, and that module's source IS `_chain.pact` — so a perfectly ordinary
+        # business refusal (a failed `enforce`, a guard that says no) arrives looking exactly
+        # like a module that will not load.
+        #
+        # Observed end to end: one step calling `UEV_Glyph` with a bad account raised
+        # *"Address|Account does not conform to the DALOS Standard"*. The loop blamed `U|DALOS`,
+        # removed it, and the next pass could not find it — so it removed `DALOS`, then `IGNIS`,
+        # `BRD`, `INFO-ZERO` and onward. The run then reported `Cannot find module:
+        # ouronet-ns.IGNIS`, which is true of the sandbox it had just dismantled and says
+        # nothing whatever about the chain. Every chained simulation whose first step is refused
+        # for a REAL reason would have collapsed this way and reported the collapse instead of
+        # the reason.
+        #
+        # THE SIGNAL IS THE STEP BANNER. `build_chain_replay` prints `--- [n/N · label] ---`
+        # before each step, and every one of them comes AFTER the virtual chain has loaded. So
+        # if any banner appears, the chain stood up and the failure belongs to a transaction —
+        # which is the thing being measured, not a fault to heal.
+        if chain_spec is not None and re.search(r'--- \[\d+/\d+ · ', combined):
+            break
+
         if in_chain:
             owner = module_at_line(spans, origin[1])
             if owner and owner not in excluded:
@@ -1112,6 +1665,15 @@ def main():
         break
     if discovered:
         print(f"  (defined {len(discovered)} placeholder keyset(s) the live modules expect)")
+    # REPEATED AFTER THE LOOP ON PURPOSE. The per-drop line above scrolls past under 500 lines of
+    # capture output, and the consequence -- a table that reads EMPTY rather than erroring -- is
+    # the one thing a reader of the step results cannot infer from them.
+    if unseeded:
+        print(f"\n  {len(unseeded)} HYDRATION FILE(S) NOT SEEDED -- their tables are EMPTY in "
+              f"this run.\n  A step reading one of them may SUCCEED with a zero rather than "
+              f"fail:")
+        for _f, _w in unseeded:
+            print(f"    {_f}  --  {_w[:120]}")
     # THE COUNT MUST REFLECT WHAT ACTUALLY LOADED. `len(order)` is what was PLANNED; after any
     # exclusion the sandbox is smaller, and reporting the planned number would overstate how much
     # live state the round was checked against -- in the one direction that matters.
@@ -1162,6 +1724,13 @@ def main():
                 g = f"{x['gas']:>9}" if x["gas"] is not None else f"{'?':>9}"
                 print(f"  {x['n']:>2}. {x['label'][:44]:<44} {g} gas   "
                       f"-> {str(x['result'])[:60]}")
+            elif x["ok"] is False:
+                # THE STEP THAT BROKE, AND WHY -- printed here rather than left in the captured
+                # buffer. Before 2026-12-19 this branch did not exist: a failed step rendered as
+                # NOT REACHED and the REPL's own error was discarded, so every chain failure
+                # read as "it did not run" with no cause anywhere.
+                print(f"  {x['n']:>2}. {x['label'][:44]:<44} {'--':>9}       FAILED")
+                print(f"      {str(x['result'])[:150]}")
             else:
                 print(f"  {x['n']:>2}. {x['label'][:44]:<44} {'--':>9}       NOT REACHED")
         print(f"\n  {'EXEC GAS, whole chain':<48} {total_gas:>9}")
@@ -1174,9 +1743,41 @@ def main():
         result["chain_exec_gas"] = total_gas
         first_bad = next((x for x in rows if not x["ok"]), None)
         result["ok"] = first_bad is None and r.returncode == 0
+        # THE REPLAY'S OWN ERROR TRAVELS WITH THE RESULT, always -- not only when it could be
+        # attributed to a step. A failure during the virtual chain's own load has no step to
+        # blame, and that is exactly the case where "no step reached" with no cause is least
+        # useful. One field, set whenever the REPL said anything.
+        _err = tx_.replay_error(combined)
+        if _err:
+            result["replay_error"] = _err
         if first_bad is not None:
-            result["message"] = (f"chain stops at step {first_bad['n']} ({first_bad['label']})")
+            result["message"] = (f"chain stops at step {first_bad['n']} ({first_bad['label']})"
+                                 + (f": {_err}" if _err else ""))
             print(f"\n  FIRST FAILING STEP: {first_bad['n']} -- {first_bad['label']}")
+            if _err:
+                print(f"  REASON: {_err}")
+            # THE PACT THAT FAILED, SHOWN WITH THE REASON.
+            #
+            # A chain step is GENERATED -- by `chainSpecForWizard.ts`, from wizard state no reader
+            # of this output has in front of them -- so "the reason" alone is only half a
+            # diagnosis. Three separate step failures on 2026-12-19 each cost a full round trip to
+            # the client to find out what the step actually said, and in two of the three the code
+            # turned out to be fine, which the first line of this would have settled immediately.
+            # Carried in the JSON result too, so the UI can render it next to the failing row.
+            _bad_code = None
+            if chain_spec is not None and 1 <= first_bad["n"] <= len(chain_spec.steps):
+                _bad_code = str(chain_spec.steps[first_bad["n"] - 1].get("code") or "")
+            if _bad_code:
+                result["failing_code"] = _bad_code
+                _shown = _bad_code if len(_bad_code) <= 600 else _bad_code[:600] + " ..."
+                print(f"  THE STEP'S OWN PACT:\n    {_shown}")
+        elif not result["ok"]:
+            # EVERY STEP REPORTED AND THE RUN STILL FAILED. Rare, and it used to produce the
+            # most confusing output of all: a table of green steps under a red verdict.
+            result["message"] = ("the replay failed outside any step"
+                                 + (f": {_err}" if _err else ""))
+            print(f"\n  THE REPLAY FAILED OUTSIDE ANY STEP"
+                  + (f" -- {_err}" if _err else ""))
         else:
             result["message"] = f"all {len(rows)} chained transaction(s) composed clean"
         progress("done", len(ran), len(rows), result["message"])

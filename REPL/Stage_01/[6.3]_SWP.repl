@@ -294,6 +294,7 @@
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
+        (ref-SWPI:module{SwapperIssueV5} SWPI)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal] 
             (ref-DALOS::URC_SplitSTOAPrices
@@ -329,6 +330,48 @@
                     true
                 )
             )
+        )
+        (print "")
+        (print "")
+;;==== SWP|TX 04 · 02b · <<SWP-ISSUE-STOAVALUE>> stoa-value is WRITTEN AT ISSUANCE ====
+(print "--- [SWP|TX 04 · 02b · <<SWP-ISSUE-STOAVALUE>> stoa-value written at issuance] ---")
+        ;;WHY THIS ASSERTION EXISTS. `stoa-value` was 0.0 on every freshly issued pool until
+        ;;2026-12-20 (PureV75), because issuance was the ONE pool-creating path of ten that
+        ;;never called XE_UpdateStoaValue -- the other nine (Fuel, the five Add*Liquidity,
+        ;;Remove, Firestarter, the swaps) were all written for a pool that ALREADY existed,
+        ;;since WSTOA worth arrived later than issuance did. The pool was never worthless; the
+        ;;FIELD was just never written.
+        ;;
+        ;;WHAT IT BROKE. RPS::URC_ResolveScoreEntityGhostWeight reads this field for an LP farm
+        ;;and URC_InjectDenominator makes the sum of those weights the DENOMINATOR of the farm|s
+        ;;reward split, so registration enforces (> ghost-weight 0.0) -- and a brand-new pool
+        ;;could NEVER be offered to a farm, deterministically, with a message naming neither the
+        ;;field nor the prerequisite ("Farm triplet: lp-denominator and ghost weight required").
+        ;;
+        ;;IT IS PINNED HERE AND NOT ONLY IN [6.2+3]. The sibling block in
+        ;;[6.2+3]_DPTF-SWP_Issuance-Only.repl is IDENTICAL and carries the same assertion, but
+        ;;that file is EXCLUDED from the gate ("ALTERNATIVE to [6.2]+[6.3]") -- so an assertion
+        ;;living only there is written, counted, and never executed by the gate. Measured when
+        ;;this was added: distinct assertions went 8,602 -> 8,604 while the EXECUTED count
+        ;;stayed at 45,161, which is exactly what a gate-invisible assertion looks like.
+        ;;
+        ;;TWO assertions, because (> 0.0) alone would pass on a stale or wrong number: the
+        ;;stored field must also EQUAL what URC_PoolValue derives right now. This pool holds
+        ;;WSTOA directly, so it is valuable through URC_WorthWSTOA|s identity branch and needs
+        ;;no graph -- which is what makes it the GENESIS case rather than a happy path.
+        (map print
+            [
+                (expect
+                    (format "<<SWP-ISSUE-STOAVALUE>> {} -- stored stoa-value is NON-ZERO at issuance" [(at 0 pool)])
+                    true
+                    (> (ref-SWP::UR_StoaValue (at 0 pool)) 0.0)
+                )
+                (expect
+                    (format "<<SWP-ISSUE-STOAVALUE>> {} -- stored stoa-value EQUALS URC_PoolValue" [(at 0 pool)])
+                    (at 0 (ref-SWPI::URC_PoolValue (at 0 pool)))
+                    (ref-SWP::UR_StoaValue (at 0 pool))
+                )
+            ]
         )
         (print "")
         (print "")
@@ -1739,11 +1782,55 @@
                 cached-Q-before
                 cached-Q-after
             )
+            ;;THIS ASSERTION USED TO READ `(!= fresh-Q-after cached-Q-after)` AND ITS POWER
+            ;;CAME FROM THE DEFECT PureV75 FIXED -- which is the whole reason it is being
+            ;;restated rather than deleted. Until 2026-12-20 issuance never wrote
+            ;;`stoa-value`, so BOTH pools sat cached at 0.0 while their true value was
+            ;;~2999.475. `fresh != cached` was therefore trivially satisfied, and it bought a
+            ;;real property for free: a spurious refresh of poolQ would have written a nonzero
+            ;;number over a 0.0 and been CAUGHT by the assertion above it.
+            ;;
+            ;;MEASURED AFTER THE FIX, and it is the correct behaviour rather than a regression:
+            ;;  poolP (swapped)       cached-before 2999.475  cached-after 7498.688  fresh 7498.688
+            ;;  poolQ (never touched) cached-before 2999.475  cached-after 2999.475  fresh 2999.475
+            ;;poolQ is valued from its OWN reserves, which the swap did not touch, so its fresh
+            ;;recompute equals its cache exactly. `fresh != cached` is now FALSE for a pool that
+            ;;is behaving perfectly.
+            ;;
+            ;;WHAT IS LOST, STATED PLAINLY RATHER THAN PAPERED OVER: a bug that refreshed BOTH
+            ;;pools would write 2999.475 over 2999.475 and is UNDETECTABLE at this fixture. No
+            ;;assertion over these four values can see it, because the two pools were issued
+            ;;with identical supplies and therefore hold identical values. That is a property
+            ;;of the fixture, not of the assertion, and pretending otherwise is what a reorder
+            ;;or a quiet deletion would do.
+            ;;
+            ;;WHAT IS NOT LOST -- the bug #27M/M13 actually exists for. The original defect
+            ;;refreshed the pool BFS picks POST-swap (poolQ) instead of the one actually swapped
+            ;;(poolP), leaving poolP stale. That is caught twice over by the two assertions
+            ;;above: poolP's cache must MOVE, and must move to its fresh recompute. Both now
+            ;;prove MORE than they did, because they witness a cache moving off a genuine 2999.475
+            ;;rather than off a bug-supplied 0.0.
+            ;;
+            ;;SO THE ANTI-VACUITY GUARD IS RESTATED AS WHAT IT ALWAYS MEANT: poolQ's cached
+            ;;value must be genuinely nonzero, so that "poolQ did not move" is a claim about a
+            ;;real number and not 0.0 == 0.0. Before PureV75 that check would have FAILED, which
+            ;;is the evidence it is not a tautology.
             (expect
-                "poolQ's true value is genuinely nonzero and differs from its cached \
-                \ default (guards against a vacuous pass if Q's real value were 0.0)"
+                "poolQ's cached value is genuinely nonzero, so the no-spurious-refresh \
+                \ assertion above compares a REAL value and not 0.0 == 0.0 (before PureV75 \
+                \ wrote stoa-value at issuance, this was 0.0 and this check would fail)"
                 true
-                (!= fresh-Q-after cached-Q-after)
+                (> cached-Q-after 0.0)
+            )
+            ;;AND THE PAIR MUST HAVE DIVERGED. They were issued identical and were equal before
+            ;;the swap (both 2999.475); afterwards exactly one has moved. This is the targeted
+            ;;refresh stated as a single comparison, and it is the assertion that would go red
+            ;;if the refresh were aimed at neither pool or at the wrong one.
+            (expect
+                "exactly one of the two identically-issued pools moved -- their cached \
+                \ values were equal before the swap and must now DIFFER"
+                true
+                (fold (and) true [(= cached-P-before cached-Q-before) (!= cached-P-after cached-Q-after)])
             )
         ]
     )

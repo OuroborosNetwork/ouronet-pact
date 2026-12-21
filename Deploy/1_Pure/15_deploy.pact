@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 15 of 17
 ;; This is STEP 15 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-14 must have run first, including the init steps between deploys.
-;; 8 source file(s), 235,111 gas measured in the REPL gas model, 208,416 bytes
+;; 8 source file(s), 229,029 gas measured in the REPL gas model, 208,416 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/7_Launchpad/1_Spark/01_Spark.pact

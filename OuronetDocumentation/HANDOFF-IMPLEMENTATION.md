@@ -147,7 +147,7 @@ utility modules and the 11 read modules, thin is correct; they are small. For ro
 substantial modules it is thinner than the build plan intended.
 
 **The plan asked for per-function explanation — what each function does, how, and why. That is not
-delivered.** 10,238 functions are enumerated and grouped, not individually explained. This is a
+delivered.** 10,242 functions are enumerated and grouped, not individually explained. This is a
 deliberate stop, not an oversight: per-function narrative at that scale is several times the
 volume of everything else here, and much of it would restate what the prefix already promises.
 
@@ -172,9 +172,12 @@ resolved against the documentation tree by basename, not by relative path. **195
 checker enforces that every one resolves; if you rewrite links for the web, keep the mapping
 one-to-one or the checker becomes meaningless.
 
-**Figures are load-bearing and checked.** Five cross-cutting numbers — 453 client entrypoints, 435
-sponsored, 435 divergent previews, 149,206 contract lines, 10,238 functions — are re-derived from
-the tree on every gate run and must appear in the prose. **Do not "round for readability" anywhere
+**Figures are load-bearing and checked.** Seven cross-cutting numbers — 467 client entrypoints,
+449 sponsored, 446 divergent previews, 146,903 contract lines, 111 source files, 10,242 `defun`
+forms, 1,081 `defcap` forms — are re-derived from the tree on every gate run and must appear in
+the prose. (It said *five* and named three stale values; the count and the list are both taken
+from `_docsfigures.py`'s own `figures()` now, because a hand-kept list of what is checked stops
+being a list of what is checked.) **Do not "round for readability" anywhere
 in your output**: the check looks for the exact figure, and a near-miss is reported as a stale
 copy.
 

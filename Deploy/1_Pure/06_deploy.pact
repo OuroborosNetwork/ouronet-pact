@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 6 of 17
 ;; This is STEP 6 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-5 must have run first, including the init steps between deploys.
-;; 7 source file(s), 566,228 gas measured in the REPL gas model, 336,061 bytes
+;; 7 source file(s), 567,567 gas measured in the REPL gas model, 336,537 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact
@@ -6735,6 +6735,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-SWP:module{SwapperV5} SWP)
                     (weights:[decimal] (make-list (length pool-tokens) 1.0))
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SWPI::C_Issue patron executor pool-tokens fee-lp weights amp p)
@@ -6742,6 +6743,9 @@
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
                 (ref-TS01-A::XB_DynamicFuelSTOA)
+                (let ((swpair:string (at 0 (at "output" ico))))
+                    (ref-SWP::XE_UpdateStoaValue swpair
+                        (at 0 (ref-SWPI::URC_PoolValue swpair))))
                 (at "output" ico)
             )
         )
@@ -6756,12 +6760,16 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-SWP:module{SwapperV5} SWP)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SWPI::C_Issue patron executor pool-tokens fee-lp weights -1.0 p)
                     )
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
                 (ref-TS01-A::XB_DynamicFuelSTOA)
+                (let ((swpair:string (at 0 (at "output" ico))))
+                    (ref-SWP::XE_UpdateStoaValue swpair
+                        (at 0 (ref-SWPI::URC_PoolValue swpair))))
                 (at "output" ico)
             )
         )

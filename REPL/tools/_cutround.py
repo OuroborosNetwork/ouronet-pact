@@ -43,13 +43,50 @@ import tempfile
 # explicitly about what is PENDING rather than about what exists on disk.
 # ---------------------------------------------------------------------------------------------
 PENDING = [
-    # CUT 2026-12-14, NOT SENT. One module, no interface: renames the cost reader
+    # 2026-12-v72-inject-preview-name / Deploy/PureV72 DROPPED 2026-12-19: SENT, and the
+    # evidence is the registry itself. `_registry.py --probe` on 2026-12-19 (run as part of
+    # PureV74's post-deploy sequence) read `AQP-INFO.INFO_AQP-FVT|InjectCurrent` OFF THE CHAIN
+    # and paired it: unpaired 2 -> 1, paired 465 -> 466. The rename this round exists for is
+    # live, so the round shipped.
+    #
+    # WORTH RECORDING HOW LONG THAT WENT UNSEEN, because it is this repo's own documented trap:
+    # `Deploy/OURONET-REGISTRY.json` is generated from the CHAIN, but both guards on it compare
+    # it to a COPY OF ITSELF. So after V72 landed, the artefact stayed as generated, every guard
+    # reported "in sync", and everything derived from it agreed with itself about the OLD
+    # surface -- including the Integration chapter's own figures, which only went red once the
+    # probe was finally run. The drift was not caused by re-probing; it was REVEALED by it.
+    # `--check-pending` also reported the folder STALE at an identical byte count, which is what
+    # a shipped round looks like once the tree moves on, and is why a sealed round must never be
+    # re-cut.
+    #
+    # ORIGINAL ENTRY:
+    # CUT 2026-12-14, SENT. One module, no interface: renames the cost reader
     # `INFO_AQP-FVT|LightInject` -> `INFO_AQP-FVT|InjectCurrent` so the registry can PAIR it
     # with the entrypoint PureV71 shipped. The reader is live and correct; only the name is
     # wrong, and the registry pairs by name. Keep it here until it lands -- while it is pending,
     # `_registry.py` reads the round's own emitted files and treats the preview as a DEPLOY
     # OWED rather than a gap, a tolerance that evaporates the moment the round is sealed.
-    ("2026-12-v72-inject-preview-name", "Deploy/PureV72"),
+    # (tuple removed on shipping -- see the note above)
+    # 2026-12-v74-custody-guard-admission / Deploy/PureV74 DROPPED 2026-12-19: SENT and SEALED
+    # the same day it was cut. `_liveinterfaces.py --seal PureV74` confirmed 1 module on chain
+    # carrying every declared name -- `Deploy/PureV74/SHIPPED.json`. Verified independently by
+    # reading the DEPLOYED source back out of `_livemodules.py --probe`: the live
+    # `UEV_EnforceGuardProtocol` now reads `contains proto ["k:" "w:" "r:" "u:"]`, so Master
+    # Admin custody composites are installable on mainnet. The entry has to go for the reason
+    # every sibling below records: re-cutting a shipped round from the current tree would
+    # rewrite what was actually sent.
+    #
+    # ORIGINAL ENTRY, kept as the record of what the round was for:
+    # CUT 2026-12-19, SENT SAME DAY. ONE MODULE, ONE TRANSACTION, NO INTERFACE: admits the `u:`
+    # principal prefix in `UEV_EnforceGuardProtocol`'s key-based branch, so an account guard may
+    # be a composite user-guard -- `(U|G::UEV_GuardOfAny [master-admin, owner])` -- which is what
+    # Ouronet Master Admin CUSTODY is. Owner ruling 2026-12-18. `c:`/`m:`/`p:` stay refused; that
+    # half is the anti-footgun and `[2.1]_Dalos.repl` <<TX-04>> still pins it by MESSAGE.
+    #
+    # The signature does not change, so OuronetDalosV4 is neither re-sent nor superseded, and
+    # `_dotpin.py --upgrade DALOS` reports nothing dot-calls DALOS -- the closure is this one
+    # file. No table, no schema, no init, nothing to backfill.
+    # (tuple removed on sealing -- see the note above)
     # 2026-12-v71-light-inject / Deploy/PureV71 DROPPED 2026-12-14: SENT and SEALED.
     # The CustodiansVault gas-ceiling fix -- `AQP-FVT|CC_InjectCurrent` on Talos routing to the
     # already-live `XB_FvtInject`, plus `fresh:bool` on DSP's four settle entrypoints. Two
@@ -236,6 +273,43 @@ PENDING = [
     # `describe-module` answers for directly. `_livemodules.py --probe` does NOT refresh it --
     # `_liveinterfaces.py --probe` does. Recorded again because the message reads exactly like a
     # round that did not land.
+    #
+    # ---------------------------------------------------------------------------------------
+    # 2026-12-v75-issuance-stoa-value / Deploy/PureV75 DROPPED 2026-12-20: SENT and SEALED the
+    # same day it was cut, to mainnet AND to homunculus. `_liveinterfaces.py --seal PureV75`
+    # confirmed 1 module on chain carrying every declared name. Verified independently by asking
+    # BOTH chains for TS01-C3's module hash: `9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc` on
+    # each, which is what "deployed to both" looks like when it is measured rather than assumed.
+    #
+    # SEALING IT EXPOSED A TOOL DEFECT WORTH REMEMBERING. `--seal PureV73` sealed **PureV75** and
+    # said so in PureV75's name: `seal()` took no argument and used `active_round()`, the
+    # HIGHEST-NUMBERED round. Every prior note in this file writes the name as though it mattered
+    # (`--seal PureV74`, `--seal PureV67`, `--seal PureV56`) and none of them was ever read --
+    # invisible because rounds normally ship in cut order, so the named round WAS the highest.
+    # PureV73 broke that by being cut 2026-12-15, left unsent, and shipped AFTER V75 was cut.
+    # Fixed: the argument is honoured and a nonexistent round is refused by name.
+    #
+    # ORIGINAL ENTRY, kept as the record of what the round was for:
+    # CUT 2026-12-20, SENT SAME DAY. ONE MODULE, ONE TRANSACTION, NO INTERFACE: writes
+    # `stoa-value` at pool ISSUANCE, which was the one pool-creating path of ten that never
+    # wrote it. `SWP|C_IssueStable` and `SWP|C_IssueWeighted` each gain the same one-liner the
+    # other nine sites already carry (`C_IssueStandard` is a thin alias onto the former), placed
+    # LAST so `XB_DynamicFuelSTOA` cannot invalidate the figure.
+    #
+    # WHY IT MATTERS: the field is an LP farm member's GHOST WEIGHT, and the sum of those
+    # weights is the DENOMINATOR of the farm's reward split -- so enrolment enforces
+    # `(> ghost-weight 0.0)` and a freshly issued pool could NEVER be offered to a farm. Not
+    # intermittently: deterministically, with a message naming neither the field nor the
+    # prerequisite. Found by the live-chain simulator at transaction 14 of a 14-step chain in
+    # which every individual transaction is valid and only the SEQUENCE is not.
+    #
+    # NO BACKFILL IS OWED, measured rather than assumed, because the fix values only pools
+    # issued hereafter and a pool already at 0.0 would be stranded for ever: the chain holds
+    # exactly ONE pool (`P3`, the primordial `W|SSTOA|OURO|WSTOA`) and its `stoa-value` is
+    # 2,688,538.74 because swaps have maintained it. The other eleven category rows are the
+    # `BAR` sentinel. Nothing is stranded.
+    #
+    # KEEP THIS ENTRY UNTIL IT LANDS, then seal and drop it.
 ]
 
 SEAL = "SHIPPED.json"

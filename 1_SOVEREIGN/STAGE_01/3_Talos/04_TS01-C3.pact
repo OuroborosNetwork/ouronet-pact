@@ -484,6 +484,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-SWP:module{SwapperV5} SWP)
                     (weights:[decimal] (make-list (length pool-tokens) 1.0))
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SWPI::C_Issue patron executor pool-tokens fee-lp weights amp p)
@@ -491,6 +492,48 @@
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
                 (ref-TS01-A::XB_DynamicFuelSTOA)
+                ;;THE POOL'S STOA VALUE IS WRITTEN AT ISSUANCE, and before 2026-12-20 it was
+                ;;not -- `SWP|Pairs.stoa-value` says so in its own schema comment, "0.0 at
+                ;;issue". Every OTHER mutation maintains it: `C_Fuel`, all five `Add*Liquidity`,
+                ;;`RemoveLiquidity`, `Firestarter` and the swaps each end on this exact line.
+                ;;Issuance is the one path that CREATES a pool, and it was the only one that
+                ;;left the field behind -- because WSTOA worth was added later and every site
+                ;;that maintains it was written for a pool that already existed.
+                ;;
+                ;;THE POOL IS NOT WORTHLESS, THE FIELD WAS JUST NEVER WRITTEN. Measured on a
+                ;;freshly issued OURO/WSTOA pair: reserves [100.0 100.0], `URC_PoolValue` ->
+                ;;1819.217382956400000000000000, stored `stoa-value` -> 0.0.
+                ;;
+                ;;WHAT IT BREAKS WHEN IT IS ZERO. `RPS::URC_ResolveScoreEntityGhostWeight` reads
+                ;;this field for an LP farm, and `URC_InjectDenominator` makes the sum of those
+                ;;weights the DENOMINATOR of the farm's reward split. So enrolment enforces
+                ;;`(> ghost-weight 0.0)` -- a zero-weight member would earn nothing and, as the
+                ;;only member, divide by zero. A pool therefore could not be offered to a farm
+                ;;until something else happened to it first, which no caller could be expected
+                ;;to deduce from "Farm triplet: lp-denominator and ghost weight required".
+                ;;
+                ;;SAFE BEFORE ANYTHING HAS TRADED, which is the whole reason it can go here:
+                ;;`URC_PoolValue` branches on `URC_LpCapacity = 0.0` and values the pool from
+                ;;`UR_PoolGenesisSupplies`/`UR_GenesisWeigths` instead. It was written to value a
+                ;;pool that has never traded.
+                ;;
+                ;;AND SAFE WITH NO ROUTE TO WSTOA, which is what makes it safe at GENESIS. The
+                ;;first pool on a fresh chain has nothing to be valued against: `URC_WorthWSTOA`
+                ;;returns `amount` directly for WSTOA itself, guards the OURO branch on
+                ;;`(!= (UR_PrimordialPool) BAR)`, and otherwise falls back to a graph search
+                ;;whose empty result is `0.0` -- `(if (= (length ovs) 0) 0.0 ...)`. It cannot
+                ;;abort, so an unvaluable pool writes 0.0 and behaves exactly as it does today.
+                ;;Ordering is therefore unchanged: the primordial pool still comes first, and
+                ;;every pool after it values through the graph it anchors.
+                ;;
+                ;;LAST, AFTER `XB_DynamicFuelSTOA`, deliberately. That call can move STOA through
+                ;;pools, so a value written before it would be a figure the transaction then
+                ;;invalidated. The other nine sites have no such neighbour and read as collect->
+                ;;update; here the rule that matters is that the stored value is the one true at
+                ;;the END of the transaction.
+                (let ((swpair:string (at 0 (at "output" ico))))
+                    (ref-SWP::XE_UpdateStoaValue swpair
+                        (at 0 (ref-SWPI::URC_PoolValue swpair))))
                 (at "output" ico)
             )
         )
@@ -525,12 +568,24 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-SWP:module{SwapperV5} SWP)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SWPI::C_Issue patron executor pool-tokens fee-lp weights -1.0 p)
                     )
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
                 (ref-TS01-A::XB_DynamicFuelSTOA)
+                ;;THE POOL'S STOA VALUE IS WRITTEN AT ISSUANCE. The reasoning -- why issuance
+                ;;was the one mutation of ten that never wrote it, what a 0.0 breaks in LP-farm
+                ;;enrolment, why it is safe before anything has traded AND at genesis, and why
+                ;;this goes LAST after XB_DynamicFuelSTOA -- is written out ONCE, at the
+                ;;sibling SWP|C_IssueStable above. Deliberately not repeated: a 40-line
+                ;;rationale duplicated verbatim in two adjacent functions is a thing that
+                ;;drifts, and the two sites are the same decision, not two decisions.
+                ;;(PureV75, 2026-12-20.)
+                (let ((swpair:string (at 0 (at "output" ico))))
+                    (ref-SWP::XE_UpdateStoaValue swpair
+                        (at 0 (ref-SWPI::URC_PoolValue swpair))))
                 (at "output" ico)
             )
         )

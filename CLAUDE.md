@@ -351,6 +351,13 @@ Three traps, each of which has already been fallen into:
   transactions are nearly free and merging them is expensive — four small files cost ~180 gas in
   size charges; merged into one 229 KB transaction, ~43,300. Minimise Σ size⁷, not file count.
 
+**A PLANNED body of work is scoped in
+[`OuronetInformational/HANDOFFS/HANDOFF-aqp-short-long-split.md`](OuronetInformational/HANDOFFS/HANDOFF-aqp-short-long-split.md)**
+— the AQP LONG/SHORT lane split and the new `AQP-STAKE` module. It applies the storage canon in
+[`OuronetInformational/pact5/STORAGE-PATTERNS.md`](OuronetInformational/pact5/STORAGE-PATTERNS.md)
+(owner ruling 2026-12-21) and carries the measured module headroom — **`AQP-FVT` has 14,443 bytes
+left, which is why a new module exists at all.**
+
 **An in-flight round is checkpointed in
 [`OuronetInformational/HANDOFFS/HANDOFF-unity-deploy-round.md`](OuronetInformational/HANDOFFS/HANDOFF-unity-deploy-round.md)**
 — the UNITY work: what is built, what is not, the measured interface cascade (3 bumps → 12
@@ -529,13 +536,19 @@ whose check is advisory is not a budget. The round emits **24** transactions.
   type annotations as calls (104 interface names are dotted that way, all legal — `IgnisCollectorV4`
   alone matches 553 times in the AQP folder) and counts module names written inside `@doc` prose.
 
-  **`REPL/tools/_dotpin.py` MUST BE INVERTED.** It carries a `KNOWN` registry of dot edges
-  annotated *"listed to be seen, not to be fixed"*, and `--check` fails only on a NEW edge — so
-  the 534 existing sites are permanently excused by being listed. Under this ruling the registry
-  is a violation list that must shrink to zero, and `--check` must fail on ANY dot edge.
-  Until the sweep lands, `--cover <round>` is MANDATORY on every round: it reports
-  `DOT-PIN CLOSURE NEEDS 9 -- 8 file(s) LEFT BEHIND` for the round that caused the outage, naming
-  all eight, and it was never run.
+  **THE SWEEP HAS LANDED — VERIFIED 2026-12-21.** `python3 REPL/tools/_dotpin.py --check` reports
+  **`dot-pin: clean -- ZERO cross-module dot calls in module source`**, and it is fatal in the
+  gate. The 534-site worklist above is HISTORY, not a backlog: read it for the reasoning and the
+  measurements, not as work outstanding. `_dotpin.py` was duly inverted — its `KNOWN` registry is
+  a violation list that must stay at zero, and `--check` fails on ANY dot edge rather than only a
+  new one.
+
+  **`--cover <round>` REMAINS MANDATORY on every round, and it is not made redundant by the above.**
+  It answers a different question: not *"does the tree contain a dot call"* but *"does this round
+  ship every module whose pinned copy the round invalidates."* That is what was never run for
+  PureV64, which shipped `04_RPS.pact` alone and left eight dot-callers executing stale pinned
+  hashes — `Execution aborted, hash not blessed`. A clean tree today does not make a round's
+  closure correct tomorrow; an interface or hash change still cascades.
 
 - Interfaces (`V1`, `V2`, `V3`, …) carry the full public API — **not "nearly"**: every `C_`/`CC_`/`A_`/`AA_`/`XE_`/`XB_` and every unprotected reader/validator/constructor/compute function belongs in its module's interface by default, as the one place a reader can see a module's whole callable surface without opening the module body (owner ruling, 2026-10-12; this line used to say "nearly," and that wording is what let the gap grow — see `StoicSyntax-Prefixes.md` §5 for the ruling verbatim, the narrow module-schema-return exception, and the current worklist). Interface names always end in a version suffix; each revision advances the suffix by **exactly one**.
 - **Cascade rule**: when interface B → B′, every interface A that names B (via `module{B}` or `object{B.Schema}`) must bump to A′ with the new reference, and every consumer updates in lockstep. Implementing modules `implements` only the **latest** version. Details: `OuronetInformational/ouronet/architecture/INTERFACE_VERSIONING.md`.

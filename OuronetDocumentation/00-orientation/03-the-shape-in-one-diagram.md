@@ -15,7 +15,7 @@ later contradicts it.
                         │  writes                      │  reads
                         ▼                              ▼
     ╔═══════════════════════════════╗   ╔══════════════════════════════════╗
-    ║  TALOS         11 modules     ║   ║  READS         14 files          ║
+    ║  TALOS         11 modules     ║   ║  READS         17 files          ║
     ║  the only supported way in    ║   ║  free, no signature, no IGNIS    ║
     ║                               ║   ║                                  ║
     ║  • sponsors the host gas       ║   ║  • INFO_  cost previews          ║
@@ -25,7 +25,7 @@ later contradicts it.
                     │ calls  A_ / C_ / X*                    ▲
                     ▼                                        │ reads
     ╔══════════════════════════════════════════════════════════════════════╗
-    ║  CORE          44 files (43 modules),  83,634 lines                  ║
+    ║  CORE          47 files (46 modules),  99,252 lines                  ║
     ║  the business logic, and every table that holds anything             ║
     ║                                                                       ║
     ║   identity      DALOS · IGNIS · BRD · CODEX · PYTHIA                 ║
@@ -37,17 +37,17 @@ later contradicts it.
                                     │ calls
                                     ▼
     ╔══════════════════════════════════════════════════════════════════════╗
-    ║  UTILITIES     13 modules,              5,126 lines                  ║
+    ║  UTILITIES     13 modules,              5,183 lines                  ║
     ║  pure helpers. no state, no authority. strings, lists, decimals,     ║
     ║  rounding, glyph formats, and the breadth-first search               ║
     ╚══════════════════════════════════════════════════════════════════════╝
 
     ─────────────────────────────  all of the above is  ─────────────────────
                             S O V E R E I G N   (1_SOVEREIGN/)
-                       75 files · 107,583 lines · maintained by the project
+                       78 files · 125,679 lines · maintained by the project
 
     ╔══════════════════════════════════════════════════════════════════════╗
-    ║  CITIZEN     (2_CITIZEN/)   30 files · 15,386 lines                  ║
+    ║  CITIZEN     (2_CITIZEN/)   33 files · 21,169 lines                  ║
     ║  anyone may write one. calls Talos, exactly like a client does.      ║
     ║  minters · launchpad sales · the bridge · AOZ · the dispenser        ║
     ║  automaton · per-app read modules                                    ║
@@ -132,7 +132,7 @@ Stated, because a mental model that hides something important is worse than a co
 ## Sources
 
 Per-layer figures counted 2026-09-27 with `find <dir> -name '*.pact'` and `-exec cat {} + | wc -l`;
-they sum to the 109 files and 149,206 lines on the front page. Layer membership is the directory
+they sum to the 109 files and 146,903 lines on the front page. Layer membership is the directory
 structure of `1_SOVEREIGN/` and `2_CITIZEN/`; module roles from
 `OuronetInformational/MODULE-INDEX.md` (generated) and `MODULE_ARCHITECTURE.md`. **Two counts here were wrong in the first draft and the correction is worth
 keeping**, because it is the failure mode this documentation is built against. The read layer was

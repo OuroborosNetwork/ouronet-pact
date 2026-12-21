@@ -84,9 +84,17 @@ falls out of the graph again.
   was traded (the amount bound, across every STOA charge, not just wrap/unwrap), what was not
   (Unity, which routes through its own entrypoints; the DPTF legs, which were never managed), and
   the three measured facts that decided it.
-- **[`pact5/STORAGE-PATTERNS.md`](pact5/STORAGE-PATTERNS.md)** — list-in-a-row vs
-  entries-with-`select` when you need "the set of X for key K". Part of the `pact5/` language layer
-  named in the load order above, and the one page of it that nothing linked.
+- **[`pact5/STORAGE-PATTERNS.md`](pact5/STORAGE-PATTERNS.md)** — **THE LONG AND THE SHORT OF A SET
+  (owner ruling, 2026-12-21).** The two ways to store "the set of X for key K" — **LONG** (one row
+  per element, read back by `select`) and **SHORT** (one list column on one row, read back by a
+  point read) — with the economics MEASURED rather than guessed: a scan costs **~40,000 gas FLAT**
+  (the same for a key that does not exist), a point read ~7 gas plus ~0.15/byte, so the crossover is
+  ~10,000 elements for one key and ~200 keys for a batch. **The deciding axis is write frequency,
+  not size** — the 15,000-nonce incident was write amplification, not read cost. Also the **DUAL
+  doctrine**: when a set spans the crossover, store it both ways and expose both variants, `CC_` for
+  LONG and `C_` for SHORT, letting the client pick — with the four obligations that make a second
+  implementation safe, including the trap that a `C_` twin is a claim about the whole static call
+  graph.
 
 ## Shipping to the chain — read this BEFORE building a round
 

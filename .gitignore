@@ -48,3 +48,8 @@ Audit/gate-runs/
 # Deploy/PureV69/DEPLOY.md Sec6. The round's own `MOCK.md` carries the one-line proof for
 # whoever runs it.
 Deploy/Pure*/MOCK-*/
+
+# Distribution working data — investor allocations and per-person transaction files.
+# NEVER COMMITTED: this repo is PUBLIC (OuroborosNetwork/ouronet-pact).
+.dispersing/
+.vestaplus/

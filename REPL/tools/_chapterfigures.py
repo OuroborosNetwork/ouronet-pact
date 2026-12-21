@@ -95,7 +95,10 @@ def figures():
 
 # (file, the exact substring the prose must contain, key into figures(), how it is written)
 CLAIMS = [
-    ("03-cost-preview.md", "**445 of the 465 entrypoints have a preview", "preview_params_diff", 445),
+    # 445/465 -> 446/466 on 2026-12-19: PureV72's rename made `INFO_AQP-FVT|InjectCurrent`
+    # pair, so one more entrypoint has a preview and its param list differs like almost every
+    # other. `preview_params_same` is UNCHANGED at 20 -- the new pair joined the diff side.
+    ("03-cost-preview.md", "**446 of the 466 entrypoints have a preview", "preview_params_diff", 446),
     ("03-cost-preview.md", "Only 20 match",                          "preview_params_same", 20),
     ("03-cost-preview.md", "carries **479** of them",                "previews",            479),
     # PAIRED IS NOT THE ENTRYPOINT COUNT, and conflating them is how this line went stale once
@@ -105,8 +108,11 @@ CLAIMS = [
     # the two look interchangeable the first time. They are still different questions; this row
     # checks `paired`, and it will diverge again the next time an entrypoint ships ahead of its
     # preview.
-    ("03-cost-preview.md", "**465 of the 467** client",            "paired",              465),
-    ("03-cost-preview.md", "**NONE ARE UNPAIRED",                   "unpaired",            2),
+    ("03-cost-preview.md", "**466 of the 467** client",            "paired",              466),
+    # 2 -> 1 on 2026-12-19. The one that went away was never a missing reader: it was the
+    # `LightInject`/`InjectCurrent` NAME mismatch, fixed by PureV72. The remaining one is
+    # `AQP-FVT|C_IssueScoreFromLatchedTemplate`, genuinely without an `INFO_`.
+    ("03-cost-preview.md", "**NONE ARE UNPAIRED",                   "unpaired",            1),
     ("03-cost-preview.md", "**Twenty-three** entrypoints have a reader", "alias_paired",    23),
     ("02-signing-and-caps.md", "459 of the 467 client entrypoints",  "sponsored",           459),
     ("02-signing-and-caps.md", "Every one of those 459",             "sponsored",           459),

@@ -14093,7 +14093,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -14187,7 +14187,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -14282,7 +14282,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": false,
     "reason": "the call tree reaches no ownership enforce at all",
@@ -14360,7 +14360,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": false,
     "reason": "the call tree reaches no ownership enforce at all",
@@ -14439,7 +14439,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": false,
     "reason": "the call tree reaches no ownership enforce at all",
@@ -14518,7 +14518,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -14625,7 +14625,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": false,
     "reason": "the call tree reaches no ownership enforce at all",
@@ -14705,7 +14705,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -14791,7 +14791,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -14880,7 +14880,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -14962,7 +14962,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": false,
     "reason": "no ownership enforce in the call tree resolves to one of this entrypoint's own parameters",
@@ -15034,7 +15034,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -15129,7 +15129,7 @@
    "returns": "list",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -15232,7 +15232,7 @@
    "returns": "list",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -15338,7 +15338,7 @@
    "returns": "list",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -15440,7 +15440,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -15530,7 +15530,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -15630,7 +15630,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -15735,7 +15735,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -15834,7 +15834,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -15928,7 +15928,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -16028,7 +16028,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -16130,7 +16130,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -16244,7 +16244,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -16352,7 +16352,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -16444,7 +16444,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -16540,7 +16540,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -16636,7 +16636,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -16730,7 +16730,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -16833,7 +16833,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -16934,7 +16934,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -17028,7 +17028,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -17124,7 +17124,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": false,
     "reason": "no ownership enforce in the call tree resolves to one of this entrypoint's own parameters",
@@ -17206,7 +17206,7 @@
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact",
    "returnsNote": "the defun declares no return type; the shape is not pinned by the signature",
-   "moduleHash": "e6mvH_nNZFsARWMlB3vIveoKBSrOVBJ2xjYahf_hYLM",
+   "moduleHash": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -33212,7 +33212,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -33329,7 +33329,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -33443,7 +33443,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -33557,7 +33557,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -33647,7 +33647,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -33725,7 +33725,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -33818,7 +33818,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -33936,7 +33936,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -34052,7 +34052,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -34149,7 +34149,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -34236,7 +34236,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -34327,7 +34327,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -34417,7 +34417,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -34510,7 +34510,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -34588,7 +34588,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -34672,7 +34672,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -34766,7 +34766,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -34863,7 +34863,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -34953,7 +34953,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -35045,7 +35045,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -35144,7 +35144,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -35245,7 +35245,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -35356,7 +35356,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -35476,7 +35476,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -35562,7 +35562,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -35667,7 +35667,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -35767,7 +35767,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -35814,7 +35814,7 @@
     "mode": "direct",
     "note": "the provided inputs suffice; nothing is read off-chain first"
    },
-   "previewMissing": "no INFO_ reader exists for this operation. It IS priced (see IGNIS price table) -- a consumer cannot show its cost before signing. Contract-side gap, not a pairing failure.",
+   "preview": "AQP-INFO.INFO_AQP-FVT|InjectCurrent",
    "ghost": {
     "args": {
      "patron": "\u03a3.\u044a\u03a6\u011e\u03c1\u03bb\u03be\u00e4F\u03c6V\u041f\u00c9\u042b\u00cd\u042c\u00d9G\u011b\u042d\u044b\u0446\u00a5\u0104\u00efsK\u0437\u01648\u00a3\u039e\u03b4\u011a\u00e3l\u00cd\u0143\u00dd\u00fe\u00e1\u03a9\u0118\u039e\u0218\u010e\u0104\u041b\u03b4\u016f\u00d6\u00ee\u010e\u0104\u03a0\u0414\u00c8r\u042aqy\u03c2k\u047a\u03b4K\u0142\u0104\u03c1\u021b\u00d8\u00e4n\u00c0\u015ax\u0447t\u00cd\u03c2\u00c3\u03a9\u20b39\u01657\u00c7\u044f\u0160\u039b\u03b4\u00d3d\u0165\u0417\u039e\u017b\u00db\u03c0\u03a9\u2207\u0446\u0436u\u043bi\u00d8\u0142\u00db\u00e1Y\u03c0O\u043a\u00e6\u00e1Yo\u00f9\u03c7m\u0152\u0443\u015e\u00cb\u041b\u039e\u044cP\u0118\u00e1\u00db\u00ddaB\u00d1\u0411\u017e\u044f\u20b3\u021b\u03c2hr\u011a\u00eb\u20b1d\u00d1L\u00de\u041b\u03b5\u00f1e\u00ee\u00d3\u0423\u0142\u00eb\u03a6",
@@ -35859,7 +35859,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -35955,7 +35955,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -36040,7 +36040,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -36117,7 +36117,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -36190,7 +36190,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -36264,7 +36264,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": false,
     "reason": "no ownership enforce in the call tree resolves to one of this entrypoint's own parameters",
@@ -36336,7 +36336,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": false,
     "reason": "no ownership enforce in the call tree resolves to one of this entrypoint's own parameters",
@@ -36417,7 +36417,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -36509,7 +36509,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": false,
     "reason": "no ownership enforce in the call tree resolves to one of this entrypoint's own parameters",
@@ -36597,7 +36597,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": false,
     "reason": "no ownership enforce in the call tree resolves to one of this entrypoint's own parameters",
@@ -36673,7 +36673,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": false,
     "reason": "no ownership enforce in the call tree resolves to one of this entrypoint's own parameters",
@@ -36753,7 +36753,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -36855,7 +36855,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -36952,7 +36952,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -37042,7 +37042,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -37122,7 +37122,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -37207,7 +37207,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -37294,7 +37294,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -37387,7 +37387,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -37491,7 +37491,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -37586,7 +37586,7 @@
    "returns": "[string]",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -37677,7 +37677,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -37768,7 +37768,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -37858,7 +37858,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -37941,7 +37941,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -38033,7 +38033,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -38116,7 +38116,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -38214,7 +38214,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -38307,7 +38307,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -38394,7 +38394,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -38485,7 +38485,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -38570,7 +38570,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -38653,7 +38653,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -38740,7 +38740,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -38847,7 +38847,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -38960,7 +38960,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -39068,7 +39068,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -39174,7 +39174,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -39281,7 +39281,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -39383,7 +39383,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -39493,7 +39493,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -39595,7 +39595,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -39708,7 +39708,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -39810,7 +39810,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -39923,7 +39923,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -40021,7 +40021,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -40112,7 +40112,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -40205,7 +40205,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -40295,7 +40295,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -40384,7 +40384,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -40474,7 +40474,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -40584,7 +40584,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -40732,7 +40732,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -40865,7 +40865,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -40985,7 +40985,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -41086,7 +41086,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -41183,7 +41183,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -41271,7 +41271,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -41367,7 +41367,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -41453,7 +41453,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -41542,7 +41542,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -41639,7 +41639,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -41734,7 +41734,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -41826,7 +41826,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -41902,7 +41902,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -41978,7 +41978,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -42057,7 +42057,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -42159,7 +42159,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -42255,7 +42255,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -42338,7 +42338,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -42421,7 +42421,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -42500,7 +42500,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -42593,7 +42593,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -42683,7 +42683,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -42778,7 +42778,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -42878,7 +42878,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -42975,7 +42975,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -43059,7 +43059,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -43146,7 +43146,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -43237,7 +43237,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -43347,7 +43347,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -43450,7 +43450,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -43539,7 +43539,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -43618,7 +43618,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -43699,7 +43699,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -43782,7 +43782,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": true,
     "requires": [
@@ -43868,7 +43868,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": false,
     "reason": "no ownership enforce in the call tree resolves to one of this entrypoint's own parameters",
@@ -43961,7 +43961,7 @@
    "returns": "string",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "moduleHash": "t5TQKYfkV8k4ezxlq_42LikIubi-SKtOFZUdBEmdO7k",
+   "moduleHash": "kdW1iK7rjbymcN6MJrkgjM55iOq5EiscmIV-gX5uo5k",
    "ownership": {
     "resolved": false,
     "reason": "no ownership enforce in the call tree resolves to one of this entrypoint's own parameters",
@@ -45798,7 +45798,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-ANK|IssueNonFungibleSetAnchor": {
    "params": [
@@ -45838,7 +45838,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-ANK|IssueSemiFungibleAnchor": {
    "params": [
@@ -45878,7 +45878,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-ANK|IssueTrueFungibleAnchor": {
    "params": [
@@ -45918,7 +45918,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-ANK|RevokeAnchor": {
    "params": [
@@ -45934,7 +45934,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-ANK|RevokeBoostClass": {
    "params": [
@@ -45950,7 +45950,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|BurnRoyalty": {
    "params": [
@@ -45970,7 +45970,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|CloseAgency": {
    "params": [
@@ -45990,7 +45990,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|DefineDelegationVault": {
    "params": [
@@ -46014,7 +46014,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|FuelRoyalty": {
    "params": [
@@ -46038,7 +46038,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|IssueAgency": {
    "params": [
@@ -46070,7 +46070,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|OpenAgency": {
    "params": [
@@ -46106,7 +46106,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|OracleWrite": {
    "params": [
@@ -46134,7 +46134,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|RecomputeCapture": {
    "params": [
@@ -46154,7 +46154,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|ReopenAgency": {
    "params": [
@@ -46190,7 +46190,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|SetAgencyAdminName": {
    "params": [
@@ -46214,7 +46214,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|SetAgencyFee": {
    "params": [
@@ -46238,7 +46238,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|SetAgencySlots": {
    "params": [
@@ -46266,7 +46266,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|SetOracleAuth": {
    "params": [
@@ -46286,7 +46286,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|SetOracleValidity": {
    "params": [
@@ -46298,7 +46298,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|ToggleExternalOracle": {
    "params": [
@@ -46310,7 +46310,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-DSA|WithdrawRoyalty": {
    "params": [
@@ -46330,7 +46330,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-EVCT|AdminEvictMultiRewards": {
    "params": [
@@ -46350,7 +46350,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-EVCT|AdminEvictSingleReward": {
    "params": [
@@ -46374,7 +46374,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-EVCT|AdminFullEvictRewards": {
    "params": [
@@ -46390,7 +46390,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-EVCT|EvictMultiRewards": {
    "params": [
@@ -46422,7 +46422,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-EVCT|EvictSingleReward": {
    "params": [
@@ -46454,7 +46454,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-EVCT|FullEvictRewards": {
    "params": [
@@ -46470,7 +46470,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|AddRewardLink": {
    "params": [
@@ -46502,7 +46502,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|AddScoreEntity": {
    "params": [
@@ -46526,7 +46526,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|AdmitScoreEntity": {
    "params": [
@@ -46546,7 +46546,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|ClearFarmTemplate": {
    "params": [
@@ -46562,7 +46562,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|ClearPoolSweep": {
    "params": [
@@ -46578,7 +46578,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|Collect": {
    "params": [
@@ -46610,7 +46610,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|Control": {
    "params": [
@@ -46634,7 +46634,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|FvtFixSlice": {
    "params": [
@@ -46654,7 +46654,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|Inject": {
    "params": [
@@ -46678,7 +46678,31 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
+  },
+  "AQP-INFO.INFO_AQP-FVT|InjectCurrent": {
+   "params": [
+    {
+     "name": "patron",
+     "type": "string"
+    },
+    {
+     "name": "fvt-id",
+     "type": "string"
+    },
+    {
+     "name": "reward-dptf-id",
+     "type": "string"
+    },
+    {
+     "name": "amount",
+     "type": "decimal"
+    }
+   ],
+   "returns": "object{OuronetInfoV4.ClientInfo}",
+   "source": "deployed",
+   "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|InjectFinalize": {
    "params": [
@@ -46702,7 +46726,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|InjectFixChunk": {
    "params": [
@@ -46726,7 +46750,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|InjectStream": {
    "params": [
@@ -46754,7 +46778,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|Issue": {
    "params": [
@@ -46782,7 +46806,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|IssueGenericEarningVault": {
    "params": [
@@ -46810,7 +46834,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|IssueMultipletFamily": {
    "params": [
@@ -46842,7 +46866,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|LatchFarmTemplate": {
    "params": [
@@ -46858,7 +46882,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|LatchStreamEligible": {
    "params": [
@@ -46874,31 +46898,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
-  },
-  "AQP-INFO.INFO_AQP-FVT|LightInject": {
-   "params": [
-    {
-     "name": "patron",
-     "type": "string"
-    },
-    {
-     "name": "fvt-id",
-     "type": "string"
-    },
-    {
-     "name": "reward-dptf-id",
-     "type": "string"
-    },
-    {
-     "name": "amount",
-     "type": "decimal"
-    }
-   ],
-   "returns": "object{OuronetInfoV4.ClientInfo}",
-   "source": "deployed",
-   "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|RecomputeMemberCounts": {
    "params": [
@@ -46914,7 +46914,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|RegisterScoreEntity": {
    "params": [
@@ -46942,7 +46942,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|RejectScoreEntity": {
    "params": [
@@ -46966,7 +46966,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|RotateOwnership": {
    "params": [
@@ -46986,7 +46986,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|SetCommonDenominator": {
    "params": [
@@ -47006,7 +47006,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|SetMinInjectAmount": {
    "params": [
@@ -47030,7 +47030,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|SetMosaic": {
    "params": [
@@ -47050,7 +47050,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|SetQualitySplit": {
    "params": [
@@ -47086,7 +47086,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|SetSplitMode": {
    "params": [
@@ -47106,7 +47106,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|SweepBegin": {
    "params": [
@@ -47122,7 +47122,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|SweepRecomputeChunk": {
    "params": [
@@ -47142,7 +47142,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|SweepRevokeAnchor": {
    "params": [
@@ -47158,7 +47158,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|ToggleRewardLink": {
    "params": [
@@ -47182,7 +47182,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|ToggleScoreEntityLink": {
    "params": [
@@ -47210,7 +47210,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|UnstaleAll": {
    "params": [
@@ -47234,7 +47234,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|UnstaleMyScores": {
    "params": [
@@ -47250,7 +47250,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-FVT|WithdrawScoreEntity": {
    "params": [
@@ -47274,7 +47274,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-MTX|2Inject": {
    "params": [
@@ -47298,7 +47298,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-MTX|2SweepRevokeAnchor": {
    "params": [
@@ -47314,7 +47314,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|AbortVacate": {
    "params": [
@@ -47330,7 +47330,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|AddScore": {
    "params": [
@@ -47350,7 +47350,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|BackfillScoreSlice": {
    "params": [
@@ -47374,7 +47374,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|BatchDrainCollectable": {
    "params": [
@@ -47402,7 +47402,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|BatchDrainOrtoFungible": {
    "params": [
@@ -47426,7 +47426,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|BatchDrainTrueFungible": {
    "params": [
@@ -47450,7 +47450,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|BatchVacateCollectables": {
    "params": [
@@ -47478,7 +47478,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|BatchVacateOrtoFungible": {
    "params": [
@@ -47502,7 +47502,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|BatchVacateTrueFungible": {
    "params": [
@@ -47526,7 +47526,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|BeginScoreRevoke": {
    "params": [
@@ -47550,7 +47550,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|DisablePoolStake": {
    "params": [
@@ -47566,7 +47566,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|DrainScoreSlice": {
    "params": [
@@ -47590,7 +47590,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|EnablePoolStake": {
    "params": [
@@ -47606,7 +47606,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|FinalizeScoreRevoke": {
    "params": [
@@ -47626,7 +47626,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|FinalizeVacate": {
    "params": [
@@ -47642,7 +47642,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|FullVacate": {
    "params": [
@@ -47674,7 +47674,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|Issue": {
    "params": [
@@ -47698,7 +47698,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|ReassignCollectableStakeBeneficiary": {
    "params": [
@@ -47742,7 +47742,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|ReassignOrtoStakeBeneficiary": {
    "params": [
@@ -47778,7 +47778,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|ReassignTrueFungibleStakeBeneficiary": {
    "params": [
@@ -47814,7 +47814,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|ReleaseSpecialCustodial": {
    "params": [
@@ -47842,7 +47842,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|RevokeScore": {
    "params": [
@@ -47862,7 +47862,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|StakeNonFungibleCollectable": {
    "params": [
@@ -47894,7 +47894,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|StakeOrtoFungible": {
    "params": [
@@ -47926,7 +47926,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|StakeSemiFungibleCollectable": {
    "params": [
@@ -47958,7 +47958,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|StakeSpecialCustodial": {
    "params": [
@@ -47990,7 +47990,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|StakeTrueFungible": {
    "params": [
@@ -48022,7 +48022,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|SyncNonFungibleAnchors": {
    "params": [
@@ -48042,7 +48042,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|SyncSemiFungibleAnchors": {
    "params": [
@@ -48062,7 +48062,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|SyncTrueFungibleAnchors": {
    "params": [
@@ -48082,7 +48082,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|UnstakeNonFungibleCollectable": {
    "params": [
@@ -48118,7 +48118,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|UnstakeOrtoFungible": {
    "params": [
@@ -48150,7 +48150,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|UnstakeSemiFungibleCollectable": {
    "params": [
@@ -48186,7 +48186,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|UnstakeTrueFungible": {
    "params": [
@@ -48218,7 +48218,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|UpdateScoreMultipliers": {
    "params": [
@@ -48246,7 +48246,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|VacateNonFungible": {
    "params": [
@@ -48266,7 +48266,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|VacateOrtoFungible": {
    "params": [
@@ -48286,7 +48286,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|VacateSemiFungible": {
    "params": [
@@ -48306,7 +48306,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-POOL|VacateTrueFungible": {
    "params": [
@@ -48322,7 +48322,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|CombineTripletScoreModel": {
    "params": [
@@ -48350,7 +48350,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|ControlScore": {
    "params": [
@@ -48374,7 +48374,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|CreateScoreBoostClassLink": {
    "params": [
@@ -48394,7 +48394,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|CreateScoreBoostLink": {
    "params": [
@@ -48414,7 +48414,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|EnableDebBoost": {
    "params": [
@@ -48430,7 +48430,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|IssueLiquidityScore": {
    "params": [
@@ -48466,7 +48466,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|IssueNonFungibleScore": {
    "params": [
@@ -48494,7 +48494,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|IssueNonFungibleScoreDefinition": {
    "params": [
@@ -48526,7 +48526,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|IssueNonFungibleSetScoreDefinition": {
    "params": [
@@ -48554,7 +48554,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|IssueOrtoFungibleScore": {
    "params": [
@@ -48586,7 +48586,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|IssueScoreFromModel": {
    "params": [
@@ -48610,7 +48610,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|IssueSemiFungibleScore": {
    "params": [
@@ -48638,7 +48638,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|IssueSemiFungibleScoreDefinition": {
    "params": [
@@ -48666,7 +48666,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|IssueSingleScoreModel": {
    "params": [
@@ -48702,7 +48702,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|IssueTriplet": {
    "params": [
@@ -48726,7 +48726,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|IssueTrueFungibleScore": {
    "params": [
@@ -48754,7 +48754,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|LockScoreDrift": {
    "params": [
@@ -48770,7 +48770,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|RotateScoreOwnership": {
    "params": [
@@ -48790,7 +48790,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "AQP-INFO.INFO_AQP-SCR|SetSingleShareWeight": {
    "params": [
@@ -48810,7 +48810,7 @@
    "returns": "object{OuronetInfoV4.ClientInfo}",
    "source": "deployed",
    "modulePath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
-   "moduleHash": "SPB1woGf-umfwv6hIk7zaGGcwHMLumAxBgn4jVWum7k"
+   "moduleHash": "oWwq2TBYmSAaEUl1cq-0tzuXOETLJONpbZw-H5A13jY"
   },
   "CODEX.INFO_CODEX|RecordArweaveUpload": {
    "params": [
@@ -58009,5 +58009,5 @@
  },
  "divergences": [],
  "notDeployed": [],
- "surfaceHash": "b6f4e6674ed373f5"
+ "surfaceHash": "a12c1af4b7940237"
 }

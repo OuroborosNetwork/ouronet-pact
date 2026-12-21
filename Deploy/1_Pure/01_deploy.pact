@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 1 of 17
 ;; This is STEP 1 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; NOTHING precedes it.
-;; 20 source file(s), 381,213 gas measured in the REPL gas model, 325,737 bytes
+;; 20 source file(s), 398,646 gas measured in the REPL gas model, 325,789 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact
@@ -6609,8 +6609,9 @@
                 (proto (UC_GuardProtocol g))
             )
             (if is-keyset-based
-                (enforce (contains proto ["k:" "w:" "r:"])
-                    (format "Guard must be key-based (keyset/keyset-ref); got '{}'" [proto]))
+                (enforce (contains proto ["k:" "w:" "r:" "u:"])
+                    (format "Guard must be key-based or a composite user-guard\
+                        \ (k:/w:/r:/u:); got '{}'" [proto]))
                 (enforce (contains proto ["u:" "c:" "m:" "p:"])
                     (format "Governor must be non-key-based (user/capability/module/pact); got '{}'" [proto])))
         ))

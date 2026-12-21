@@ -2406,6 +2406,7 @@
             , "disabled-count" : disabled-count
             , "fvt-id" : fvt-id })
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_BumpMemberCounts:string (fvt-id:string d-enabled:integer d-disabled:integer)
         (require-capability (SECURE))
         (let
@@ -2552,6 +2553,7 @@
         (require-capability (SECURE))
         (update FVT|T|RPS|Global (UCk_RpsGlobal fvt-id dptf-id) {"current-rps": current-rps})
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_DomOpenEpoch:integer (fvt-id:string reward-dptf-id:string)
         (require-capability (SECURE))
         (if (!= (UR_FVT-RG|RewardKind fvt-id reward-dptf-id) CT_REWARD_KIND_DOMINANCE_SPLIT)
@@ -2565,6 +2567,7 @@
             )
         )
     )
+    ;;Protection: !! UNCLASSIFIED — no protection found
     (defun XI_DomScalar:decimal (fvt-id:string)
         (let*
             (
@@ -2581,6 +2584,7 @@
             (if (< v floor-v) CT_DOM_NO_POINT v)
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_DomRecord:string
         (fvt-id:string reward-dptf-id:string score-entity-id:string epoch:integer
          g:decimal drps:decimal rps-after:decimal)
@@ -2805,18 +2809,25 @@
             ,"fvt-id"       : fvt-id
             ,"dptf-id"      : dptf-id})
     )
+    ;;Protection: Class 1 — Innate protection offered by WU2_Fvt|MosaicPolicy
     (defun XI_SetMosaic:string
         (fvt-id:string mosaic:bool)
         (WU2_Fvt|MosaicPolicy fvt-id mosaic CT_MEMBERSHIP_MODE_BAR)
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_Fvt|SplitMode
     (defun XI_SetSplitMode:string
         (fvt-id:string split-mode:string)
         (WU_Fvt|SplitMode fvt-id split-mode)
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_Fvt|OwnerKonto
     (defun XI_RotateOwnership:string
         (fvt-id:string new-owner-konto:string)
         (WU_Fvt|OwnerKonto fvt-id new-owner-konto)
     )
+    ;;Protection: Class 1 — Innate protection offered by WI_ScoreEntityLink,
+    ;;Protection:          WU_Fvt|MemberLinkCount, XI_BumpMemberCounts,
+    ;;Protection:          WU_Fvt|MembershipMode, WU_Fvt|TotalGhostTvlWeight,
+    ;;Protection:          WU_Fvt|TotalDebScore
     (defun XI_AddScoreEntity:string
         (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal)
         (let
@@ -2843,6 +2854,7 @@
                        (URC_ScoreEntityMemberDebWeight score-entity-type score-entity-id))))
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_LatchFarmTemplate:string
         (fvt-id:string score-entity-type:integer score-entity-id:string)
         (require-capability (SECURE))
@@ -2862,10 +2874,12 @@
                 , "fvt-id"            : fvt-id })
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_ClearFarmTemplate:string (fvt-id:string)
         (require-capability (SECURE))
         (WU_FarmTemplate|Clear fvt-id)
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_RegisterPending:string
         (fvt-id:string score-entity-id:string registrant:string
          score-entity-type:integer swpair:string ghost-weight:decimal)
@@ -2878,10 +2892,15 @@
             , "fvt-id"            : fvt-id
             , "score-entity-id"   : score-entity-id })
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_DropPending:string (fvt-id:string score-entity-id:string)
         (require-capability (SECURE))
         (WU_PendingMember|Clear fvt-id score-entity-id)
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_ScoreEntityLink|Enabled,
+    ;;Protection:          XI_BumpMemberCounts, WU_Fvt|TotalGhostTvlWeight,
+    ;;Protection:          WU_Fvt|TotalDebScore, WU_RpsGlobal|DormantClaimCount,
+    ;;Protection:          WU_Fvt|EarningLegCount
     (defun XI_ToggleScoreEntityLink:string
         (fvt-id:string score-entity-id:string enabled:bool)
         (let
@@ -2959,6 +2978,7 @@
             )
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by WI_MultipletFamily
     (defun XI_IssueMultipletFamily:string
         (
             token-0-id:string
@@ -2977,6 +2997,8 @@
             family-id
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by WI_RpsGlobal,
+    ;;Protection:          WU_Fvt|EnabledRewardCount
     (defun XI_AddRewardLink:string
         (fvt-id:string reward-dptf-id:string segmentation:bool reward-kind:string
          multiplet-family-id:string below-dptf-id:string above-dptf-id:string)
@@ -2986,11 +3008,14 @@
         (WU_Fvt|EnabledRewardCount fvt-id (+ (UR_FVT|EnabledRewardCount fvt-id) 1))
         fvt-id
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_RpsGlobal|MinInjectAmount
     (defun XI_SetMinInjectAmount:string
         (fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
         (WU_RpsGlobal|MinInjectAmount fvt-id reward-dptf-id min-inject-amount)
         fvt-id
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_RpsGlobal|RewardEnabled,
+    ;;Protection:          WU_Fvt|EnabledRewardCount
     (defun XI_ToggleRewardLink:string
         (fvt-id:string reward-dptf-id:string enabled:bool)
         (let
@@ -3005,6 +3030,8 @@
             )
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by
+    ;;Protection:          XI_1|SyncFarmGhostTvlForEmployedScores
     (defun XI_SyncFarmGhostTvlForInject:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string)
         (if (= (UR_FVT|FvtClass fvt-id) 0)
@@ -3012,6 +3039,7 @@
             (UC_EmptyOc)
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_TransferRewardDptfFromVault:object{IgnisCollectorV4.OutputCumulator}
         (patron:string collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         (require-capability (SECURE))
@@ -3098,11 +3126,13 @@
             )
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by XI_1|BookCollectUnclaimed
     (defun XI_BookCollectUnclaimed:object{IgnisCollectorV4.OutputCumulator}
         (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string
          reward-dptf-id:string payout:decimal)
         (XI_1|BookCollectUnclaimed patron pool-id fvt-id score-entity-type score-entity-id reward-dptf-id payout)
     )
+    ;;Protection: Class 1 — Innate protection offered by XI_2|AdoptLegWeight
     (defun XI_1|BookCollectUnclaimed:object{IgnisCollectorV4.OutputCumulator}
         (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string
          reward-dptf-id:string payout:decimal)
@@ -3114,6 +3144,7 @@
         )
         (UC_EmptyOc)
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_Fvt|TotalDebScore
     (defun XI_SyncFvtTotalDebMirrors:object{IgnisCollectorV4.OutputCumulator}
         (pre-member-debs:[object{AcquisitionSchemasV10.FVT|MemberPreDeb}])
         (map
@@ -3141,6 +3172,8 @@
         )
         (UC_EmptyOc)
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_ScoreEntityLink|TotalLaneWeight,
+    ;;Protection:          WW_MemberUserWeight
     (defun XI_SyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}])
         (let
@@ -3183,11 +3216,13 @@
         )
         (UC_EmptyOc)
     )
+    ;;Protection: Class 1 — Innate protection offered by WW_UserPresence
     (defun XI_MarkFvtPresence:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string distinct-fvts:[string])
         (map (lambda (fvt-id:string) (WW_UserPresence fvt-id beneficiary-id true)) distinct-fvts)
         (UC_EmptyOc)
     )
+    ;;Protection: Class 1 — Innate protection offered by WW_UserPresence
     (defun XI_RecomputeFvtPresence:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string distinct-fvts:[string])
         (map
@@ -3197,6 +3232,8 @@
         )
         (UC_EmptyOc)
     )
+    ;;Protection: Class 1 — Innate protection offered by XI_MarkFvtPresence,
+    ;;Protection:          XI_RecomputeFvtPresence
     (defun XI_SyncFvtPresence:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string distinct-fvts:[string] direction:bool)
         (if direction
@@ -3204,6 +3241,7 @@
             (XI_RecomputeFvtPresence beneficiary-id distinct-fvts)
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by XI_ReleaseStream
     (defun XI_RpsPreScore:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle})
         (let
@@ -3237,6 +3275,7 @@
             )
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by XI_2|EnsureRpsMemberRow
     (defun XI_1|EnsureScoreRewardRows
         (beneficiary-id:string plan:object{AcquisitionSchemasV10.FVT|SettleScorePlan})
         (let
@@ -3257,6 +3296,8 @@
             )
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by XI_2|SettleMemberTier2,
+    ;;Protection:          XI_2|BankUserTier1Pending
     (defun XI_1|BankScorePendingRewards
         (beneficiary-id:string pool-id:string plan:object{AcquisitionSchemasV10.FVT|SettleScorePlan})
         (let
@@ -3280,6 +3321,8 @@
             )
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_ScoreEntityLink|GhostTvlWeight,
+    ;;Protection:          WU_Fvt|TotalGhostTvlWeight
     (defun XI_1|SyncFarmGhostTvlForEmployedScores:object{IgnisCollectorV4.OutputCumulator}
         (score-plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}])
         (let
@@ -3339,6 +3382,7 @@
         )
         (UC_EmptyOc)
     )
+    ;;Protection: Class 1 — Innate protection offered by WI_RpsMember
     (defun XI_2|EnsureRpsMemberRow
         (fvt-id:string score-entity-id:string reward-dptf-id:string)
         (if (not (URC_FvtRpsMemberRowExists fvt-id score-entity-id reward-dptf-id))
@@ -3348,6 +3392,9 @@
             true
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by WI_RpsMember, WW_RpsMember,
+    ;;Protection:          XI_DomRecord, WU_MemberVault|AvailableRewards,
+    ;;Protection:          WU_RpsUser|PendingRewards
     (defun XI_1|FarmSplitInject:decimal
         (fvt-id:string reward-dptf-id:string amount:decimal S:decimal
          dom-epoch:integer dom-v:decimal)
@@ -3437,6 +3484,8 @@
             )
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by WI_RpsMember, WW_RpsMember,
+    ;;Protection:          WU_MemberVault|AvailableRewards
     (defun XI_2|SettleMemberTier2:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         (do
@@ -3531,6 +3580,13 @@
             )
         )
     )
+    ;;Enforce: derived-in-a-seven-deep-let* -- <raw> is the END of a chain this function builds and
+    ;;          nothing else holds: own -> own-above -> above-base -> raw-base -> raw, through three
+    ;;          modref reads (UR_Decimals, URC_UserEliteMultiplier, URHC_BelowShareOfPayout) and a
+    ;;          precision floor. A defcap cannot test <raw> without re-deriving every step of it,
+    ;;          which is strictly more code AND repeats the reads. The check is also the only thing
+    ;;          standing between a broken below-share and a burn that mints no below token at all.
+    ;;Protection: Class 2 — SECURE
     (defun XIv_1|DominanceSplitPay:object{IgnisCollectorV4.OutputCumulator}
         (patron:string collector:string pool-id:string fvt-id:string score-entity-type:integer
          score-entity-id:string reward-dptf-id:string payout:decimal)
@@ -3575,6 +3631,7 @@
             )
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_RpsUser|BelowSettle
     (defun XI_DomBankBelow:string
         (user-id:string pool-id:string fvt-id:string score-entity-type:integer
          score-entity-id:string reward-dptf-id:string new-pending:decimal)
@@ -3591,6 +3648,7 @@
             )
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_RpsUser|PendingRewards
     (defun XI_2|BankUserTier1Pending:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         (do
@@ -3606,11 +3664,13 @@
             (UC_EmptyOc)
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_FixUserMemberDeb:object{IgnisCollectorV4.OutputCumulator}
         (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string)
         (require-capability (SECURE))
         (XI_FixUserMemberDebIn user-id fvt-id score-entity-type score-entity-id (URH_FVT-RG|EnabledRewardRows fvt-id))
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_FixUserMemberDebIn:object{IgnisCollectorV4.OutputCumulator}
         (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-rows:[string])
         (require-capability (SECURE))
@@ -3658,11 +3718,13 @@
             )
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_SweepRecomputeUserMember:object{IgnisCollectorV4.OutputCumulator}
         (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string swept-boost-class-id:string)
         (require-capability (SECURE))
         (XI_SweepRecomputeUserMemberIn user-id fvt-id score-entity-type score-entity-id swept-boost-class-id (URH_FVT-RG|EnabledRewardRows fvt-id))
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_SweepRecomputeUserMemberIn:object{IgnisCollectorV4.OutputCumulator}
         (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string swept-boost-class-id:string reward-rows:[string])
         (require-capability (SECURE))
@@ -3709,6 +3771,7 @@
             (UC_EmptyOc)
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_FixUserFvtDebIn:object{IgnisCollectorV4.OutputCumulator}
         (user-id:string fvt-id:string members:[string] reward-rows:[string])
         (require-capability (SECURE))
@@ -3718,16 +3781,19 @@
             members)
         (UC_EmptyOc)
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_FixUserFvtDeb:object{IgnisCollectorV4.OutputCumulator}
         (user-id:string fvt-id:string)
         (require-capability (SECURE))
         (XI_FixUserFvtDebIn user-id fvt-id (URH_FvtEnabledScoreEntityIdsForFvt fvt-id) (URH_FVT-RG|EnabledRewardRows fvt-id))
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_FixUserFvtDebPenalized:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string reward-dptf-id:string user-id:string)
         (require-capability (SECURE))
         (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id user-id (URH_FvtEnabledScoreEntityIdsForFvt fvt-id) (URH_FVT-RG|EnabledRewardRows fvt-id))
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_FixUserFvtDebPenalizedIn:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string reward-dptf-id:string user-id:string members:[string] reward-rows:[string])
         (require-capability (SECURE))
@@ -3740,6 +3806,7 @@
             (UC_EmptyOc)
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_DistributeInjectAmount:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string reward-dptf-id:string amount:decimal)
         (require-capability (SECURE))
@@ -3788,6 +3855,7 @@
             (UC_EmptyOc)
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_ReleaseStream:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string reward-dptf-id:string)
         (require-capability (SECURE))
@@ -3863,6 +3931,7 @@
             )
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_FvtInjectCore:object{IgnisCollectorV4.OutputCumulator}
         (op-key:string patron:string injector:string fvt-id:string reward-dptf-id:string amount:decimal)
         (require-capability (SECURE))
@@ -3909,6 +3978,14 @@
             )
         )
     )
+    ;;Enforce: ORDER IS THE JUSTIFICATION, not convenience. The slot check must run AFTER
+    ;;          XI_ReleaseStream, because releasing FREES a slot -- it writes StreamCount itself
+    ;;          (04_RPS.pact, WU_RpsGlobal|StreamCount in its own body). That is why the enforce
+    ;;          sits inside the INNER let, whose <drip-oc> binding forces the release first.
+    ;;          Hoisted to a defcap it would read the count BEFORE the release and refuse an
+    ;;          injector who does have a free lane -- a correct-looking gate that is wrong only
+    ;;          for the callers who were entitled to pass. <owner-konto> is bound here too.
+    ;;Protection: Class 2 — SECURE
     (defun XIv_FvtAddStream:object{IgnisCollectorV4.OutputCumulator}
         (op-key:string patron:string injector:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
         (require-capability (SECURE))
@@ -3951,6 +4028,7 @@
             )
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_FvtSweepRecomputeChunk:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string score-entity-id:string swept-boost-class-id:string users:[string])
         (require-capability (SECURE))
@@ -3966,6 +4044,7 @@
         )
         (UC_EmptyOc)
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_FvtSweepRecomputeWindow:integer
         (score-ids:[string] boost-class-id:string win-lo:integer win-hi:integer)
         (require-capability (SECURE))
@@ -4089,6 +4168,7 @@
           (> weight 0.0)
           (and (> pending 0.0) (<= weight 0.0)) ]
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_2|AdoptLegWeight:string
         (user-id:string fvt-id:string score-entity-id:string weight:decimal)
         (require-capability (SECURE))
@@ -4098,6 +4178,7 @@
                 {"weight": weight})
             "already mirrored -- adoption is one-shot per leg")
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_2|ReclassifyLeg:string
         (fvt-id:string score-entity-id:string dptf-id:string before:[bool] after:[bool])
         (require-capability (SECURE))
@@ -4122,6 +4203,15 @@
             )
         )
     )
+    ;;Enforce: read-and-write-in-one -- the DECREMENT UNDERFLOW GUARD, and the canonical one of
+    ;;          the four counter bumps here (the other three name it in their enforce messages).
+    ;;          <old-c> is read in this function's own let and written back in the next form; a
+    ;;          caller checking it would re-read the identical row -- one more read, more code.
+    ;;          NOT EVERY BUMP EARNS THE `v`: XI_2|BumpSelEarningUsers below CLAMPS at zero and
+    ;;          carries none. Deliberate -- a count that may legitimately be driven to zero twice
+    ;;          clamps; one that cannot is an invariant, and hitting zero means a write bypassed
+    ;;          XI_2|ReclassifyLeg. (Kept to 8 lines: _conformance.py scans only that far back.)
+    ;;Protection: Class 1 — Innate protection offered by WU_Fvt|EarningLegCount
     (defun XIv_2|BumpFvtEarningLegs (fvt-id:string direction:bool)
         (let
             (
@@ -4134,6 +4224,7 @@
                 (if direction (+ old-c 1) (- old-c 1)))
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_SEL|EarningUserCount
     (defun XI_2|BumpSelEarningUsers (fvt-id:string score-entity-id:string direction:bool)
         (let
             (
@@ -4143,6 +4234,10 @@
                 (if direction (+ old-c 1) (if (> old-c 0) (- old-c 1) 0)))
         )
     )
+    ;;Enforce: read-and-write-in-one -- decrement underflow guard on <old-c>, bound in this
+    ;;          function's own let. Same shape and same reasoning as XIv_2|BumpFvtEarningLegs,
+    ;;          which its enforce message already points at.
+    ;;Protection: Class 1 — Innate protection offered by WU_RpsGlobal|DormantClaimCount
     (defun XIv_2|BumpRpsGlobalDormant (fvt-id:string reward-dptf-id:string direction:bool)
         (let
             (
@@ -4154,6 +4249,10 @@
                 (if direction (+ old-c 1) (- old-c 1)))
         )
     )
+    ;;Enforce: read-and-write-in-one -- decrement underflow guard on <old-c>, bound in this
+    ;;          function's own let. Same shape and same reasoning as XIv_2|BumpFvtEarningLegs,
+    ;;          which its enforce message already points at.
+    ;;Protection: Class 1 — Innate protection offered by WU_MemberVault|DormantClaimCount
     (defun XIv_2|BumpMemberVaultDormant
         (fvt-id:string score-entity-id:string reward-dptf-id:string direction:bool)
         (let
@@ -4166,6 +4265,7 @@
                 (if direction (+ old-c 1) (- old-c 1)))
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_RpsGlobal|UnclaimedCount
     (defun XI_2|RestoreUnclaimedFromCounts:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string reward-dptf-id:string)
         (let
@@ -4182,6 +4282,7 @@
         )
         (UC_EmptyOc)
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_AgencyFee
     (defun XI_2|UnstaleAgencyFees:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string)
         (let*
             (
@@ -4220,6 +4321,7 @@
             (UC_EmptyOc)
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_MemberVault|UnclaimedCountSet
     (defun XI_2|RestoreMemberUnclaimedFromCounts
         (fvt-id:string score-entity-id:string reward-dptf-id:string)
         (let
@@ -4235,6 +4337,10 @@
                 (WU_MemberVault|UnclaimedCountSet fvt-id score-entity-id reward-dptf-id restored))
         )
     )
+    ;;Enforce: read-and-write-in-one -- decrement underflow guard on <old-uc>, bound in this
+    ;;          function's own let alongside <new-uc>, which is computed FROM it. Same shape and
+    ;;          same reasoning as XIv_2|BumpFvtEarningLegs.
+    ;;Protection: Class 1 — Innate protection offered by WU_RpsGlobal|UnclaimedCount
     (defun XIv_2|BumpRpsGlobalUnclaimed
         (fvt-id:string reward-dptf-id:string direction:bool)
         (let
@@ -4247,6 +4353,7 @@
             (WU_RpsGlobal|UnclaimedCount fvt-id reward-dptf-id new-uc)
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by XI_2|BumpSelEarningUsers
     (defun XI_1|BookUnclaimedForFvtRewardLine
         (
             beneficiary-id:string
@@ -4323,6 +4430,7 @@
             )
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_RpsUser|Weight
     (defun XI_BookStakeUnclaimedCounts:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle})
         (let
@@ -4382,6 +4490,7 @@
             )
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by WU_RpsUser|LastRps
     (defun XI_CheckpointStakeRps:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle})
         (let
@@ -4422,6 +4531,7 @@
             )
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_1|HeterogeneousLaneRoute:object{IgnisCollectorV4.OutputCumulator}
         (patron:string collector:string fvt-id:string reward-dptf-id:string mf-id:string amt-b:decimal amt-s:decimal amt-g:decimal prec:integer)
         (require-capability (SECURE))
@@ -4490,6 +4600,7 @@
             )
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_NormalizeRoyalty:object (patron:string reward-dptf-id:string amount:decimal)
         (require-capability (SECURE))
         (let
@@ -4509,6 +4620,8 @@
             )
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          FVT|XE>SWEEP-FIX
     (defun XE_FvtFixUserChunk:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string reward-dptf-id:string users:[string])
         (P|UEV_IMC)
@@ -4524,6 +4637,8 @@
             (UC_EmptyOc)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          FVT|XE>SWEEP-FIX
     (defun XE_SweepSyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string fvt-id:string score-entity-id:string)
         (P|UEV_IMC)
@@ -4533,6 +4648,8 @@
             (UC_EmptyOc)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          FVT|XE>SWEEP-FIX
     (defun XE_FvtSweepRecomputeChunk:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string score-entity-id:string swept-boost-class-id:string users:[string])
         (P|UEV_IMC)
@@ -4540,6 +4657,7 @@
             (XI_FvtSweepRecomputeChunk fvt-id score-entity-id swept-boost-class-id users)
         )
     )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_SetExternalOracle:string (on:bool)
         (P|UEV_IMC)
         (with-capability (SECURE)
@@ -4549,6 +4667,7 @@
             )
         )
     )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_SetOracleValidity:string (seconds:integer)
         (P|UEV_IMC)
         (with-capability (SECURE)
@@ -4558,18 +4677,21 @@
             )
         )
     )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_SetAgencyFee:string (fvt-id:string score-entity-id:string operator-konto:string fee-per-mille:integer)
         (P|UEV_IMC)
         (with-capability (SECURE)
             (WU_AgencyFee fvt-id score-entity-id operator-konto fee-per-mille)
         )
     )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_SetMemberDelegation:string (fvt-id:string score-entity-id:string delegation:bool)
         (P|UEV_IMC)
         (with-capability (SECURE)
             (WU_ScoreEntityLink|Delegation fvt-id score-entity-id delegation)
         )
     )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_SetDsaVaultPins:string (fvt-id:string dsa-family-id:string dsa-unit-score:integer)
         (P|UEV_IMC)
         (with-capability (SECURE)
@@ -4578,12 +4700,15 @@
             (WU_Fvt|DsaUnitScore fvt-id dsa-unit-score)
         )
     )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_SetMemberCapture:string (fvt-id:string score-entity-id:string capture-units:decimal capture-weight:decimal oracle-ts:time)
         (P|UEV_IMC)
         (with-capability (SECURE)
             (WU_ScoreEntityLink|Capture fvt-id score-entity-id capture-units capture-weight oracle-ts)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          FVT|XE>ADMIT-DELEGATION
     (defun XE_AdmitDelegationMember:string (fvt-id:string triplet-id:string operator:string)
         (P|UEV_IMC)
         (with-capability (FVT|XE>ADMIT-DELEGATION fvt-id triplet-id operator)
@@ -4596,6 +4721,8 @@
             )
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          FVT|XE>DISPOSE-ROYALTY
     (defun XE_WithdrawRoyalty:object{IgnisCollectorV4.OutputCumulator}
         (patron:string fvt-id:string reward-dptf-id:string destination:string)
         (P|UEV_IMC)
@@ -4619,6 +4746,8 @@
             )
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          FVT|XE>DISPOSE-ROYALTY
     (defun XE_BurnRoyalty:object{IgnisCollectorV4.OutputCumulator}
         (patron:string fvt-id:string reward-dptf-id:string)
         (P|UEV_IMC)
@@ -4642,6 +4771,8 @@
             )
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          FVT|XE>DISPOSE-ROYALTY
     (defun XE_FuelRoyalty:object{IgnisCollectorV4.OutputCumulator}
         (patron:string fvt-id:string reward-dptf-id:string swpair:string)
         (P|UEV_IMC)
@@ -4670,6 +4801,7 @@
             )
         )
     )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_BankScorePendingRewards:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string pool-id:string plan:object)
         (P|UEV_IMC)
@@ -4680,6 +4812,8 @@
             )
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_BookStakeUnclaimedCounts:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle})
         (P|UEV_IMC)
@@ -4687,6 +4821,8 @@
             (XI_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_CheckpointStakeRps:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle})
         (P|UEV_IMC)
@@ -4694,36 +4830,48 @@
             (XI_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_FvtRewardAggregate:string (fvt-id:string row:object{AcquisitionSchemasV10.FVT|RewardAggregate})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WI_FvtRewardAggregate fvt-id row)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_QualitySplit:string (fvt-id:string dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer])
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WI_QualitySplit fvt-id dptf-id mode bronze-split silver-split gold-split)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_RpsGlobal:string (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV10.FVT|RPS|Global})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WI_RpsGlobal fvt-id dptf-id row)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_ScoreEntityLink:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV10.FVT|ScoreEntityLink})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WI_ScoreEntityLink fvt-id score-entity-id row)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_FvtForcedFixCount|Zero:string (fvt-id:string dptf-id:string user-id:string)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WU_FvtForcedFixCount|Zero fvt-id dptf-id user-id)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_MemberVault|AvailableRewards:string (fvt-id:string score-entity-id:string dptf-id:string available-rewards:decimal)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
@@ -4736,18 +4884,24 @@
             (WU_RpsGlobal|AvailableRewards fvt-id reward-dptf-id available-rewards)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_RpsGlobal|AvailableRewards:string (fvt-id:string dptf-id:string available-rewards:decimal)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WU_RpsGlobal|AvailableRewards fvt-id dptf-id available-rewards)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_RpsUser|LastRps:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string last-rps:decimal)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WU_RpsUser|LastRps user-id fvt-id score-entity-id dptf-id last-rps)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_RpsUser|BelowSettle:string
         (user-id:string fvt-id:string score-entity-id:string dptf-id:string
          below-share:decimal last-epoch:integer)
@@ -4756,84 +4910,112 @@
             (WU_RpsUser|BelowSettle user-id fvt-id score-entity-id dptf-id below-share last-epoch)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_RpsUser|PendingRewards:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string pending-rewards:decimal)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WU_RpsUser|PendingRewards user-id fvt-id score-entity-id dptf-id pending-rewards)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_2|SettleMemberTier2:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_2|SettleMemberTier2 fvt-id score-entity-type score-entity-id reward-dptf-id)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_AddRewardLink:string (fvt-id:string reward-dptf-id:string segmentation:bool reward-kind:string multiplet-family-id:string below-dptf-id:string above-dptf-id:string)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_AddRewardLink fvt-id reward-dptf-id segmentation reward-kind multiplet-family-id below-dptf-id above-dptf-id)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_AddScoreEntity:string (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_AddScoreEntity fvt-id score-entity-type score-entity-id swpair ghost-weight)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_BookCollectUnclaimed:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string payout:decimal)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_BookCollectUnclaimed patron pool-id fvt-id score-entity-type score-entity-id reward-dptf-id payout)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_FixUserFvtDeb:object{IgnisCollectorV4.OutputCumulator} (user-id:string fvt-id:string)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_FixUserFvtDeb user-id fvt-id)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_FixUserFvtDebPenalizedIn:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string reward-dptf-id:string user-id:string members:[string] reward-rows:[string])
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id user-id members reward-rows)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_FixUserFvtDebIn:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string user-id:string members:[string] reward-rows:[string])
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_FixUserFvtDebIn user-id fvt-id members reward-rows)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_SetMinInjectAmount:string (fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_SetMinInjectAmount fvt-id reward-dptf-id min-inject-amount)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_FixUserMemberDeb:object{IgnisCollectorV4.OutputCumulator} (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_FixUserMemberDeb user-id fvt-id score-entity-type score-entity-id)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_FvtAddStream:object{IgnisCollectorV4.OutputCumulator} (op-key:string patron:string injector:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XIv_FvtAddStream op-key patron injector fvt-id reward-dptf-id amount duration)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_FvtInjectCore:object{IgnisCollectorV4.OutputCumulator} (op-key:string patron:string injector:string fvt-id:string reward-dptf-id:string amount:decimal)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_FvtInjectCore op-key patron injector fvt-id reward-dptf-id amount)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_FvtSweepRecomputeWindow:integer (score-ids:[string] boost-class-id:string win-lo:integer win-hi:integer)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_FvtSweepRecomputeWindow score-ids boost-class-id win-lo win-hi)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_IssueMultipletFamily:string (token-0-id:string
             token-1-id:string
             token-2-id:string
@@ -4844,66 +5026,88 @@
             (XI_IssueMultipletFamily token-0-id token-1-id token-2-id ats-0-1-id ats-1-2-id)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_ReleaseStream:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string reward-dptf-id:string)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_ReleaseStream fvt-id reward-dptf-id)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_RotateOwnership:string (fvt-id:string new-owner-konto:string)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_RotateOwnership fvt-id new-owner-konto)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_RpsPreScore:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_RpsPreScore beneficiary-id pool-id settle-bundle)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_SetMosaic:string (fvt-id:string mosaic:bool)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_SetMosaic fvt-id mosaic)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_SetSplitMode:string (fvt-id:string split-mode:string)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_SetSplitMode fvt-id split-mode)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_SyncFvtPresence:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string distinct-fvts:[string] direction:bool)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_SyncFvtPresence beneficiary-id distinct-fvts direction)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_SyncFvtTotalDebMirrors:object{IgnisCollectorV4.OutputCumulator} (pre-member-debs:[object{AcquisitionSchemasV10.FVT|MemberPreDeb}])
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_SyncFvtTotalDebMirrors pre-member-debs)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_SyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}])
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_SyncTripletLaneWeights beneficiary-id settle-plans)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_ToggleRewardLink:string (fvt-id:string reward-dptf-id:string enabled:bool)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_ToggleRewardLink fvt-id reward-dptf-id enabled)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_ToggleScoreEntityLink:string (fvt-id:string score-entity-id:string enabled:bool)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_ToggleScoreEntityLink fvt-id score-entity-id enabled)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_RecomputeMemberCounts:string (fvt-id:string)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
@@ -4916,6 +5120,8 @@
             )
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_LatchFarmTemplate:string
         (fvt-id:string score-entity-type:integer score-entity-id:string)
         (P|UEV_IMC)
@@ -4923,12 +5129,16 @@
             (XI_LatchFarmTemplate fvt-id score-entity-type score-entity-id)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_ClearFarmTemplate:string (fvt-id:string)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_ClearFarmTemplate fvt-id)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_RegisterPending:string
         (fvt-id:string score-entity-id:string registrant:string
          score-entity-type:integer swpair:string ghost-weight:decimal)
@@ -4938,12 +5148,16 @@
                 score-entity-type swpair ghost-weight)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_DropPending:string (fvt-id:string score-entity-id:string)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_DropPending fvt-id score-entity-id)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
     (defun XE_TransferRewardDptfFromVault:object{IgnisCollectorV4.OutputCumulator} (patron:string collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)

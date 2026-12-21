@@ -58,15 +58,32 @@ SCRATCH = "sim-scratch"
 
 # The scratchpad module. `GOV` is a bare `true` on purpose: it exists for the length of one
 # simulation, owns no value, and a governance gate on it would only ever be something to satisfy.
+#
+# THE SLOT IS UNTYPED, AND THAT IS LOAD-BEARING. It was `v:string`, with `put (k:string v:string)`
+# -- which silently assumed every captured value is a string. It is not: a Talos issuance returns
+# a LIST. `TS01-C3.SWP|C_IssueStandard:list` hands back `[swpair token-lp ...]`, and the pool
+# wizard captures the WHOLE list on purpose, because the pool queue needs `(at 0 ...)` while the
+# farm tail needs `(at 1 ...)` and a step may carry only ONE `capture`. Against a string slot that
+# is an immediate
+#
+#     Runtime typecheck failure, argument is list, but expected type string
+#
+# at step 1 of 14, reported against `_replay.repl` -- correctly, since the fault really was in the
+# generated step rather than in any live module, but naming the SCRATCHPAD'S type rather than the
+# capture that overflowed it. The two halves of this feature were written against different
+# assumptions about what a capture may hold, and nothing checked that they agreed.
+#
+# Measured: an untyped field round-trips a list intact -- `(at 1 (get "k"))` returns `y` for
+# `["x" "y" "z"]` -- and leaves a plain string exactly as it was, so widening costs nothing.
 SCRATCH_SRC = """
 (module {name} GOV
   @doc "THROWAWAY. Carries a chained simulation's captured return values across transaction \\
   \\boundaries -- see REPL/tools/_txchain.py. Never deployed to a real chain."
   (defcap GOV () true)
-  (defschema slot v:string)
+  (defschema slot v)
   (deftable pad:{{slot}})
-  (defun put (k:string v:string) (write pad k {{"v": v}}) v)
-  (defun get:string (k:string) (at "v" (read pad k)))
+  (defun put (k:string v) (write pad k {{"v": v}}) v)
+  (defun get (k:string) (at "v" (read pad k)))
 )
 (create-table {name}.pad)
 """.strip()
@@ -89,6 +106,12 @@ class ChainSpec:
         self.substitute_guards = bool(substitute_guards)
         self.steps = list(steps)
         self.signers = list(signers or [])
+        # ACCEPTED, AND DELIBERATELY IGNORED SINCE 2026-12-19. `_livesandbox.py` now captures the
+        # WHOLE live database -- every table of every module, in every namespace -- so there is
+        # no list to get wrong. It is kept on the spec only so older specs and clients still
+        # parse; nothing reads it. Do not reintroduce a reader: the reason it went is that a
+        # caller cannot enumerate the rows its own entrypoints will touch, and a miss did not
+        # degrade a run, it destroyed it. See `_livesandbox.py` S7 for the measurement.
         self.hydrate = list(hydrate or [])
         for i, s in enumerate(self.steps):
             if not s.get("code"):
@@ -104,6 +127,11 @@ class ChainSpec:
 
 
 PLACEHOLDER = re.compile(r"\{\{([A-Za-z0-9_\-]+)\}\}")
+
+#;;Must match `_livetables.SUB_KEY` exactly -- it is the only key in every placeholder
+#;;keyset that file writes. Duplicated rather than imported because `_livetables` is
+#;;loaded dynamically by `_livesandbox` and importing it here would invert that.
+SUBSTITUTED_GUARD_KEY = "SANDBOX-SUBSTITUTED-GUARD"
 
 
 def thread(code, known):
@@ -163,7 +191,8 @@ def sigs_form(signers):
     return "(env-sigs [" + " ".join(rows) + "])"
 
 
-def build_chain_replay(spec, chain_load_lines, hydrate_files=(), gas_limit=2_000_000):
+def build_chain_replay(spec, chain_load_lines, hydrate_files=(), gas_limit=2_000_000,
+                       sandbox_key=None):
     """-> the `.repl` text for the whole chained simulation.
 
     `chain_load_lines` is whatever `_livesandbox` already emits to stand the virtual chain up
@@ -199,7 +228,57 @@ def build_chain_replay(spec, chain_load_lines, hydrate_files=(), gas_limit=2_000
         out += ["", f';; ===== live rows: {os.path.basename(hf)} =====',
                 '(begin-tx "hydrate from live")', f'(load "{os.path.abspath(hf)}")', "(commit-tx)"]
 
-    sig = sigs_form(spec.signers)
+    # ── THE SUBSTITUTED-GUARD KEY MUST BE ABLE TO SIGN, OR SUBSTITUTION IS A GUARANTEED REFUSAL
+    #
+    # Found 2026-12-19 while diagnosing a chain that failed at step 1 with no reason given.
+    # `_livetables.py` replaces every CAPABILITY and USER guard it hydrates with a placeholder
+    # keyset whose only key is `SANDBOX-SUBSTITUTED-GUARD` -- they cannot be reconstructed
+    # outside their owning module, and without substitution the account table is excluded and
+    # nothing user-facing can be simulated at all. Measured on one probe: 18 such columns in
+    # `DALOS` alone.
+    #
+    # THAT KEY WAS IN NO `env-sigs`. So every `enforce-guard` against a substituted column did
+    # not degrade to a formality -- it degraded to a CERTAIN FAILURE, and silently, because the
+    # column still looks like a guard. The practical effect is that no flow whose executor is a
+    # SMART account (capability-guarded) and no account carrying a composite custody guard (a
+    # `u:` user guard -- the very thing PureV74 just enabled) could be simulated at all. They
+    # would fail at the first ownership check with an error nobody could attribute.
+    #
+    # Adding it UNSCOPED makes those checks pass, which is the honest behaviour: the tool
+    # already states, in `_livetables.emit_repl`'s own banner, that any check against a
+    # substituted column is a formality. A formality that always fails is not a formality, it is
+    # a false negative -- and a false negative in a simulator is the expensive direction, since
+    # it tells you a sound transaction will be refused.
+    #
+    # ONLY WHEN SUBSTITUTION IS ON. A spec that opted out is testing real authorisation, and
+    # handing it a skeleton key would silently void exactly what it asked for.
+    signers = list(spec.signers)
+    if spec.substitute_guards:
+        signers.append({"key": SUBSTITUTED_GUARD_KEY})
+    # THE SANDBOX'S OWN KEY MUST STAY SIGNED, AND ADDING THE SUBSTITUTED ONE IS WHAT DROPPED IT.
+    #
+    # Regression introduced 2026-12-19 by the block directly above. `sigs_form` returns None for
+    # an EMPTY signer list, and that emptiness was load-bearing: with no `(env-sigs ...)` per
+    # step, every transaction inherited the preamble's
+    #
+    #     (env-sigs [{"key": "<sandbox key>", "caps": []}])
+    #
+    # Appending the substituted key made the list non-empty, so a per-step `env-sigs` was emitted
+    # for the first time -- and `env-sigs` REPLACES, it does not extend. The sandbox key vanished
+    # from every step.
+    #
+    # That breaks everything keyset-guarded, which in this sandbox is EVERYTHING: Stage00 defines
+    # all 19 namespace keysets as `sandbox-any`, a keys-all over that one key. So a perfectly
+    # ordinary ownership check -- `dh_ah-keyset` guarding the account that owns a farm --
+    # failed as `Keyset failure (keys-all): [1a4e15d3...]`, naming the key the sandbox had just
+    # stopped signing with. Same shape as the substituted-guard bug it was introduced by: a gate
+    # that can NEVER pass is a false negative, not a safety margin.
+    #
+    # Gated on substitution for the same reason as above: a spec testing real authorisation
+    # asked not to be handed a skeleton key.
+    if spec.substitute_guards and sandbox_key:
+        signers.append({"key": sandbox_key})
+    sig = sigs_form(signers)
     known = set()
     out += ["", ";; ===== the chain =====" ]
     for n, step in enumerate(spec.steps, 1):
@@ -222,13 +301,28 @@ def build_chain_replay(spec, chain_load_lines, hydrate_files=(), gas_limit=2_000
         out.append("(env-gas 0)")
         out.append(f"(env-gaslimit {gas_limit})")
         if cap:
-            # The step's own return value, bound so the capture expression can reduce it, then
-            # written to the scratchpad. `put` returns the value, so the step still PRINTS its
-            # real result rather than a confirmation of the write.
+            # PRINT THE RESULT BEFORE STORING IT, and that ordering is the whole point.
+            #
+            # This used to be one nested expression -- `(print (format ... [(let ((__r CODE))
+            # (put ...) __r)]))` -- so the `put` ran BEFORE the `print`. If the write failed, no
+            # `@@STEP` line was ever emitted and the step read as "the call failed", with the
+            # error pointing at this generated line and the VALUE -- the only thing that explains
+            # a write failure -- never shown at all. Met on 2026-12-19 as
+            #
+            #     Expected Pact Value, got closure or table reference  [_replay.repl:342]
+            #
+            # at step 10 of 14, which says a value was unstorable without saying which value.
+            # Printing first means the result is on the transcript even when the capture is what
+            # blows up, so the next failure of this kind is diagnosed from the run that produced
+            # it rather than from a reproduction.
+            #
+            # The ordering is safe: both forms are inside ONE `let` in ONE transaction, so a
+            # failed `put` still aborts the step exactly as before. Only the evidence changes.
             expr = cap["expr"].replace("RESULT", "__r")
             out.append(
-                f'(print (format "@@STEP {n} {{}}" [(let ((__r {code})) '
-                f'({SCRATCH}.put "{cap["name"]}" {expr}) __r)]))')
+                f'(let ((__r {code})) '
+                f'(print (format "@@STEP {n} {{}}" [__r])) '
+                f'({SCRATCH}.put "{cap["name"]}" {expr}))')
             known.add(cap["name"])
         else:
             out.append(f'(print (format "@@STEP {n} {{}}" [{code}]))')
@@ -253,22 +347,90 @@ STEP_RE = re.compile(r'^"@@STEP (\d+) (.*?)"$', re.M)
 GAS_RE = re.compile(r'^"@@GAS (\d+) (\d+)"$', re.M)
 
 
+#;;A Pact load error, as the REPL prints it:
+#;;    _replay.repl:71:31: Module ouronet-ns.DALOS has no such member: UR_AccountExist
+#;;     71 | (print (format "@@STEP 1 {}" [...]))
+#;;        |                                ^^^^
+#;;The FIRST line is the whole diagnosis; the carets are decoration. Anchored on `.repl:` so it
+#;;cannot match a line of ordinary output that happens to contain a colon.
+#;;MATCHES A `.pact` ORIGIN AS WELL AS A `.repl` ONE, and that correction is the point.
+#;;The first version anchored on `.repl:` alone, reasoning that the chain's steps live in
+#;;`_replay.repl`. They do -- but the FAILURE does not: a step calling into the virtual chain
+#;;reports its origin against `_chain.pact`, which is where the module code actually is. So a
+#;;real, located, perfectly readable error was skipped and the operator got the fallback
+#;;"the replay aborted (no located Pact error)" -- a sentence that says the tool found nothing
+#;;while the thing it was looking for sat in the buffer. `_livesandbox.ORIGIN_RE` has matched
+#;;`.pact` origins since it was written; this one simply did not look.
+REPL_ERROR_RE = re.compile(r"^(\S+\.(?:repl|pact)):(\d+):(\d+):\s*(.+)$", re.M)
+
+
+def replay_error(stdout):
+    """The REPL's own error text, or None.
+
+    EXISTS BECAUSE THE ERROR WAS BEING THROWN AWAY. `_livesandbox.py` captures the replay's
+    output and prints only the parsed step table, so a chain that failed reported
+    *"NOT REACHED"* against every step and no reason anywhere -- in the tool, in the API, and on
+    the screen. The cause was sitting in the captured buffer the whole time. Found 2026-12-19
+    when a failing run had to be reproduced by hand and the generated script re-run outside the
+    tool to read one line of stderr.
+
+    Returns the FIRST error, because the REPL stops at it and anything after is consequence."""
+    out = stdout or ""
+    hits = REPL_ERROR_RE.findall(out)
+    if hits:
+        # THE **LAST** ORIGIN, not the first -- same choice `_livesandbox.error_origin` makes and
+        # for the same reason: the heal loop retries, so earlier passes leave their own errors in
+        # the buffer. The final pass's error is the one that actually stopped the run.
+        path, line, _col, msg = hits[-1]
+        base = os.path.basename(path)
+        # The FILE is part of the diagnosis: `_chain.pact` means the failure is inside a live
+        # module, `_replay.repl` means it is in the step's own call. Cheap to say, and it is the
+        # first thing anyone asks next.
+        return f"{msg.strip()}  [{base}:{line}]"
+    if "Load failed" in out:
+        # NO LOCATED ERROR. Rather than a bare apology, hand back the last few non-empty lines
+        # before the abort -- Pact does not always locate a failure, and raw tail beats silence.
+        tail = [l.strip() for l in out.splitlines() if l.strip()][-4:]
+        joined = " / ".join(x for x in tail if x != "Load failed")
+        return (f"the replay aborted: {joined}"[:400] if joined
+                else "the replay aborted (no located Pact error)")
+    return None
+
+
 def parse_run(stdout, spec):
     """-> [{n, label, ok, result, gas}] -- what each step returned and what it cost.
 
-    A step with no `@@STEP` line DID NOT RUN, which is different from running and failing: the
-    chain stops at the first abort, so everything after it is `ok: None` (unknown) rather than
-    `False` (refused). Reporting those as failures would blame nine innocent steps for one."""
+    THE TRI-STATE, AND THE CORRECTION THAT MADE IT MEAN ANYTHING (2026-12-19).
+
+    A step with no `@@STEP` line did not COMPLETE. The original reading of that was "did not
+    run", so every such step became `ok: None` -- and that collapsed the one distinction this
+    tri-state exists for. A chain stops at its first abort, so the first step that failed to
+    report is not unknown at all: **it is the one that failed**, and the REPL has just printed
+    why. Only the steps AFTER it are genuinely unreached.
+
+    Reported as `ok: None` across the board, a failing step 1 rendered as
+    *"0 passed, 14 never reached"* -- which says the chain never started when in fact it started
+    and was refused, and hides the only fact the operator needed.
+
+    So: `True` up to the break, `False` ON the break (carrying the REPL's own error as
+    `result`), `None` after it. Blaming the later steps is still the mistake it always was; the
+    fix is to stop exonerating the first one."""
     results = {int(m.group(1)): m.group(2) for m in STEP_RE.finditer(stdout)}
     gas = {int(m.group(1)): int(m.group(2)) for m in GAS_RE.finditer(stdout)}
+    err = replay_error(stdout)
+    # THE BREAK IS THE FIRST NON-REPORTING STEP, and only when something actually went wrong.
+    # A clean run has no break; a run where every step reported but the process still failed
+    # has no step to blame either, and inventing one would be worse than the silence it replaces.
+    missing = [n for n in range(1, len(spec.steps) + 1) if n not in results]
+    broke_at = missing[0] if (missing and err) else None
     rows = []
     for n, step in enumerate(spec.steps, 1):
         ran = n in results
         rows.append({
             "n": n,
             "label": step.get("label") or f"step {n}",
-            "ok": True if ran else None,
-            "result": results.get(n),
+            "ok": True if ran else (False if n == broke_at else None),
+            "result": results.get(n) if ran else (err if n == broke_at else None),
             "gas": gas.get(n),
         })
     return rows

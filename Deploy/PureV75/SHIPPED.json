@@ -1,0 +1,13 @@
+{
+ "note": "This round reached mainnet. Written by REPL/tools/_liveinterfaces.py --seal ONLY after the chain confirmed every interface below is live and every module carries every name this round's files declare. `--check` skips a sealed round: after a deploy its interfaces are all live, which is indistinguishable from a round whose bumps were forgotten, so the tool requires this deliberate record rather than inferring one.",
+ "round": "PureV75",
+ "sealed": "2026-12-20",
+ "interface_probe": "2026-12-20",
+ "interfaces": 0,
+ "modules": 1,
+ "fingerprint": "c8833ca4d7939be08e4ab5483305d02d",
+ "emitted": [],
+ "carried_modules": [
+  "TS01-C3"
+ ]
+}

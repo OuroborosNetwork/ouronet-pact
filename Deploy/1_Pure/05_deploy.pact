@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 5 of 17
 ;; This is STEP 5 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-4 must have run first, including the init steps between deploys.
-;; 4 source file(s), 503,884 gas measured in the REPL gas model, 317,445 bytes
+;; 4 source file(s), 504,205 gas measured in the REPL gas model, 317,445 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/16_SWPI.pact

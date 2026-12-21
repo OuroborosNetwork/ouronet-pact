@@ -80,10 +80,23 @@ def body_hash(groups):
     body hash stays small to compute and a single changed transaction is visible
     both locally (its own sha) and globally (here).
     """
+    # `capture` IS COVERED, BUT ONLY WHEN PRESENT -- and that condition is the compatibility
+    # property, not a shortcut. A chained manifest step declares
+    # `capture: {name, expr}`, naming the value it hands to the steps after it (consumed as
+    # `{{name}}`; see the UI mirror in `src/lib/multipact.ts` and the executor in `_txchain.py`).
+    # Emitting the key unconditionally would change the canonical JSON of EVERY manifest ever
+    # built and refuse all of them. Omitted when absent, the bytes are unchanged; present, it is
+    # hashed, because a silently edited `expr` threads a different value into a real transaction.
+    # `sort_keys=True` below puts `capture` before `id` -- the TS mirror writes that order by
+    # hand, so do not "tidy" either side into declaration order.
     canon = [
         {"label": g["label"], "mode": g["mode"],
-         "transactions": [{"id": t["id"], "sha256": t["sha256"]}
-                          for t in g["transactions"]]}
+         "transactions": [
+             ({"capture": {"expr": t["capture"]["expr"], "name": t["capture"]["name"]},
+               "id": t["id"], "sha256": t["sha256"]}
+              if t.get("capture") else
+              {"id": t["id"], "sha256": t["sha256"]})
+             for t in g["transactions"]]}
         for g in groups
     ]
     return _sha(json.dumps(canon, sort_keys=True, separators=(",", ":")))

@@ -118,7 +118,15 @@ def scan(include_samples=False):
     skip = SKIP_DIRS - ({"0_Sample"} if include_samples else set())
     found = []
     for root, dirs, files in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in skip]
+        # DOT-DIRECTORIES ARE NEVER SOURCE, AND THE NAMED LIST CANNOT KNOW THEM ALL.
+        # `.git` was special-cased here from the start; `.claude`, `.cursor`, `.vestaplus` and
+        # `.dispersing` were not, and on 2026-12-21 the last of those turned the gate RED --
+        # 326 one-off DISTRIBUTION TRANSACTIONS, each correctly carrying the mainnet id it was
+        # built to spend. They are gitignored working data that never reaches a module, and the
+        # StoicSyntax canon exempts a transaction explicitly: *"its not sitting in a module, it
+        # simply calls a function."* A named skip-list cannot report its own incompleteness
+        # (the `_toolpaths.py` lesson), so the RULE is the filter, not another entry.
+        dirs[:] = [d for d in dirs if d not in skip and not d.startswith(".")]
         for f in sorted(files):
             if not f.endswith(".pact"):
                 continue

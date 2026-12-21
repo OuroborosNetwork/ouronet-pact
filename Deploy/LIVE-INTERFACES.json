@@ -1,5 +1,5 @@
 {
- "probed": "2026-12-14",
+ "probed": "2026-12-20",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _liveinterfaces.py --probe. Hand-editing reintroduces the assumption that aborted the V26 round at transaction 01.",
  "interfaces": {
@@ -23,15 +23,15 @@
    "live_bytes": 9003,
    "repo_bytes": 9003
   },
-  "AcquisitionFarmsVaultsTreasuriesV14": {
+  "AcquisitionFarmsVaultsTreasuriesV15": {
    "live": true,
    "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
    "identical": false,
    "signatures_match": true,
-   "live_sig_hash": "35e785794461092d",
-   "live_sig_count": 112,
-   "live_bytes": 14368,
-   "repo_bytes": 17592
+   "live_sig_hash": "fabf93b01486eb7d",
+   "live_sig_count": 114,
+   "live_bytes": 14569,
+   "repo_bytes": 17884
   },
   "AcquisitionPoolBootV4": {
    "live": true,
@@ -76,12 +76,12 @@
   "AcquisitionRewardPerShareV17": {
    "live": true,
    "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact",
-   "identical": false,
+   "identical": true,
    "signatures_match": true,
    "live_sig_hash": "ace1d5772b7f1ad2",
    "live_sig_count": 212,
    "live_bytes": 21719,
-   "repo_bytes": 22633
+   "repo_bytes": 21719
   },
   "AcquisitionSchemasV10": {
    "live": true,

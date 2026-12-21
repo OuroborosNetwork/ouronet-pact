@@ -522,6 +522,7 @@
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
+        (ref-SWPI:module{SwapperIssueV5} SWPI)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal] 
             (ref-DALOS::URC_SplitSTOAPrices
@@ -557,6 +558,39 @@
                     true
                 )
             )
+        )
+        (print "")
+        (print "")
+;;==== SWP|TX 04 · 02b · <<SWP-ISSUE-STOAVALUE>> stoa-value is WRITTEN AT ISSUANCE ====
+(print "--- [SWP|TX 04 · 02b · <<SWP-ISSUE-STOAVALUE>> stoa-value written at issuance] ---")
+        ;;WHY THIS ASSERTION EXISTS. `stoa-value` was 0.0 on every freshly issued pool until
+        ;;2026-12-20, because issuance was the ONE pool-creating path that never called
+        ;;XE_UpdateStoaValue -- the other nine sites (Fuel, the five Add*Liquidity, Remove,
+        ;;Firestarter, the swaps) were all written for a pool that ALREADY existed, since
+        ;;WSTOA worth arrived later than issuance did. The pool was never worthless; the
+        ;;FIELD was just never written. Consequence: RPS::URC_ResolveScoreEntityGhostWeight
+        ;;reads this field for an LP farm and URC_InjectDenominator makes the sum of those
+        ;;weights the DENOMINATOR of the reward split, so enrolment enforces (> ghost-weight
+        ;;0.0) -- and a brand-new pool could NEVER be offered to a farm, deterministically,
+        ;;with the message "Farm triplet: lp-denominator and ghost weight required".
+        ;;
+        ;;TWO assertions, because (> 0.0) alone would pass on a stale or wrong number: the
+        ;;stored field must also EQUAL what URC_PoolValue derives right now. This pool holds
+        ;;WSTOA directly, so it is valuable through URC_WorthWSTOA's identity branch and
+        ;;needs no graph -- which is what makes it the GENESIS case rather than a happy path.
+        (map print
+            [
+                (expect
+                    (format "<<SWP-ISSUE-STOAVALUE>> {} -- stored stoa-value is NON-ZERO at issuance" [(at 0 pool)])
+                    true
+                    (> (ref-SWP::UR_StoaValue (at 0 pool)) 0.0)
+                )
+                (expect
+                    (format "<<SWP-ISSUE-STOAVALUE>> {} -- stored stoa-value EQUALS URC_PoolValue" [(at 0 pool)])
+                    (at 0 (ref-SWPI::URC_PoolValue (at 0 pool)))
+                    (ref-SWP::UR_StoaValue (at 0 pool))
+                )
+            ]
         )
         (print "")
         (print "")

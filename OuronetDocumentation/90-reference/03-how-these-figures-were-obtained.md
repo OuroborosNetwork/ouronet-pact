@@ -12,6 +12,25 @@ interface-membership sweep (StoicSyntax-Prefixes.md §5, owner ruling) added 302
 to 38 interfaces across 36 sovereign modules -- the only two figures below it moved are `lines`
 and `defun`; the rest were unaffected because the sweep adds interface declarations only.
 
+**RE-MEASURED 2026-12-19, and this time EVERY command on this page was re-run rather than the
+two the gate names.** `_docsfigures.py` had been failing on `defun` and `lines` for days, and
+fixing only those two would have left this page in the state it is a warning about: a set of
+figures where some were just checked and the rest merely sit beside them looking checked. What
+moved: `lines` 149,206 -> **146,848** (146,903 since PureV75 -- see the note below; the current figure is named here so this transition record reads as a deliberate comparison rather than a stale copy), `defun` 10,238 -> **10,242**, `defschema` 226 -> **227**,
+`deftable` 252 -> **253**, module forms 101 -> **105** (104 distinct), interface forms
+100 -> **106**, and the whole deploy-round block below. What did NOT move: `defcap` 1,081,
+`defpact` 6, source files 111.
+
+**RE-MEASURED 2026-12-20 (PureV75).** `lines` **146,848 -> 146,903**, and nothing else moved:
+`defun` 10,242, `defcap` 1,081, `defschema` 227, `deftable` 253, source files 111 all unchanged.
+The round adds no definition of any kind -- it adds two three-line writes and the comment block
+that explains them, to `1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact`. Recorded as its own line
+rather than by editing the 2026-12-19 figures above, because those record a TRANSITION
+(`149,206 -> 146,848`) and overwriting the right-hand side would delete the measurement instead of
+superseding it. The +55 is also smaller than it first was: the rationale was written out at BOTH
+issuance sites (+86) and then condensed to one canonical block plus a pointer, because a 40-line
+justification duplicated verbatim in two adjacent functions is a thing that drifts.
+
 ---
 
 ## The size of the system
@@ -34,14 +53,14 @@ scope; quoting one with the other's label is the mistake to avoid.
 find 1_SOVEREIGN 2_CITIZEN -name "*.pact" | wc -l                            # 111
 
 # lines
-find 1_SOVEREIGN 2_CITIZEN -name "*.pact" -exec cat {} + | wc -l             # 149,206
+find 1_SOVEREIGN 2_CITIZEN -name "*.pact" -exec cat {} + | wc -l             # 146,903
 
 # definitions, by kind
 for k in defun defcap defschema deftable defpact; do
   printf "%-10s %s\n" "$k" \
     "$(grep -rhoE "^\s*\($k " --include=*.pact 1_SOVEREIGN 2_CITIZEN | wc -l)"
 done
-# defun 10238 · defcap 1081 · defschema 226 · deftable 252 · defpact 6
+# defun 10242 · defcap 1081 · defschema 227 · deftable 253 · defpact 6
 #
 # NOTE: `defun` AND `defcap` are now both gate-checked by _docsfigures.py, as of 2026-11-22.
 # `defcap` was not, and it drifted THREE TIMES on this very line -- each time by a handful,
@@ -58,13 +77,13 @@ done
 # count moves is a tale nobody keeps; the lesson survives without the digits.
 
 # modules and interfaces -- count the FORMS, at column 0
-grep -rhoE '^\(module [^ ]+'    --include=*.pact 1_SOVEREIGN 2_CITIZEN | wc -l          # 101
+grep -rhoE '^\(module [^ ]+'    --include=*.pact 1_SOVEREIGN 2_CITIZEN | wc -l          # 105
 grep -rhoE '^\(module [^ ]+'    --include=*.pact 1_SOVEREIGN 2_CITIZEN \
-  | awk '{print $2}' | sort -u | wc -l                                       # 100 distinct
-grep -rhoE '^\(interface [^ )]+' --include=*.pact 1_SOVEREIGN 2_CITIZEN | wc -l         # 100
+  | awk '{print $2}' | sort -u | wc -l                                       # 104 distinct
+grep -rhoE '^\(interface [^ )]+' --include=*.pact 1_SOVEREIGN 2_CITIZEN | wc -l         # 106
 ```
 
-**Why 101 module forms but 100 names.** `2_CITIZEN/6_OuronetBridge/03_CADUCEUS.pact` declares
+**Why 105 module forms but 104 names.** `2_CITIZEN/6_OuronetBridge/03_CADUCEUS.pact` declares
 `(module CADUCEUS GOV` twice at column 0 — an abandoned section skeleton at line 1, the real
 module at line 83. No live consequence: the file is a scaffold, excluded from the deploy round
 with that reason recorded in `Deploy/MANIFEST.md`. It is mentioned because a figure that differs
@@ -74,19 +93,19 @@ from its neighbour by one invites the assumption of a miscount.
 right beside the figure is what proves it wrong:**
 
 ```bash
-grep -rloE "^\(interface " --include=*.pact 1_SOVEREIGN | wc -l             # 68
+grep -rloE "^\(interface " --include=*.pact 1_SOVEREIGN | wc -l             # 71
 ```
 
 `-l` counts **files that contain a match**, not matches, and the scope omits `2_CITIZEN`. So 68
 was "files in the sovereign tree holding at least one interface" wearing the label "interfaces".
-The real figure is **98**. It reached the front page of the documentation.
+The real figure is **106**. It reached the front page of the documentation.
 
 This is the failure this whole file was written to prevent, and it happened anyway — inside the
 file, one line below the rule. The lesson is not "be careful": it is that **a command sitting
 next to a figure is not the same as a command that produced it.** Which is why the figures that
 matter are now regenerated and diffed by a tool rather than transcribed — see `../MAINTAINING.md`.
 
-**A caveat on `defun` 10,238.** Pact declares a function in the interface AND defines it in the
+**A caveat on `defun` 10,242.** Pact declares a function in the interface AND defines it in the
 implementing module, so that count includes both. It is the number of `defun` FORMS in the tree,
 which is what the command measures and what this documentation claims — not the number of
 distinct callable functions. Where the distinct figure matters, the registry's 427 client
@@ -95,19 +114,34 @@ entrypoints is the honest one.
 ## The deploy round
 
 ```bash
-ls Deploy/1_Pure/*.pact | wc -l                                              # 25 files
-python3 REPL/tools/_deploybundle.py --check | grep 'module-deploy'            # 24 transactions
-grep -hoE '^\(module [^ ]+'    Deploy/1_Pure/*.pact | awk '{print $2}' | sort -u | wc -l   # 80
-grep -hoE '^\(interface [^ )]+' Deploy/1_Pure/*.pact | awk '{print $2}' | sort -u | wc -l   # 85
+ls Deploy/1_Pure/*.pact | wc -l                                              # 18 files
+python3 REPL/tools/_deploybundle.py --check | grep 'module-deploy'           # 17 transactions
+grep -hoE '^\(module [^ ]+'    Deploy/1_Pure/*.pact | awk '{print $2}' | sort -u | wc -l   # 82
+grep -hoE '^\(interface [^ )]+' Deploy/1_Pure/*.pact | awk '{print $2}' | sort -u | wc -l   # 6
 ```
 
-25 files, 24 transactions: one file in the deploy chain is not part of the current round, which
-`_deploybundle.py` reports explicitly rather than silently. The round deploys 80 of the tree's 98
-modules; every exclusion is listed with a reason under *"Modules in the tree that this plan does
-NOT deploy"* in `Deploy/MANIFEST.md`.
+18 files, 17 module-deploy transactions, plus one MANUAL init step the tool numbers in sequence
+with them (`deploy-stage02 · AQP-BOOT Step0 WireImcAndGovernor`) — so the printed plan runs to
+18 numbered steps, of which 17 deploy anything. One file in the deploy chain is not part of the
+current round (`00_DPMF.pact`, archive mode), which `_deploybundle.py` reports explicitly rather
+than silently. The round carries 82 of the tree's 104 distinct module names; every exclusion is
+listed with a reason under *"Modules in the tree that this plan does NOT deploy"* in
+`Deploy/MANIFEST.md`.
 
-Hand-deployed batches live alongside: `Deploy/2_Init/` (5), `Deploy/3_Assets/` (16) and
-`Deploy/PureV2/` (22, the one-at-a-time AppReads and upgrade transactions).
+**SIX INTERFACES, NOT EIGHTY-FIVE, AND THAT IS NOT A MISCOUNT.** This figure fell by an order of
+magnitude and the reason is worth stating, because "a from-scratch deploy of 82 modules carrying
+6 interfaces" reads as a broken round. It is an UPGRADE round — `--check` prints
+`table mode : upgrade` — so it re-sends module BODIES against interfaces that are already on
+chain. Verified rather than assumed: `Deploy/LIVE-INTERFACES.json`, probed 2026-12-19, lists
+**119** live interfaces, and the six the round still carries are exactly the ones that were not
+yet among them when it was cut (`AcquisitionFarmsVaultsTreasuriesV15`, `StoaAccountReaderV1`,
+`StoaPolicyV1`, `UnityMakerV2`, `UnityVestaVaultV1`, `UnityWrapV1`). A genuinely from-scratch
+boot is `Deploy/MANIFEST.md`'s own plan, which is a different artefact with a different count —
+see `OuronetInformational/HOW-DEPLOY-ROUNDS-WORK.md`, which exists because that distinction has
+been got wrong before.
+
+Hand-deployed batches live alongside: `Deploy/2_Init/` (8), `Deploy/3_Assets/` (16) and
+`Deploy/PureV2/` (35, the one-at-a-time AppReads and upgrade transactions).
 
 ## The client surface
 

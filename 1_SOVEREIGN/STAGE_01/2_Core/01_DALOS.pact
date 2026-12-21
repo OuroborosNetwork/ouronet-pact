@@ -1620,14 +1620,26 @@
         )
     )
     (defun UEV_EnforceGuardProtocol (g:guard is-keyset-based:bool)
-        @doc "When is-keyset-based is true, guard must be k:/w:/r:. When false, must be u:/c:/m:/p:."
+        @doc "When is-keyset-based is true, guard must be k:/w:/r:/u:. When false, u:/c:/m:/p:. \
+            \ THE `u:` IN THE KEY-BASED SET IS DELIBERATE (owner ruling, 2026-12-18) and it is \
+            \ what makes Master Admin CUSTODY expressible: an account guard of \
+            \ `(U|G::UEV_GuardOfAny [admin-guard original-guard])` is a composite user-guard, \
+            \ so it derives `u:` and was refused here until that ruling. Measured: such a \
+            \ composite passes for the admin signer ALONE and for the owner signer ALONE, and \
+            \ refuses a stranger -- admitting it ADDS a door without removing the owner|s. \
+            \ `c:`/`m:`/`p:` STAY REFUSED here, and that is the remaining anti-footgun: a \
+            \ capability guard in this slot makes the account owned by whoever can ACQUIRE a \
+            \ capability, which no key holder can be shown to be, so the sovereign could never \
+            \ recover it. A user-guard differs in kind -- it closes over guards that CAN be held. \
+            \ Pinned by [2.1]_Dalos.repl <<TX-04>> and [6.12]_DALOS-ADMIN.repl <<TX-DA-004>>."
         (let
             (
                 (proto (UC_GuardProtocol g))
             )
             (if is-keyset-based
-                (enforce (contains proto ["k:" "w:" "r:"])
-                    (format "Guard must be key-based (keyset/keyset-ref); got '{}'" [proto]))
+                (enforce (contains proto ["k:" "w:" "r:" "u:"])
+                    (format "Guard must be key-based or a composite user-guard\
+                        \ (k:/w:/r:/u:); got '{}'" [proto]))
                 (enforce (contains proto ["u:" "c:" "m:" "p:"])
                     (format "Governor must be non-key-based (user/capability/module/pact); got '{}'" [proto])))
         ))

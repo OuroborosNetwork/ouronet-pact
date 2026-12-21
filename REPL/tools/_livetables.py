@@ -218,7 +218,27 @@ def pact_lit(v, path="row", declared=None, sink=None):
     if isinstance(v, str):
         return f'"{_esc(v)}"'
     if isinstance(v, list):
-        inner = declared[1:] if isinstance(declared, str) and declared.startswith("[") else None
+        # STRIP BOTH BRACKETS. `[integer]` -> `integer`; `[[integer]]` -> `[integer]`, so a
+        # nested list keeps its declaration one level down. This used to strip only the LEADING
+        # bracket, yielding `integer]`, which matches no leaf case in this function -- so EVERY
+        # typed list column fell through to the untyped path and an integral value in a
+        # `[decimal]` (or any integer in a `[integer]`) was refused as "untyped integer ...
+        # schema not resolved". The symptom looked like a missing schema, which is why it was
+        # read as a hydration-scope problem rather than a parser bug.
+        # A STRUCTURAL list type is a ONE-ELEMENT LIST whose member is the element's own type
+        # (see `_resolve_type`) -- that is the form `schema_types` now returns, and it is what
+        # lets a list of objects, or a list of lists, keep typing its contents.
+        inner = None
+        if isinstance(declared, list) and declared:
+            inner = declared[0]
+        elif isinstance(declared, str) and declared.startswith("[") and declared.endswith("]"):
+            # LEGACY STRING FORM, still accepted so a caller passing `"[integer]"` by hand is not
+            # silently untyped. This used to strip only the LEADING bracket, yielding `integer]`,
+            # which matches no leaf case in this function -- so EVERY typed list column fell
+            # through to the untyped path and an integral value in one was refused as "untyped
+            # integer ... schema not resolved". The symptom named the schema, which is why it was
+            # read as a hydration-scope problem rather than a parser bug.
+            inner = declared[1:-1]
         return "[" + " ".join(pact_lit(x, f"{path}[]", inner, sink) for x in v) + "]"
     if isinstance(v, dict):
         # SINGLE-TAG SCALARS. Checked before the generic object branch, because `{"int":5}` is a
@@ -234,7 +254,55 @@ def pact_lit(v, path="row", declared=None, sink=None):
             # would reject every integral balance in the chain.
             return d if "." in d else d + ".0"
         if set(v) == {"time"} or set(v) == {"timep"}:
-            return f'(time "{_esc(str(next(iter(v.values()))))}")'
+            # SUB-SECOND TIMES CANNOT BE WRITTEN AS `(time "...")`, AND THE WIRE ALREADY SAYS SO.
+            # Pact tags a whole-second timestamp `{"time": ...}` and a fractional one
+            # `{"timep": ...}` -- precisely this distinction -- and this branch collapsed them,
+            # emitting `(time "2026-02-24T23:48:31.676206Z")` for both. The `time` native parses
+            # ONLY its default format `%Y-%m-%dT%H:%M:%SZ`, so every fractional timestamp on the
+            # chain aborted the whole replay with
+            #
+            #     native execution failure, time failed with message:
+            #     time default format parse failure
+            #
+            # which names no table, no column and no row. Invisible while hydration was opt-in
+            # (nobody had asked for a table with a fractional time); fatal the moment the whole
+            # database is captured -- `BRD|BrandingTable`'s `genesis` is microsecond-precise.
+            #
+            # `parse-time` IS NOT THE ANSWER: measured against Pact 5, `%.6N`, `%N` and `%v` all
+            # fail to parse `.676206`. `add-time` is, and it is EXACT -- `diff-time` on the
+            # result returns `0.676206`, so the microseconds survive the round-trip. It is also
+            # only two natives, both long-standing.
+            _ts = str(next(iter(v.values())))
+            _m = re.match(r"^(.*T\d\d:\d\d:\d\d)\.(\d+)(Z?)$", _ts)
+            if _m:
+                _frac = ("0." + _m.group(2)).rstrip("0")
+                if _frac != "0.":
+                    return f'(add-time (time "{_esc(_m.group(1))}Z") {_frac})'
+                _ts = _m.group(1) + "Z"
+            return f'(time "{_esc(_ts)}")'
+        # A MODULE REFERENCE. A `module{SomeIface}` column round-trips as
+        # `{"refName": {"name": .., "namespace": ..}, "refSpec": [{iface}, ...]}`, which is a
+        # perfectly well-formed OBJECT -- so it never reached the "unrecognised shape" refusal
+        # below, it fell into the generic object branch and was written out as a nested object.
+        # Pact then rejected the row, correctly and legibly:
+        #
+        #     Attempted insert failed due to schema mismatch.
+        #     Expected: {"dalos": module{stoa-ns.StoaAccountReaderV1}}
+        #     received: {"dalos": {"refName": ..., "refSpec": [...]}}
+        #
+        # The literal form of a modref is simply the QUALIFIED MODULE NAME, unquoted -- the same
+        # thing a caller writes to pass one. `refSpec` carries the interfaces the module
+        # implements and is NOT part of the value: it is derivable from the module itself, and
+        # the module named here is already in the virtual chain, so emitting the name is exact
+        # rather than lossy. Found by `stoa-ns.UNITY.UVV|Dalos`, whose single row holds a modref
+        # to `ouronet-ns.DALOS` -- a cross-namespace one, which is why it only appeared once
+        # hydration started covering namespaces other than its own.
+        if "refName" in v and isinstance(v.get("refName"), dict):
+            _rn = v["refName"]
+            _nm, _rns = _rn.get("name"), _rn.get("namespace")
+            if not _nm:
+                raise Unencodable(f"{path}: module reference with no name: {str(v)[:80]}")
+            return f"{_rns}.{_nm}" if _rns else str(_nm)
         # A KEYSET is an object on the wire and a GUARD in the schema, so it cannot be emitted as
         # an object literal -- the field would not typecheck. It is emitted as a `read-keyset`
         # against seeded `env-data`; `emit_repl` below assigns the name and seeds the data.
@@ -302,14 +370,63 @@ def pact_lit(v, path="row", declared=None, sink=None):
             rn = v["refName"]
             ns, nm = rn.get("namespace"), rn.get("name")
             return (ns + "." + nm) if ns else str(nm)
+        # A FIELD THE SCHEMA DOES NOT DECLARE IS A LEGACY COLUMN, AND MUST BE DROPPED.
+        #
+        # Pact never removes a column from a stored row: rename a field in a schema, redeploy, and
+        # every pre-existing row keeps the OLD field alongside the new one forever. Measured
+        # 2026-12-19 -- `DEMIPAD|T|Properties["Launchpad-Properties"]` carries SIX fields where
+        # live `DemiourgosLaunchpadV3.DEMIPAD|Properties` declares FOUR; `resident-lkda` and
+        # `resident-wkda` are survivors of a superseded shape. Writing them back is not faithful,
+        # it is impossible: `write` type-checks against the CURRENT schema and rejects the row.
+        #
+        # Dropping is also what the module itself would do -- its next write emits the declared
+        # shape and nothing else -- so the seeded row is what the live code can actually see.
+        #
+        # ONLY WHEN THE SCHEMA IS KNOWN. An empty `declared` means resolution failed, and then
+        # every field is "undeclared"; dropping on that would silently empty the row. The filter
+        # therefore requires a NON-EMPTY field map, and every drop is logged, because the one way
+        # this can be wrong is a gap in the resolver -- which is precisely how the four bugs
+        # above presented, each looking like a schema that could not be resolved.
+        _fields = declared if isinstance(declared, dict) and declared else None
+        _items = list(v.items())
+        if _fields is not None:
+            _extra = [k for k, _ in _items if k not in _fields]
+            if _extra and sink is not None:
+                sink[1].append(f"{path}  (DROPPED undeclared column(s): {', '.join(_extra)} -- "
+                               f"not in the live schema; a renamed field leaves the old one in "
+                               f"every pre-existing row)")
+            _items = [(k, val) for k, val in _items if k in _fields]
         return "{" + ", ".join(
-            f'"{_esc(str(k))}": {pact_lit(val, f"{path}.{k}", (declared or {}).get(k) if isinstance(declared, dict) else None, sink)}'
-            for k, val in v.items()) + "}"
+            f'"{_esc(str(k))}": {pact_lit(val, f"{path}.{k}", _fields.get(k) if _fields else None, sink)}'
+            for k, val in _items) + "}"
     if isinstance(v, int):
-        # NO DECLARED TYPE AND AN UNTAGGED INTEGER -- genuinely ambiguous (`5` is a valid wire
-        # form for both `5` and `5.0`). Refused for the same reason as the float case below.
-        raise Unencodable(f"{path}: untyped integer {v} -- schema not resolved, so integer "
-                          f"vs decimal cannot be decided")
+        # NO DECLARED TYPE AND AN UNTAGGED NUMBER. This used to REFUSE, on the ground that `5` is
+        # "a valid wire form for both `5` and `5.0`". It is not -- MEASURED 2026-12-19 across
+        # EVERY table on the live chain with a resolvable schema and at least one row:
+        #
+        #     165 tables, 12,641 typed numeric observations, ZERO counterexamples
+        #       declared `integer` -> wire-tagged {"int": n}      9,862 / 9,862
+        #       declared `decimal` -> NEVER int-tagged                0 / 2,779
+        #                             (2,155 bare JSON number + 624 {"decimal": ...})
+        #
+        # So Pact tags every integer and never tags a decimal as one: an UNTAGGED number is a
+        # DECIMAL, and the ambiguity the refusal guarded does not exist in this encoding. That
+        # matters because the refusal was not free -- it excluded whole tables whose only fault
+        # was a column declared as a bare, untyped `object` (`DEMIPAD|T|Ledger.price.boost`),
+        # which Pact itself does not type, so no amount of schema resolution could have saved it.
+        #
+        # WHY THIS IS SAFE WHERE IT IS APPLIED. A column with a DECLARED type never reaches here
+        # -- the declared branches above outrank the wire, and if the chain ever stopped tagging
+        # integers, a declared `integer` column would be written as a decimal and Pact's own type
+        # check would REJECT the row. Loudly. The only values that reach this line sit inside an
+        # untyped `object`, where Pact performs no check and a wrong guess would therefore be
+        # silent -- which is exactly why the inference is LOGGED rather than taken quietly, by
+        # the same mechanism that declares a substituted guard. Facts are measured; the judgement
+        # is written into the artefact.
+        if sink is not None:
+            sink[1].append(f"{path}  (INFERRED decimal from the wire: {v} arrived untagged, and "
+                           f"Pact tags every integer -- the column itself is an untyped `object`)")
+        return dec_lit(v)
     if isinstance(v, float):
         # UNTAGGED NUMBER. Pact tags both of its numeric types, so an untagged one means the node
         # answered in a shape this encoder has not seen -- exactly the case that must not be
@@ -373,7 +490,22 @@ def _schema_fields(src, schema):
     body = re.sub(r";;.*", "", src[m.end():i])
     body = re.sub(r"@doc\s+\"(?:[^\"\\]|\\.)*\"", "", body, flags=re.S)
     out = {}
-    for fm in re.finditer(r"([\w|\-]+)\s*:\s*(\[[\w|.\-]+\]|object\{[\w|.\-]+\}|[\w|.\-]+)", body):
+    # THE TYPE PATTERN MUST ADMIT `[object{X}]`, AND IT DID NOT -- it offered `[scalar]` OR
+    # `object{X}` OR `scalar`, never a LIST OF OBJECTS. So a column declared
+    # `legs:[object{VestaEmissionLeg|Schema}]` matched nothing and was DROPPED FROM THE MAP
+    # ENTIRELY, which reads downstream as "this column has no declared type" -- indistinguishable
+    # from a schema that could not be resolved at all. `pact_lit` then refused the row:
+    #
+    #     DSP.VestaEmission[1].legs[].amount: untyped integer 13 -- schema not resolved
+    #
+    # A MISSING KEY AND AN UNTYPED KEY LOOKED THE SAME, which is why the message blamed schema
+    # resolution: resolution had in fact succeeded and silently lost one field. That one gap
+    # accounted for ELEVEN of the excluded tables in the first full-database capture
+    # (`legs[].amount`, `meta-data-chain[].release-amount`, `c-array[][]`, ...).
+    #
+    # Leading `[`s are counted rather than enumerated, so `[[integer]]` is covered too.
+    for fm in re.finditer(r"([\w|\-]+)\s*:\s*(\[*(?:object\{[\w|.\-]+\}|[\w|.\-]+)\]*)",
+                          body):
         out[fm.group(1)] = fm.group(2)
     return out
 
@@ -391,28 +523,64 @@ def schema_types(ns, module, table, rpc):
     ref = m.group(1)
     if "." in ref:
         iface, name = ref.rsplit(".", 1)
-        fields = _schema_fields(live_source(ns, iface, rpc), name)
+        defsrc = live_source(ns, iface, rpc)
+        fields = _schema_fields(defsrc, name)
     else:
+        defsrc = src
         fields = _schema_fields(src, ref)
     if not fields:
         return {}
-    # NESTED OBJECT COLUMNS resolve one level: `object{Iface.Schema}` -> that schema's own field
-    # map, so `pact_lit`'s object branch can type the inner fields too.
-    resolved = {}
-    for f, t in fields.items():
-        om = re.match(r"object\{([\w|.\-]+)\}", t)
-        lm = re.match(r"\[object\{([\w|.\-]+)\}\]", t)
-        tgt = (om or lm).group(1) if (om or lm) else None
-        if tgt:
+    # THE SOURCE A NESTED SCHEMA IS LOOKED UP IN IS THE ONE ITS PARENT WAS DECLARED IN, not the
+    # module. `DPDC.DPSF|T|Nonces` is `{DpdcUdcV2.DPDC|NonceElement}`, whose `nonce-data` field is
+    # `object{DPDC|NonceData}` -- UNQUALIFIED, and declared in the INTERFACE, because that is
+    # where its parent lives. Resolving it against the module source found nothing, yielded `{}`,
+    # and the row was refused as `nonce-data.ignis: untyped integer 50`. Three tables died on
+    # exactly this (`DPSF|T|Nonces`, `DPNF|SetsTable`, `DPSF|SetsTable`). The module source is
+    # kept as a FALLBACK, since a module may nest a schema of its own inside an interface shape.
+    return {f: _resolve_type(t, ns, defsrc, rpc, (), src) for f, t in fields.items()}
+
+
+def _resolve_type(t, ns, src, rpc, seen, fallback_src=None):
+    """-> a STRUCTURAL declared type: a str for a scalar, a dict for an object, a one-element
+    list for a list (whose single member is the element's own structural type).
+
+    WHY STRUCTURAL AND RECURSIVE. The previous version resolved exactly ONE level and only for a
+    bare `object{X}` or a bare `[object{X}]`, returning the inner field map for BOTH -- so a list
+    of objects was typed as though it were an object, and anything two levels down
+    (`nonce-data.ignis`, `legs[].amount`, `c-array[][]`) had no declared type at all. Since
+    `pact_lit` REFUSES rather than guesses when a type is missing, every such table was excluded
+    from the capture with a message about schema resolution.
+
+    The one-element list is what lets `pact_lit`'s list branch keep typing its elements: the
+    marker says "a list of THIS", and every element is checked against the same member type,
+    which is exactly Pact's own rule for a homogeneous list.
+
+    `seen` is a cycle guard. A schema that reaches itself (directly or through a chain) would
+    otherwise recurse forever, and schemas CAN be mutually referential in a module that models a
+    tree. Hitting one yields `{}` -- the honest "cannot type this", which excludes the table
+    rather than mistyping it."""
+    depth = len(t) - len(t.lstrip("["))
+    core = t.strip("[]")
+    om = re.match(r"^object\{([\w|.\-]+)\}$", core)
+    if om:
+        tgt = om.group(1)
+        if tgt in seen:
+            inner = {}
+        else:
             if "." in tgt:
                 i2, n2 = tgt.rsplit(".", 1)
                 sub = _schema_fields(live_source(ns, i2, rpc), n2)
             else:
                 sub = _schema_fields(src, tgt)
-            resolved[f] = sub or {}
-        else:
-            resolved[f] = t
-    return resolved
+                if not sub and fallback_src is not None:
+                    sub = _schema_fields(fallback_src, tgt)
+            inner = ({f2: _resolve_type(t2, ns, src, rpc, seen + (tgt,), fallback_src)
+                      for f2, t2 in sub.items()} if sub else {})
+    else:
+        inner = core
+    for _ in range(depth):
+        inner = [inner]
+    return inner
 
 
 def row_keys(ns, module, table, rpc):
@@ -454,12 +622,48 @@ def encodable(module, table, rows, types=None):
     reads succeed, return real-looking values, and are wrong about which rows exist -- which is
     exactly the kind of result that gets believed."""
     for key, row in rows.items():
-        for f, v in row.items():
-            try:
-                pact_lit(v, f"{module}.{table}[{key}].{f}", (types or {}).get(f), ({}, []))
-            except Unencodable as exc:
-                return False, str(exc)
+        try:
+            # THE SAME CALL THE EMITTER MAKES. Checking with different rules than the writer uses
+            # is how `resident-lkda` passed validation and then failed at emit.
+            encode_row(module, table, key, row, types, ({}, []))
+        except Unencodable as exc:
+            return False, str(exc)
     return True, None
+
+
+def encode_row(module, table, key, row, tbl_types, sink):
+    """-> {field: pact-literal} for one row, applying the SCHEMA FILTER.
+
+    ONE IMPLEMENTATION, USED BY BOTH `encodable()` AND `emit_repl()`. They each used to walk the
+    row themselves and call `pact_lit` per field, which is how the two came to disagree: the
+    undeclared-column filter was added to `pact_lit`'s object branch and therefore applied to
+    NESTED objects but never to a row, because no caller passed a row AS an object. A validator
+    and an emitter that decide differently is the defect, not the symptom -- so there is now one
+    place that decides.
+
+    A FIELD THE LIVE SCHEMA DOES NOT DECLARE IS DROPPED. Pact never removes a column from a
+    stored row: rename a field, redeploy, and every pre-existing row keeps the old one forever.
+    Measured 2026-12-19 -- `DEMIPAD|T|Properties["Launchpad-Properties"]` holds six fields where
+    live `DemiourgosLaunchpadV3.DEMIPAD|Properties` declares four, `resident-lkda` and
+    `resident-wkda` being survivors of a superseded shape. Writing one back is not faithful, it
+    is impossible: `write` type-checks against the CURRENT schema. Dropping is also what the
+    module itself would do on its next write, so the seeded row is what live code can see.
+
+    ONLY WHEN THE SCHEMA IS KNOWN, and always logged. An empty field map means resolution FAILED,
+    and then every field looks undeclared -- filtering on that would silently empty the row. So
+    the filter requires a non-empty map, and each drop is recorded, because the one way it can be
+    wrong is a gap in the resolver, which is exactly how the preceding four bugs presented."""
+    fields = tbl_types if isinstance(tbl_types, dict) and tbl_types else None
+    items = list(row.items())
+    if fields is not None:
+        extra = [f for f, _ in items if f not in fields]
+        if extra and sink is not None:
+            sink[1].append(f"{module}.{table}[{key}]  (DROPPED undeclared column(s): "
+                           f"{', '.join(extra)} -- not in the live schema; a renamed field "
+                           f"leaves the old one in every pre-existing row)")
+        items = [(f, v) for f, v in items if f in fields]
+    return {f: pact_lit(v, f"{module}.{table}[{key}].{f}",
+                        (fields or {}).get(f), sink) for f, v in items}
 
 
 def emit_repl(ns, hydration, out_path, types=None):
@@ -479,10 +683,9 @@ def emit_repl(ns, hydration, out_path, types=None):
         for table, rows in tabs.items():
             lines.append(f";; {table}: {len(rows)} row(s)\n")
             for key, row in rows.items():
-                enc, data, log = {}, {}, []
-                for f, v in row.items():
-                    enc[f] = pact_lit(v, f"{module}.{table}[{key}].{f}",
-                                      ((types or {}).get(table) or {}).get(f), (data, log))
+                data, log = {}, []
+                enc = encode_row(module, table, key, row,
+                                 (types or {}).get(table), (data, log))
                 subs.extend(log)
                 if data:
                     lines.append(f"(env-data {json.dumps(data)})\n")

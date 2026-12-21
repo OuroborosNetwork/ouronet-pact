@@ -83,7 +83,7 @@ This page gives the COVERAGE.
 | [`README.md`](pact5/README.md) | Source-verified knowledge about Pact 5 the language (not the Ouronet discipline — that's |
 | [`REFERENCE.md`](pact5/REFERENCE.md) | A Turing-incomplete, human-readable LISP-style smart-contract language for the Kadena blockchain. |
 | [`SEMANTICS.md`](pact5/SEMANTICS.md) | Sequence of step/step-with-rollback. Exactly one step per transaction, in order (index must match the stored DefPactExec); can't skip/re-run/nest. Cro… |
-| [`STORAGE-PATTERNS.md`](pact5/STORAGE-PATTERNS.md) | When you need "the set of X for key K" (and later must read that set back), there are exactly two |
+| [`STORAGE-PATTERNS.md`](pact5/STORAGE-PATTERNS.md) | When you need "the set of X for key K" and must later read that set back, Pact gives you exactly |
 
 ## Ouronet architecture
 

@@ -93,8 +93,8 @@ code this documents is the code that is running.
 |---|---|
 | `.pact` source files | 111 |
 | modules / interfaces declared | 99 forms (98 names) / 98 |
-| lines | 149,206 |
-| `defun` forms | 10,238 |
+| lines | 146,903 |
+| `defun` forms | 10,242 |
 | capabilities | 1,081 `defcap` |
 | schemas / tables | 207 / 234 |
 | the deploy round | 80 modules + 85 interfaces, 24 transactions |

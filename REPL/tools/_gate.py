@@ -1060,7 +1060,13 @@ def main():
         print(_gm.stderr, end="")
         sys.exit("GATE FAILED: a generator emits a modref naming a superseded interface.")
 
-    _lt = subprocess.run([sys.executable, "tools/_livetables.py", "--check"],
+    # RENAMED 2026-12-19, and the rename is the fix. This called `_livetables.py --check` for
+    # three months; on 2026-12-18 a different tool took that filename (live ROW hydration for the
+    # sandbox) and the `--check` mode went with the old contents. The new tool exits 2 on an
+    # unrecognised invocation, so this step did not quietly pass -- it became permanently fatal,
+    # and nothing noticed for a day because `_docsfigures.py` fails EARLIER and the gate exits at
+    # the first failure. See `_tableevidence.py`'s own header for the full account.
+    _lt = subprocess.run([sys.executable, "tools/_tableevidence.py", "--check"],
                          capture_output=True, text=True)
     if _lt.returncode != 0:
         print(_lt.stdout + _lt.stderr)
