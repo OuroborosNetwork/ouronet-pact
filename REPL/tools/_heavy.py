@@ -53,7 +53,70 @@ HEAVY = re.compile(r'^(URH_|URHC_|URD_)')
 # One table scan measured at ~40,000 gas flat (STAGEZ-17); Kadena's per-tx limit is
 # 150,000. Three scans fit, four do not.
 SCAN_BUDGET = 4
+
+# ---------------------------------------------------------------------------------------------
+# PRE-EXISTING VIOLATIONS, REGISTERED 2026-12-21 WHEN THE CHECK STARTED WORKING.
+#
+# `is_heavy()` above had been matching only the part of a name AFTER the last `|`, so 60 of the
+# tree's 128 heavy readers were invisible. Fixing it turned up EIGHT single-prefixed entrypoints
+# that had always reached a scan and had never been reported. Five were repaired the same day by
+# pointing the lane consumers at `FVT|T|RPS|Lanes`; THESE THREE ARE THE REMAINDER, and they are
+# registered rather than repaired because the repair is a DECISION, not a typo.
+#
+# WHY NOT JUST RENAME THEM TO `CC_`. That is the honest label and it was the first instinct, but
+# the name is load-bearing beyond the prefix: an IGNIS price key, an `INFO_` preview and the
+# registry all pair BY NAME, so the rename is 51 sites across 11 files INCLUDING `02_IGNIS.pact`
+# and `[6.2.16]_AQP-PRICE-SWEEP.repl`. Renaming a priced client entrypoint as a side effect of
+# fixing a static-analysis tool is the wrong order of operations.
+#
+# WHY NOT JUST INDEX THEM. `URH_AQP|BenDp{sf,nf}ActiveNonceSupplies` walks every active nonce row
+# of a beneficiary -- the genuinely unbounded shape, unlike the lane list which the owner capped
+# at 49. An index needs a CEILING first, and nobody has set one.
+#
+# WHAT THEY ARE: pool-agnostic ANK repair ops. `C_SyncCollectableAnchors`'s own @doc already says
+# "URD inventory is read before with-capability (select illegal in defcap)" -- so the scan was
+# never hidden, it was simply never CHECKED. They are admin repairs, not a hot path, so the
+# mislabel costs legibility rather than gas.
+#
+# THE ENTRY IS A CLAIM WITH AN EXPIRY, not a waiver: an entry whose site no longer violates is
+# reported STALE and fails, so a repair cannot leave a permanent exemption behind. That is the
+# `_patronslots.py` lesson, where five registered entries outlived their sites unnoticed.
+KNOWN_SINGLE_REACHES_HEAVY = {
+    "AQP-POOL.C_SyncCollectableAnchors":
+        "ANK repair; scans Ben* active-nonce rollup, which has no ceiling. Decide: rename to "
+        "CC_ (51 sites, touches IGNIS price keys) or bound + index the rollup.",
+    "TS02-C3.AQP-POOL|C_SyncNonFungibleAnchors":
+        "Talos shell over AQP-POOL.C_SyncCollectableAnchors -- same decision.",
+    "TS02-C3.AQP-POOL|C_SyncSemiFungibleAnchors":
+        "Talos shell over AQP-POOL.C_SyncCollectableAnchors -- same decision.",
+}
+
 def local(n): return n.split('|')[-1].split(':')[0]
+
+
+def is_heavy(name):
+    """Is <name> a heavy reader? Match the WHOLE name, not just its post-pipe tail.
+
+    FIXED 2026-12-21, AND IT HAD HIDDEN 47% OF THE SUBJECT. This test used `local(name)`, which
+    takes the part after the last `|` -- right for an ENTRYPOINT, because Talos spells its members
+    `AQP-EVCT|CC_EvictSingleReward` and the band letter sits after the pipe. It is WRONG for a
+    READER, because a core module spells its members `URH_FVT-RG|EnabledRewardRows` and the band
+    letter sits BEFORE it. `local()` turned that into `EnabledRewardRows`, which matches nothing.
+
+    MEASURED AT THE MOMENT OF THE FIX: 128 heavy-prefixed functions in the tree, of which **60**
+    carry a pipe and were therefore INVISIBLE to every reachability question this file asks --
+    `URH_FVT-RG|EnabledRewardRows`, `URHC_AQP|PoolOrphanedScores`, all six `URH_13|*` AppReads,
+    and 51 more.
+
+    WHAT IT COST. `CC_EvictSingleReward` was reported under `doubled-without-heavy` -- the prefix
+    overstates the cost -- while every one of its legs was in fact paying a ~40,000-gas `select`
+    through `XE_FixUserMemberDeb`. On a 753-leg campaign that is ~30,000,000 gas the tool said
+    was not there. The read was NOT behind a runtime modref, which is the escape hatch that
+    section's own note offers; it was behind a `str.split('|')`.
+
+    SO THE BAND IS A PROPERTY OF THE NAME, AND THE NAME HAS TWO SHAPES. Matching both is the
+    whole fix: a name is heavy if the band letter leads the name OR leads its post-pipe tail."""
+    return bool(HEAVY.match(name) or HEAVY.match(local(name)))
 
 def bare(n):
     """`CC_Collect:object{IgnisCollectorV2.OutputCumulator}` -> `CC_Collect`.
@@ -119,7 +182,7 @@ def main():
             n = stack.pop(); steps += 1
             if n in seen: continue
             seen.add(n)
-            if HEAVY.match(local(n[1])) and n != start: return n
+            if is_heavy(n[1]) and n != start: return n
             for t in graph.get(n, ()):
                 if t in bodies and t not in seen: stack.append(t)
         return None
@@ -133,7 +196,7 @@ def main():
             n = stack.pop(); steps += 1
             if n in seen: continue
             seen.add(n)
-            if HEAVY.match(local(n[1])) and n != start: found.add(n)
+            if is_heavy(n[1]) and n != start: found.add(n)
             for t in graph.get(n, ()):
                 if t in bodies and t not in seen: stack.append(t)
         return found
@@ -199,10 +262,27 @@ def main():
     # A number quoted in an audit document as evidence of a repair must be one the gate re-derives.
     # Only `single-reaches-heavy` is fatal -- `over_budget` and the doubled-prefix inventory are
     # observations, and failing on those would make the check unusable and therefore ignored.
-    if a.check and single_has_heavy:
-        print("\nCHECK FAILED: a single-prefixed C_/A_ reaches a heavy read -- the name promises "
-              "bounded cost and the call tree does not deliver it.")
-        return 1
+    if a.check:
+        live = {f"{m}.{n}" for (m, n, _w, _h) in single_has_heavy}
+        unregistered = sorted(live - set(KNOWN_SINGLE_REACHES_HEAVY))
+        stale = sorted(set(KNOWN_SINGLE_REACHES_HEAVY) - live)
+        if unregistered:
+            print("\nCHECK FAILED: a single-prefixed C_/A_ reaches a heavy read -- the name "
+                  "promises bounded cost and the call tree does not deliver it.")
+            for k in unregistered:
+                print(f"   NEW  {k}")
+            return 1
+        if stale:
+            print("\nCHECK FAILED: a registered violation no longer violates. Delete the entry -- "
+                  "a registry that outlives its sites is an excuse bound to a name, and the next "
+                  "function to take that name inherits it.")
+            for k in stale:
+                print(f"   STALE  {k}")
+            return 1
+        if live:
+            print(f"\nheavy prefix: {len(live)} REGISTERED pre-existing violation(s), 0 new.")
+            for k in sorted(live):
+                print(f"   known  {k}\n          {KNOWN_SINGLE_REACHES_HEAVY[k]}")
     return 0
 
 sys.exit(main())

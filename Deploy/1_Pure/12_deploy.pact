@@ -2728,7 +2728,7 @@
                         (let
                             (
                                 (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
-                                (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
+                                (reward-rows:[string] (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt-id))
                                 (iz-owner:bool (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id)))
                             )
                             (map (lambda (d:string) (ref-RPS::XE_ReleaseStream fvt-id d)) reward-rows)
@@ -2763,7 +2763,7 @@
             (let
                 (
                     (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
-                    (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
+                    (reward-rows:[string] (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt-id))
                 )
                 (let
                     (
@@ -2805,7 +2805,7 @@
                     (
                         (batch:[string] (take chunk stale))
                         (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
-                        (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
+                        (reward-rows:[string] (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt-id))
                     )
                     (map (lambda (d:string) (ref-RPS::XE_ReleaseStream fvt-id d)) reward-rows)
                     (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id u members reward-rows)) batch)
@@ -2856,7 +2856,7 @@
                     (
                         (batch:[string] (take chunk stale))
                         (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
-                        (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
+                        (reward-rows:[string] (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt-id))
                     )
                     (map (lambda (d:string) (ref-RPS::XE_ReleaseStream fvt-id d)) reward-rows)
                     (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id u members reward-rows)) batch)

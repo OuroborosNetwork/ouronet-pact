@@ -267,8 +267,18 @@
             (quote-multi:decimal
                 (ref-EVCT::URCi_EvictMultiRewards patron fvt-id [patron] [1] [score-id] [ouro-id]))
             (pre:decimal (ref-DPTF::UR_AccountSupply ouro-id patron))
+            ;;CALIBRATE THE SCAN IN THIS GAS MODEL FIRST. The ~40,000 figure is MAINNET; the
+            ;;REPL's table model prices a scan differently, so a mainnet constant would be a
+            ;;number from the wrong machine. Measuring the LONG reader here and the leg below
+            ;;makes the assertion self-calibrating: it compares two figures taken by the same
+            ;;meter in the same transaction.
+            (s-pre:integer (env-gas))
+            (_scan:[string] (ouronet-ns.RPS.URH_FVT-RG|EnabledRewardRows fvt-id))
+            (g-scan:integer (- (env-gas) s-pre))
+            (g-pre:integer (env-gas))
             (run:string (ref-TS02-C3::AQP-EVCT|CC_EvictSingleReward
                             patron patron fvt-id patron 1 score-id ouro-id))
+            (g-leg:integer (- (env-gas) g-pre))
             (post:decimal (ref-DPTF::UR_AccountSupply ouro-id patron))
             (payout:decimal (- post pre))
             (lastrps:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps patron fvt-id score-id ouro-id))
@@ -295,6 +305,39 @@
                 ;;THE PLAN IS THE TRANSACTION COUNT -- the owner's legibility property, asserted.
                 (expect (format "<<TX-EVICT-01b>> the leg count equals the plan length ({} vs {})"
                     [leg-count (length legs)]) (length legs) leg-count)
+                ;;THE PER-LEG GAS, PINNED AS A CEILING -- 2026-12-21, and the number is the whole
+                ;;argument for the eviction campaign being survivable.
+                ;;
+                ;;EVERY LEG USED TO PAY A ~40,000-GAS `select`. `CC_EvictSingleReward` reaches
+                ;;`RPS.URH_FVT-RG|EnabledRewardRows` through
+                ;;`XE_EvictPay -> XI_CollectPay -> XI_1|CollectPayCore -> XE_FixUserMemberDeb`,
+                ;;and a scan costs ~40,000 gas FLAT no matter how few rows it returns. On the live
+                ;;OuroLpFarm campaign -- 753 legs, one transaction each -- that is ~30,000,000 gas
+                ;;spent opening one table over and over to re-read a list of at most 49 entries.
+                ;;
+                ;;`_heavy.py` SAID THERE WAS NO SCAN THERE, and was wrong for a reason worth
+                ;;keeping: its matcher ran on the part of a name AFTER the last `|`, so
+                ;;`URH_FVT-RG|EnabledRewardRows` read as `EnabledRewardRows` and matched no band.
+                ;;60 of the tree's 128 heavy readers were invisible to it. Fixed the same day.
+                ;;
+                ;;THE CEILING IS GENEROUS ON PURPOSE. It is a REGRESSION GUARD, not a target: it
+                ;;fails if someone puts a table scan back on the pay path, and does not need
+                ;;re-pinning for ordinary drift. A single scan would blow it by itself.
+                (format "<(evict leg gas)> leg={} one-scan={}" [g-leg g-scan])
+                ;;MEASURED 2026-12-21, BOTH FIGURES BY THE SAME METER IN THE SAME TRANSACTION:
+                ;;  one scan      40,006      (mainnet measures ~40,000 -- the models agree here)
+                ;;  one evict leg 47,679      AFTER the lane scan was lifted out of the pay path
+                ;;  one evict leg ~87,685     BEFORE  (47,679 + one scan)
+                ;;i.e. ~46% off every leg, and on the live 753-leg OuroLpFarm campaign ~30,000,000
+                ;;gas that was being spent to open one table over and over for a list of at most 49.
+                ;;
+                ;;THE CEILING IS 2x A SCAN AND IT IS SENSITIVE, which is the only reason to pin a
+                ;;number at all: 47,679 passes with room, and a single reintroduced scan takes the
+                ;;leg to ~87,685 against a ceiling of ~80,012 and turns this red. It is expressed
+                ;;against the MEASURED scan rather than a constant so it survives a gas-model
+                ;;change -- a pinned integer here would go stale and teach its reader to re-pin.
+                (expect (format "<<TX-EVICT-01b-GAS>> an evict leg carries NO table scan: leg={} vs one scan={} (ceiling 2x scan)"
+                    [g-leg g-scan]) true (< g-leg (* 2 g-scan)))
                 ;;And the checkpoint lands exactly where a collect leaves it.
                 (expect (format "<<TX-EVICT-01b>> last-rps latched to the global index (last={} index={})"
                     [lastrps rps]) rps lastrps)

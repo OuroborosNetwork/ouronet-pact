@@ -4276,7 +4276,7 @@
                         (let
                             (
                                 (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
-                                (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
+                                (reward-rows:[string] (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt-id))
                                 (iz-owner:bool (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id)))
                             )
                             ;; DRIP each reward lane once (checkpoint) before the fix loop → users settle at now's index
@@ -4346,7 +4346,7 @@
                     ;;hoisted ONCE for the whole slice -- the per-user re-scan is what a 50-user
                     ;;probe measured at ~2M gas (see URH_FvtStalePresentUsers)
                     (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
-                    (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
+                    (reward-rows:[string] (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt-id))
                 )
                 (let
                     (
@@ -4402,7 +4402,7 @@
                         (batch:[string] (take chunk stale))
                         ;; hoist the FVT-invariant member + reward-row lists ONCE for the whole chunk (no per-user re-scan)
                         (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
-                        (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
+                        (reward-rows:[string] (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt-id))
                     )
                     ;; DRIP each reward lane ONCE (checkpoint) before the fix loop so every user settles against the
                     ;; now-current index (no time passes during the batch tx). No-op when no lane carries a stream.
@@ -4482,7 +4482,7 @@
                         (batch:[string] (take chunk stale))
                         ;; hoist the FVT-invariant member + reward-row lists ONCE for the whole chunk (no per-user re-scan)
                         (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
-                        (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
+                        (reward-rows:[string] (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt-id))
                     )
                     ;; DRIP each reward lane ONCE (checkpoint) before the fix loop so every user settles against the
                     ;; now-current index (no time passes during the batch tx). No-op when no lane carries a stream.

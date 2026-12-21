@@ -2905,7 +2905,7 @@
     (defun URHC_BuildInjectScorePlans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}] (fvt-id:string)
         (let
             (
-                (reward-dptf-ids:[string] (URH_FVT-RG|EnabledRewardRows fvt-id))
+                (reward-dptf-ids:[string] (UR_FVT-RG|EnabledRewardLanes fvt-id))
                 (score-entity-ids:[string] (UR_FVT|EnabledScoreEntities fvt-id))
             )
             (map
@@ -3753,7 +3753,7 @@
                         "no earning legs on this member -- nothing to reclassify"
                         (let
                             (
-                                (lanes:[string] (URH_FVT-RG|EnabledRewardRows fvt-id))
+                                (lanes:[string] (UR_FVT-RG|EnabledRewardLanes fvt-id))
                             )
                             (map
                                 (lambda (lane:string)
@@ -4436,7 +4436,7 @@
     (defun XI_FixUserMemberDeb:object{IgnisCollectorV4.OutputCumulator}
         (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string)
         (require-capability (SECURE))
-        (XI_FixUserMemberDebIn user-id fvt-id score-entity-type score-entity-id (URH_FVT-RG|EnabledRewardRows fvt-id))
+        (XI_FixUserMemberDebIn user-id fvt-id score-entity-type score-entity-id (UR_FVT-RG|EnabledRewardLanes fvt-id))
     )
     (defun XI_FixUserMemberDebIn:object{IgnisCollectorV4.OutputCumulator}
         (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-rows:[string])
@@ -4488,7 +4488,7 @@
     (defun XI_SweepRecomputeUserMember:object{IgnisCollectorV4.OutputCumulator}
         (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string swept-boost-class-id:string)
         (require-capability (SECURE))
-        (XI_SweepRecomputeUserMemberIn user-id fvt-id score-entity-type score-entity-id swept-boost-class-id (URH_FVT-RG|EnabledRewardRows fvt-id))
+        (XI_SweepRecomputeUserMemberIn user-id fvt-id score-entity-type score-entity-id swept-boost-class-id (UR_FVT-RG|EnabledRewardLanes fvt-id))
     )
     (defun XI_SweepRecomputeUserMemberIn:object{IgnisCollectorV4.OutputCumulator}
         (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string swept-boost-class-id:string reward-rows:[string])
@@ -4548,12 +4548,12 @@
     (defun XI_FixUserFvtDeb:object{IgnisCollectorV4.OutputCumulator}
         (user-id:string fvt-id:string)
         (require-capability (SECURE))
-        (XI_FixUserFvtDebIn user-id fvt-id (UR_FVT|EnabledScoreEntities fvt-id) (URH_FVT-RG|EnabledRewardRows fvt-id))
+        (XI_FixUserFvtDebIn user-id fvt-id (UR_FVT|EnabledScoreEntities fvt-id) (UR_FVT-RG|EnabledRewardLanes fvt-id))
     )
     (defun XI_FixUserFvtDebPenalized:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string reward-dptf-id:string user-id:string)
         (require-capability (SECURE))
-        (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id user-id (UR_FVT|EnabledScoreEntities fvt-id) (URH_FVT-RG|EnabledRewardRows fvt-id))
+        (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id user-id (UR_FVT|EnabledScoreEntities fvt-id) (UR_FVT-RG|EnabledRewardLanes fvt-id))
     )
     (defun XI_FixUserFvtDebPenalizedIn:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string reward-dptf-id:string user-id:string members:[string] reward-rows:[string])
@@ -4783,7 +4783,7 @@
         (require-capability (SECURE))
         (let
             (
-                (reward-rows:[string] (URH_FVT-RG|EnabledRewardRows fvt-id))
+                (reward-rows:[string] (UR_FVT-RG|EnabledRewardLanes fvt-id))
             )
             (map (lambda (d:string) (XI_ReleaseStream fvt-id d)) reward-rows)
             (map
@@ -5343,7 +5343,7 @@
             (let
                 (
                     (members:[string] (UR_FVT|EnabledScoreEntities fvt-id))
-                    (reward-rows:[string] (URH_FVT-RG|EnabledRewardRows fvt-id))
+                    (reward-rows:[string] (UR_FVT-RG|EnabledRewardLanes fvt-id))
                 )
                 (map (lambda (d:string) (XI_ReleaseStream fvt-id d)) reward-rows)
                 (map (lambda (u:string) (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id u members reward-rows)) users)
