@@ -660,6 +660,18 @@
         fvt-id:string
         dptf-id:string
     )
+    (defschema FVT|ScoreEntities
+        @doc "Key = <FVT-ID>. The SHORT half of this FVT|s EMPLOYED SCORE-ENTITY set -- \
+            \ the enabled score-entity ids held as ONE list on ONE row. Same shape and same \
+            \ reason as FVT|RPS|Lanes above: the LONG store is FVT|T|ScoreEntityLink, keyed \
+            \ (fvt-id, score-entity-id), so reading |which entities does this FVT employ?| \
+            \ needs a select at ~40,000 gas FLAT. After the lane index this was the ONE \
+            \ remaining real scan on the stake and reassign path. \
+            \ Read on every settle, written only when an entity is added or toggled -- \
+            \ read-often/write-rarely, which is the shape a SHORT set is for."
+        fvt-id:string
+        entities:[string]
+    )
     (defschema FVT|RPS|Lanes
         @doc "Key = <FVT-ID>. The SHORT half of this FVT|s reward-lane set -- the enabled reward \
             \ DPTF ids held as ONE list on ONE row, so reading |which lanes does this FVT pay?| \

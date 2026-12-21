@@ -1,6 +1,6 @@
 # Tables, per module
 
-**Mode: `upgrade`.** 259 tables are defined across the modules in this plan.
+**Mode: `upgrade`.** 262 tables are defined across the modules in this plan.
 
 `(create-table X)` **fails if X already exists**, and which tables exist is a property of the chain that this repository cannot determine (see the note at the top of `REPL/tools/_deploybundle.py`). So ask the chain.
 
@@ -242,6 +242,7 @@ It returns a row per table that exists and errors on the first that does not, so
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
 (try "MISSING FVT|T|RPS|Global" (let ((x (describe-table FVT|T|RPS|Global))) "FVT|T|RPS|Global"))
 (try "MISSING FVT|T|RPS|Lanes" (let ((x (describe-table FVT|T|RPS|Lanes))) "FVT|T|RPS|Lanes"))
+(try "MISSING FVT|T|ScoreEntities" (let ((x (describe-table FVT|T|ScoreEntities))) "FVT|T|ScoreEntities"))
 (try "MISSING FVT|T|RPS|Member" (let ((x (describe-table FVT|T|RPS|Member))) "FVT|T|RPS|Member"))
 (try "MISSING FVT|T|RPS|User" (let ((x (describe-table FVT|T|RPS|User))) "FVT|T|RPS|User"))
 (try "MISSING FVT|T|RPS|LegWeight" (let ((x (describe-table FVT|T|RPS|LegWeight))) "FVT|T|RPS|LegWeight"))
@@ -265,6 +266,9 @@ It returns a row per table that exists and errors on the first that does not, so
 (try "MISSING FVT|T" (let ((x (describe-table FVT|T))) "FVT|T"))
 (try "MISSING FVT|T|VacateFreeze" (let ((x (describe-table FVT|T|VacateFreeze))) "FVT|T|VacateFreeze"))
 (try "MISSING FVT|T|SweepProgress" (let ((x (describe-table FVT|T|SweepProgress))) "FVT|T|SweepProgress"))
+;; 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05b_STAKE.pact
+(try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
+(try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
 ;; 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact
 (try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
@@ -402,9 +406,10 @@ It returns a row per table that exists and errors on the first that does not, so
 | `02_SCORE.pact` | `P|T`, `P|MT`, `SCR|T|Score`, `SCR|T|UserScore`, `SCR|T|SleepStake`, `SCR|T|SF|Score`, `SCR|T|NF|TraitScore`, `SCR|T|NF|ClassScore`, `SCR|T|SF|DefRevision`, `SCR|T|NF|DefRevision`, `SCR|T|NF|TraitKeys`, `SCR|T|Triplet`, `SCR|T|ScoreEntityModel` |
 | `03_AQP.pact` | `P|T`, `P|MT`, `AQP|T|Pool`, `AQP|T|DPTFTracker`, `AQP|T|DPOFTracker`, `AQP|T|DPSFTracker`, `AQP|T|DPNFTracker`, `AQP|T|BenDptfTotal`, `AQP|T|BenDpsfNonceTotal`, `AQP|T|BenDpnfNonceTotal`, `AQP|T|BenDpsfAnkMeta`, `AQP|T|BenDpnfAnkMeta`, `AQP|T|UserOccupancy` |
 | `03b_DOM.pact` | `P|T`, `P|MT`, `DOM|T|Epoch`, `DOM|T|Mint` |
-| `04_RPS.pact` | `P|T`, `P|MT`, `FVT|T|RPS|Global`, `FVT|T|RPS|Lanes`, `FVT|T|RPS|Member`, `FVT|T|RPS|User`, `FVT|T|RPS|LegWeight`, `FVT|T|RPS|Stream`, `FVT|T|MemberUserWeight`, `FVT|T|MemberVault`, `FVT|T|ForcedFixCount`, `FVT|T|RewardAggregate`, `FVT|T|ScoreEntityLink`, `FVT|T|MultipletFamily`, `FVT|T|UserPresence`, `FVT|T|AgencyFee`, `FVT|T|QualitySplit`, `FVT|T|DsaOracleConfig`, `FVT|T|MemberCounts`, `FVT|T|FarmTemplate`, `FVT|T|PendingMember` |
+| `04_RPS.pact` | `P|T`, `P|MT`, `FVT|T|RPS|Global`, `FVT|T|RPS|Lanes`, `FVT|T|ScoreEntities`, `FVT|T|RPS|Member`, `FVT|T|RPS|User`, `FVT|T|RPS|LegWeight`, `FVT|T|RPS|Stream`, `FVT|T|MemberUserWeight`, `FVT|T|MemberVault`, `FVT|T|ForcedFixCount`, `FVT|T|RewardAggregate`, `FVT|T|ScoreEntityLink`, `FVT|T|MultipletFamily`, `FVT|T|UserPresence`, `FVT|T|AgencyFee`, `FVT|T|QualitySplit`, `FVT|T|DsaOracleConfig`, `FVT|T|MemberCounts`, `FVT|T|FarmTemplate`, `FVT|T|PendingMember` |
 | `04b_RPSC.pact` | *none* |
 | `05_FVT.pact` | `P|T`, `P|MT`, `FVT|T`, `FVT|T|VacateFreeze`, `FVT|T|SweepProgress` |
+| `05b_STAKE.pact` | `P|T`, `P|MT` |
 | `06_VCT.pact` | `P|T`, `P|MT` |
 | `07_MTX-AQP.pact` | `P|T`, `P|MT` |
 | `08_DSA.pact` | `P|T`, `P|MT`, `DSA|T|Template`, `DSA|T|Agency`, `DSA|T|OracleAuth`, `DSA|T|OperatorAgency`, `DSA|T|AgencyAdmin` |

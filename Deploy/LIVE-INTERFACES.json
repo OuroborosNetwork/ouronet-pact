@@ -13,25 +13,13 @@
    "live_bytes": 8722,
    "repo_bytes": 8722
   },
-  "AcquisitionDominanceV3": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "ab27ed1ba1d12434",
-   "live_sig_count": 37,
-   "live_bytes": 9003,
-   "repo_bytes": 9003
+  "AcquisitionDominanceV4": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact"
   },
-  "AcquisitionFarmsVaultsTreasuriesV15": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
-   "identical": false,
-   "signatures_match": true,
-   "live_sig_hash": "fabf93b01486eb7d",
-   "live_sig_count": 114,
-   "live_bytes": 14569,
-   "repo_bytes": 17884
+  "AcquisitionFarmsVaultsTreasuriesV16": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact"
   },
   "AcquisitionPoolBootV4": {
    "live": true,
@@ -78,6 +66,10 @@
   "AcquisitionScoresV17": {
    "live": false,
    "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact"
+  },
+  "AcquisitionStakeV1": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05b_STAKE.pact"
   },
   "AcquisitionVacateV14": {
    "live": false,
@@ -955,15 +947,9 @@
    "live_bytes": 10553,
    "repo_bytes": 13019
   },
-  "TalosStageTwo_ClientThreeV20": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "identical": false,
-   "signatures_match": true,
-   "live_sig_hash": "128f4c9beacb4279",
-   "live_sig_count": 134,
-   "live_bytes": 20628,
-   "repo_bytes": 25825
+  "TalosStageTwo_ClientThreeV21": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact"
   },
   "TalosStageTwo_ClientTwoV4": {
    "live": true,

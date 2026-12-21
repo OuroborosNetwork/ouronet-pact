@@ -95,6 +95,7 @@
         (ref-P|MTX-AQP:module{OuronetPolicyV2}    MTX-AQP)
         (ref-P|DSA:module{OuronetPolicyV2}        AQP-DSA)
         (ref-P|EVCT:module{OuronetPolicyV2}       AQP-EVCT)
+        (ref-P|STAKE:module{OuronetPolicyV2}      AQP-STAKE)
         ;;
 
     )
@@ -124,6 +125,11 @@
         (ref-P|TS02-DPAD::P|A_Define)
         (ref-P|TS02-CPAD::P|A_Define)
         ;;
+        ;;AQP-STAKE — registers its caller guard in AQP-FVT's IMP so the SHORT `C_Reassign*`
+        ;;twins' XE_Reassign*WithBundles calls pass P|UEV_IMC. ONE registration and no other:
+        ;;it writes no table, bills no IGNIS of its own, and its only RPS call is an
+        ;;UNPROTECTED reader -- so it needs no seat on RPS, IGNIS, POOL, ANK or SCORE.
+        (ref-P|STAKE::P|A_Define)
         ;;MTX-AQP — registers its caller guard in AQP-FVT's IMP so the MTX|n|C_Inject defpact's XE_ calls pass P|UEV_IMC
         (ref-P|MTX-AQP::P|A_Define)
         ;;DSA — registers its caller guard in AQP-FVT's IMP so CC_OpenAgency's XE_ admit/delegation calls pass P|UEV_IMC

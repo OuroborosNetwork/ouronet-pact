@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-25 file(s) · 24 module(s) · 25 interface(s) · 55,658 lines
+26 file(s) · 25 module(s) · 26 interface(s) · 56,342 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -103,14 +103,15 @@ is*; that section answers *what it does and why*.
 | `DPDC-N` | `STAGE_02/2_Core/01_DPDC/10_DPDC-N.pact` | 944 | 35 | 15 | 0/2 | DPDC-N is the DPDC-family module for updating the mutable metadata of existing NFT/SFT nonces (and set-classes). |
 | `EQUITY` | `STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact` | 1,528 | 53 | 14 | 0/2 | EQUITY implements OuronetPolicyV2 and EquityV5 to create and manage Shareholder DPSF (SFT) collections representing company equity, where nonce 1 is t… |
 | `DEMIPAD` | `STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact` | 1,768 | 90 | 24 | 5/4 | Demiourgos Launchpad, is a permissioned Launchpad operated by Demiourgos.Holdings allowing the Company to sell Assets (DPTFs, DPMFs, DPSFs and DPNFs)… |
-| *AcquisitionSchemasV11* | `STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact` | 1,240 | 0 | 0 | 68/0 | DPSF custody: staked balance per pool, collection, owner, beneficiary, nonce. |
+| *AcquisitionSchemasV11* | `STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact` | 1,252 | 0 | 0 | 69/0 | DPSF custody: staked balance per pool, collection, owner, beneficiary, nonce. |
 | `AQP-ANK` | `STAGE_02/2_Core/03_AQP/01_ANK.pact` | 2,692 | 126 | 21 | 0/8 | Sovereign anchor module for AQP. |
 | `AQP-SCORE` | `STAGE_02/2_Core/03_AQP/02_SCORE.pact` | 6,245 | 276 | 41 | 1/13 | AQP-SCORE — sovereign acquisition scoring for AQP pools. |
 | `AQP-POOL` | `STAGE_02/2_Core/03_AQP/03_AQP.pact` | 5,162 | 260 | 24 | 0/13 | Sovereign acquisition-pool module. |
-| `AQP-DOM` | `STAGE_02/2_Core/03_AQP/03b_DOM.pact` | 1,371 | 49 | 7 | 2/4 | THE DOMINANCE POINT -- an AQP earning algorithm tied to the Elite Account, plus the per-account capacity terms that scale it. |
-| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 5,296 | 397 | 12 | 1/21 | SHORT read of this FVT\|s enabled reward-DPTF ids -- ONE point read of `FVT\|T\|RPS\|Lanes`. |
+| `AQP-DOM` | `STAGE_02/2_Core/03_AQP/03b_DOM.pact` | 1,399 | 49 | 7 | 2/4 | THE DOMINANCE POINT -- an AQP earning algorithm tied to the Elite Account, plus the per-account capacity terms that scale it. |
+| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 5,420 | 400 | 12 | 1/22 | SHORT read of this FVT\|s ENABLED score-entity ids -- ONE point read of `FVT\|T\|ScoreEntities`. |
 | `AQP-RPSC` | `STAGE_02/2_Core/03_AQP/04b_RPSC.pact` | 1,174 | 43 | 2 | 0/0 | AQP reward-engine COST and CLIENT surface. |
-| `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 6,348 | 158 | 48 | 0/5 | THE FARM TEMPLATE GATE -- one predicate, called from every client function that can put a member into a farm: C_AddScoreEntity, C_RegisterScoreEntity,… |
+| `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 6,502 | 161 | 48 | 0/5 | THE FARM TEMPLATE GATE -- one predicate, called from every client function that can put a member into a farm: C_AddScoreEntity, C_RegisterScoreEntity,… |
+| `AQP-STAKE` | `STAGE_02/2_Core/03_AQP/05b_STAKE.pact` | 366 | 16 | 6 | 0/2 | SHORT (point-read) variants of the AQP stake-beneficiary client surface. |
 | `AQP-VCT` | `STAGE_02/2_Core/03_AQP/06_VCT.pact` | 3,891 | 144 | 15 | 0/2 | Sovereign vacate module that unwinds an AQP pool by returning every staked position to owners. |
 | `MTX-AQP` | `STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` | 603 | 16 | 9 | 0/2 | Holds all AQP multi-transaction (defpact) flows. |
 | `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 2,780 | 95 | 20 | 1/7 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
@@ -119,7 +120,7 @@ is*; that section answers *what it does and why*.
 
 ### Talos
 
-11 file(s) · 11 module(s) · 11 interface(s) · 15,905 lines
+11 file(s) · 11 module(s) · 11 interface(s) · 16,081 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -131,7 +132,7 @@ is*; that section answers *what it does and why*.
 | `TS01-C4` | `STAGE_01/3_Talos/06_TS01-C4.pact` | 566 | 25 | 5 | 0/2 | TALOS Client Module for Stage 1 — CODEX + PYTHIA (Apollo keys + Pyth ledger flush). |
 | `TS02-C1` | `STAGE_02/3_Talos/01_TS02-C1.pact` | 1,882 | 83 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 1 - SFT Functions |
 | `TS02-C2` | `STAGE_02/3_Talos/02_TS02-C2.pact` | 1,499 | 71 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 2 - NFT Functions |
-| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 4,594 | 149 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
+| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 4,770 | 152 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
 | `TS02-DPAD` | `STAGE_02/3_Talos/05_TS02-DPAD.pact` | 580 | 25 | 5 | 0/2 | TALOS Stage 2 Demiourgos Launchpad SOVEREIGN Functions |
 | `TS02-CPAD` | `7_Launchpad/99_TS02-CPAD.pact` | 377 | 18 | 5 | 0/2 | TALOS Stage 2 CITIZEN Launchpad User Functions (Spark/Snakes/Custodians/StoicPay/StoicIco) |
 
@@ -200,13 +201,13 @@ is*; that section answers *what it does and why*.
 
 | | |
 |---|---|
-| files | 111 |
-| module forms | 105 |
-| interface forms | 106 |
-| lines | 147,034 |
-| `defun` forms | 6,223 |
-| `defcap` forms | 1080 |
-| schemas / tables | 228 / 254 |
+| files | 112 |
+| module forms | 106 |
+| interface forms | 107 |
+| lines | 147,894 |
+| `defun` forms | 6,248 |
+| `defcap` forms | 1086 |
+| schemas / tables | 229 / 257 |
 <!-- @end:module-map -->
 
 ---
@@ -237,9 +238,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 10,246 | **6,223** | the front page counts the whole file; this page counts the module BODY only. The difference — **4,023** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
-| `defcap` forms | 1,081 | **1,080** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 147,034 | **147,034** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
+| `defun` forms | 10,285 | **6,223** | the front page counts the whole file; this page counts the module BODY only. The difference — **4,023** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defcap` forms | 1,087 | **1,080** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
+| lines | 147,894 | **147,894** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
 
 **THIS TABLE IS HAND-MAINTAINED AND HAS DRIFTED EVERY TIME THE TREE MOVED.** Both columns it
 compares are GENERATED — the left from `_docsfigures.py`'s tree-wide counts, the right from the

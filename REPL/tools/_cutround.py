@@ -310,6 +310,25 @@ PENDING = [
     # `BAR` sentinel. Nothing is stranded.
     #
     # KEEP THIS ENTRY UNTIL IT LANDS, then seal and drop it.
+    #
+    # CUT 2026-12-21, NOT YET SENT. The AQP LONG/SHORT split -- two denormalised indexes replace
+    # two `select` scans on the stake path, `AQP-STAKE` carries the cheap client twins, and NINE
+    # interfaces bump. Six generated transactions (01..06) plus THREE hand-written ones the
+    # generator cannot emit, and the interleaving is the part that matters:
+    #
+    #     03b  create BOTH tables AND backfill them, in ONE transaction, between 03 and 04
+    #     05b  the two IMP seats AQP-STAKE needs, after 05
+    #     06b  the two OuronetUI AppReads modules, which are in NO deploy chain, last
+    #
+    # `--check-pending` diffs only `NN_deploy.pact` and `MANIFEST-round.md`, so the three
+    # hand-written files are invisible to it -- exactly as V68's create-table and fourteen
+    # backfill sends were. That is why the ordering lives in `README.md` as well as in each
+    # file's own header, and why `00_VERIFY_short-indexes.pact` exists: it is the only thing
+    # that can tell you afterwards whether `03b` actually ran, and the failure it guards is
+    # SILENT (`with-default-read` returns `[]`, which reads as "this farm employs nobody").
+    #
+    # KEEP THIS ENTRY UNTIL IT LANDS, then `--seal` and drop it.
+    ("2026-12-v76-aqp-short-long", "Deploy/PureV76"),
 ]
 
 SEAL = "SHIPPED.json"

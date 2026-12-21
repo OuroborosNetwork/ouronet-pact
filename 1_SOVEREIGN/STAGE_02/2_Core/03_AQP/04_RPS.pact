@@ -18,6 +18,7 @@
     (defun URC_FvtTier1IndexRps:decimal (fvt-id:string score-entity-id:string dptf-id:string))
     (defun URC_MultipletFamilyExists:bool (multiplet-family-id:string))
     (defun URC_ResolveScoreEntityGhostWeight:decimal (score-entity-type:integer score-entity-id:string fvt-class:integer swpair:string))
+    (defun URC_BuildStakeSettleBundleShort:object (pool-id:string beneficiary-id:string))
     (defun URHC_BuildStakeSettleBundle:object (pool-id:string beneficiary-id:string))
     (defun URH_FVT-RG|EnabledRewardRows:[string] (fvt-id:string))
     (defun URH_FvtEnabledScoreEntityIdsForFvt:[string] (fvt-id:string))
@@ -37,7 +38,7 @@
     (defun XI_DomScalar:decimal (fvt-id:string))
     (defun WU_RpsUser|BelowSettle:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string below-share:decimal last-epoch:integer))
     (defun XI_DomBankBelow:string (user-id:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string new-pending:decimal))
-    (defun URHC_BelowShareOfPayout:decimal (user-id:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string payout:decimal))
+    (defun URC_BelowShareOfPayout:decimal (user-id:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string payout:decimal))
     (defun XI_DomRecord:string (fvt-id:string reward-dptf-id:string score-entity-id:string epoch:integer g:decimal drps:decimal rps-after:decimal))
     (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string))
     (defun XE_SetMinInjectAmount:string (fvt-id:string reward-dptf-id:string min-inject-amount:decimal))
@@ -256,6 +257,7 @@
     (defun URHC_BuildInjectScorePlans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}] (fvt-id:string))
     (defun UR_FVT-MV|DormantClaimCount:integer (fvt-id:string score-entity-id:string dptf-id:string))
     (defun UR_FVT-RG|DormantClaimCount:integer (fvt-id:string dptf-id:string))
+    (defun UR_FVT|EnabledScoreEntities:[string] (fvt-id:string))
     (defun UR_FVT-RG|EnabledRewardLanes:[string] (fvt-id:string))
     (defun UR_FVT-RS|Stream:object{AcquisitionSchemasV11.FVT|RPS|Stream} (fvt-id:string dptf-id:string position:integer))
     (defun UR_FVT-SEL|EarningUserCount:integer (fvt-id:string score-entity-id:string))
@@ -528,6 +530,8 @@
     ;;This answers the same question with a point read at ~7 gas + ~0.15/byte. Both are
     ;;maintained; callers choose. See pact5/STORAGE-PATTERNS.md -- the LONG/SHORT canon.
     (deftable FVT|T|RPS|Lanes:{AcquisitionSchemasV11.FVT|RPS|Lanes})
+    ;;THE SECOND SHORT INDEX, same pattern and same reason as the lanes above.
+    (deftable FVT|T|ScoreEntities:{AcquisitionSchemasV11.FVT|ScoreEntities})
     (deftable FVT|T|RPS|Member:{AcquisitionSchemasV11.FVT|RPS|Member})
     (deftable FVT|T|RPS|User:{AcquisitionSchemasV11.FVT|RPS|User})
     (deftable FVT|T|RPS|Stream:{AcquisitionSchemasV11.FVT|RPS|Stream})
@@ -1106,6 +1110,19 @@
     ;;Both answer "which reward lanes does this FVT pay?"; this one costs ~7 gas + ~0.15/byte
     ;;against the scan|s ~40,000 FLAT. A missing row is a legitimate answer meaning "no enabled
     ;;lane has ever been written for this FVT", which is exactly what `[]` says.
+    ;;THE SHORT READER for employed score entities -- point-read twin of
+    ;;`URH_FvtEnabledScoreEntityIdsForFvt`, which SCANS `FVT|T|ScoreEntityLink`.
+    (defun UR_FVT|EnabledScoreEntities:[string] (fvt-id:string)
+        @doc "SHORT read of this FVT|s ENABLED score-entity ids -- ONE point read of \
+            \ `FVT|T|ScoreEntities`. Set-equal to `URH_FvtEnabledScoreEntityIdsForFvt`, \
+            \ which answers the same question by SCANNING; ORDER MAY DIFFER, so compare the \
+            \ two as SETS. Pinned in the REPL suite rather than assumed."
+        (with-default-read FVT|T|ScoreEntities fvt-id
+            {"entities" : []}
+            {"entities" := es}
+            es
+        )
+    )
     (defun UR_FVT-RG|EnabledRewardLanes:[string] (fvt-id:string)
         @doc "SHORT read of this FVT|s enabled reward-DPTF ids -- ONE point read of \
             \ `FVT|T|RPS|Lanes`. Set-equal to `URH_FVT-RG|EnabledRewardRows`, which answers the \
@@ -1260,13 +1277,13 @@
                 (map
                     (lambda (m:string)
                         (URC_ScoreEntityMemberDebWeight (UR_FVT-SEL|ScoreEntityType fvt-id m) m))
-                    (URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
+                    (UR_FVT|EnabledScoreEntities fvt-id)))
         )
     )
     (defun URC_FarmInjectDenominatorFresh:decimal (fvt-id:string)
         (let
             (
-                (member-ids:[string] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                (member-ids:[string] (UR_FVT|EnabledScoreEntities fvt-id))
             )
             (fold (+) 0.0
                 (map
@@ -1328,7 +1345,7 @@
          score-entity-id:string)
         (let
             (
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
             )
             (if (!= (UR_FVT|FvtClass fvt-id) 0)
                 (ref-DOM::URC_ScoreEntityUserBoostedWeight user-id pool-id
@@ -1336,7 +1353,7 @@
                 (let
                     (
                         (m-base:decimal
-                            (ref-DOM::URHC_SumMemberBaseScores
+                            (ref-DOM::URC_SumMemberBaseScores
                                 [score-entity-id] [score-entity-type]))
                     )
                     (if (<= m-base 0.0)
@@ -1622,7 +1639,23 @@
                                0.0)
                         )
                     )
-                    (URH_FvtEnabledScoreEntityIdsForFvt fvt-id)
+                    ;;THE SHORT READER, DELIBERATELY. This asks "which entities does this FVT
+                    ;;employ?", and that question has NO crossover: the index wins until roughly
+                    ;;TEN THOUSAND entities on a single farm, against the scan's flat ~40,000
+                    ;;gas. Per pact5/STORAGE-PATTERNS.md, a set whose realistic size never spans
+                    ;;the crossover is SHORT-ONLY -- keeping the scan on this path would be the
+                    ;;LONG half of a pair whose LONG half can never win.
+                    ;;
+                    ;;IT IS ALSO WHAT MAKES A LIGHT STAKE PATH POSSIBLE. This call was the LAST
+                    ;;real scan statically reachable from `XI_*StakePhases`, via
+                    ;;XE_SyncFvtPresence -> XI_SyncFvtPresence -> XI_RecomputeFvtPresence. With
+                    ;;it gone the phases reach ZERO heavy readers, so the only LONG/SHORT
+                    ;;difference left is the settle bundle -- which is where the genuine
+                    ;;crossover lives (~200 distinct FVTs in one transaction).
+                    ;;
+                    ;;`URH_FvtEnabledScoreEntityIdsForFvt` is NOT deleted: it stays as the
+                    ;;public LONG reader and as the oracle the REPL suite compares against.
+                    (UR_FVT|EnabledScoreEntities fvt-id)
                 )
             )
         )
@@ -2069,7 +2102,7 @@
                 members))
     )
     (defun URC_FvtUserHasStaleMember:bool (fvt-id:string user-id:string)
-        (URC_FvtUserHasStaleMemberIn fvt-id user-id (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+        (URC_FvtUserHasStaleMemberIn fvt-id user-id (UR_FVT|EnabledScoreEntities fvt-id))
     )
     (defun URC_FvtUserStaleMemberCountIn:integer (fvt-id:string user-id:string members:[string])
         (fold (+) 0
@@ -2201,7 +2234,7 @@
         (let
             (
                 (reward-dptf-ids:[string] (URH_FVT-RG|EnabledRewardRows fvt-id))
-                (score-entity-ids:[string] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                (score-entity-ids:[string] (UR_FVT|EnabledScoreEntities fvt-id))
             )
             (map
                 (lambda (score-entity-id:string)
@@ -2214,6 +2247,53 @@
                 )
                 score-entity-ids
             )
+        )
+    )
+    ;;THE SHORT TWIN of `URHC_BuildStakeSettleBundle` below. IDENTICAL in every part except
+    ;;the one that costs: it builds the per-FVT reward lists from `FVT|T|RPS|Lanes` with one
+    ;;point read per FVT instead of one `select` over `FVT|T|RPS|Global` for all of them.
+    ;;
+    ;;THIS IS THE ONLY PLACE A GENUINE LONG/SHORT CROSSOVER SURVIVES ON THE STAKE PATH.
+    ;;One scan covers N FVTs at ~40,000 gas FLAT; N point reads cost N x ~200. So the LONG
+    ;;form wins above roughly 200 DISTINCT FVTS IN ONE TRANSACTION and this one wins below --
+    ;;and the live OURO-VST pool reaches 1. Every other scan the stake path used to reach has
+    ;;no crossover at all and was converted outright; see `UR_FVT|EnabledScoreEntities`.
+    ;;
+    ;;IT IS `URC_`, NOT `URHC_`, AND THAT IS THE WHOLE POINT. Its tree reaches no scan, which
+    ;;is what lets a client entrypoint built on it be a single-prefixed `C_` honestly.
+    (defun URC_BuildStakeSettleBundleShort:object
+        (pool-id:string beneficiary-id:string)
+        @doc "SHORT build of the stake settle bundle. Returns the SAME object as \
+            \ `URHC_BuildStakeSettleBundle` -- same scores, same distinct FVTs, same plans, \
+            \ same flags, same member debs -- with the per-FVT reward lists read from the \
+            \ index rather than scanned. Equivalence is pinned in the REPL suite, not assumed."
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (employed-ids:[string] (ref-AQP::URC_PoolActiveScoreIds pool-id))
+                (settle-scores:[string] (URC_SettleEligibleEmployedScores employed-ids))
+                (distinct-fvts:[string] (URC_SettleDistinctFvtLinks settle-scores))
+                (fvt-reward-bundle:[object{AcquisitionSchemasV11.FVT|SettleFvtRewards}]
+                    (URC_FVT|SettleFvtRewardBundleShort distinct-fvts))
+                (settle-plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}]
+                    (URC_SettleScorePlanRows settle-scores fvt-reward-bundle))
+                (pre-nz-flags:[object{AcquisitionSchemasV11.FVT|ScorePreNzFlag}]
+                    (URC_BuildPreScoreNzFlags beneficiary-id pool-id settle-scores)
+                )
+                (pre-member-debs:[object{AcquisitionSchemasV11.FVT|MemberPreDeb}]
+                    (map
+                        (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                            {"fvt-id"            : (at "fvt-id" plan)
+                            ,"score-entity-type" : (at "score-entity-type" plan)
+                            ,"score-entity-id"   : (at "score-entity-id" plan)
+                            ,"pre-deb"           : (URC_ScoreEntityMemberDebWeight
+                                                       (at "score-entity-type" plan) (at "score-entity-id" plan))}
+                        )
+                        settle-plans
+                    )
+                )
+            )
+            (UDC_FVT|StakeSettleBundle settle-scores distinct-fvts settle-plans pre-nz-flags pre-member-debs)
         )
     )
     (defun URHC_BuildStakeSettleBundle:object
@@ -2248,7 +2328,7 @@
     (defun URH_FvtStalePresentUsers:[string] (fvt-id:string)
         (let
             (
-                (members:[string] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                (members:[string] (UR_FVT|EnabledScoreEntities fvt-id))
             )
             (filter (lambda (u:string) (URC_FvtUserHasStaleMemberIn fvt-id u members)) (URH_FvtPresentUsers fvt-id))
         )
@@ -2602,6 +2682,14 @@
         (require-capability (SECURE))
         (insert FVT|T|MultipletFamily multiplet-family-id row)
     )
+    (defun WW_FvtScoreEntities:string (fvt-id:string entities:[string])
+        @doc "Upsert this FVT|s SHORT employed-score-entity list. Single-table and no \
+            \ `enforce` -- the house shape for a `W_` writer."
+        (require-capability (SECURE))
+        (write FVT|T|ScoreEntities fvt-id
+            {"fvt-id"   : fvt-id
+            ,"entities" : entities})
+    )
     (defun WW_RpsLanes:string (fvt-id:string lanes:[string])
         @doc "Upsert this FVT|s SHORT lane list. Single-table and no `enforce` -- the house \
             \ shape for a `W_` writer, measured 2026-12-21: ZERO `W_` writers in this tree \
@@ -2650,13 +2738,13 @@
     (defun XI_DomScalar:decimal (fvt-id:string)
         (let*
             (
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                 (farm:bool (= (UR_FVT|FvtClass fvt-id) 0))
-                (ids:[string] (if farm [] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
+                (ids:[string] (if farm [] (UR_FVT|EnabledScoreEntities fvt-id)))
                 (v:decimal
                     (if farm
                         (URC_FarmInjectDenominatorFresh fvt-id)
-                        (ref-DOM::URHC_SumMemberBoostedScores ids
+                        (ref-DOM::URC_SumMemberBoostedScores ids
                             (map (lambda (s:string) (UR_FVT-SEL|ScoreEntityType fvt-id s)) ids))))
                 (floor-v:decimal (if farm CT_DOM_FARM_FLOOR 0.0))
             )
@@ -2672,7 +2760,7 @@
             "not a dominance lane"
             (let
                 (
-                    (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                    (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                 )
                 (ref-DOM::XE_WriteEpoch fvt-id reward-dptf-id score-entity-id epoch drps
                     rps-after g)
@@ -2904,7 +2992,7 @@
         (WU_Fvt|OwnerKonto fvt-id new-owner-konto)
     )
     ;;Protection: Class 1 — Innate protection offered by WI_ScoreEntityLink,
-    ;;Protection:          WU_Fvt|MemberLinkCount, XI_BumpMemberCounts,
+    ;;Protection:          WU_Fvt|MemberLinkCount, XI_BumpMemberCounts, WW_FvtScoreEntities,
     ;;Protection:          WU_Fvt|MembershipMode, WU_Fvt|TotalGhostTvlWeight,
     ;;Protection:          WU_Fvt|TotalDebScore
     (defun XI_AddScoreEntity:string
@@ -2918,6 +3006,9 @@
             )
             (WU_Fvt|MemberLinkCount fvt-id (+ (UR_FVT|MemberLinkCount fvt-id) 1))
             (XI_BumpMemberCounts fvt-id 1 0)
+            ;;MAINTAIN THE SHORT HALF, beside the two counters this tier already keeps.
+            (WW_FvtScoreEntities fvt-id
+                (distinct (+ (UR_FVT|EnabledScoreEntities fvt-id) [score-entity-id])))
             (if (and (not (UR_FVT|Mosaic fvt-id)) (= (UR_FVT|MembershipMode fvt-id) CT_MEMBERSHIP_MODE_BAR))
                 (WU_Fvt|MembershipMode fvt-id
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
@@ -2978,8 +3069,8 @@
     )
     ;;Protection: Class 1 — Innate protection offered by WU_ScoreEntityLink|Enabled,
     ;;Protection:          XI_BumpMemberCounts, WU_Fvt|TotalGhostTvlWeight,
-    ;;Protection:          WU_Fvt|TotalDebScore, WU_RpsGlobal|DormantClaimCount,
-    ;;Protection:          WU_Fvt|EarningLegCount
+    ;;Protection:          WU_Fvt|TotalDebScore, WW_FvtScoreEntities,
+    ;;Protection:          WU_RpsGlobal|DormantClaimCount, WU_Fvt|EarningLegCount
     (defun XI_ToggleScoreEntityLink:string
         (fvt-id:string score-entity-id:string enabled:bool)
         (let
@@ -3022,6 +3113,30 @@
                 (WU_Fvt|TotalDebScore fvt-id (+ (UR_FVT|TotalDebScore fvt-id) deb-delta))
                 fvt-id
             )
+            ;;THE SHORT HALF MOVES WITH THE FLAG, AND IT MOVES WHENEVER THE FLAG MOVES.
+            ;;
+            ;;THIS WAS NESTED INSIDE THE `(= n 0)` BRANCH BELOW AND THAT WAS A DEFECT -- caught
+            ;;2026-12-21 by `[6.2.18]_AQP-EVICT` `<<TX-EVICT-01b>>` paying 28.5 where every
+            ;;sibling path paid 28.8, and by `[6.2.5]_AQP-VCT` `<<TX-VCT-TF01b>>` restoring 25
+            ;;too much supply. A member toggled while it carries NO earning users -- which is
+            ;;the normal case for one just enabled, and for one disabled before anyone staked
+            ;;on it -- took the "nothing to reclassify" branch, which is true of the COUNTERS
+            ;;and false of the INDEX. The index then disagreed with the scan for the rest of the
+            ;;transaction, and because `UR_FVT|EnabledScoreEntities` is read by
+            ;;`URC_InjectDenominatorFresh`, `URC_FarmInjectDenominatorFresh` and the presence
+            ;;recompute, the divergence showed up as MONEY rather than as an abort.
+            ;;
+            ;;The end-of-suite oracle `<<AQP-SHORT-007>>` was GREEN throughout, because by then
+            ;;a later toggle with earning users had repaired the row. A denormalised index must
+            ;;be maintained on every state change, not on every state change that also happens
+            ;;to move a counter.
+            (if changed
+                (WW_FvtScoreEntities fvt-id
+                    (if enabled
+                        (distinct (+ (UR_FVT|EnabledScoreEntities fvt-id) [score-entity-id]))
+                        (filter (lambda (e:string) (!= e score-entity-id))
+                            (UR_FVT|EnabledScoreEntities fvt-id))))
+                "link state unchanged -- index untouched")
             (if changed
                 (let
                     (
@@ -3494,7 +3609,7 @@
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (member-ids:[string] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                (member-ids:[string] (UR_FVT|EnabledScoreEntities fvt-id))
                 (reward-prec:integer (ref-DPTF::UR_Decimals reward-dptf-id))
             )
             (fold
@@ -3644,7 +3759,7 @@
             (UC_EmptyOc)
         )
     )
-    (defun URHC_BelowShareOfPayout:decimal
+    (defun URC_BelowShareOfPayout:decimal
         (user-id:string pool-id:string fvt-id:string score-entity-type:integer
          score-entity-id:string reward-dptf-id:string payout:decimal)
         (let
@@ -3655,12 +3770,12 @@
                 0.0
                 (let*
                     (
-                        (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                        (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                         (scope:string (if (= (UR_FVT|FvtClass fvt-id) 0) score-entity-id BAR))
                         (raw:decimal
                             (+ (UR_FVT-RU|BelowShare user-id fvt-id score-entity-id reward-dptf-id)
-                               (ref-DOM::URHC_BelowShare fvt-id reward-dptf-id scope
+                               (ref-DOM::URC_BelowShare fvt-id reward-dptf-id scope
                                    (UR_FVT-RU|LastEpoch user-id fvt-id score-entity-id reward-dptf-id)
                                    lane-epoch
                                    (URC_UserDominanceFigure user-id pool-id fvt-id score-entity-type score-entity-id)
@@ -3675,7 +3790,7 @@
     )
     ;;Enforce: derived-in-a-seven-deep-let* -- <raw> is the END of a chain this function builds and
     ;;          nothing else holds: own -> own-above -> above-base -> raw-base -> raw, through three
-    ;;          modref reads (UR_Decimals, URC_UserEliteMultiplier, URHC_BelowShareOfPayout) and a
+    ;;          modref reads (UR_Decimals, URC_UserEliteMultiplier, URC_BelowShareOfPayout) and a
     ;;          precision floor. A defcap cannot test <raw> without re-deriving every step of it,
     ;;          which is strictly more code AND repeats the reads. The check is also the only thing
     ;;          standing between a broken below-share and a burn that mints no below token at all.
@@ -3689,7 +3804,7 @@
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                 (below:string (UR_FVT-RG|BelowDptfId fvt-id reward-dptf-id))
                 (above:string (UR_FVT-RG|AboveDptfId fvt-id reward-dptf-id))
                 (prec:integer (ref-DPTF::UR_Decimals reward-dptf-id))
@@ -3698,7 +3813,7 @@
                     (URC_UserOwnClaimable collector pool-id fvt-id score-entity-type
                         score-entity-id reward-dptf-id))
                 (own-above:decimal
-                    (- own (URHC_BelowShareOfPayout collector pool-id fvt-id score-entity-type
+                    (- own (URC_BelowShareOfPayout collector pool-id fvt-id score-entity-type
                                score-entity-id reward-dptf-id own)))
                 (above-base:decimal (if (> own-above payout) payout own-above))
                 (raw-base:decimal (- payout above-base))
@@ -3735,7 +3850,7 @@
             (if (= lane-epoch 0)
                 "not a dominance lane"
                 (WU_RpsUser|BelowSettle user-id fvt-id score-entity-id reward-dptf-id
-                    (URHC_BelowShareOfPayout user-id pool-id fvt-id score-entity-type
+                    (URC_BelowShareOfPayout user-id pool-id fvt-id score-entity-type
                         score-entity-id reward-dptf-id new-pending)
                     lane-epoch)
             )
@@ -3878,13 +3993,13 @@
     (defun XI_FixUserFvtDeb:object{IgnisCollectorV4.OutputCumulator}
         (user-id:string fvt-id:string)
         (require-capability (SECURE))
-        (XI_FixUserFvtDebIn user-id fvt-id (URH_FvtEnabledScoreEntityIdsForFvt fvt-id) (URH_FVT-RG|EnabledRewardRows fvt-id))
+        (XI_FixUserFvtDebIn user-id fvt-id (UR_FVT|EnabledScoreEntities fvt-id) (URH_FVT-RG|EnabledRewardRows fvt-id))
     )
     ;;Protection: Class 2 — SECURE
     (defun XI_FixUserFvtDebPenalized:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string reward-dptf-id:string user-id:string)
         (require-capability (SECURE))
-        (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id user-id (URH_FvtEnabledScoreEntityIdsForFvt fvt-id) (URH_FVT-RG|EnabledRewardRows fvt-id))
+        (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id user-id (UR_FVT|EnabledScoreEntities fvt-id) (URH_FVT-RG|EnabledRewardRows fvt-id))
     )
     ;;Protection: Class 2 — SECURE
     (defun XI_FixUserFvtDebPenalizedIn:object{IgnisCollectorV4.OutputCumulator}
@@ -4380,7 +4495,7 @@
         (let*
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (members:[string] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                (members:[string] (UR_FVT|EnabledScoreEntities fvt-id))
                 (repaired:[string]
                     (filter (lambda (x:string) (!= x BAR))
                         (map
@@ -4721,7 +4836,7 @@
         (with-capability (FVT|XE>SWEEP-FIX fvt-id)
             (let
                 (
-                    (members:[string] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                    (members:[string] (UR_FVT|EnabledScoreEntities fvt-id))
                     (reward-rows:[string] (URH_FVT-RG|EnabledRewardRows fvt-id))
                 )
                 (map (lambda (d:string) (XI_ReleaseStream fvt-id d)) reward-rows)
@@ -4963,6 +5078,14 @@
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WI_ScoreEntityLink fvt-id score-entity-id row)
+            ;;THE SHORT HALF ON THIS DOOR TOO -- a fixture that builds links without the
+            ;;index would leave every test reading an empty SHORT table and make the
+            ;;equivalence oracle report a divergence the production code does not have.
+            (if (at "enabled" row)
+                (WW_FvtScoreEntities fvt-id
+                    (distinct (+ (UR_FVT|EnabledScoreEntities fvt-id) [score-entity-id])))
+                "link written disabled -- SHORT half unchanged"
+            )
         )
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
@@ -5216,7 +5339,7 @@
         (with-capability (RPS|XE>WRITE)
             (let
                 (
-                    (enabled:integer (length (URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
+                    (enabled:integer (length (UR_FVT|EnabledScoreEntities fvt-id)))
                 )
                 (WU_MemberCounts fvt-id enabled
                     (- (UR_FVT|MemberLinkCount fvt-id) enabled))
@@ -5273,6 +5396,7 @@
 (create-table P|MT)
 (create-table FVT|T|RPS|Global)
 (create-table FVT|T|RPS|Lanes)
+(create-table FVT|T|ScoreEntities)
 (create-table FVT|T|RPS|Member)
 (create-table FVT|T|RPS|User)
 (create-table FVT|T|RPS|LegWeight)

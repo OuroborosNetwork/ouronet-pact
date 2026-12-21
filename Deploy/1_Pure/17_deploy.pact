@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 17 of 17
 ;; This is STEP 18 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-17 must have run first, including the init steps between deploys.
-;; 1 source file(s), 160,438 gas measured in the REPL gas model, 117,831 bytes
+;; 1 source file(s), 161,893 gas measured in the REPL gas model, 117,831 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/Stage_Z/03_DSP+.pact
@@ -659,7 +659,7 @@
                     (
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
                         (dispenser:string S2-BUCKET|SC_NAME)
                         (l:object{EmissionLeg|Schema} (UR_OuroEmissionLeg day leg))
                     )
@@ -813,8 +813,8 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
                     (dispenser:string DSP1|SC_NAME)
                     (amount:decimal (A_StoicismRewardFlowStepOne))
                 )
@@ -1067,7 +1067,7 @@
                                     (with-capability (DSP|CUSTODIANS-DRAIN amount (- balance amount))
                                         (let
                                             (
-                                                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                                                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
                                             )
                                             (if fresh
                                                 (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
@@ -1434,7 +1434,7 @@
                         (ref-DALOS:module{OuronetDalosV4} DALOS)
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
                         (ref-ORBR:module{OuroborosV4} OUROBOROS)
                         (dalos-sc:string (ref-DALOS::GOV|DALOS|SC_NAME))
                         (l:object{IgnisDistributionLeg|Schema} (UR_IgnisDistributionLeg day leg))
@@ -1723,7 +1723,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
             )
             (ref-DOM::UC_MaxSleepYears
                 (ref-DALOS::UR_Elite-Tier-Major account)
@@ -1734,7 +1734,7 @@
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
             )
             (UC_VestaForgeOutput amount
                 (ref-DOM::UCv_SleepingMultiplier years)
@@ -1746,7 +1746,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
             )
             (UC_VestaForgeOutput amount
                 (ref-DOM::UCv_FrozenMultiplier
@@ -1773,7 +1773,7 @@
     (defun URC_VestaSleepingOutputSafe:decimal (amount:decimal years:integer)
         (let
             (
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
             )
             (if (or (< years 1) (> years 25))
                 0.0
@@ -1785,7 +1785,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                 (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
             )
             (if (< major 3)
@@ -2258,7 +2258,7 @@
             (with-capability (DSP|VESTA-MINTER-SETTLE day leg)
                 (let
                     (
-                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
                         (l:object{VestaEmissionLeg|Schema} (UR_VestaEmissionLeg day leg))
                     )
                     (let

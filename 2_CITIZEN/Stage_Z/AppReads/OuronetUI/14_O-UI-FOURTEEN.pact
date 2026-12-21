@@ -477,7 +477,7 @@
             (
                 (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (ref-SWP:module{SwapperV5} SWP)
             )

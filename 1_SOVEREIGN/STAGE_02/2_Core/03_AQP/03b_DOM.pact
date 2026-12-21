@@ -74,7 +74,7 @@
 ;; replays them. Pinned by <<TX-DOM-TRACE>> in REPL/Stage_02/[6.2.17]_AQP-DOMINANCE.repl.
 ;; ==============================================================================
 
-(interface AcquisitionDominanceV3
+(interface AcquisitionDominanceV4
     @doc "THE DOMINANCE POINT -- an AQP earning algorithm, tied to the Elite Account, for reward \
         \ lanes of kind DOMINANCE_SPLIT. TOKEN-AGNOSTIC: a lane names a REWARD token, a BELOW \
         \ token and an ABOVE token, and this module decides per user and per epoch how much of \
@@ -177,7 +177,7 @@
     ;;{5.2}  Read [UR]
     (defun UR_Epoch:object{DOM|Epoch} (fvt-id:string dptf-id:string score-entity-id:string epoch:integer))
     (defun UR_EpochRpsAfter:decimal (fvt-id:string dptf-id:string score-entity-id:string epoch:integer))
-    (defun URH_EpochWindow:[object{DOM|Epoch}] (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer))
+    (defun URC_EpochWindow:[object{DOM|Epoch}] (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer))
     (defun UR_Mint:object{DOM|Mint} (dptf-id:string))
     (defun UR_MintBasePaid:decimal (dptf-id:string))
     (defun UR_MintBonusMinted:decimal (dptf-id:string))
@@ -190,13 +190,13 @@
     (defun URC_ScoreBoostedTotal:decimal (score-id:string))
     (defun URC_UserScoreBoostedTotal:decimal (user-id:string pool-id:string score-id:string))
     (defun URC_TripletUserBoostedSum:decimal (user-id:string triplet-id:string))
-    (defun URHC_SumMemberBaseScores:decimal (score-entity-ids:[string] score-entity-types:[integer]))
-    (defun URHC_SumMemberBoostedScores:decimal (score-entity-ids:[string] score-entity-types:[integer]))
+    (defun URC_SumMemberBaseScores:decimal (score-entity-ids:[string] score-entity-types:[integer]))
+    (defun URC_SumMemberBoostedScores:decimal (score-entity-ids:[string] score-entity-types:[integer]))
     (defun URC_ScoreEntityUserBaseWeight:decimal (user-id:string pool-id:string score-entity-type:integer score-entity-id:string))
     (defun URC_ScoreEntityUserBoostedWeight:decimal (user-id:string pool-id:string score-entity-type:integer score-entity-id:string))
     ;;{5.3}  Read-Compute [URC/URCv]
     (defun URC_MintExpansion:decimal (dptf-id:string))
-    (defun URHC_BelowShare:decimal
+    (defun URC_BelowShare:decimal
         (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer
          figure:decimal deb-score:decimal dom-factor:decimal precision:integer))
     ;;{5.4}  Validate [UEV/CAP]
@@ -211,6 +211,34 @@
     ;;{5.7}  User [A/C]
 )
 
+;;==============================================================================
+;;FOUR READERS WERE CORRECTED FROM THE HEAVY BAND, 2026-12-21, AND THE EVIDENCE IS A GREP.
+;;`URC_EpochWindow`, `URC_BelowShare`, `URC_SumMemberBaseScores` and
+;;`URC_SumMemberBoostedScores` carried `URH_`/`URHC_` -- the SCAN band. None of them
+;;contains a `select`, a `keys` or a `fold-db`:
+;;
+;;  URC_EpochWindow            (map (lambda (e) (UR_Epoch ...)) (enumerate from+1 to))
+;;  URC_SumMemberBaseScores    fold/zip over the CALLER-SUPPLIED score-entity-ids
+;;  URC_SumMemberBoostedScores same shape
+;;  URC_BelowShare             calls URC_EpochWindow and folds the result
+;;
+;;They are read+derive over a bounded, caller-supplied set -- `URC_` by definition.
+;;
+;;WHY THE PREFIX WAS WRONG, AND IT IS A GAP IN THE BAND RATHER THAN CARELESSNESS.
+;;`StoicSyntax-Prefixes.md` defines `URH_` as *"Scan read (select / keys) --
+;;expensive/unbounded"*, which is TWO PROPERTIES joined by a slash. A `select` is
+;;bounded in count and costs ~40,000 gas FLAT; `URC_EpochWindow` is UNBOUNDED IN COUNT
+;;and costs ~7 gas per epoch. A hundred epochs is ~700 gas against a scan's forty
+;;thousand. Treating them as one cost class put four non-scanning functions in the heavy
+;;band and inflated the declared heaviness of every entrypoint that reaches them --
+;;which is why the AQP stake path read as 8 heavy readers when only ONE was a real scan.
+;;
+;;`URC_EpochWindow`'S UNBOUNDEDNESS IS REAL AND IS NOT ADDRESSED HERE. An epoch span is
+;;not bounded by anything in this module. It is CHEAP-per-unit, not bounded, and the
+;;prefix system currently has no marker for that. Proposed to the owner: split the band
+;;-- `URH_` for scans, a separate marker for unbounded point-read loops. Until then this
+;;note is the record, deliberately placed where the function lives.
+;;==============================================================================
 (module AQP-DOM GOV
     @doc "THE DOMINANCE POINT -- an AQP earning algorithm tied to the Elite Account, plus the \
         \ per-account capacity terms that scale it. Works on ANY DOMINANCE_SPLIT lane and knows \
@@ -225,7 +253,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     (implements OuronetPolicyV2)
-    (implements AcquisitionDominanceV3)
+    (implements AcquisitionDominanceV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -463,8 +491,8 @@
     (defconst BAR                                       (CT_Bar))
 
     ;;{3.3}  tables
-    (deftable DOM|T|Epoch:{AcquisitionDominanceV3.DOM|Epoch})
-    (deftable DOM|T|Mint:{AcquisitionDominanceV3.DOM|Mint})
+    (deftable DOM|T|Epoch:{AcquisitionDominanceV4.DOM|Epoch})
+    (deftable DOM|T|Mint:{AcquisitionDominanceV4.DOM|Mint})
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
@@ -728,7 +756,7 @@
             \ DOM|T|Epoch went live with PureV52, the column arrives in V56 -- so an `at` on it \
             \ ABORTS on any row written in between, and neither `with-default-read` nor `try` \
             \ covers that (all three measured; see _newcolumnsafety.py). UR_Epoch already \
-            \ normalises every row it returns, so the map in URHC_BelowShare is reading a \
+            \ normalises every row it returns, so the map in URC_BelowShare is reading a \
             \ RECONSTRUCTED object and is safe on its own. This function is still the right \
             \ place for the guard: a static checker cannot see that normalisation, and neither \
             \ can the next person to read the table directly."
@@ -807,7 +835,7 @@
                 precision)
         )
     )
-    (defun UDC_DOM|Epoch:object{AcquisitionDominanceV3.DOM|Epoch}
+    (defun UDC_DOM|Epoch:object{AcquisitionDominanceV4.DOM|Epoch}
         (
             drps:decimal
             rps-after:decimal
@@ -818,7 +846,7 @@
             score-entity-id:string
             epoch:integer
         )
-        @doc "Core constructor for object{AcquisitionDominanceV3.DOM|Epoch}."
+        @doc "Core constructor for object{AcquisitionDominanceV4.DOM|Epoch}."
         {"drps"             : drps
         ,"rps-after"        : rps-after
         ,"g"                : g
@@ -828,7 +856,7 @@
         ,"score-entity-id"  : score-entity-id
         ,"epoch"            : epoch}
     )
-    (defun UDC_DOM|Mint:object{AcquisitionDominanceV3.DOM|Mint}
+    (defun UDC_DOM|Mint:object{AcquisitionDominanceV4.DOM|Mint}
         (
             base-paid:decimal
             bonus-minted:decimal
@@ -836,7 +864,7 @@
             above-minted:decimal
             dptf-id:string
         )
-        @doc "Core constructor for object{AcquisitionDominanceV3.DOM|Mint}."
+        @doc "Core constructor for object{AcquisitionDominanceV4.DOM|Mint}."
         {"base-paid"        : base-paid
         ,"bonus-minted"     : bonus-minted
         ,"below-minted"     : below-minted
@@ -845,7 +873,7 @@
     )
 
     ;;{5.2}  Read [UR]
-    (defun UR_Epoch:object{AcquisitionDominanceV3.DOM|Epoch}
+    (defun UR_Epoch:object{AcquisitionDominanceV4.DOM|Epoch}
         (fvt-id:string dptf-id:string score-entity-id:string epoch:integer)
         @doc "Reads one lane-epoch history row. An absent row reads as a ZERO-delta epoch with \
             \ NO dominance point, which is the only safe default in both directions: it adds \
@@ -903,7 +931,7 @@
         (at "rps-after" (UR_Epoch fvt-id dptf-id score-entity-id epoch))
     )
 
-    (defun UR_Mint:object{AcquisitionDominanceV3.DOM|Mint} (dptf-id:string)
+    (defun UR_Mint:object{AcquisitionDominanceV4.DOM|Mint} (dptf-id:string)
         @doc "The lane token's whole mint-ledger row, zeroed when no dominance collect has ever \
             \ happened on it. \
             \ WITH-DEFAULT-READ IS WHY THIS LEDGER NEEDS NO BACKFILL AND NO ARMING STEP. The \
@@ -947,7 +975,7 @@
         (at "above-minted" (UR_Mint dptf-id))
     )
 
-    (defun URH_EpochWindow:[object{AcquisitionDominanceV3.DOM|Epoch}]
+    (defun URC_EpochWindow:[object{AcquisitionDominanceV4.DOM|Epoch}]
         (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer)
         @doc "The lane-epoch rows in (<from-epoch>, <to-epoch>] -- the window a user who last \
             \ settled at <from-epoch> has missed. Empty when the user is current, which is the \
@@ -1025,7 +1053,7 @@
         )
     )
 
-    (defun URHC_SumMemberBaseScores:decimal
+    (defun URC_SumMemberBaseScores:decimal
         (score-entity-ids:[string] score-entity-types:[integer])
         @doc "The FVT's live RAW base score: the sum of each enabled member's own total base \
             \ score, read FRESH from AQP-SCORE. Parallel lists, same order, as the caller holds \
@@ -1065,7 +1093,7 @@
     (defun URC_ScoreBoostedTotal:decimal (score-id:string)
         @doc "One score's PRE-DEB BOOSTED total: total-base-score + total-boosted-score. The \
             \ addition is the whole function and it exists so the two-column reading of \
-            \ `boosted` is written down ONCE -- see URHC_SumMemberBoostedScores for why \
+            \ `boosted` is written down ONCE -- see URC_SumMemberBoostedScores for why \
             \ reading total-boosted-score alone is wrong."
         (let
             (
@@ -1092,11 +1120,11 @@
         )
     )
 
-    (defun URHC_SumMemberBoostedScores:decimal
+    (defun URC_SumMemberBoostedScores:decimal
         (score-entity-ids:[string] score-entity-types:[integer])
         @doc "THE VAULT DOMINANCE DENOMINATOR V, owner ruling 2026-12-03: each enabled member's \
             \ PRE-DEB BOOSTED total, summed and read FRESH from AQP-SCORE. Same shape and same \
-            \ freshness argument as URHC_SumMemberBaseScores, which it replaces on the vault \
+            \ freshness argument as URC_SumMemberBaseScores, which it replaces on the vault \
             \ inject path. \
             \ PRE-DEB BOOSTED IS base + boost, which is the sum of TWO stored columns and not \
             \ the one called `boosted`. SCR|T|Score.total-boosted-score holds the BOOST PART \
@@ -1204,7 +1232,7 @@
         @doc "THE VAULT DOMINANCE NUMERATOR, owner ruling 2026-12-03: the user's PRE-DEB \
             \ BOOSTED position on this score entity -- base + boost, no Elite-DEB. Structural \
             \ twin of URC_ScoreEntityUserBaseWeight, which it replaces on vault lanes, and it \
-            \ MUST be paired with URHC_SumMemberBoostedScores on the lane side: a boosted \
+            \ MUST be paired with URC_SumMemberBoostedScores on the lane side: a boosted \
             \ numerator against a base denominator inflates every holder's apparent share of \
             \ the pool and sends Condensed to people who have not earned it. \
             \ WHY BOOSTED AND NOT BASE. Base was chosen on 2026-11-30 as `boosts buy yield, \
@@ -1234,7 +1262,7 @@
             \ schedules, counted by DSP::URC_VestaForgeUplift. Growth is the two multiplied."
         (let
             (
-                (row:object{AcquisitionDominanceV3.DOM|Mint} (UR_Mint dptf-id))
+                (row:object{AcquisitionDominanceV4.DOM|Mint} (UR_Mint dptf-id))
             )
             (let
                 (
@@ -1247,7 +1275,7 @@
         )
     )
 
-    (defun URHC_BelowShare:decimal
+    (defun URC_BelowShare:decimal
         (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer
          figure:decimal deb-score:decimal dom-factor:decimal precision:integer)
         @doc "The RAW share of everything this user accrued across (<from-epoch>, <to-epoch>]. \
@@ -1258,16 +1286,16 @@
             \ of staked LP on a farm. This module cannot check that and does not try: it has no \
             \ sight of the FVT's class. RPS::URC_UserDominanceFigure is the one place that \
             \ decides, and both the collect path and the preview go through it. \
-            \ HEAVY (`URHC_`): reaches URH_EpochWindow."
+            \ HEAVY (`URHC_`): reaches URC_EpochWindow."
         (let
             (
-                (window:[object{AcquisitionDominanceV3.DOM|Epoch}]
-                    (URH_EpochWindow fvt-id dptf-id score-entity-id from-epoch to-epoch))
+                (window:[object{AcquisitionDominanceV4.DOM|Epoch}]
+                    (URC_EpochWindow fvt-id dptf-id score-entity-id from-epoch to-epoch))
             )
             (UC_BelowFromEpochs
-                (map (lambda (r:object{AcquisitionDominanceV3.DOM|Epoch}) (at "drps" r)) window)
-                (map (lambda (r:object{AcquisitionDominanceV3.DOM|Epoch}) (at "g" r)) window)
-                (map (lambda (r:object{AcquisitionDominanceV3.DOM|Epoch}) (UC_EpochRowCap r)) window)
+                (map (lambda (r:object{AcquisitionDominanceV4.DOM|Epoch}) (at "drps" r)) window)
+                (map (lambda (r:object{AcquisitionDominanceV4.DOM|Epoch}) (at "g" r)) window)
+                (map (lambda (r:object{AcquisitionDominanceV4.DOM|Epoch}) (UC_EpochRowCap r)) window)
                 figure deb-score dom-factor precision)
         )
     )
@@ -1296,7 +1324,7 @@
         (require-capability (SECURE))
         (let
             (
-                (row:object{AcquisitionDominanceV3.DOM|Mint} (UR_Mint dptf-id))
+                (row:object{AcquisitionDominanceV4.DOM|Mint} (UR_Mint dptf-id))
             )
             (write DOM|T|Mint dptf-id
                 (UDC_DOM|Mint

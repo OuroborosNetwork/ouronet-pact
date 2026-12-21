@@ -224,7 +224,7 @@
         (let
             (
                 (ref-DSA:module{DsaV10} AQP-DSA)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
             )
             (map
                 (lambda (v:string)

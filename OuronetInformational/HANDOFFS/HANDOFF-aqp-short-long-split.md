@@ -327,47 +327,71 @@ interfaces too and would have been left unable to load by a hand edit.
    lane tomorrow. Not fixed, because the available fix is a check in the wrong layer
    (`RPS|XE>WRITE` is shared by many writers).
 
-## 5c. THE ROUND NEEDS TWO HAND-WRITTEN TRANSACTIONS, AND THE GENERATOR CANNOT EMIT EITHER
+## 5c. BUILT AND CUT 2026-12-21 — `Deploy/PureV76`, and what the generator could not emit
 
-**MEASURED 2026-12-21, after `_deploybundle.py --write`:**
+**THE ROUND IS `PureV76`: 9 transactions, 16 modules (1 new), 9 interface bumps (1 new), 2 new
+tables.** Six transactions are generated (`01`–`06`); three are hand-written and interleaved. Full
+narrative, per-transaction gas and the post-deploy sequence are in `Deploy/PureV76/README.md`;
+this section keeps only what a future round-builder needs.
 
-```
-Deploy/1_Pure/11_deploy.pact:5620:   ;; (create-table FVT|T|RPS|Lanes)      <- COMMENTED OUT
-```
+### The bundler strips `create-table` per MODULE, and it bit twice in this round
 
-`RPS` is LIVE, so the bundler treats the whole module as an UPGRADE and strips every
-`create-table` in it — correct for the twenty tables that already exist, and **wrong for the one
-that does not.** Table novelty is a per-TABLE property; the bundler decides it per-MODULE. A live
-module gaining a new table is invisible to that logic.
-
-**THE FAILURE MODE IS THE DANGEROUS KIND: IT DOES NOT FAIL AT DEPLOY.** The round would install an
-`RPS` whose `deftable FVT|T|RPS|Lanes` names storage the chain has never created. Nothing aborts.
-The first failure is the first WRITE — i.e. the first time anyone adds or toggles a reward lane —
-and by then the round is live and the deployer has moved on.
-
-Confirmed against mainnet rather than reasoned about:
+**MEASURED, after `_deploybundle.py --write`:**
 
 ```
-(describe-table ouronet-ns.RPS.FVT|T|RPS|Global)  -> "EXISTS"                        102 gas
-(describe-table ouronet-ns.RPS.FVT|T|RPS|Lanes)   -> "has no such member"
+Deploy/PureV76/03_deploy.pact   ;; (create-table FVT|T|RPS|Lanes)        <- COMMENTED OUT
+Deploy/PureV76/03_deploy.pact   ;; (create-table FVT|T|ScoreEntities)    <- COMMENTED OUT
+Deploy/1_Pure/12_deploy.pact    ;; (create-table P|T) / (create-table P|MT)   <- AQP-STAKE's own
 ```
 
-`Deploy/TABLES.md` ALREADY carries the probe line for the new table and already states the rule:
-*"`(create-table X)` fails if X already exists, and which tables exist is a property of the chain
-that this repository cannot determine. So ask the chain."* The mechanism exists; what it cannot do
-is write the transaction.
+`RPS` is LIVE, so the bundler treats the whole module as an UPGRADE and strips every `create-table`
+in it — right for the eighteen tables that exist, wrong for the two that do not. **Table novelty is
+a per-TABLE property; the bundler decides it per-MODULE.**
 
-**REQUIRED, IN THIS ORDER:**
+And the same logic went wrong in the *other* direction for `AQP-STAKE`: a module ABSENT from
+`NEW_MODULES` is treated as an upgrade, so the new module's own two policy tables shipped
+suppressed. It would have loaded, implemented its interface, passed every signature check, and
+**died on its first `P|A_AddIMP`.** Fixed by registering it in `NEW_MODULES`.
 
-1. **`(create-table FVT|T|RPS|Lanes)`** — AFTER the `RPS` upgrade (the module must already declare
-   the `deftable`) and BEFORE any lane write.
-2. **The backfill** — one `A_` pass that reads `FVT|T|RPS|Global` and writes one `FVT|T|RPS|Lanes`
-   row per FVT. **Until it runs, every SHORT read returns `[]` while the LONG read returns the
-   real lanes** — the `with-default-read` default is indistinguishable from "this FVT pays
-   nothing", so a settle would silently skip every lane rather than abort. 30 rows on mainnet
-   today, so the pass itself is trivial; the ordering is not.
+**THE FAILURE MODE IS THE DANGEROUS KIND: IT DOES NOT FAIL AT DEPLOY.** Confirmed against mainnet
+rather than reasoned about:
 
-**DO NOT SHIP THE SHORT READERS TO ANY CALLER BEFORE BOTH HAVE RUN.**
+```
+(describe-table ouronet-ns.RPS.FVT|T|RPS|Global)    -> "EXISTS"                      102 gas
+(describe-table ouronet-ns.RPS.FVT|T|RPS|Lanes)     -> "has no such member"
+(describe-table ouronet-ns.RPS.FVT|T|ScoreEntities) -> "has no such member"
+```
+
+### The create and the backfill are ONE transaction, and that was tested before it was written
+
+`03b_MANUAL_create-and-backfill-short-indexes.pact` carries both `create-table`s **and** both
+backfills. The reason is that `FVT|T|ScoreEntities` is NOT an opt-in twin — this round points the
+module's own internal consumers at it — so an empty index does not degrade, it **lies**: `[]` is
+indistinguishable from "this farm employs nobody" and `URC_InjectDenominatorFresh` over `[]` folds
+to `0.0`. A separate backfill transaction would leave a window of one or more blocks in which
+exactly that is true.
+
+Proven in the REPL first, and it is worth keeping because it is not obvious:
+
+```pact
+(begin-tx)
+(module M GOV ... (deftable T:{S}) (deftable T2:{S2}) ...)   ;; upgrade
+;; (create-table T)                                          ;; suppressed, exists
+(create-table T2)
+(acquire-module-admin M)
+(map (lambda (k:string) (write M.T2 k {...})) (keys M.T))     ;; backfill
+(commit-tx)                                                  ;; Load successful
+```
+
+**`acquire-module-admin` IS REQUIRED and V68's precedent omits it.** A top-level `create-table` on
+another module's table **in a later transaction** aborts with `Module admin necessary for operation
+but has not been acquired: RPS`. It is NOT required when the `create-table` rides in the same
+transaction as the module definition, which is why the generated files never carry it.
+`Deploy/PureV68/02_MANUAL_create-legweight-table.pact` has the bare form, and
+`FVT|T|RPS|LegWeight` is live with 864 rows — so either the operator added the line at send time or
+the node accepted it. Neither is something to rely on.
+
+### What the repo already enforced, and what it does not
 
 **CORRECTED 2026-12-21 — THE SENTENCE THAT STOOD HERE WAS FALSE.** It read *"Nothing in the repo
 can enforce that ordering, which is exactly why it is written here,"* followed by a paragraph
@@ -379,33 +403,80 @@ UNVERIFIED  RPS.FVT|T|RPS|Lanes -- its create-table is suppressed and no probe c
 GATE FAILED: a suppressed create-table has no evidence the table exists.
 ```
 
-It found by machine, in one run, what had taken a hand-written `describe-table` against mainnet to
-notice — and unlike a line in a handoff, it will keep finding it for whoever comes next. Writing
-"nothing enforces this" ABOUT A THING THAT IS ENFORCED is worse than saying nothing: it invites
-the next reader to build the check that exists, and it understates the guarantee they already have.
+Writing "nothing enforces this" ABOUT A THING THAT IS ENFORCED is worse than saying nothing: it
+invites the next reader to build the check that exists, and it understates the guarantee they
+already have. Resolved the way the tool prescribes — a `SHIPPING` entry queueing BOTH tables behind
+the named deploy file, never by hand-editing the probe's own evidence. The queue is a claim with an
+expiry: it reports itself STALE the first time a probe finds the table live, which is how all eight
+previous entries were removed.
 
-**RESOLVED the way the tool prescribes**, not by hand-editing its registry — which its own header
-forbids: *"The registry is EVIDENCE, not a wish: it is only ever written by `--probe`, which talks
-to the chain. Editing it by hand to make the gate pass reintroduces exactly the assumption that
-caused this."*
+```
+live tables: clean -- 246 suppressed create-table(s), 243 confirmed on chain, 3 queued for repair
+```
 
-- `Deploy/PureV76/02_MANUAL_create-rps-lanes-table.pact` — the create-table, as its own
-  transaction, for the reason the V68 and V51 precedents give.
-- A `SHIPPING` entry in `_tableevidence.py` queueing the table **behind that named file**. The
-  queue is a claim with an expiry, not a waiver: the entry reports itself STALE the first time a
-  probe finds the table live. Seven previous entries were all removed by that staleness report
-  rather than by anyone remembering.
+**Three things remain outside any check, and they are in `README.md` and each file's own header
+because nothing else can hold them:**
 
-`live tables: clean -- 245 suppressed create-table(s), 243 confirmed on chain, 2 queued for repair`
+1. **The interleaving.** `_cutround.py --check-pending` diffs only `NN_deploy.pact` and
+   `MANIFEST-round.md`, so the three hand-written transactions are invisible to it — exactly as
+   V68's create-table and fourteen backfill sends were.
+2. **That `03b` actually ran.** `00_VERIFY_short-indexes.pact` is the only thing that can answer
+   this afterwards, and it must be run BEFORE as well, where it should report every FVT as a
+   disagreement — that is the evidence it can fail.
+3. **`AcquisitionFarmsVaultsTreasuriesV16`.** This bump was NOT in the plan; the three new
+   `XE_Reassign*WithBundles` doors were declared on the LIVE V15, and `_liveinterfaces.py --check`
+   refused the round with `EMITTED BUT LIVE ... THIS TRANSACTION WILL ABORT AND DEPLOY NOTHING`.
+   That is the PureV26 outage shape. **Run that check on every round; a cascade computed by
+   reading is a cascade with a hole in it.**
 
-## 6. OPEN — must be answered before build
+### What `_livemodules.py --diff` does NOT say, and why the round is bigger than it
 
-1. **Module name `AQP-STAKE`?** Immutable after deploy.
-2. **Lane ceiling** for the `W_` layer: 7 / 10 / 49 / other.
-3. **Per-reader scoping of the other 12 heavy readers** (§2.2) — the plan is not costed until done.
-4. **Do the eight caps move cleanly?** One checked and portable; seven unchecked.
+`AQP-INFO` names five of this round's bumps and only re-points modrefs, so `--diff` reports it
+shape-identical. It is in NO deploy chain either, so it cannot go in `also` — the planner has no
+position for a module it never globbed. It is **anchored** after `TS02-C3` via `extra`. The two
+OuronetUI AppReads modules are in the same class and are carried by the hand-written
+`06b_APPREADS_OuronetUI.pact`, with their own LIVE interfaces **stripped**.
+
+---
+
+## 6. ANSWERED — the four questions this document opened with
+
+1. **Module name `AQP-STAKE`** — confirmed by the owner before a line was written, because it is
+   immutable. `05b_STAKE.pact`, deploys after `05_FVT.pact`, 17,611 gas.
+2. **Lane ceiling: 49** (owner, 7×7). `CT_MAX_REWARD_LANES`, enforced in
+   `UEV_AddRewardLinkContext` against the per-FVT counter RPS already maintains at write time.
+   It bounds the ENABLED set, not the rows.
+3. **Per-reader scoping** — done, and the answer was much better than fourteen. Five of the
+   fourteen were not scans at all (the four DOM readers plus `URHC_BelowShareOfPayout`, which only
+   delegates), three die with the lane index, and the last real scan on the stake path
+   (`FVT|T|ScoreEntityLink`) got the second index. **`XI_*StakePhases` now reaches ZERO heavy
+   readers**, and `_heavy.py --check` reports `single-reaches-heavy 0` for all three new `C_`
+   twins.
+4. **Do the caps move cleanly?** — the question dissolved. **No capability moved.** The twins do
+   not re-implement the operation; they build the SHORT bundle and hand it to
+   `XE_Reassign*WithBundles` on AQP-FVT, which opens the SAME capability the LONG twin does. The
+   money code is not duplicated, so there was nothing to port.
+
+### Still open, and it is a RULING rather than a task
+
+**The `URH_` band means two unrelated things.** `StoicSyntax-Prefixes.md` defines it as *"Scan read
+(`select`/`keys`) — expensive/unbounded"*, which is two properties joined by a slash: a `select` is
+bounded in count and costs 40,000 flat, while `URC_EpochWindow` is **unbounded in count** and costs
+~7 gas per epoch. The four DOM readers were renamed because they do not scan; `URC_EpochWindow`'s
+unboundedness is real and the prefix system has no marker for *cheap per unit, unbounded in count*.
+Recorded in `03b_DOM.pact` where the function lives. **Proposal: split the band — `URH_` for scans,
+a separate marker for unbounded point-read loops.**
+
+**And one bound was not taken.** `FVT|T|ScoreEntityLink` has no ceiling, so the index it feeds is
+unbounded in principle. It was converted anyway, because the SHORT form wins at every realistic
+size and the LONG reader is kept — but a ceiling there would make the claim structural rather than
+empirical.
 
 ## 7. VALIDATION THE OWNER WILL RUN
 
 Add stake to the table, then a second BVST split to Elite Auryn owners, and compare against the
 296,834-gas baseline on the same pool shape.
+
+The REPL already measured the piece that baseline was built from:
+`[6.2.4]_AQP-FVT.repl` `<<TX-FVT-11b-GAS>>` — **SHORT 53,164 · LONG 133,224 · saved 80,060**,
+within 26 gas of the 80,062 predicted from the two scans.

@@ -5042,6 +5042,112 @@ ROUNDS["2026-12-v75-issuance-stoa-value"] = {
     "excluded": dict(ROUNDS["2026-12-v74-custody-guard-admission"]["excluded"]),
 }
 
+ROUNDS["2026-12-v76-aqp-short-long"] = {
+    "why": "THE AQP LONG/SHORT SPLIT. Two denormalised indexes replace two `select` scans on the "
+           "stake path, a new module carries the cheap client twins, and EIGHT interfaces bump. "
+           "\n\n"
+           "THE MEASUREMENT THAT JUSTIFIES IT, taken on mainnet 2026-12-21 and not inferred: a "
+           "`select` costs ~40,000 gas FLAT -- 40,028 for an FVT that does not exist, because the "
+           "charge is OPENING the table, not reading it -- while a point read of the same answer "
+           "costs ~7 gas plus 0.15 per byte. A beneficiary reassign cost 296,834 gas and 80,062 "
+           "of it was two such scans. Measured end to end through Talos in "
+           "`[6.2.4]_AQP-FVT.repl` `<<TX-FVT-11b-GAS>>`: SHORT 53,164 against LONG 133,224, "
+           "saved 80,060 -- within 26 gas of the prediction, and a 60% cut on the operation. "
+           "\n\n"
+           "TWO INDEXES, AND THEY ARE NOT THE SAME KIND OF THING. `FVT|T|RPS|Lanes` backs an "
+           "OPT-IN twin: nothing reads it unless a caller picks the SHORT variant, and the LONG "
+           "reader is kept as the oracle the REPL suite compares against. "
+           "`FVT|T|ScoreEntities` is a STRAIGHT REPLACEMENT -- the module's own internal "
+           "consumers (`URC_InjectDenominatorFresh`, `URC_FarmInjectDenominatorFresh`, "
+           "`URC_FvtUserStillPresent`, `URHC_BuildInjectScorePlans` and five more) now read the "
+           "index, because that scan has NO CROSSOVER (the index wins until ~10,000 entities on "
+           "one farm) and it was the last real scan reachable from `XI_*StakePhases`. "
+           "\n\n"
+           "THE SECOND ONE IS WHY `04_MANUAL` CREATES AND BACKFILLS IN ONE TRANSACTION. An empty "
+           "`FVT|T|ScoreEntities` does not degrade, it LIES: every reader is `with-default-read`, "
+           "`[]` is indistinguishable from `this farm employs nobody`, and "
+           "`URC_InjectDenominatorFresh` over `[]` folds to 0.0 -- an inject then divides by a "
+           "zero denominator and the money goes silently to escrow. That is the 2026-11-25 "
+           "`dsa-capture-units` shape exactly. Proven in the REPL that a module upgrade, a "
+           "`create-table` and a direct admin `write` all succeed in ONE transaction, so there is "
+           "never a block in which the table exists and is empty. "
+           "\n\n"
+           "THE 49 CEILING IS A REAL NUMBER, NOT A COMMENT. `CT_MAX_REWARD_LANES = 49` (owner, "
+           "7x7), enforced in `UEV_AddRewardLinkContext` against the per-FVT counter RPS ALREADY "
+           "maintains at write time. It bounds the ENABLED set, not the rows: Pact cannot delete, "
+           "so a revoked lane keeps its row forever with `reward-enabled: false`, and a farm may "
+           "accumulate more than 49 rows over its life and stay legal. "
+           "\n\n"
+           "FOUR READERS WERE CORRECTED OUT OF THE HEAVY BAND, and the evidence is a grep. "
+           "`AQP-DOM`'s `URC_EpochWindow`, `URC_BelowShare`, `URC_SumMemberBaseScores` and "
+           "`URC_SumMemberBoostedScores` carried `URH_`/`URHC_` -- the SCAN band -- and NONE of "
+           "them contains a `select`, a `keys` or a `fold-db`. `StoicSyntax-Prefixes.md` defines "
+           "`URH_` as *\"Scan read (select / keys) -- expensive/unbounded\"*, which is TWO "
+           "properties joined by a slash: a `select` is bounded in count and costs 40,000 flat, "
+           "while `URC_EpochWindow` is unbounded in count and costs ~7 gas per epoch. Treating "
+           "them as one class inflated the declared heaviness of every entrypoint that reaches "
+           "them -- the stake path read as 8 heavy readers when only ONE was a real scan. "
+           "`AcquisitionDominanceV4` carries the rename; the unboundedness is REAL and is "
+           "recorded in the module rather than fixed, because the prefix system has no marker "
+           "for `cheap per unit, unbounded in count`. "
+           "\n\n"
+           "`AQP-STAKE` IS A NEW MODULE AND THAT IS ARITHMETIC, NOT PREFERENCE. `AQP-FVT` had "
+           "14,443 bytes of headroom at a measured 312,597 exec gas against a ~395 KB "
+           "per-transaction ceiling, and the seventh-power size charge means its next 30 KB would "
+           "have cost it roughly 900,000 gas. The new module carries ONLY the three SHORT `C_` "
+           "twins; the money code is NOT duplicated -- both variants converge on the same three "
+           "`XE_Reassign*WithBundles` doors on AQP-FVT, which take the already-built bundles so "
+           "the authorisation stays where it belongs and only the BUNDLE CHOICE moves. "
+           "`_heavy.py --check` reports `single-reaches-heavy 0` for all three, so the `C_` "
+           "prefix is honest rather than aspirational. "
+           "\n\n"
+           "IT NEEDS TWO IMP SEATS AND NOTHING ELSE. `AQP-STAKE -> AQP-FVT` (its only protected "
+           "callee) and `TS02-C3 -> AQP-STAKE` (Talos is the only client surface). Derived by "
+           "`_impdiff.py`, which reports exactly these two and no others; `08_INIT` carries them. "
+           "A module registered further than it calls is a standing grant nobody can see the "
+           "reason for. "
+           "\n\n"
+           "PINNED, AND EVERY PIN WAS NEGATIVE-TESTED. 22 new assertions: "
+           "`<<AQP-SHORT-001..009>>` compare both halves as SETS across every fixture FVT, "
+           "`<<AQP-ML-001..007>>` build a THREE-lane farm with its index written BACKWARDS (so "
+           "`compare as sets` is tested rather than asserted) plus a REVOKED lane and a DISABLED "
+           "member (so the `enabled` filters are exercised against a population where they can "
+           "actually drop something), `<<AQP-BD-001..006>>` prove the two settle-bundle BUILDERS "
+           "are interchangeable field by field, `<<AQP-BF-001..006>>` run `04_MANUAL`'s grouping "
+           "expressions CHARACTER FOR CHARACTER against the same tree -- the deploy transaction "
+           "is the one producer no assertion could otherwise reach -- and `<<TX-FVT-11b>>` drives "
+           "the real client path and puts the slice back, asserting the tree is unchanged. "
+           "\n\n"
+           "THE FIRST ORACLE WAS WORTHLESS AND THAT IS WHY THE REST ARE NOT. It passed against a "
+           "deliberately broken SHORT reader, because every organic fixture FVT holds exactly ONE "
+           "lane and the sabotage was guarded on `length > 1`. Replaced with a count equality "
+           "over the whole tree, re-sabotaged, and confirmed RED on four assertions naming all "
+           "seventeen farms. "
+           "\n\n"
+           "AND ONE REAL DEFECT WAS FOUND BY THE SUITE RATHER THAN BY REVIEW: index maintenance "
+           "in `XI_ToggleScoreEntityLink` was nested inside the `(= n 0)` counter branch, so a "
+           "member toggled while carrying no earning users -- the normal case -- updated the "
+           "counters and not the index. The end-of-suite oracle stayed GREEN because a later "
+           "toggle repaired the row. A denormalised index must be maintained on every state "
+           "change, not on every state change that also moves a counter.",
+    "interfaces": ["AcquisitionSchemasV11", "AcquisitionScoresV17",
+                   "AcquisitionRewardPerShareV18", "AcquisitionVacateV14",
+                   "AcquisitionRewardEvictionV6", "AcquisitionDominanceV4",
+                   "AcquisitionStakeV1", "TalosStageTwo_ClientThreeV21"],
+    "also": [
+        # THE NEW MODULE. In no cascade -- nothing names AcquisitionStakeV1 but itself and Talos.
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05b_STAKE.pact",
+    ],
+    # 09_AQP-INFO IS IN NO DEPLOY CHAIN AND MUST SHIP ANYWAY. It names five of this round's
+    # bumps and only re-points modrefs, so `--diff` reports it as shape-identical -- which is
+    # exactly the understatement `HOW-DEPLOY-ROUNDS-WORK.md` warns about. It cannot go in
+    # `also`, because the planner has no position for a module it never globbed: it has to be
+    # ANCHORED, after Talos, because its `INFO_` previews call TS02-C3.
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", "04_TS02-C3.pact")],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-12-v75-issuance-stoa-value"]["excluded"]),
+}
+
 
 def round_modules(rnd):
     """Modules that must redeploy this round: those naming any bumped interface."""
@@ -6726,6 +6832,19 @@ NEW_MODULES = [
     # present. Leaving it would un-suppress them on the NEXT round and abort the first
     # transaction that carried one: `create-table` fails when the table already exists.
     # The README names this because `NEW_MODULES` has no self-check, unlike SHIPPING below.
+    #
+    # AQP-STAKE, the SHORT (point-read) stake-beneficiary client surface. ADDED 2026-12-21 for
+    # PureV76 and REMOVE IT once that round lands, for the reason the AQP-DOM note above gives:
+    # leaving it un-suppresses `P|T` / `P|MT` on the NEXT round and aborts the first transaction
+    # that carries one, because `create-table` fails when the table already exists.
+    #
+    # VERIFIED, NOT ASSUMED. `12_deploy.pact` was emitting both of its tables COMMENTED OUT --
+    # the module would have loaded, implemented `OuronetPolicyV2` correctly, passed every
+    # signature check, and died on its FIRST `P|A_AddIMP`, which writes `P|MT`. That call is
+    # made by `P|A_Define` during init, so the failure would have landed in the init
+    # transaction of the round rather than in front of a user -- but the shape is the V1
+    # outage's, and nothing except this entry prevents it.
+    "03_AQP/05b_STAKE.pact",
 ]
 
 NEW_KEYS = list(NEW_MODULES)

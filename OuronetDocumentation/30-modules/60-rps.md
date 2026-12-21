@@ -59,8 +59,9 @@ _To be written._
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
-> - **tables** in the repository only: `FVT|T|RPS|Lanes`
-> - **functions** in the repository only: `URC_FVT|SettleFvtRewardBundleShort`, `UR_FVT-RG|EnabledRewardLanes`, `WW_RpsLanes`
+> - **tables** in the repository only: `FVT|T|RPS|Lanes`, `FVT|T|ScoreEntities`
+> - **functions** on chain only: `URHC_BelowShareOfPayout`
+> - **functions** in the repository only: `URC_BelowShareOfPayout`, `URC_BuildStakeSettleBundleShort`, `URC_FVT|SettleFvtRewardBundleShort`, `UR_FVT-RG|EnabledRewardLanes`, `UR_FVT|EnabledScoreEntities`, `WW_FvtScoreEntities`, `WW_RpsLanes`
 
 **Capabilities** -- 12
 

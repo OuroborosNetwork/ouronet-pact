@@ -787,7 +787,7 @@
             \ \
             \ PERMISSIONLESS, so the patron quoted here need not be the beneficiary -- anyone may \
             \ pay to finish a matured release, and the native tokens still go to the staker."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -814,7 +814,7 @@
             \ \
             \ NO ASSET MOVES, but the quote still carries a transfer leg per run, because \
             \ `URCi_OrtoFungibleStakeFlow` prices that leg direction-independently."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -838,7 +838,7 @@
             \ counterpart of INFO_AQP-POOL|ReassignOrtoStakeBeneficiary. No maturity lock applies \
             \ to a collectable; this previews redirecting earnings on an already-staked nonce. \
             \ No STOA."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -865,7 +865,7 @@
             \ \
             \ NO ASSET MOVES, but the quote still carries a transfer leg per run, because \
             \ `URCi_TrueFungibleStakeFlow` prices that leg direction-independently."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1363,7 +1363,7 @@
     (defun INFO_AQP-FVT|Issue:object{OuronetInfoV4.ClientInfo}
         (patron:string fvt-name:string owner-konto:string fvt-class:integer common-denominator:string)
         @doc "Cost preview for AQP-FVT|C_Issue. IGNIS GAS|ISSUE-FVT + STOA 'smart'."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1497,7 +1497,7 @@
                          "Already latched -- clear the template first, which needs every member disabled."
                          (let
                              (
-                                 (m:[string] (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                                 (m:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
                              )
                              (if (!= (length m) 1)
                                  "Latching takes the template from the farm's ONE enabled member: add exactly one first."
@@ -1718,7 +1718,7 @@
             \ latching scans every enabled member and requires each to be drift-locked, so the \
             \ quoted cost carries that scan. Irreversible, and it permanently narrows what the FVT \
             \ may admit afterwards."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1768,7 +1768,7 @@
     (defun INFO_AQP-FVT|IssueMultipletFamily:object{OuronetInfoV4.ClientInfo}
         (patron:string token-0-id:string token-1-id:string token-2-id:string ats-0-1-id:string ats-1-2-id:string)
         @doc "Cost preview for AQP-FVT|C_IssueMultipletFamily. IGNIS GAS|ISSUE-MULTIPLET-FAMILY; no STOA."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1789,7 +1789,7 @@
         ;;The cost comes from TS02-C3.URCi_IssueGenericEarningVault, which concatenates the SAME six
         ;;component readers the operation's own cumulators come from. Preview and charge therefore
         ;;agree by construction rather than by a number kept in step by hand.
-        (let ((ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3))
+        (let ((ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -2028,7 +2028,7 @@
     (defun INFO_AQP-FVT|UnstaleMyScores:object{OuronetInfoV4.ClientInfo}
         (patron:string fvt-ids:[string])
         @doc "Cost preview for AQP-FVT|CC_UnstaleMyScores. IGNIS GAS|UNSTALE; no STOA."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -2131,7 +2131,7 @@
             \ the pool's sweep flag has two owners (the add-score re-rate and the FVT anchor \
             \ sweep) and AQP-FVT is the only module that can see both, so it is the only one that \
             \ can refuse to lift a freeze whose other owner is still running."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)

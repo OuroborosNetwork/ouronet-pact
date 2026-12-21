@@ -2,7 +2,7 @@
 ;; latch -- UR_FVT|StreamEligible, UEV_DriftLockedScoreEntity, UEV_StreamEligibleMemberOk,
 ;; CC_LatchStreamEligible, URCi_LatchStreamEligible. CC_InjectStream now refuses on an un-latched
 ;; FVT. PRIOR: bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AcquisitionFarmsVaultsTreasuriesV15
+(interface AcquisitionFarmsVaultsTreasuriesV16
     @doc "Interface for the AQP reward-distribution layer (Farms/Vaults/Treasuries). \
         \ Declares readers for FVT config, member score-entity links, RPS (reward-per-share) \
         \ global/member/user/stream accumulators, and per-user presence/weight state; UC_ \
@@ -249,6 +249,12 @@
     (defun CC_ClearPoolSweep:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string))
     (defun CC_ReassignCollectableStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
          current-beneficiary:string new-beneficiary:string))
+    (defun XE_ReassignOrtoBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dpof-id:string nonce:integer
+         current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+    (defun XE_ReassignTrueFungibleBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
+         current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+    (defun XE_ReassignCollectableBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
+         current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
     (defun CC_ReassignOrtoStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dpof-id:string nonce:integer
          current-beneficiary:string new-beneficiary:string))
     (defun CC_ReassignTrueFungibleStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
@@ -323,7 +329,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements AcquisitionFarmsVaultsTreasuriesV15)
+    (implements AcquisitionFarmsVaultsTreasuriesV16)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -1330,7 +1336,7 @@
                 (lambda (m:string)
                     (UEV_DriftLockedScoreEntity (ref-RPS::UR_FVT-SEL|ScoreEntityType fvt-id m) m)
                 )
-                (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id)
+                (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id)
             )
             (compose-capability (SECURE))
         )
@@ -3678,7 +3684,7 @@
                 (let
                     (
                         (exemplar:string
-                            (at 0 (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
+                            (at 0 (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id)))
                     )
                     (let
                         (
@@ -4263,7 +4269,7 @@
                         ;; Full note: fvt-design-notes.md 15
                         (let
                             (
-                                (members:[string] (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                                (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
                                 (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
                                 (iz-owner:bool (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id)))
                             )
@@ -4333,7 +4339,7 @@
                 (
                     ;;hoisted ONCE for the whole slice -- the per-user re-scan is what a 50-user
                     ;;probe measured at ~2M gas (see URH_FvtStalePresentUsers)
-                    (members:[string] (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                    (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
                     (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
                 )
                 (let
@@ -4389,7 +4395,7 @@
                     (
                         (batch:[string] (take chunk stale))
                         ;; hoist the FVT-invariant member + reward-row lists ONCE for the whole chunk (no per-user re-scan)
-                        (members:[string] (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                        (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
                         (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
                     )
                     ;; DRIP each reward lane ONCE (checkpoint) before the fix loop so every user settles against the
@@ -4469,7 +4475,7 @@
                     (
                         (batch:[string] (take chunk stale))
                         ;; hoist the FVT-invariant member + reward-row lists ONCE for the whole chunk (no per-user re-scan)
-                        (members:[string] (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                        (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
                         (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
                     )
                     ;; DRIP each reward lane ONCE (checkpoint) before the fix loop so every user settles against the
@@ -5844,6 +5850,154 @@
         )
     )
     )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_ReassignOrtoBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string owner:string pool-id:string dpof-id:string nonce:integer
+         current-beneficiary:string new-beneficiary:string
+         bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}
+         bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        @doc "The Orto beneficiary reassignment, with BOTH settle bundles SUPPLIED by the \
+            \ caller instead of built here. Identical in every other respect to \
+            \ `CC_ReassignOrtoStakeBeneficiary`, which stays and still builds its own. \
+            \ \
+            \ WHY THE BUNDLES ARE PARAMETERS. The bundle is the ONLY part of this operation \
+            \ where a LONG/SHORT choice is left -- one `select` over every reward lane in the \
+            \ system covers N farms at ~40,000 gas FLAT, while N point reads cost about 200 \
+            \ each, so the scan wins only above ~200 DISTINCT FARMS IN ONE TRANSACTION and the \
+            \ index wins below it. Lifting the choice to the caller is what lets ONE \
+            \ authorisation path serve both variants: `AQP-FVT::CC_` passes LONG bundles, \
+            \ `AQP-STAKE::C_` passes SHORT ones, and the money-handling code below is the \
+            \ SAME CODE either way rather than a second copy that can drift. \
+            \ \
+            \ THE AUTHORISATION STAYS HERE, and that is the reason this is a door rather than a \
+            \ move. `FVT|C>REASSIGN-ORTO-BENEFICIARY` is this module|s capability; no other module \
+            \ can acquire it. A caller reaches this through `P|UEV_IMC`, so it must hold a \
+            \ registered inter-module guard -- it does not get to decide who owns the position."
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+            )
+        (let
+            (
+                (staked:decimal (ref-AQP::UR_AQP|DPOFTrackerBalance pool-id dpof-id owner current-beneficiary nonce))
+            )
+            (with-capability
+                (FVT|C>REASSIGN-ORTO-BENEFICIARY
+                    patron pool-id owner dpof-id nonce current-beneficiary new-beneficiary staked)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    )
+                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                        [
+                            ;;1] vacate the OUTGOING beneficiary, settled against the bundle the
+                            ;;   caller built for THEM.
+                            (XI_OrtoStakePhases
+                                patron pool-id owner owner current-beneficiary dpof-id
+                                [nonce] [staked] false false current-beneficiary bundle-out)
+                            ;;2] credit the INCOMING beneficiary, settled against theirs.
+                            (XI_OrtoStakePhases
+                                patron pool-id owner owner new-beneficiary dpof-id
+                                [nonce] [staked] true false new-beneficiary bundle-in)
+                        ]
+                        []
+                    )
+                )
+            )
+        )
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_ReassignTrueFungibleBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string owner:string pool-id:string dptf-id:string amount:decimal
+         current-beneficiary:string new-beneficiary:string
+         bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}
+         bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        @doc "Beneficiary reassignment with BOTH settle bundles SUPPLIED by the caller \
+            \ instead of built here -- see `XE_ReassignOrtoBeneficiaryWithBundles` for the \
+            \ full rationale. The authorisation, the capability and the two phase legs are \
+            \ unchanged; only where the bundle comes from differs."
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+            )
+        (let
+            (
+                (staked:decimal
+                    (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id dptf-id owner current-beneficiary))
+                (rollup:decimal
+                    (ref-AQP::UR_AQP|BenDptfTotalBalance current-beneficiary dptf-id))
+            )
+            (with-capability
+                (FVT|C>REASSIGN-TRUE-FUNGIBLE-BENEFICIARY
+                    patron pool-id owner dptf-id amount current-beneficiary new-beneficiary staked rollup)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    )
+                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                        [
+                            (XI_TrueFungibleStakePhases
+                                patron pool-id owner current-beneficiary dptf-id amount
+                                false false current-beneficiary bundle-out)
+                            (XI_TrueFungibleStakePhases
+                                patron pool-id owner new-beneficiary dptf-id amount
+                                true false new-beneficiary bundle-in)
+                        ]
+                        []
+                    )
+                )
+            )
+        )
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_ReassignCollectableBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
+         current-beneficiary:string new-beneficiary:string
+         bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}
+         bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        @doc "Beneficiary reassignment with BOTH settle bundles SUPPLIED by the caller \
+            \ instead of built here -- see `XE_ReassignOrtoBeneficiaryWithBundles` for the \
+            \ full rationale. The authorisation, the capability and the two phase legs are \
+            \ unchanged; only where the bundle comes from differs."
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+            )
+        (let
+            (
+                (staked:integer
+                    (if son
+                        (ref-AQP::UR_AQP|DPSFTrackerBalance pool-id collectable-id owner current-beneficiary nonce)
+                        (ref-AQP::UR_AQP|DPNFTrackerBalance pool-id collectable-id owner current-beneficiary nonce)))
+            )
+            (with-capability
+                (FVT|C>REASSIGN-COLLECTABLE-BENEFICIARY
+                    patron pool-id owner collectable-id son nonce current-beneficiary new-beneficiary staked)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    )
+                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                        [
+                            (XI_CollectableStakePhases
+                                patron pool-id owner owner current-beneficiary collectable-id son
+                                [nonce] [staked] false false current-beneficiary bundle-out)
+                            (XI_CollectableStakePhases
+                                patron pool-id owner owner new-beneficiary collectable-id son
+                                [nonce] [staked] true false new-beneficiary bundle-in)
+                        ]
+                        []
+                    )
+                )
+            )
+        )
+        )
+    )
     ;;Protection: Class 2 — SECURE
     (defun XI_OrtoStakePhases:object{IgnisCollectorV4.OutputCumulator}
         (
@@ -6132,7 +6286,7 @@
     (defun URH_FvtEnabledScoreEntityIdsForFvt:[string] (fvt-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
         (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id)
+            (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id)
         
         ))
     (defun URH_FvtPresentUsers:[string] (fvt-id:string)

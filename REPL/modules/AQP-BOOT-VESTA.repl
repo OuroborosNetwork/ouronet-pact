@@ -97,7 +97,7 @@
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
     )
     (let
         (
@@ -305,7 +305,7 @@
     (
         (patron:string KST.ANHD)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (vesta:string (U|DALOS.UDC_Makeid "VESTA"))
         (emission:decimal 1000000.0)
     )

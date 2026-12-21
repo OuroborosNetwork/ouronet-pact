@@ -1,4 +1,24 @@
 ;; ---------------------------------------------------------------------------
+;; SYMBOL RENAMED AFTER THIS ARTEFACT SHIPPED, 2026-12-21.
+;;
+;; This file was SENT as part of PureV68 and called `AQP-DOM.URHC_BelowShare`. That
+;; function was renamed to `URC_BelowShare` in PureV76: it contains no `select`,
+;; `keys` or `fold-db`, so the `URHC_` prefix -- the SCAN band -- was false, and the
+;; false cost signal propagated to every entrypoint that reaches it.
+;;
+;; THE REFERENCE IS UPDATED RATHER THAN LEFT STALE, and the reason is narrow: this
+;; file is LOADED by `REPL/Stage_02/[6.2.18]_AQP-EVICT.repl` <<V68-ART1>>, whose
+;; whole purpose is to prove every shipped repair artefact still PARSES AND RESOLVES
+;; EVERY SYMBOL. Left alone it would fail that guard -- and it would fail on chain
+;; too, since after PureV76 the old name does not exist there either.
+;;
+;; WHAT IS *NOT* CHANGED: the arguments, the derivation and the figures. Only the
+;; name of a function that was renamed under it. The historical module SNAPSHOTS in
+;; Deploy/PureV56, V59, V63, V67 and elsewhere still carry the old name and are
+;; LEFT ALONE -- they are records of what was deployed, nothing loads them, and
+;; editing a record to match a later tree is how a record stops being one.
+;; ---------------------------------------------------------------------------
+;; ---------------------------------------------------------------------------
 ;; PureV68 · STEP 4 · RESTORE THE RAW SHARE ON FOUR RESTITUTED CLAIMS
 ;;
 ;; UNRELATED TO THE COUNTERS. This repairs a defect in PureV67's OWN repair, and
@@ -91,7 +111,7 @@
                             (restituted:decimal (- pend bel))
                             (hist:decimal (if (> rps2 0.0) (/ restituted rps2) 0.0))
                             (delta:decimal
-                                (ouronet-ns.AQP-DOM.URHC_BelowShare FVT LANE "|" 0 2
+                                (ouronet-ns.AQP-DOM.URC_BelowShare FVT LANE "|" 0 2
                                     hist hist (ouronet-ns.AQP-DOM.URC_UserDominanceFactor u) prec))
                             ;;CLAMPED TO `pending`: the Raw share of a claim can never exceed the
                             ;;claim. `XI_1|DominanceSplitPay` clamps again on the way out, so this

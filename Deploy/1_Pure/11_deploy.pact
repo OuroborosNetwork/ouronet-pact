@@ -2,16 +2,17 @@
 ;; OURONET DEPLOY -- file 11 of 17
 ;; This is STEP 11 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-10 must have run first, including the init steps between deploys.
-;; 3 source file(s), 568,242 gas measured in the REPL gas model, 333,488 bytes
+;; 3 source file(s), 576,089 gas measured in the REPL gas model, 336,664 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact
 ;;
-;; TOTAL: 1 interface(s), 3 module(s), 25 table(s)
+;; TOTAL: 2 interface(s), 3 module(s), 26 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact
+;;      interface  AcquisitionDominanceV4
 ;;      module     AQP-DOM
 ;;      table      P|T
 ;;      table      P|MT
@@ -24,6 +25,7 @@
 ;;      table      P|MT
 ;;      table      FVT|T|RPS|Global
 ;;      table      FVT|T|RPS|Lanes
+;;      table      FVT|T|ScoreEntities
 ;;      table      FVT|T|RPS|Member
 ;;      table      FVT|T|RPS|User
 ;;      table      FVT|T|RPS|LegWeight
@@ -51,11 +53,129 @@
 (namespace "ouronet-ns")
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact =============
-;; AcquisitionDominanceV3: already deployed and unchanged -- see LIVE_INTERFACES
-
+(interface AcquisitionDominanceV4
+    @doc "THE DOMINANCE POINT -- an AQP earning algorithm, tied to the Elite Account, for reward \
+        \ lanes of kind DOMINANCE_SPLIT. TOKEN-AGNOSTIC: a lane names a REWARD token, a BELOW \
+        \ token and an ABOVE token, and this module decides per user and per epoch how much of \
+        \ an accrual is paid BELOW rather than ABOVE, and by how much the pair scales with the \
+        \ collector's Elite standing. It is NOT a VESTA mechanic -- VESTA is its first consumer \
+        \ (owner ruling, 2026-12-02; see the file header). \
+        \ The caller (04_RPS.pact) supplies the lane history and the user's scores; the \
+        \ ARITHMETIC here is pure compute on arguments, which is what makes it unit-testable \
+        \ corner by corner."
+    (defschema DOM|Epoch
+        @doc "Key = <FVT-ID> | <DPTF-ID> | <Score-Entity-ID> | <epoch>. The lane's dominance \
+            \ history. NO USER IN THE KEY, which is the whole point: the Raw/Condensed split \
+            \ costs nothing per staker at inject and is paid for by each user, in their own \
+            \ transaction, when they settle. \
+            \ THE SCORE ENTITY IS IN THE KEY BECAUSE THE ACCRUAL INDEX IS. URC_FvtTier1IndexRps \
+            \ is single-tier for a VAULT or treasury (the lane-global current-rps, shared by \
+            \ every member) but PER MEMBER for a FARM (member-deb-rps on FVT|T|RPS|Member, since \
+            \ the farm splits each inject across members by STOA weight first). Replaying a \
+            \ farm user against a lane-level drps would pay them the whole farm's index. \
+            \ So: a vault writes ONE row per inject under CT_DOM_LANE_SCOPE and stays O(1) in \
+            \ members; a farm writes one per member, inside the member loop its split already \
+            \ runs, so inject gains no asymptotic cost there either. \
+            \ <drps> is the index delta THIS inject added and <rps-after> the running index once \
+            \ it had. Both are stored, and the redundancy is load-bearing: <drps> is what the \
+            \ per-epoch Raw split needs, while <rps-after> is what lets a CAPPED replay stop \
+            \ part-way through and still leave last-rps and last-epoch agreeing with each other. \
+            \ <g> is the lane-level, ACCOUNT-FREE dominance scalar in force for that inject; a \
+            \ user's own threshold is g x m_u, where m_u is their DEB -- the per-account term \
+            \ having factored out, which is the whole reason one stored number per inject can \
+            \ serve every account. CORRECTED 2026-12-02: m_u USED to be (10-tier)/10 and the \
+            \ word here was TIER-FREE. The stored rows did not change meaning when the factor \
+            \ did, and that is not luck -- it is what factoring the per-account term out BUYS. \
+            \ g = CT_DOM_NO_POINT (-1.0) means no dominance point existed for that inject and \
+            \ the whole of that slice is Raw. It is NOT 0.0 -- zero would cap every user at \
+            \ nothing and send the lot to Condensed instead. \
+            \ <cap> IS THE CEILING ON THE DOMINANCE POINT for that inject, absolute and in the \
+            \ same units as <g>: CT_DOM_MAX_SHARE x V, i.e. 800 permille of whatever the FVT \
+            \ was worth. It is STORED rather than re-derived because both it and <g> are \
+            \ functions of V through a LADDER that lives in code, and a ladder edit must not \
+            \ re-price epochs that stakers have not yet settled. Carries CT_DOM_NO_POINT \
+            \ whenever <g> does, so the two columns are always readable as a pair. \
+            \ BOTH ARE DERIVED AT WRITE TIME, inside XE_WriteEpoch, from the ONE primitive \
+            \ RPS passes in -- the FVT value V. See that function for why V and not g crosses \
+            \ the module boundary."
+        drps:decimal
+        rps-after:decimal
+        g:decimal
+        cap:decimal
+        fvt-id:string
+        dptf-id:string
+        score-entity-id:string
+        epoch:integer
+    )
+    (defschema DOM|Mint
+        @doc "Key = <DPTF-ID>, the lane token. ONE ROW PER REWARD TOKEN, aggregated over every \
+            \ lane that pays it -- so a reward token has exactly one row however many \
+            \ aggregators carry a lane paying it. (Primal VESTA is the first such token; \
+            \ nothing in this schema is specific to it.) \
+            \ WHY THIS LEDGER EXISTS AT ALL. A DOMINANCE_SPLIT collect BURNS the nominal lane \
+            \ amount and MINTS the elite-scaled pair, so the two sides of that transaction are \
+            \ DELIBERATELY UNEQUAL and the difference IS the expansion the elite multiplier \
+            \ bought. Nothing else in the system can see it: the burn and the two mints are \
+            \ DPTF supply movements on three different tokens, and no supply figure anywhere \
+            \ separates `minted because it was earned` from `minted because the collector \
+            \ holds elite AURYN`. Without this row the expansion is unobservable in arrears. \
+            \ <base-paid> is what the lane actually funded; <bonus-minted> is what the \
+            \ multiplier added. bonus/base over a known number of epochs IS the expansion \
+            \ coefficient. <below-minted> + <above-minted> = base-paid + bonus-minted by \
+            \ construction, which is what makes the row self-checking."
+        base-paid:decimal
+        bonus-minted:decimal
+        below-minted:decimal
+        above-minted:decimal
+        dptf-id:string
+    )
+    (defun P|UEV_IMC ())
+    (defun UCk_Epoch:string (fvt-id:string dptf-id:string score-entity-id:string epoch:integer))
+    (defun UC_DominanceDebFactor:decimal (deb:decimal))
+    (defun UC_EliteMultiplier:decimal (elite-auryn:decimal))
+    (defun UCv_DominanceBaseThreshold:decimal (fvt-value:decimal))
+    (defun UCv_SleepingMultiplier:decimal (years:integer))
+    (defun UC_MaxSleepYears:integer (elite-major:integer elite-minor:integer))
+    (defun UCv_FrozenMultiplier:decimal (elite-major:integer elite-minor:integer))
+    (defun UC_DominanceScalar:decimal (fvt-value:decimal threshold-floor:decimal))
+    (defun UC_DominanceCap:decimal (fvt-value:decimal threshold-floor:decimal))
+    (defun UC_EpochRowCap:decimal (row:object))
+    (defun UC_BelowFromEpochs:decimal
+        (drps-list:[decimal] g-list:[decimal] cap-list:[decimal] figure:decimal
+         deb-score:decimal dom-factor:decimal precision:integer))
+    (defun UR_Epoch:object{DOM|Epoch} (fvt-id:string dptf-id:string score-entity-id:string epoch:integer))
+    (defun UR_EpochRpsAfter:decimal (fvt-id:string dptf-id:string score-entity-id:string epoch:integer))
+    (defun URC_EpochWindow:[object{DOM|Epoch}] (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer))
+    (defun UR_Mint:object{DOM|Mint} (dptf-id:string))
+    (defun UR_MintBasePaid:decimal (dptf-id:string))
+    (defun UR_MintBonusMinted:decimal (dptf-id:string))
+    (defun UR_MintBelowMinted:decimal (dptf-id:string))
+    (defun UR_MintAboveMinted:decimal (dptf-id:string))
+    (defun URC_EliteBearer:string (user-id:string))
+    (defun URC_UserDominanceFactor:decimal (user-id:string))
+    (defun URC_UserEliteMultiplier:decimal (user-id:string))
+    (defun URC_TripletUserBaseSum:decimal (user-id:string triplet-id:string))
+    (defun URC_ScoreBoostedTotal:decimal (score-id:string))
+    (defun URC_UserScoreBoostedTotal:decimal (user-id:string pool-id:string score-id:string))
+    (defun URC_TripletUserBoostedSum:decimal (user-id:string triplet-id:string))
+    (defun URC_SumMemberBaseScores:decimal (score-entity-ids:[string] score-entity-types:[integer]))
+    (defun URC_SumMemberBoostedScores:decimal (score-entity-ids:[string] score-entity-types:[integer]))
+    (defun URC_ScoreEntityUserBaseWeight:decimal (user-id:string pool-id:string score-entity-type:integer score-entity-id:string))
+    (defun URC_ScoreEntityUserBoostedWeight:decimal (user-id:string pool-id:string score-entity-type:integer score-entity-id:string))
+    (defun URC_MintExpansion:decimal (dptf-id:string))
+    (defun URC_BelowShare:decimal
+        (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer
+         figure:decimal deb-score:decimal dom-factor:decimal precision:integer))
+    (defun XE_WriteEpoch:string
+        (fvt-id:string dptf-id:string score-entity-id:string epoch:integer drps:decimal
+         rps-after:decimal fvt-value:decimal))
+    (defun XE_BumpMint:string
+        (dptf-id:string base-paid:decimal bonus-minted:decimal
+         below-minted:decimal above-minted:decimal))
+)
 (module AQP-DOM GOV
     (implements OuronetPolicyV2)
-    (implements AcquisitionDominanceV3)
+    (implements AcquisitionDominanceV4)
     (defconst GOV|MD_DOM (keyset-ref-guard (GOV|Demiurgoi)))
     (defcap GOV () (compose-capability (GOV|DOM_ADMIN)))
     (defcap GOV|DOM_ADMIN () (enforce-guard GOV|MD_DOM))
@@ -165,8 +285,8 @@
     (defconst CT_DOM_EA_STEP:decimal                    0.5)
     (defconst CT_DOM_MAX_SHARE:decimal                  0.8)
     (defconst BAR                                       (CT_Bar))
-    (deftable DOM|T|Epoch:{AcquisitionDominanceV3.DOM|Epoch})
-    (deftable DOM|T|Mint:{AcquisitionDominanceV3.DOM|Mint})
+    (deftable DOM|T|Epoch:{AcquisitionDominanceV4.DOM|Epoch})
+    (deftable DOM|T|Mint:{AcquisitionDominanceV4.DOM|Mint})
     (defcap SECURE ()
         true
     )
@@ -288,7 +408,7 @@
                 precision)
         )
     )
-    (defun UDC_DOM|Epoch:object{AcquisitionDominanceV3.DOM|Epoch}
+    (defun UDC_DOM|Epoch:object{AcquisitionDominanceV4.DOM|Epoch}
         (
             drps:decimal
             rps-after:decimal
@@ -308,7 +428,7 @@
         ,"score-entity-id"  : score-entity-id
         ,"epoch"            : epoch}
     )
-    (defun UDC_DOM|Mint:object{AcquisitionDominanceV3.DOM|Mint}
+    (defun UDC_DOM|Mint:object{AcquisitionDominanceV4.DOM|Mint}
         (
             base-paid:decimal
             bonus-minted:decimal
@@ -322,7 +442,7 @@
         ,"above-minted"     : above-minted
         ,"dptf-id"          : dptf-id}
     )
-    (defun UR_Epoch:object{AcquisitionDominanceV3.DOM|Epoch}
+    (defun UR_Epoch:object{AcquisitionDominanceV4.DOM|Epoch}
         (fvt-id:string dptf-id:string score-entity-id:string epoch:integer)
         (let
             (
@@ -341,7 +461,7 @@
     (defun UR_EpochRpsAfter:decimal (fvt-id:string dptf-id:string score-entity-id:string epoch:integer)
         (at "rps-after" (UR_Epoch fvt-id dptf-id score-entity-id epoch))
     )
-    (defun UR_Mint:object{AcquisitionDominanceV3.DOM|Mint} (dptf-id:string)
+    (defun UR_Mint:object{AcquisitionDominanceV4.DOM|Mint} (dptf-id:string)
         (with-default-read DOM|T|Mint dptf-id
             {"base-paid"    : 0.0
             ,"bonus-minted" : 0.0
@@ -367,7 +487,7 @@
     (defun UR_MintAboveMinted:decimal (dptf-id:string)
         (at "above-minted" (UR_Mint dptf-id))
     )
-    (defun URH_EpochWindow:[object{AcquisitionDominanceV3.DOM|Epoch}]
+    (defun URC_EpochWindow:[object{AcquisitionDominanceV4.DOM|Epoch}]
         (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer)
         (if (>= from-epoch to-epoch)
             []
@@ -409,7 +529,7 @@
             )
         )
     )
-    (defun URHC_SumMemberBaseScores:decimal
+    (defun URC_SumMemberBaseScores:decimal
         (score-entity-ids:[string] score-entity-types:[integer])
         (let
             (
@@ -450,7 +570,7 @@
                (ref-SCR::UR_U-SCR|UserScoreBoostedScore user-id pool-id score-id))
         )
     )
-    (defun URHC_SumMemberBoostedScores:decimal
+    (defun URC_SumMemberBoostedScores:decimal
         (score-entity-ids:[string] score-entity-types:[integer])
         (let
             (
@@ -529,7 +649,7 @@
     (defun URC_MintExpansion:decimal (dptf-id:string)
         (let
             (
-                (row:object{AcquisitionDominanceV3.DOM|Mint} (UR_Mint dptf-id))
+                (row:object{AcquisitionDominanceV4.DOM|Mint} (UR_Mint dptf-id))
             )
             (let
                 (
@@ -541,18 +661,18 @@
             )
         )
     )
-    (defun URHC_BelowShare:decimal
+    (defun URC_BelowShare:decimal
         (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer
          figure:decimal deb-score:decimal dom-factor:decimal precision:integer)
         (let
             (
-                (window:[object{AcquisitionDominanceV3.DOM|Epoch}]
-                    (URH_EpochWindow fvt-id dptf-id score-entity-id from-epoch to-epoch))
+                (window:[object{AcquisitionDominanceV4.DOM|Epoch}]
+                    (URC_EpochWindow fvt-id dptf-id score-entity-id from-epoch to-epoch))
             )
             (UC_BelowFromEpochs
-                (map (lambda (r:object{AcquisitionDominanceV3.DOM|Epoch}) (at "drps" r)) window)
-                (map (lambda (r:object{AcquisitionDominanceV3.DOM|Epoch}) (at "g" r)) window)
-                (map (lambda (r:object{AcquisitionDominanceV3.DOM|Epoch}) (UC_EpochRowCap r)) window)
+                (map (lambda (r:object{AcquisitionDominanceV4.DOM|Epoch}) (at "drps" r)) window)
+                (map (lambda (r:object{AcquisitionDominanceV4.DOM|Epoch}) (at "g" r)) window)
+                (map (lambda (r:object{AcquisitionDominanceV4.DOM|Epoch}) (UC_EpochRowCap r)) window)
                 figure deb-score dom-factor precision)
         )
     )
@@ -569,7 +689,7 @@
         (require-capability (SECURE))
         (let
             (
-                (row:object{AcquisitionDominanceV3.DOM|Mint} (UR_Mint dptf-id))
+                (row:object{AcquisitionDominanceV4.DOM|Mint} (UR_Mint dptf-id))
             )
             (write DOM|T|Mint dptf-id
                 (UDC_DOM|Mint
@@ -629,6 +749,7 @@
     (defun URC_FvtTier1IndexRps:decimal (fvt-id:string score-entity-id:string dptf-id:string))
     (defun URC_MultipletFamilyExists:bool (multiplet-family-id:string))
     (defun URC_ResolveScoreEntityGhostWeight:decimal (score-entity-type:integer score-entity-id:string fvt-class:integer swpair:string))
+    (defun URC_BuildStakeSettleBundleShort:object (pool-id:string beneficiary-id:string))
     (defun URHC_BuildStakeSettleBundle:object (pool-id:string beneficiary-id:string))
     (defun URH_FVT-RG|EnabledRewardRows:[string] (fvt-id:string))
     (defun URH_FvtEnabledScoreEntityIdsForFvt:[string] (fvt-id:string))
@@ -648,7 +769,7 @@
     (defun XI_DomScalar:decimal (fvt-id:string))
     (defun WU_RpsUser|BelowSettle:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string below-share:decimal last-epoch:integer))
     (defun XI_DomBankBelow:string (user-id:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string new-pending:decimal))
-    (defun URHC_BelowShareOfPayout:decimal (user-id:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string payout:decimal))
+    (defun URC_BelowShareOfPayout:decimal (user-id:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string payout:decimal))
     (defun XI_DomRecord:string (fvt-id:string reward-dptf-id:string score-entity-id:string epoch:integer g:decimal drps:decimal rps-after:decimal))
     (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string))
     (defun XE_SetMinInjectAmount:string (fvt-id:string reward-dptf-id:string min-inject-amount:decimal))
@@ -867,6 +988,7 @@
     (defun URHC_BuildInjectScorePlans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}] (fvt-id:string))
     (defun UR_FVT-MV|DormantClaimCount:integer (fvt-id:string score-entity-id:string dptf-id:string))
     (defun UR_FVT-RG|DormantClaimCount:integer (fvt-id:string dptf-id:string))
+    (defun UR_FVT|EnabledScoreEntities:[string] (fvt-id:string))
     (defun UR_FVT-RG|EnabledRewardLanes:[string] (fvt-id:string))
     (defun UR_FVT-RS|Stream:object{AcquisitionSchemasV11.FVT|RPS|Stream} (fvt-id:string dptf-id:string position:integer))
     (defun UR_FVT-SEL|EarningUserCount:integer (fvt-id:string score-entity-id:string))
@@ -1123,6 +1245,7 @@
     (deftable FVT|T|RPS|LegWeight:{FVT|RPS|LegWeight})
     (deftable FVT|T|RPS|Global:{AcquisitionSchemasV11.FVT|RPS|Global})
     (deftable FVT|T|RPS|Lanes:{AcquisitionSchemasV11.FVT|RPS|Lanes})
+    (deftable FVT|T|ScoreEntities:{AcquisitionSchemasV11.FVT|ScoreEntities})
     (deftable FVT|T|RPS|Member:{AcquisitionSchemasV11.FVT|RPS|Member})
     (deftable FVT|T|RPS|User:{AcquisitionSchemasV11.FVT|RPS|User})
     (deftable FVT|T|RPS|Stream:{AcquisitionSchemasV11.FVT|RPS|Stream})
@@ -1697,6 +1820,13 @@
     (defun UR_FVT-RG|RoyaltyRewards:decimal (fvt-id:string dptf-id:string)
         (at "royalty-rewards" (UR_FVT-RG|RpsGlobal fvt-id dptf-id))
     )
+    (defun UR_FVT|EnabledScoreEntities:[string] (fvt-id:string)
+        (with-default-read FVT|T|ScoreEntities fvt-id
+            {"entities" : []}
+            {"entities" := es}
+            es
+        )
+    )
     (defun UR_FVT-RG|EnabledRewardLanes:[string] (fvt-id:string)
         (with-default-read FVT|T|RPS|Lanes fvt-id
             {"lanes" : []}
@@ -1846,13 +1976,13 @@
                 (map
                     (lambda (m:string)
                         (URC_ScoreEntityMemberDebWeight (UR_FVT-SEL|ScoreEntityType fvt-id m) m))
-                    (URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
+                    (UR_FVT|EnabledScoreEntities fvt-id)))
         )
     )
     (defun URC_FarmInjectDenominatorFresh:decimal (fvt-id:string)
         (let
             (
-                (member-ids:[string] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                (member-ids:[string] (UR_FVT|EnabledScoreEntities fvt-id))
             )
             (fold (+) 0.0
                 (map
@@ -1914,7 +2044,7 @@
          score-entity-id:string)
         (let
             (
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
             )
             (if (!= (UR_FVT|FvtClass fvt-id) 0)
                 (ref-DOM::URC_ScoreEntityUserBoostedWeight user-id pool-id
@@ -1922,7 +2052,7 @@
                 (let
                     (
                         (m-base:decimal
-                            (ref-DOM::URHC_SumMemberBaseScores
+                            (ref-DOM::URC_SumMemberBaseScores
                                 [score-entity-id] [score-entity-type]))
                     )
                     (if (<= m-base 0.0)
@@ -2208,7 +2338,7 @@
                                0.0)
                         )
                     )
-                    (URH_FvtEnabledScoreEntityIdsForFvt fvt-id)
+                    (UR_FVT|EnabledScoreEntities fvt-id)
                 )
             )
         )
@@ -2655,7 +2785,7 @@
                 members))
     )
     (defun URC_FvtUserHasStaleMember:bool (fvt-id:string user-id:string)
-        (URC_FvtUserHasStaleMemberIn fvt-id user-id (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+        (URC_FvtUserHasStaleMemberIn fvt-id user-id (UR_FVT|EnabledScoreEntities fvt-id))
     )
     (defun URC_FvtUserStaleMemberCountIn:integer (fvt-id:string user-id:string members:[string])
         (fold (+) 0
@@ -2776,7 +2906,7 @@
         (let
             (
                 (reward-dptf-ids:[string] (URH_FVT-RG|EnabledRewardRows fvt-id))
-                (score-entity-ids:[string] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                (score-entity-ids:[string] (UR_FVT|EnabledScoreEntities fvt-id))
             )
             (map
                 (lambda (score-entity-id:string)
@@ -2789,6 +2919,37 @@
                 )
                 score-entity-ids
             )
+        )
+    )
+    (defun URC_BuildStakeSettleBundleShort:object
+        (pool-id:string beneficiary-id:string)
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (employed-ids:[string] (ref-AQP::URC_PoolActiveScoreIds pool-id))
+                (settle-scores:[string] (URC_SettleEligibleEmployedScores employed-ids))
+                (distinct-fvts:[string] (URC_SettleDistinctFvtLinks settle-scores))
+                (fvt-reward-bundle:[object{AcquisitionSchemasV11.FVT|SettleFvtRewards}]
+                    (URC_FVT|SettleFvtRewardBundleShort distinct-fvts))
+                (settle-plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}]
+                    (URC_SettleScorePlanRows settle-scores fvt-reward-bundle))
+                (pre-nz-flags:[object{AcquisitionSchemasV11.FVT|ScorePreNzFlag}]
+                    (URC_BuildPreScoreNzFlags beneficiary-id pool-id settle-scores)
+                )
+                (pre-member-debs:[object{AcquisitionSchemasV11.FVT|MemberPreDeb}]
+                    (map
+                        (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                            {"fvt-id"            : (at "fvt-id" plan)
+                            ,"score-entity-type" : (at "score-entity-type" plan)
+                            ,"score-entity-id"   : (at "score-entity-id" plan)
+                            ,"pre-deb"           : (URC_ScoreEntityMemberDebWeight
+                                                       (at "score-entity-type" plan) (at "score-entity-id" plan))}
+                        )
+                        settle-plans
+                    )
+                )
+            )
+            (UDC_FVT|StakeSettleBundle settle-scores distinct-fvts settle-plans pre-nz-flags pre-member-debs)
         )
     )
     (defun URHC_BuildStakeSettleBundle:object
@@ -2823,7 +2984,7 @@
     (defun URH_FvtStalePresentUsers:[string] (fvt-id:string)
         (let
             (
-                (members:[string] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                (members:[string] (UR_FVT|EnabledScoreEntities fvt-id))
             )
             (filter (lambda (u:string) (URC_FvtUserHasStaleMemberIn fvt-id u members)) (URH_FvtPresentUsers fvt-id))
         )
@@ -3170,6 +3331,12 @@
         (require-capability (SECURE))
         (insert FVT|T|MultipletFamily multiplet-family-id row)
     )
+    (defun WW_FvtScoreEntities:string (fvt-id:string entities:[string])
+        (require-capability (SECURE))
+        (write FVT|T|ScoreEntities fvt-id
+            {"fvt-id"   : fvt-id
+            ,"entities" : entities})
+    )
     (defun WW_RpsLanes:string (fvt-id:string lanes:[string])
         (require-capability (SECURE))
         (write FVT|T|RPS|Lanes fvt-id
@@ -3212,13 +3379,13 @@
     (defun XI_DomScalar:decimal (fvt-id:string)
         (let*
             (
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                 (farm:bool (= (UR_FVT|FvtClass fvt-id) 0))
-                (ids:[string] (if farm [] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
+                (ids:[string] (if farm [] (UR_FVT|EnabledScoreEntities fvt-id)))
                 (v:decimal
                     (if farm
                         (URC_FarmInjectDenominatorFresh fvt-id)
-                        (ref-DOM::URHC_SumMemberBoostedScores ids
+                        (ref-DOM::URC_SumMemberBoostedScores ids
                             (map (lambda (s:string) (UR_FVT-SEL|ScoreEntityType fvt-id s)) ids))))
                 (floor-v:decimal (if farm CT_DOM_FARM_FLOOR 0.0))
             )
@@ -3233,7 +3400,7 @@
             "not a dominance lane"
             (let
                 (
-                    (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                    (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                 )
                 (ref-DOM::XE_WriteEpoch fvt-id reward-dptf-id score-entity-id epoch drps
                     rps-after g)
@@ -3472,6 +3639,8 @@
             )
             (WU_Fvt|MemberLinkCount fvt-id (+ (UR_FVT|MemberLinkCount fvt-id) 1))
             (XI_BumpMemberCounts fvt-id 1 0)
+            (WW_FvtScoreEntities fvt-id
+                (distinct (+ (UR_FVT|EnabledScoreEntities fvt-id) [score-entity-id])))
             (if (and (not (UR_FVT|Mosaic fvt-id)) (= (UR_FVT|MembershipMode fvt-id) CT_MEMBERSHIP_MODE_BAR))
                 (WU_Fvt|MembershipMode fvt-id
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
@@ -3568,6 +3737,13 @@
                 (WU_Fvt|TotalDebScore fvt-id (+ (UR_FVT|TotalDebScore fvt-id) deb-delta))
                 fvt-id
             )
+            (if changed
+                (WW_FvtScoreEntities fvt-id
+                    (if enabled
+                        (distinct (+ (UR_FVT|EnabledScoreEntities fvt-id) [score-entity-id]))
+                        (filter (lambda (e:string) (!= e score-entity-id))
+                            (UR_FVT|EnabledScoreEntities fvt-id))))
+                "link state unchanged -- index untouched")
             (if changed
                 (let
                     (
@@ -4005,7 +4181,7 @@
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (member-ids:[string] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                (member-ids:[string] (UR_FVT|EnabledScoreEntities fvt-id))
                 (reward-prec:integer (ref-DPTF::UR_Decimals reward-dptf-id))
             )
             (fold
@@ -4153,7 +4329,7 @@
             (UC_EmptyOc)
         )
     )
-    (defun URHC_BelowShareOfPayout:decimal
+    (defun URC_BelowShareOfPayout:decimal
         (user-id:string pool-id:string fvt-id:string score-entity-type:integer
          score-entity-id:string reward-dptf-id:string payout:decimal)
         (let
@@ -4164,12 +4340,12 @@
                 0.0
                 (let*
                     (
-                        (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                        (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                         (scope:string (if (= (UR_FVT|FvtClass fvt-id) 0) score-entity-id BAR))
                         (raw:decimal
                             (+ (UR_FVT-RU|BelowShare user-id fvt-id score-entity-id reward-dptf-id)
-                               (ref-DOM::URHC_BelowShare fvt-id reward-dptf-id scope
+                               (ref-DOM::URC_BelowShare fvt-id reward-dptf-id scope
                                    (UR_FVT-RU|LastEpoch user-id fvt-id score-entity-id reward-dptf-id)
                                    lane-epoch
                                    (URC_UserDominanceFigure user-id pool-id fvt-id score-entity-type score-entity-id)
@@ -4191,7 +4367,7 @@
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                 (below:string (UR_FVT-RG|BelowDptfId fvt-id reward-dptf-id))
                 (above:string (UR_FVT-RG|AboveDptfId fvt-id reward-dptf-id))
                 (prec:integer (ref-DPTF::UR_Decimals reward-dptf-id))
@@ -4200,7 +4376,7 @@
                     (URC_UserOwnClaimable collector pool-id fvt-id score-entity-type
                         score-entity-id reward-dptf-id))
                 (own-above:decimal
-                    (- own (URHC_BelowShareOfPayout collector pool-id fvt-id score-entity-type
+                    (- own (URC_BelowShareOfPayout collector pool-id fvt-id score-entity-type
                                score-entity-id reward-dptf-id own)))
                 (above-base:decimal (if (> own-above payout) payout own-above))
                 (raw-base:decimal (- payout above-base))
@@ -4236,7 +4412,7 @@
             (if (= lane-epoch 0)
                 "not a dominance lane"
                 (WU_RpsUser|BelowSettle user-id fvt-id score-entity-id reward-dptf-id
-                    (URHC_BelowShareOfPayout user-id pool-id fvt-id score-entity-type
+                    (URC_BelowShareOfPayout user-id pool-id fvt-id score-entity-type
                         score-entity-id reward-dptf-id new-pending)
                     lane-epoch)
             )
@@ -4372,12 +4548,12 @@
     (defun XI_FixUserFvtDeb:object{IgnisCollectorV4.OutputCumulator}
         (user-id:string fvt-id:string)
         (require-capability (SECURE))
-        (XI_FixUserFvtDebIn user-id fvt-id (URH_FvtEnabledScoreEntityIdsForFvt fvt-id) (URH_FVT-RG|EnabledRewardRows fvt-id))
+        (XI_FixUserFvtDebIn user-id fvt-id (UR_FVT|EnabledScoreEntities fvt-id) (URH_FVT-RG|EnabledRewardRows fvt-id))
     )
     (defun XI_FixUserFvtDebPenalized:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string reward-dptf-id:string user-id:string)
         (require-capability (SECURE))
-        (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id user-id (URH_FvtEnabledScoreEntityIdsForFvt fvt-id) (URH_FVT-RG|EnabledRewardRows fvt-id))
+        (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id user-id (UR_FVT|EnabledScoreEntities fvt-id) (URH_FVT-RG|EnabledRewardRows fvt-id))
     )
     (defun XI_FixUserFvtDebPenalizedIn:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string reward-dptf-id:string user-id:string members:[string] reward-rows:[string])
@@ -4837,7 +5013,7 @@
         (let*
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (members:[string] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                (members:[string] (UR_FVT|EnabledScoreEntities fvt-id))
                 (repaired:[string]
                     (filter (lambda (x:string) (!= x BAR))
                         (map
@@ -5166,7 +5342,7 @@
         (with-capability (FVT|XE>SWEEP-FIX fvt-id)
             (let
                 (
-                    (members:[string] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                    (members:[string] (UR_FVT|EnabledScoreEntities fvt-id))
                     (reward-rows:[string] (URH_FVT-RG|EnabledRewardRows fvt-id))
                 )
                 (map (lambda (d:string) (XI_ReleaseStream fvt-id d)) reward-rows)
@@ -5372,6 +5548,11 @@
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WI_ScoreEntityLink fvt-id score-entity-id row)
+            (if (at "enabled" row)
+                (WW_FvtScoreEntities fvt-id
+                    (distinct (+ (UR_FVT|EnabledScoreEntities fvt-id) [score-entity-id])))
+                "link written disabled -- SHORT half unchanged"
+            )
         )
     )
     (defun XE_FvtForcedFixCount|Zero:string (fvt-id:string dptf-id:string user-id:string)
@@ -5565,7 +5746,7 @@
         (with-capability (RPS|XE>WRITE)
             (let
                 (
-                    (enabled:integer (length (URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
+                    (enabled:integer (length (UR_FVT|EnabledScoreEntities fvt-id)))
                 )
                 (WU_MemberCounts fvt-id enabled
                     (- (UR_FVT|MemberLinkCount fvt-id) enabled))
@@ -5609,7 +5790,7 @@
 )
 
 
-;; --- tables for 04_RPS.pact (21 defined) ---
+;; --- tables for 04_RPS.pact (22 defined) ---
 ;; UPGRADE MODE: this module is assumed already deployed, so its
 ;; tables already exist and (create-table) would ABORT the whole
 ;; transaction. They are listed here, commented, for reference.
@@ -5618,6 +5799,7 @@
 ;; (create-table P|MT)
 ;; (create-table FVT|T|RPS|Global)
 ;; (create-table FVT|T|RPS|Lanes)
+;; (create-table FVT|T|ScoreEntities)
 ;; (create-table FVT|T|RPS|Member)
 ;; (create-table FVT|T|RPS|User)
 ;; (create-table FVT|T|RPS|LegWeight)
@@ -6134,7 +6316,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
                 (ref-RPS::URC_FvtUserStaleMemberCountIn fvt-id user-id
-                    (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                    (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
             )
         ))
     (defun URC_LiveClaimableSplit:object
@@ -6144,7 +6326,7 @@
             (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
                 (let*
                     (
-                        (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                        (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                         (total:decimal
                             (ref-RPS::URC_LiveClaimable user-id fvt-id pool-id score-entity-type
@@ -6162,7 +6344,7 @@
                                         (banked:decimal
                                             (ref-RPS::UR_FVT-RU|BelowShare user-id fvt-id score-entity-id reward-dptf-id))
                                         (pending:decimal
-                                            (ref-DOM::URHC_BelowShare fvt-id reward-dptf-id scope
+                                            (ref-DOM::URC_BelowShare fvt-id reward-dptf-id scope
                                                 (ref-RPS::UR_FVT-RU|LastEpoch user-id fvt-id score-entity-id reward-dptf-id)
                                                 lane-epoch
                                                 (ref-RPS::URC_UserDominanceFigure user-id pool-id fvt-id

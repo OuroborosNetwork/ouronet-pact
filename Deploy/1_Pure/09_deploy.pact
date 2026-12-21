@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 9 of 17
 ;; This is STEP 9 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-8 must have run first, including the init steps between deploys.
-;; 4 source file(s), 340,119 gas measured in the REPL gas model, 231,417 bytes
+;; 4 source file(s), 340,232 gas measured in the REPL gas model, 232,201 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact
@@ -2494,6 +2494,18 @@
         above-dptf-id:string                                    
         fvt-id:string
         dptf-id:string
+    )
+    (defschema FVT|ScoreEntities
+        @doc "Key = <FVT-ID>. The SHORT half of this FVT|s EMPLOYED SCORE-ENTITY set -- \
+            \ the enabled score-entity ids held as ONE list on ONE row. Same shape and same \
+            \ reason as FVT|RPS|Lanes above: the LONG store is FVT|T|ScoreEntityLink, keyed \
+            \ (fvt-id, score-entity-id), so reading |which entities does this FVT employ?| \
+            \ needs a select at ~40,000 gas FLAT. After the lane index this was the ONE \
+            \ remaining real scan on the stake and reassign path. \
+            \ Read on every settle, written only when an entity is added or toggled -- \
+            \ read-often/write-rarely, which is the shape a SHORT set is for."
+        fvt-id:string
+        entities:[string]
     )
     (defschema FVT|RPS|Lanes
         @doc "Key = <FVT-ID>. The SHORT half of this FVT|s reward-lane set -- the enabled reward \

@@ -721,7 +721,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
                 (ref-RPS::URC_FvtUserStaleMemberCountIn fvt-id user-id
-                    (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                    (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
             
             )
         ))
@@ -776,7 +776,7 @@
             (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
                 (let*
                     (
-                        (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                        (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                         (total:decimal
                             (ref-RPS::URC_LiveClaimable user-id fvt-id pool-id score-entity-type
@@ -794,7 +794,7 @@
                                         (banked:decimal
                                             (ref-RPS::UR_FVT-RU|BelowShare user-id fvt-id score-entity-id reward-dptf-id))
                                         (pending:decimal
-                                            (ref-DOM::URHC_BelowShare fvt-id reward-dptf-id scope
+                                            (ref-DOM::URC_BelowShare fvt-id reward-dptf-id scope
                                                 (ref-RPS::UR_FVT-RU|LastEpoch user-id fvt-id score-entity-id reward-dptf-id)
                                                 lane-epoch
                                                 ;;THE SAME FIGURE THE COLLECT USES, through the same

@@ -16,33 +16,53 @@ and `defun`; the rest were unaffected because the sweep adds interface declarati
 two the gate names.** `_docsfigures.py` had been failing on `defun` and `lines` for days, and
 fixing only those two would have left this page in the state it is a warning about: a set of
 figures where some were just checked and the rest merely sit beside them looking checked. What
-moved: `lines` 149,206 -> **146,848** (146,903 since PureV75, 147,034 today -- see the notes below; the current figure is named here so this transition record reads as a deliberate comparison rather than a stale copy), `defun` 10,238 -> **10,242** (10,246 since the AQP LONG/SHORT split -- named here for the same reason as `lines` above), `defschema` 226 -> **227**,
+moved: `lines` 149,206 -> **146,848** (146,903 since PureV75, 147,894 today -- see the notes below; the current figure is named here so this transition record reads as a deliberate comparison rather than a stale copy), `defun` 10,238 -> **10,242** (10,285 today, via 10,246 at the AQP LONG/SHORT split -- named here for the same reason as `lines` above), `defschema` 226 -> **227**,
 `deftable` 252 -> **253**, module forms 101 -> **105** (104 distinct), interface forms
-100 -> **106**, and the whole deploy-round block below. What did NOT move: `defcap` 1,081,
+100 -> **106**, and the whole deploy-round block below. What did NOT move: `defcap` 1,081 (1,087 today),
 `defpact` 6, source files 111.
 
-**RE-MEASURED 2026-12-20 (PureV75).** `lines` **146,848 -> 146,903** (147,034 today), and
+**RE-MEASURED 2026-12-20 (PureV75).** `lines` **146,848 -> 146,903** (147,894 today), and
 nothing else moved:
-`defun` 10,242 (10,246 today), `defcap` 1,081, `defschema` 227 (228 today), `deftable` 253 (254
+`defun` 10,242 (10,285 today), `defcap` 1,081 (1,087 today), `defschema` 227 (229 today), `deftable` 253 (257
 today), source files 111 all unchanged.
 The round adds no definition of any kind -- it adds two three-line writes and the comment block
 that explains them, to `1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact`. Recorded as its own line
 rather than by editing the 2026-12-19 figures above, because those record a TRANSITION
-(`149,206 -> 146,848`, and the figure is 147,034 today) and overwriting the right-hand side
+(`149,206 -> 146,848`, and the figure is 147,894 today) and overwriting the right-hand side
 would delete the measurement instead of
 superseding it. The +55 is also smaller than it first was: the rationale was written out at BOTH
 issuance sites (+86) and then condensed to one canonical block plus a pointer, because a 40-line
 justification duplicated verbatim in two adjacent functions is a thing that drifts.
 
-**RE-MEASURED 2026-12-21 (the AQP LONG/SHORT lane split).** `lines` **146,903 -> 147,034**,
-`defun` **10,242 -> 10,246**, `defschema` **227 -> 228**, `deftable` **253 -> 254**. What did NOT
-move: `defcap` 1,081, `defpact` 6, source files 111 — the change adds no module and no capability.
+**RE-MEASURED 2026-12-21 (the AQP LONG/SHORT lane split, FIRST HALF).** `lines`
+**146,903 -> 147,034** (147,894 today), `defun` **10,242 -> 10,246** (10,285 today), `defschema`
+**227 -> 228** (229 today), `deftable` **253 -> 254** (257 today). What did NOT move at this
+point: `defcap` 1,081 (1,087 today), `defpact` 6, source files 111 (112 today) — the first half
+added no module and no capability. The current figure is named beside each superseded one for the
+reason the `lines` row above gives: so the transition reads as a deliberate comparison rather
+than a stale copy.
 
 The four `defun` forms are three implementations plus one interface declaration:
 `UR_FVT-RG|EnabledRewardLanes` (point-read twin of the lane scan),
 `URC_FVT|SettleFvtRewardBundleShort` (point-read twin of the settle bundle) and `WW_RpsLanes`
 (the writer that maintains them), with the first also declared on
 `AcquisitionRewardPerShareV18`. The schema and table are `FVT|RPS|Lanes` / `FVT|T|RPS|Lanes`.
+
+**RE-MEASURED 2026-12-21 (the SECOND HALF — `AQP-STAKE`, the score-entity index, PureV76).**
+`lines` **147,034 -> 147,894**, `defun` **10,246 -> 10,285**, `defcap` **1,081 -> 1,087**,
+`defschema` **228 -> 229**, `deftable` **254 -> 257**, source files **111 -> 112**. `defpact` 6
+unchanged.
+
+**This is the first of the three re-measurements in which `defcap` and `source files` moved**, and
+both move for the same reason: a NEW MODULE. `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05b_STAKE.pact`
+is the 112th file, and its six capabilities — the governance pair, `P|AQP-STAKE|CALLER`, and the
+three client `C>` caps — are the six new `defcap` forms. The three new `deftable` forms are
+`AQP-STAKE`'s own `P|T` and `P|MT` policy tables plus `RPS.FVT|T|ScoreEntities`; the one new
+`defschema` is `FVT|ScoreEntities`.
+
+A new module is therefore the one kind of change that moves EVERY figure on this page at once,
+which is worth knowing before reading a drift report: four simultaneous near-misses look like a
+documentation failure and are one commit.
 
 Nothing was deleted, which is the point worth recording: both LONG readers remain. This is the
 DUAL doctrine from `pact5/STORAGE-PATTERNS.md` — a set stored BOTH ways, with the client choosing
@@ -71,17 +91,17 @@ scope; quoting one with the other's label is the mistake to avoid.
 
 ```bash
 # source files -- NOT modules; a file may hold an interface and a module together
-find 1_SOVEREIGN 2_CITIZEN -name "*.pact" | wc -l                            # 111
+find 1_SOVEREIGN 2_CITIZEN -name "*.pact" | wc -l                            # 112
 
 # lines
-find 1_SOVEREIGN 2_CITIZEN -name "*.pact" -exec cat {} + | wc -l             # 147,034
+find 1_SOVEREIGN 2_CITIZEN -name "*.pact" -exec cat {} + | wc -l             # 147,894
 
 # definitions, by kind
 for k in defun defcap defschema deftable defpact; do
   printf "%-10s %s\n" "$k" \
     "$(grep -rhoE "^\s*\($k " --include=*.pact 1_SOVEREIGN 2_CITIZEN | wc -l)"
 done
-# defun 10246 · defcap 1081 · defschema 228 · deftable 254 · defpact 6
+# defun 10285 · defcap 1087 · defschema 229 · deftable 257 · defpact 6
 #
 # NOTE: `defun` AND `defcap` are now both gate-checked by _docsfigures.py, as of 2026-11-22.
 # `defcap` was not, and it drifted THREE TIMES on this very line -- each time by a handful,
@@ -126,7 +146,7 @@ file, one line below the rule. The lesson is not "be careful": it is that **a co
 next to a figure is not the same as a command that produced it.** Which is why the figures that
 matter are now regenerated and diffed by a tool rather than transcribed — see `../MAINTAINING.md`.
 
-**A caveat on `defun` 10,246.** Pact declares a function in the interface AND defines it in the
+**A caveat on `defun` 10,285.** Pact declares a function in the interface AND defines it in the
 implementing module, so that count includes both. It is the number of `defun` FORMS in the tree,
 which is what the command measures and what this documentation claims — not the number of
 distinct callable functions. Where the distinct figure matters, the registry's 427 client

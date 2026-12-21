@@ -51,6 +51,8 @@ _To be written._
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
 > - **schemas** in the repository only: `DOM|Epoch`, `DOM|Mint`
+> - **functions** on chain only: `URHC_BelowShare`, `URHC_SumMemberBaseScores`, `URHC_SumMemberBoostedScores`, `URH_EpochWindow`
+> - **functions** in the repository only: `URC_BelowShare`, `URC_EpochWindow`, `URC_SumMemberBaseScores`, `URC_SumMemberBoostedScores`
 
 **Capabilities** -- 7
 

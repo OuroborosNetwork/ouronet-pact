@@ -490,7 +490,7 @@
             \ this, slices it and fires the slices in parallel. Being a LIVE read, a re-read after a \
             \ partial run returns only what is left -- the same property AQP-VCT's inventory readers \
             \ rely on."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
                 (let
                     (
@@ -630,7 +630,7 @@
             \ `done: true`; an exhausted slot with slots remaining advances and returns \
             \ `done: false`. An FVT with no slots at all is `done: true` with no legs -- never a \
             \ silent false done that leaves a tail unwalked."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
                 (let*
                     (
@@ -864,7 +864,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                     ;;SOME LEGS CANNOT BE BULKED -- they MINT rather than transfer, with
                     ;;per-beneficiary amounts, so no receiver list expresses them. LADDER legs
                     ;;mint through ATS hops; DOMINANCE_SPLIT legs burn the lane token and mint
@@ -969,7 +969,7 @@
                 ;;NO `ref-IGNIS` HERE. It was bound and never used once the cumulator
                 ;;concatenation moved up into `XI_EvictLegs` -- a resolved modref read by nothing,
                 ;;which `_conformance.py`'s dead-modref-binding rule is there to catch.
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 (paid:[object]
                     (fold
                         (lambda (acc:[object] leg:object)
@@ -1066,7 +1066,7 @@
             \ there is nothing to collect'. If a leg has been collected between the read and the send, \
             \ the whole slice aborts and the client re-reads -- which is recoverable and auditable, \
             \ where a silent skip is neither."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (P|UEV_IMC)
             (with-capability
                 (EVCT|C>EVICT-MULTI evictor fvt-id beneficiaries score-entity-types score-entity-ids reward-dptf-ids)
@@ -1123,7 +1123,7 @@
             \ between the read and the send refuses; nothing moves, and a re-read returns only what \
             \ is left. Firing N at once must expect some to bounce -- that is the safety property, \
             \ not a failure of the campaign."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (P|UEV_IMC)
             (with-capability (EVCT|C>EVICT-SINGLE evictor fvt-id)
                 (let

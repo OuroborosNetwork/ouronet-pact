@@ -1471,7 +1471,7 @@
                     (
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
                         ;;
                         (dispenser:string S2-BUCKET|SC_NAME)
                         (l:object{EmissionLeg|Schema} (UR_OuroEmissionLeg day leg))
@@ -1719,8 +1719,8 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
                     ;;
                     (dispenser:string DSP1|SC_NAME)
                     ;;1+2]Drain and wrap -- the SAME function the chained step one runs.
@@ -2105,7 +2105,7 @@
                                     (with-capability (DSP|CUSTODIANS-DRAIN amount (- balance amount))
                                         (let
                                             (
-                                                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                                                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
                                             )
                                             ;;FRESH PICKS THE SCAN-FREE TWIN -- see the @doc.
                                             (if fresh
@@ -2701,7 +2701,7 @@
                         (ref-DALOS:module{OuronetDalosV4} DALOS)
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
                         (ref-ORBR:module{OuroborosV4} OUROBOROS)
                         ;;
                         (dalos-sc:string (ref-DALOS::GOV|DALOS|SC_NAME))
@@ -3178,7 +3178,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
             )
             (ref-DOM::UC_MaxSleepYears
                 (ref-DALOS::UR_Elite-Tier-Major account)
@@ -3194,7 +3194,7 @@
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
             )
             (UC_VestaForgeOutput amount
                 (ref-DOM::UCv_SleepingMultiplier years)
@@ -3212,7 +3212,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
             )
             (UC_VestaForgeOutput amount
                 (ref-DOM::UCv_FrozenMultiplier
@@ -3261,7 +3261,7 @@
             \ capability owns every refusal and gets to phrase it with the account's own cap."
         (let
             (
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
             )
             (if (or (< years 1) (> years 25))
                 0.0
@@ -3276,7 +3276,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                 (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
             )
             (if (< major 3)
@@ -4057,7 +4057,7 @@
             (with-capability (DSP|VESTA-MINTER-SETTLE day leg)
                 (let
                     (
-                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
                         (l:object{VestaEmissionLeg|Schema} (UR_VestaEmissionLeg day leg))
                     )
                     (let

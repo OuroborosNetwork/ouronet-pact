@@ -189,7 +189,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (owner:string  (AQP-FVT.UR_FVT|OwnerKonto fvt-id))
         (lane:string   "DLN-98c486052a51")
@@ -238,7 +238,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (owner:string  (AQP-FVT.UR_FVT|OwnerKonto fvt-id))
         (x:string "AEUR-98c486052a51") (y:string "AUSD-98c486052a51") (z:string "BEUR-98c486052a51")
@@ -346,7 +346,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (ouro-id:string "DLN-98c486052a51")
         ;; the FVT VALUE the inject SHOULD stamp, computed independently of the inject itself.
@@ -354,7 +354,7 @@
         (expected-v:decimal (RPS.XI_DomScalar fvt-id))
         (_inject:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro-id 25.0)]))
         (epoch:integer (RPS.UR_FVT-RG|Epoch fvt-id ouro-id))
-        (row:object{AcquisitionDominanceV3.DOM|Epoch} (AQP-DOM.UR_Epoch fvt-id ouro-id RPS.BAR epoch))
+        (row:object{AcquisitionDominanceV4.DOM|Epoch} (AQP-DOM.UR_Epoch fvt-id ouro-id RPS.BAR epoch))
     )
     (map print
         [ (format "<(inject)> => {}" [_inject])
@@ -507,7 +507,7 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (ouro-id:string "DLN-98c486052a51")
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
@@ -631,7 +631,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (stake-id:string "OURO-98c486052a51")
         (lane-id:string "DLN-98c486052a51")
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
@@ -769,7 +769,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
@@ -796,7 +796,7 @@
             (own:decimal (RPS.URC_UserOwnClaimable anhd pool-id fvt-id 1 score-id lane-id))
             (payout:decimal (RPS.URC_CollectClaimableRewards anhd pool-id fvt-id 1 score-id lane-id))
             (own-below:decimal
-                (RPS.URHC_BelowShareOfPayout anhd pool-id fvt-id 1 score-id lane-id own))
+                (RPS.URC_BelowShareOfPayout anhd pool-id fvt-id 1 score-id lane-id own))
             (dust:decimal (- payout own))
             (bel-0:decimal (DPTF.UR_AccountSupply below anhd))
             (abv-0:decimal (DPTF.UR_AccountSupply above anhd))
@@ -826,7 +826,7 @@
               ;;     fix the above leg was `payout - own-below` = the dust, so this minted
               ;;     floor(dust x M) of CONDENSED. It must now be exactly zero.
               ;;MUTATION-TESTED, 2026-12-02, and these are the measured figures. Restoring the
-              ;;pre-ruling form `above-base = payout - URHC_BelowShareOfPayout(..., payout)`
+              ;;pre-ruling form `above-base = payout - URC_BelowShareOfPayout(..., payout)`
               ;;makes DE2E-53/54/55 go RED and leaves 50/51/52 green -- so the three
               ;;preconditions are genuine guards and not the thing under test:
               ;;    FIXED    below +44.550255192546583850931678   above +0.0
@@ -1009,7 +1009,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
@@ -1094,7 +1094,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (anhd:string KST.ANHD)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))

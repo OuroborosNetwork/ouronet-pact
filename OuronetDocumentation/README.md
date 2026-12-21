@@ -91,11 +91,11 @@ code this documents is the code that is running.
 
 | | |
 |---|---|
-| `.pact` source files | 111 |
+| `.pact` source files | 112 |
 | modules / interfaces declared | 99 forms (98 names) / 98 |
-| lines | 147,034 |
-| `defun` forms | 10,246 |
-| capabilities | 1,081 `defcap` |
+| lines | 147,894 |
+| `defun` forms | 10,285 |
+| capabilities | 1,087 `defcap` |
 | schemas / tables | 207 / 234 |
 | the deploy round | 80 modules + 85 interfaces, 24 transactions |
 | client entrypoints | 427, catalogued machine-readably |

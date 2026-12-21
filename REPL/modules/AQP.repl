@@ -39,7 +39,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
     )
@@ -71,7 +71,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
     )
@@ -545,7 +545,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (tf:string (ref-U|DALOS::UDC_Makeid "TfStakePool"))
         (of:string (ref-U|DALOS::UDC_Makeid "OfStakePool"))
         (sf:string (ref-U|DALOS::UDC_Makeid "SfStakePool"))
@@ -686,7 +686,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (of:string (ref-U|DALOS::UDC_Makeid "OfStakePool"))
     )
     (ref-TS02-C3::AQP-POOL|C_DisablePoolStake KST.ANHD (AQP-POOL.URC_AqpOwnerKonto of) of)
@@ -737,7 +737,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         (of:string (ref-U|DALOS::UDC_Makeid "OfStakePool"))
     )
@@ -773,7 +773,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (sf:string (ref-U|DALOS::UDC_Makeid "SfStakePool"))
     )
     (ref-TS02-C3::AQP-POOL|C_DisablePoolStake KST.ANHD (AQP-POOL.URC_AqpOwnerKonto sf) sf)
@@ -824,7 +824,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         (sf:string (ref-U|DALOS::UDC_Makeid "SfStakePool"))
     )
@@ -869,7 +869,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
     (ref-TS02-C3::AQP-FVT|C_ToggleScoreEntityLink KST.ANHD (AQP-FVT.UR_FVT|OwnerKonto (ref-U|DALOS::UDC_Makeid "ResumeVacVault"))
         (ref-U|DALOS::UDC_Makeid "ResumeVacVault") 1 (ref-U|DALOS::UDC_Makeid "ResumeVacScore") false)
@@ -924,7 +924,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
     )
     (ref-TS02-C3::AQP-FVT|C_ToggleScoreEntityLink KST.ANHD (AQP-FVT.UR_FVT|OwnerKonto (ref-U|DALOS::UDC_Makeid "ResumeVacVault"))
@@ -957,7 +957,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
     (ref-TS02-C3::AQP-FVT|C_ToggleScoreEntityLink KST.ANHD (AQP-FVT.UR_FVT|OwnerKonto (ref-U|DALOS::UDC_Makeid "OfStakeVault"))
         (ref-U|DALOS::UDC_Makeid "OfStakeVault") 1 (ref-U|DALOS::UDC_Makeid "OfStakeScore") false)
@@ -1012,7 +1012,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
     )
     (ref-TS02-C3::AQP-FVT|C_ToggleScoreEntityLink KST.ANHD (AQP-FVT.UR_FVT|OwnerKonto (ref-U|DALOS::UDC_Makeid "OfStakeVault"))
@@ -1045,7 +1045,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
     (ref-TS02-C3::AQP-FVT|C_ToggleScoreEntityLink KST.ANHD (AQP-FVT.UR_FVT|OwnerKonto (ref-U|DALOS::UDC_Makeid "SfStakeVault"))
         (ref-U|DALOS::UDC_Makeid "SfStakeVault") 1 (ref-U|DALOS::UDC_Makeid "SfStakeScore") false)
@@ -1100,7 +1100,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
     )
     (ref-TS02-C3::AQP-FVT|C_ToggleScoreEntityLink KST.ANHD (AQP-FVT.UR_FVT|OwnerKonto (ref-U|DALOS::UDC_Makeid "SfStakeVault"))
@@ -1140,7 +1140,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (score:string (ref-U|DALOS::UDC_Makeid "ResumeVacScore"))
     )
     (map print
@@ -1221,7 +1221,7 @@
 (print "--- [AQP-G16 — SCR|XI>ISSUE-SCORE: the shape gate, then the class/lp-denominator rule behind it · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
     (map print
         [
@@ -1257,7 +1257,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
     (map print
         [
@@ -1311,7 +1311,7 @@
 (print "--- [AQP-G18 — FVT|C>ISSUE-FVT: class bounds, name reuse, and the denominator contract · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
     (map print
         [
@@ -1439,7 +1439,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (vault:string (ref-U|DALOS::UDC_Makeid "SfStakeVault"))
     )
     (map print
@@ -1548,7 +1548,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
     (map print
         [
@@ -1590,7 +1590,7 @@
 (let*
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (patron:string KST.ANHD)
         (patron-stoa:string (ref-DALOS::UR_AccountStoa patron))
         (demiurgoi:[string] (ref-DALOS::UR_DemiurgoiID))
@@ -1696,7 +1696,7 @@
 (let*
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (patron:string KST.ANHD)
         (ps:string (ref-DALOS::UR_AccountStoa patron))
         (dem:[string] (ref-DALOS::UR_DemiurgoiID))
@@ -1729,7 +1729,7 @@
 (let*
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (patron:string KST.ANHD)
         (ps:string (ref-DALOS::UR_AccountStoa patron))
         (dem:[string] (ref-DALOS::UR_DemiurgoiID))
@@ -1767,7 +1767,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
     (ref-TS02-C3::AQP-POOL|C_AddScore KST.ANHD (AQP-POOL.URC_AqpOwnerKonto (ref-U|DALOS::UDC_Makeid "ResumeVacPool"))
         (ref-U|DALOS::UDC_Makeid "ResumeVacPool") (ref-U|DALOS::UDC_Makeid "G25Score"))
@@ -1789,7 +1789,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
     (ref-TS02-C3::AQP-POOL|C_AddScore KST.ANHD (AQP-POOL.URC_AqpOwnerKonto (ref-U|DALOS::UDC_Makeid "DrainVacPool"))
         (ref-U|DALOS::UDC_Makeid "DrainVacPool") (ref-U|DALOS::UDC_Makeid "G24Score"))
@@ -1941,9 +1941,9 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ouro:string (ref-U|DALOS::UDC_Makeid "OURO"))
         (ofv:string (ref-U|DALOS::UDC_Makeid "OfStakeVault"))
         (over:integer (+ AQP-FVT.INJECT-FIX-CHUNK-MAX 1))
@@ -2364,7 +2364,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (tf-score:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (tf-vault:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (ouro:string (ref-U|DALOS::UDC_Makeid "OURO"))
@@ -2472,7 +2472,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (revoked:string "TempClassTF-98c486052a51")
     )
     (let
@@ -2567,7 +2567,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
     (let
         (
@@ -2698,7 +2698,7 @@
 (let*
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (patron:string KST.ANHD)
         (ps:string (ref-DALOS::UR_AccountStoa patron))
         (dem:[string] (ref-DALOS::UR_DemiurgoiID))
@@ -2732,7 +2732,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (bronze:string (ref-U|DALOS::UDC_Makeid "G28Bronze"))
         (silver:string (ref-U|DALOS::UDC_Makeid "G25Score"))
         (golden:string (ref-U|DALOS::UDC_Makeid "G28Golden"))
@@ -3022,7 +3022,7 @@
     (
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (bc:string "TfStakeBoost-98c486052a51")
         (nf:string "TNF-98c486052a51")
         (lp:string "S|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
@@ -3265,7 +3265,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (pool:string (ref-U|DALOS::UDC_Makeid "ResumeVacPool"))
         (ouro:string "OURO-98c486052a51")
     )
@@ -3379,7 +3379,7 @@
     (
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (junk:string "JunkClassPool-98c486052a51")
         (dhb:string "DHB-98c486052a51")
     )
@@ -3819,7 +3819,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
     )
     (let
@@ -5003,7 +5003,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (tnf:string "TNF-98c486052a51")
     )
     (map print
@@ -5977,6 +5977,33 @@
                     [[] []]
                     [(ref-RPS::URH_FVT-RG|EnabledRewardRows "NoSuchFarm-000000")
                      (ref-RPS::UR_FVT-RG|EnabledRewardLanes "NoSuchFarm-000000")])
+                ;;THE SECOND INDEX, same property. `URH_FvtEnabledScoreEntityIdsForFvt`
+                ;;SCANS `FVT|T|ScoreEntityLink`; `UR_FVT|EnabledScoreEntities` point-reads
+                ;;`FVT|T|ScoreEntities`. After the lane index this was the ONE remaining real
+                ;;scan on the stake and reassign path.
+                (expect
+                    (format "<<AQP-SHORT-007>> score entities agree as sets across all {} fvt(s)"
+                        [(length fvts)])
+                    []
+                    (filter
+                        (lambda (f:string)
+                            (!= (sort (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt f))
+                                (sort (ref-RPS::UR_FVT|EnabledScoreEntities f))))
+                        fvts))
+                ;;AND THE TOTALS, for the reason 002 exists: per-fvt set equality cannot see a
+                ;;dropped element when every fvt holds one.
+                (expect
+                    "<<AQP-SHORT-008>> the score-entity TOTALS match across the tree"
+                    (fold (+) 0 (map (lambda (f:string)
+                                         (length (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt f))) fvts))
+                    (fold (+) 0 (map (lambda (f:string)
+                                         (length (ref-RPS::UR_FVT|EnabledScoreEntities f))) fvts)))
+                ;;AN UNKNOWN FVT IS [] ON BOTH HALVES.
+                (expect
+                    "<<AQP-SHORT-009>> an FVT with no entities reads [] on both halves"
+                    [[] []]
+                    [(ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt "NoSuchFarm-000000")
+                     (ref-RPS::UR_FVT|EnabledScoreEntities "NoSuchFarm-000000")])
                 ;;THE CEILING IS A REAL NUMBER, not a comment.
                 (expect "<<AQP-SHORT-005>> the lane ceiling is 49" 49 ouronet-ns.RPS.CT_MAX_REWARD_LANES)
                 ;;WHAT THIS SUITE DOES *NOT* PROVE, stated as a measurement rather than left to
@@ -5986,11 +6013,17 @@
                 ;;NOT exercised by 001 or 003. Mainnet|s OuroLpFarm carries FOUR (GAS, OURO,
                 ;;PVESTA, VST), so the untested case is the live one.
                 ;;
-                ;;CLOSING IT NEEDS A MULTI-LANE FIXTURE through the production door --
-                ;;`TS02-C3::AQP-FVT|C_AddRewardLink` takes a LIST of reward ids, as the Kursan
-                ;;suites already use. Until that exists, this assertion PINS THE THINNESS: if a
-                ;;fixture ever gains a second lane it goes red, and whoever sees it should raise
-                ;;the bound and delete this note rather than re-pin 1.
+                ;;CLOSED 2026-12-21 by <<AQP-ML-001..005>> in the next transaction, which builds
+                ;;a THREE-lane FVT under module admin and writes its SHORT list in DELIBERATELY
+                ;;REVERSED order. <<AQP-ML-003>> asserts the two halves are in DIFFERENT order and
+                ;;<<AQP-ML-004>> that they still agree as SETS -- so "compare as sets" is now a
+                ;;tested property rather than a comment.
+                ;;
+                ;;THIS ASSERTION STAYS, and it is about the ORGANIC tree, not the synthetic one.
+                ;;It runs BEFORE that transaction and pins that every fixture built through the
+                ;;real doors still carries one lane. If one ever gains a second, this goes red and
+                ;;the right response is to raise the bound -- the tree got richer, which is good
+                ;;news, and the assertion exists so the change is NOTICED rather than absorbed.
                 (expect
                     "<<AQP-SHORT-006>> KNOWN GAP: max lanes per fixture FVT is 1, so set-ORDER is untested"
                     1
@@ -6003,3 +6036,305 @@
     ""
 )
 (commit-tx)
+
+;;||===========================================================================================||
+;;|| NEXT >
+;;||===========================================================================================||
+(begin-tx "AQP-MULTILANE — a THREE-lane FVT, written out of order, closes the set-ORDER gap")
+;;====  TXML · 01 · a synthetic multi-lane FVT  ====
+(print "--- [TXML · 01 · a synthetic multi-lane FVT] ---")
+;;
+;;WHY THIS EXISTS. <<AQP-SHORT-006>> records that every ORGANIC fixture FVT carries exactly ONE
+;;lane, and a one-element list is set-equal to itself whatever the order -- so the
+;;order-independence claim in `UR_FVT-RG|EnabledRewardLanes`|s docstring was asserted by nobody.
+;;Mainnet|s OuroLpFarm carries FOUR (GAS, OURO, PVESTA, VST), so the UNTESTED shape was the LIVE
+;;one. That is the gap this transaction closes.
+;;
+;;IT BUILDS THE STATE DIRECTLY, UNDER MODULE ADMIN, and that is the point rather than a shortcut:
+;;the SHORT list is written in DELIBERATELY REVERSED order relative to the table. If the two
+;;halves were ever compared as LISTS the assertion below would fail, so this fixture is what makes
+;;"compare as sets" a tested property instead of a comment.
+;;
+;;It also proves the ORACLE ITSELF is sensitive at arity > 1: <<AQP-SHORT-001>> could not
+;;distinguish a dropped lane from a correct one while every FVT held a single lane.
+(env-gas 0)
+(namespace "ouronet-ns")
+(env-module-admin ouronet-ns.RPS)
+(let
+    (
+        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+    )
+    (let
+        (
+            (fvt:string "MultiLaneProbe-98c486052a51")
+            (a:string   "OURO-98c486052a51")
+            (b:string   "AURYN-98c486052a51")
+            (c:string   "VST-98c486052a51")
+            (d:string   "REVOKED-98c486052a51")
+            (e:string   "DisabledMember-98c486052a51")
+        )
+        ;;THREE LANE ROWS -- the LONG half.
+        (map
+            (lambda (t:string)
+                (insert ouronet-ns.RPS.FVT|T|RPS|Global (concat [fvt "|" t])
+                    (ouronet-ns.RPS.UDC_FVT|RPS|Global
+                        true 0.0 0.0 0 0 0.0 false "PLAIN" "|" 0
+                        (time "1970-01-01T00:00:00Z") 0.0 0.0 1.0 0 "|" "|" fvt t)))
+            [a b c])
+        ;;A FOURTH LANE ROW, DISABLED -- and this one is not a convenience, it is the only
+        ;;REVOKED lane in the whole fixture tree. Pact cannot delete a row, so a revoked lane
+        ;;keeps its `FVT|T|RPS|Global` row forever with `reward-enabled: false`; the entire
+        ;;meaning of the SHORT index -- "pays this token NOW" rather than "has ever paid it" --
+        ;;rests on that flag being filtered. Until this row existed, every `reward-enabled`
+        ;;filter in the suite and in the deploy backfill was exercised against a population
+        ;;where it could not possibly drop anything, and a backfill that forgot the filter
+        ;;entirely would have passed <<AQP-BF-001..005>> unchanged. Pinned by <<AQP-BF-006>>.
+        (insert ouronet-ns.RPS.FVT|T|RPS|Global (concat [fvt "|" d])
+            (ouronet-ns.RPS.UDC_FVT|RPS|Global
+                false 0.0 0.0 0 0 0.0 false "PLAIN" "|" 0
+                (time "1970-01-01T00:00:00Z") 0.0 0.0 1.0 0 "|" "|" fvt d))
+        ;;AND A DISABLED SCORE-ENTITY LINK, for the same reason on the other index.
+        (insert ouronet-ns.RPS.FVT|T|ScoreEntityLink (concat [fvt "|" e])
+            (ouronet-ns.RPS.UDC_FVT|ScoreEntityLink
+                1 0 false "|" 0.0 0.0 false 0.0 0.0
+                (time "1970-01-01T00:00:00Z") fvt e))
+        ;;THE SHORT HALF, WRITTEN BACKWARDS ON PURPOSE.
+        (write ouronet-ns.RPS.FVT|T|RPS|Lanes fvt {"fvt-id": fvt, "lanes": [c b a]})
+        (map print
+            [
+                ;;THE PROPERTY: equal as SETS.
+                (expect "<<AQP-ML-001>> a 3-lane FVT agrees between LONG and SHORT, as sets"
+                    (sort [a b c])
+                    (sort (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt)))
+                ;;AND THE FIXTURE IS REAL -- three lanes, not one, so 001 is not degenerate.
+                (expect "<<AQP-ML-002>> the fixture carries THREE lanes, so order is exercised"
+                    3 (length (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt)))
+                ;;THE ORDERS GENUINELY DIFFER. Without this the set comparison proves nothing --
+                ;;two identically-ordered lists are set-equal for the uninteresting reason.
+                (expect "<<AQP-ML-003>> the two halves are in DIFFERENT order, as constructed"
+                    false
+                    (= (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt)
+                       (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt)))
+                ;;AND THE SCAN AGREES WITH THE INDEX AS A SET, which is the real claim.
+                (expect "<<AQP-ML-004>> ...and still agree as SETS, which is the claim"
+                    (sort (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt))
+                    (sort (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt)))
+                ;;THE REVOKED LANE IS IN NEITHER HALF. Both readers filter on the flag, so a
+                ;;row that exists and is disabled must be invisible to both -- which is the
+                ;;property that lets a revoked lane keep its row forever.
+                (expect "<<AQP-ML-006>> the REVOKED lane appears in neither half"
+                    [false false]
+                    [(contains d (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt))
+                     (contains d (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt))])
+                ;;AND THE DISABLED MEMBER LIKEWISE, on the score-entity index.
+                (expect "<<AQP-ML-007>> the DISABLED score-entity appears in neither half"
+                    [false false]
+                    [(contains e (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt))
+                     (contains e (ref-RPS::UR_FVT|EnabledScoreEntities fvt))])
+                ;;THE SETTLE BUNDLE TWIN, at arity 3.
+                (expect "<<AQP-ML-005>> the settle bundle twins agree at THREE lanes"
+                    (sort (at "reward-dptf-ids" (at 0 (ref-RPS::URH_FVT|SettleFvtRewardBundle [fvt]))))
+                    (sort (at "reward-dptf-ids" (at 0 (ref-RPS::URC_FVT|SettleFvtRewardBundleShort [fvt])))))
+            ]
+        )
+    )
+    ""
+)
+(commit-tx)
+
+;;||===========================================================================================||
+;;|| NEXT >
+;;||===========================================================================================||
+(begin-tx "AQP-BUNDLE — the LONG and SHORT settle-bundle builders must be interchangeable")
+;;====  TXBD · 01 · bundle equivalence on a live pool  ====
+(print "--- [TXBD · 01 · bundle equivalence on a live pool] ---")
+;;
+;;THIS IS THE ASSERTION THE `C_` TWIN RESTS ON. `URHC_BuildStakeSettleBundle` SCANS
+;;`FVT|T|RPS|Global`; `URC_BuildStakeSettleBundleShort` point-reads `FVT|T|RPS|Lanes`. Every
+;;other part of the two builders is the same code. If they ever disagree, a client that chose
+;;the cheap variant settles against a DIFFERENT set of reward lanes than the expensive one --
+;;and the symptom would be under- or over-payment, not an abort.
+;;
+;;COMPARED FIELD BY FIELD rather than by whole-object equality, because the reward lists inside
+;;`settle-plans` are built from a scan on one side and an index on the other, and nothing may
+;;depend on their ORDER. The scores, the distinct FVTs and the member debs are order-stable and
+;;are compared directly.
+(env-gas 0)
+(namespace "ouronet-ns")
+(let
+    (
+        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+    )
+    (let*
+        (
+            (pool:string (ref-U|DALOS::UDC_Makeid "TfStakePool"))
+            (benef:string KST.ANHD)
+            (l:object (ref-RPS::URHC_BuildStakeSettleBundle pool benef))
+            (s:object (ref-RPS::URC_BuildStakeSettleBundleShort pool benef))
+        )
+        (map print
+            [
+                (expect "<<AQP-BD-001>> settle-scores identical"
+                    (at "settle-scores" l) (at "settle-scores" s))
+                (expect "<<AQP-BD-002>> distinct-fvts identical"
+                    (at "distinct-fvts" l) (at "distinct-fvts" s))
+                (expect "<<AQP-BD-003>> pre-nz-flags identical"
+                    (at "pre-nz-flags" l) (at "pre-nz-flags" s))
+                (expect "<<AQP-BD-004>> pre-member-debs identical"
+                    (at "pre-member-debs" l) (at "pre-member-debs" s))
+                ;;THE PLANS, compared with each plan's reward list SORTED -- the one field whose
+                ;;order legitimately differs between a scan and an index.
+                (expect "<<AQP-BD-005>> settle-plans identical with reward lists compared as sets"
+                    (map (lambda (p:object) (+ p {"reward-dptf-ids": (sort (at "reward-dptf-ids" p))}))
+                         (at "settle-plans" l))
+                    (map (lambda (p:object) (+ p {"reward-dptf-ids": (sort (at "reward-dptf-ids" p))}))
+                         (at "settle-plans" s)))
+                ;;AND THE FIXTURE IS NOT EMPTY -- otherwise 001..005 compare [] with [] and prove
+                ;;nothing at all. This is the same trap <<AQP-SHORT-002>> was rewritten for.
+                (expect "<<AQP-BD-006>> the pool actually has settle scores, so 001..005 are not vacuous"
+                    true (> (length (at "settle-scores" l)) 0))
+            ]
+        )
+    )
+    ""
+)
+(commit-tx)
+
+;;||===========================================================================================||
+;;|| NEXT >
+;;||===========================================================================================||
+(begin-tx "AQP-BACKFILL — the DEPLOY transaction's grouping logic, run against the same tree")
+;;====  TXBF · 01 · the backfill derivation  ====
+(print "--- [TXBF · 01 · the backfill derivation] ---")
+;;
+;;WHAT THIS TESTS, AND WHY NOTHING ELSE DOES. The SHORT indexes have TWO producers, not one:
+;;the MAINTENANCE path (`XI_AddRewardLink`, `XI_ToggleRewardLink`, `XE_RpsGlobal`, and the
+;;score-entity pair) which the oracle above pins, and the ONE-SHOT BACKFILL in
+;;`Deploy/PureV76/04_MANUAL_create-and-backfill-short-indexes.pact`, which runs exactly once per
+;;table and is the only thing that populates the rows that already exist on mainnet.
+;;
+;;THE BACKFILL IS THE PRODUCER NO ASSERTION COULD REACH. It is not Pact in a module -- it is a
+;;top-level transaction, so `_conformance.py` cannot see it, `_heavy.py` cannot see it, and the
+;;suite never loads it. A grouping error in it would leave the index SILENTLY wrong: every reader
+;;is `with-default-read`, so a missing or short row reads as "this farm employs nobody" and an
+;;inject over that denominator folds to 0.0.
+;;
+;;SO THE EXPRESSIONS BELOW ARE COPIED FROM THAT FILE, CHARACTER FOR CHARACTER -- the same two
+;;`keys` walks, the same `reward-enabled` / `enabled` filters, the same `distinct` on the
+;;`fvt-id` FIELD (never parsed out of the key: both halves of `<fvt-id>|<dptf-id>` contain
+;;hyphens), the same per-FVT `filter`. What is NOT copied is the `write`: this derives the rows
+;;the transaction WOULD write and compares them to the LONG readers, so it needs no table that
+;;does not yet exist on chain and leaves no state behind.
+;;
+;;A DIVERGENCE HERE MEANS THE DEPLOY TRANSACTION IS WRONG, not the module.
+(env-gas 0)
+(namespace "ouronet-ns")
+;;MODULE ADMIN, for the same reason as the oracle above: `keys` on another module's table is
+;;admin-gated, and the BACKFILL has exactly that privilege -- `acquire-module-admin` is its
+;;first line. So this fixture holds the same door the real transaction holds.
+(env-module-admin ouronet-ns.RPS)
+(let
+    (
+        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+    )
+    (let*
+        (
+            ;;── STEP 3 OF THE DEPLOY FILE: the lane index ────────────────────────────────────
+            (lane-rows:[object]
+                (map
+                    (lambda (k:string)
+                        (read ouronet-ns.RPS.FVT|T|RPS|Global k
+                            ["fvt-id" "dptf-id" "reward-enabled"]))
+                    (keys ouronet-ns.RPS.FVT|T|RPS|Global)))
+            (lanes-on:[object]
+                (filter (lambda (r:object) (at "reward-enabled" r)) lane-rows))
+            (lane-fvts:[string]
+                (distinct (map (lambda (r:object) (at "fvt-id" r)) lanes-on)))
+            (derived-lanes:[object]
+                (map
+                    (lambda (f:string)
+                        {"fvt-id" : f
+                        ,"lanes"  : (map (lambda (r:object) (at "dptf-id" r))
+                                        (filter (lambda (r:object) (= (at "fvt-id" r) f))
+                                            lanes-on))})
+                    lane-fvts))
+            ;;── STEP 4 OF THE DEPLOY FILE: the score-entity index ────────────────────────────
+            (link-rows:[object]
+                (map
+                    (lambda (k:string)
+                        (read ouronet-ns.RPS.FVT|T|ScoreEntityLink k
+                            ["fvt-id" "score-entity-id" "enabled"]))
+                    (keys ouronet-ns.RPS.FVT|T|ScoreEntityLink)))
+            (links-on:[object]
+                (filter (lambda (r:object) (at "enabled" r)) link-rows))
+            (link-fvts:[string]
+                (distinct (map (lambda (r:object) (at "fvt-id" r)) links-on)))
+            (derived-entities:[object]
+                (map
+                    (lambda (f:string)
+                        {"fvt-id"   : f
+                        ,"entities" : (map (lambda (r:object) (at "score-entity-id" r))
+                                          (filter (lambda (r:object) (= (at "fvt-id" r) f))
+                                              links-on))})
+                    link-fvts))
+        )
+        (map print
+            [
+                ;;THE LANE HALF: what the backfill would write equals what the SCAN reports, for
+                ;;every FVT, as sets. This is the claim the mainnet rows depend on.
+                (expect
+                    (format "<<AQP-BF-001>> backfilled lanes match the LONG scan for all {} fvt(s)"
+                        [(length derived-lanes)])
+                    []
+                    (filter
+                        (lambda (e:object)
+                            (!= (sort (at "lanes" e))
+                                (sort (ref-RPS::URH_FVT-RG|EnabledRewardRows (at "fvt-id" e)))))
+                        derived-lanes))
+                ;;AND IT COVERS EVERY FVT THE SCAN KNOWS ABOUT -- a grouping that silently drops
+                ;;a whole farm passes 001 vacuously, because 001 only walks the farms it derived.
+                (expect
+                    "<<AQP-BF-002>> the backfill derives a row for every FVT that has an enabled lane"
+                    []
+                    (filter
+                        (lambda (f:string)
+                            (not (contains f (map (lambda (e:object) (at "fvt-id" e)) derived-lanes))))
+                        (distinct (map (lambda (r:object) (at "fvt-id" r)) lanes-on))))
+                ;;THE SCORE-ENTITY HALF, same two properties.
+                (expect
+                    (format "<<AQP-BF-003>> backfilled score entities match the LONG scan for all {} fvt(s)"
+                        [(length derived-entities)])
+                    []
+                    (filter
+                        (lambda (e:object)
+                            (!= (sort (at "entities" e))
+                                (sort (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt (at "fvt-id" e)))))
+                        derived-entities))
+                (expect
+                    "<<AQP-BF-004>> the backfill derives a row for every FVT that has an enabled member"
+                    []
+                    (filter
+                        (lambda (f:string)
+                            (not (contains f (map (lambda (e:object) (at "fvt-id" e)) derived-entities))))
+                        (distinct (map (lambda (r:object) (at "fvt-id" r)) links-on))))
+                ;;AND THE TREE IS NOT EMPTY ON EITHER HALF, or all four above compare [] with []
+                ;;and the whole block is vacuous -- the trap <<AQP-SHORT-002>> was rewritten for.
+                (expect "<<AQP-BF-005>> the fixture tree has lanes AND members to group"
+                    [true true]
+                    [(> (length derived-lanes) 0) (> (length derived-entities) 0)])
+                ;;THE DISABLED ROWS ARE GENUINELY EXCLUDED. Pact cannot delete a row, so a revoked
+                ;;lane and a disabled member keep their rows forever with the flag false -- and a
+                ;;backfill that forgot the filter would index them as live. This asserts the filter
+                ;;actually removed something, which is the only way to know it is doing work.
+                (expect "<<AQP-BF-006>> the enabled-filters drop the rows they are there to drop"
+                    true
+                    (or (> (- (length lane-rows) (length lanes-on)) 0)
+                        (> (- (length link-rows) (length links-on)) 0)))
+            ]
+        )
+    )
+    ""
+)
+(commit-tx)
+

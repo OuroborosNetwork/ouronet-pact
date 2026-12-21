@@ -36,7 +36,7 @@
         (boost-class-name:string "TfStakeBoost")
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
@@ -119,10 +119,10 @@
         (fvt-class:integer 1)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -221,10 +221,10 @@
         (stake-amount:decimal 100.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
@@ -321,8 +321,8 @@
         (score-name:string "TfStakeScore")
         (fvt-name:string "TfStakeVault")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
     )
@@ -381,9 +381,9 @@
         (inject-amt:decimal 50.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -546,7 +546,7 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
     )
@@ -613,7 +613,7 @@
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "TfStakePool"))
@@ -693,7 +693,7 @@
         (boost-class-name:string "TfStakeBoost2")
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (anchor2-id:string (ref-U|DALOS::UDC_Makeid "TfStakeAnchor2"))
@@ -806,10 +806,10 @@
         (partial-amt:decimal 40.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -922,8 +922,8 @@
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -1045,9 +1045,9 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -1168,7 +1168,7 @@
         (stake-amount:decimal 50.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
@@ -1245,7 +1245,7 @@
         (move-amount:decimal 40.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
@@ -1366,6 +1366,181 @@
 )
 (env-sigs [])
 (commit-tx)
+
+
+;;|| NEXT >
+;;|| TX-FVT-11b — THE SHORT TWIN: AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiary moves the
+;;||              SAME money as the CC_ twin above, through the SAME AQP-FVT door.
+(begin-tx "TX-FVT-11b - AQP-STAKE|C_Reassign (SHORT) moves the same money as the CC_ twin")
+(print "")
+(print "=== TX-FVT-11b — the SHORT reassign twin, end to end through Talos ==================")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;====  TX-FVT-11b · 01 · env-sigs (caps)  ====
+(print "--- [TX-FVT-11b · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;====  TX-FVT-11b · 02 · reassign by the SHORT path, then put it back  ====
+(print "--- [TX-FVT-11b · 02 · reassign by the SHORT path, then put it back] ---")
+;;
+;;WHAT THIS PROVES, AND WHY IT IS NOT COVERED BY THE BUILDER ORACLE. `modules/AQP.repl`
+;;<<AQP-BD-001..006>> already assert that the LONG and SHORT settle-bundle BUILDERS return the
+;;same object. That is a statement about a READER. THIS is a statement about an OPERATION: that
+;;driving the real client path with the SHORT builder moves exactly the weight the LONG one
+;;moves, through the same tracker rows, with the same DEB effect.
+;;
+;;A BUILDER THAT AGREES AND AN OPERATION THAT DOES NOT IS A REACHABLE STATE -- the twins reach
+;;AQP-FVT through a DIFFERENT door (`XE_ReassignTrueFungibleBeneficiaryWithBundles` rather than
+;;`CC_ReassignTrueFungibleStakeBeneficiary`), and a mistake in that door's argument order would
+;;leave every bundle assertion green while paying the wrong beneficiary.
+;;
+;;──────────────────────────────────────────────────────────────────────────────────────────────
+;;IT STAKES NOTHING, AND THAT IS THE SECOND LESSON OF THIS CHANGE
+;;──────────────────────────────────────────────────────────────────────────────────────────────
+;;The first version of this block STAKED 60 OURO and reassigned 25 of it. Both are real writes
+;;into the SHARED fixture tree -- `TfStakePool`, `OURO-98c486052a51`, `KST.ANHD` -- which every
+;;suite loaded after [6.2.4] then measures. It broke two money assertions in suites it has
+;;nothing to do with:
+;;
+;;    [6.2.18]_AQP-EVICT  <<TX-EVICT-01b>>  paid 28.5 where its siblings paid 28.8
+;;    [6.2.5]_AQP-VCT     <<TX-VCT-TF01b>>  restored 1,567,400.49 instead of 1,567,375.49
+;;
+;;THE VCT DELTA WAS EXACTLY THE 25 THIS FIXTURE MOVED. Four hypotheses were chased through the
+;;module source before the test diff was read -- the SHORT index was even temporarily reverted to
+;;the LONG scan, and BOTH FAILURES SURVIVED THAT, which is what finally said "not the reader".
+;;A fixture that mutates shared state is indistinguishable from a regression in whatever runs
+;;next, and it points the investigation at the production code first.
+;;
+;;TWO FIXES WERE TRIED AND REJECTED. Moving the block to the END of the suite fails outright --
+;;by then VCT and EVICT have vacated the pool's employed scores and a stake aborts with "pool
+;;stake disabled or has no employed scores". Staking and then UNSTAKING leaves the tracker row
+;;where it started but is a far larger footprint than the thing under test needs.
+;;
+;;SO IT MOVES WEIGHT THAT IS ALREADY THERE, AND MOVES IT BACK. TX-FVT-11 above ends by returning
+;;the whole position to the OWNER as its own beneficiary -- its last assertion reads "ANHD's
+;;weight is back to its pre-test baseline" -- so this reassigns a slice of THAT to EMMA and
+;;then returns it. No stake, no unstake, no supply movement, no new row -- the net effect on the tree
+;;is ZERO BY CONSTRUCTION rather than by a cleanup step that can be forgotten.
+(let
+    (
+        (patron:string KST.ANHD)
+        (owner-id:string KST.ANHD)
+        (new-ben:string KST.EMMA)
+        (ouro-id:string "OURO-98c486052a51")
+        (move-amount:decimal 25.0)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+    )
+    (let
+        (
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "TfStakePool"))
+        )
+        (let
+            (
+                (self-pre:decimal   (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id owner-id))
+                (emma-pre:decimal   (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id new-ben))
+                (supply-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id owner-id))
+            )
+            ;;THE FIXTURE HAS TO HAVE SOMETHING TO MOVE, and it is asserted rather than assumed:
+            ;;if TX-FVT-11 above ever stops leaving EMMA with a position, every delta below would
+            ;;be 0 - 0 and the whole block would pass while testing nothing.
+            (enforce (>= self-pre move-amount)
+                "TX-FVT-11b expects TX-FVT-11 to have left the owner at least the move amount")
+            ;;THE SHORT PATH, through Talos exactly as a client would reach it.
+            (ref-TS02-C3::AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiary
+                patron owner-id pool-id ouro-id move-amount owner-id new-ben)
+            (let
+                (
+                    (self-post:decimal   (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id owner-id))
+                    (emma-post:decimal   (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id new-ben))
+                    (supply-post:decimal (ref-DPTF::UR_AccountSupply ouro-id owner-id))
+                )
+                (map print
+                    [
+                        (expect (format "<<TX-FVT-11b>> the SHORT path moved exactly {} off the owner's row" [move-amount])
+                            (- self-pre move-amount) self-post)
+                        (expect (format "<<TX-FVT-11b>> ...and exactly {} onto EMMA's row" [move-amount])
+                            (+ emma-pre move-amount) emma-post)
+                        ;;THE ASSET DOES NOT MOVE. This is the property the whole reassign design
+                        ;;rests on, and it is the one a wrong door argument would break silently.
+                        (expect "<<TX-FVT-11b>> NO tokens moved -- reassignment is earnings bookkeeping only"
+                            supply-pre supply-post)
+                        ;;AND THE OPERATION IS NOT A NO-OP, or the three assertions above would
+                        ;;all hold while nothing happened at all.
+                        (expect "<<TX-FVT-11b>> the move was real -- the owner's row actually fell"
+                            true (< self-post self-pre))
+                    ]
+                )
+                ;;====  TX-FVT-11b · 03 · the SHORT path is actually cheaper  ====
+                (print "--- [TX-FVT-11b · 03 · the SHORT path is actually cheaper] ---")
+                ;;
+                ;;THE REGRESSION PIN FOR THE ENTIRE CHANGE. Everything else here asserts the two
+                ;;variants are EQUIVALENT; this asserts they are not equally PRICED, which is the
+                ;;only reason the pair exists. Measured as a DELTA between two identical reassigns
+                ;;run back to back, so it is robust to the REPL gas model differing from mainnet.
+                ;;
+                ;;IT IS A STRICT INEQUALITY, NOT A FIGURE. A pinned number would go stale on the
+                ;;first unrelated gas-model change and teach whoever saw it to re-pin rather than
+                ;;read. "The index path costs less than the scan path" is the property, and it is
+                ;;the one that breaks if someone reintroduces a scan under the SHORT builder.
+                ;;
+                ;;THE TWO PROBES ALSO CANCEL: 5.0 EMMA -> owner on the SHORT call, 5.0 back on the
+                ;;LONG one. Net zero, like everything else in this block.
+                (let*
+                    (
+                        (g0:integer (env-gas))
+                        (_short:string (ref-TS02-C3::AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiary
+                                           patron owner-id pool-id ouro-id 5.0 new-ben owner-id))
+                        (g1:integer (env-gas))
+                        (_long:string  (ref-TS02-C3::AQP-POOL|CC_ReassignTrueFungibleStakeBeneficiary
+                                           patron owner-id pool-id ouro-id 5.0 owner-id new-ben))
+                        (g2:integer (env-gas))
+                        (short-cost:integer (- g1 g0))
+                        (long-cost:integer  (- g2 g1))
+                    )
+                    (map print
+                        [
+                        (expect (format "<<TX-FVT-11b-GAS>> the SHORT reassign costs LESS than the LONG one (short={} long={} saved={})"
+                                [short-cost long-cost (- long-cost short-cost)])
+                            true (< short-cost long-cost))
+                        ;;AND BOTH ACTUALLY RAN -- a zero-cost "operation" would satisfy the
+                        ;;inequality above while doing nothing.
+                        (expect "<<TX-FVT-11b-GAS>> ...and both variants really executed"
+                            true (and (> short-cost 0) (> long-cost 0)))
+                        ]
+                    )
+                )
+                ;;====  TX-FVT-11b · 04 · put the slice back, and PROVE the tree is unchanged  ====
+                (print "--- [TX-FVT-11b · 04 · put the slice back, and prove the tree is unchanged] ---")
+                ;;
+                ;;THE CLEANUP IS ASSERTED, NOT ASSUMED. An unreversed fixture is exactly what
+                ;;caused the two failures named at the top of this block, so "it was reversed" is
+                ;;a claim that has to be CHECKED -- and it rots SILENTLY, as a money failure in
+                ;;an unrelated suite, which is the most expensive way for a test to be wrong.
+                (ref-TS02-C3::AQP-POOL|CC_ReassignTrueFungibleStakeBeneficiary
+                    patron owner-id pool-id ouro-id move-amount new-ben owner-id)
+                (map print
+                    [
+                        (expect "<<TX-FVT-11c>> EMMA's row is back to the byte"
+                            emma-pre
+                            (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id new-ben))
+                        (expect "<<TX-FVT-11c>> the owner's row is back to the byte"
+                            self-pre
+                            (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id owner-id))
+                        (expect "<<TX-FVT-11c>> and no supply moved at any point"
+                            supply-pre
+                            (ref-DPTF::UR_AccountSupply ouro-id owner-id))
+                    ]
+                )
+            )
+        )
+    )
+    ""
+)
+(env-sigs [])
+(commit-tx)
+
 (print "=== END TX-FVT-11 ==========================================================")
 (print "")
 ;;<====================================================================>

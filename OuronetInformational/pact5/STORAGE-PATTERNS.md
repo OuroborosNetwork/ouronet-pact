@@ -119,12 +119,45 @@ A second implementation of the same operation is a drift surface. It is only saf
    write layer, never at the call sites — then no caller can forget, including an `XE_` entrypoint
    an outside module calls. *(This is `StoicSyntax.md` §10.2's own prescription: "maintain it with
    `W_*` on each write".)*
+
+   **MEASURED 2026-12-21, and the shape had to change.** A `W_` writer in this tree is
+   **single-table by universal convention** (zero exceptions across the whole repository) and
+   **zero** `W_` writers contain an `enforce`. So the index write cannot go inside the existing
+   `W_`; it goes in a NEW single-table `W_` called from the `XI_` tier — which is the tier that
+   already keeps per-FVT aggregates at write time (`WU_Fvt|EnabledRewardCount` sits one line
+   away). The *principle* is right; the *location* is the `XI_`, not the existing writer.
+
+   **1b. AND THE MAINTENANCE MUST BE UNCONDITIONAL — this is the one that bit.** In
+   `XI_ToggleScoreEntityLink` the index write was nested inside the branch that updates the
+   COUNTERS, which is skipped when the member has no earning users. A member toggled in that
+   state — the normal case for one just enabled — moved the counters and not the index, and the
+   two disagreed for the rest of the transaction. It surfaced as **money**, not as an abort:
+   `[6.2.18]_AQP-EVICT` paid 28.5 where its siblings paid 28.8.
+
+   **The end-of-suite equivalence oracle stayed GREEN the whole time**, because a later toggle
+   with earning users repaired the row. *A denormalised index must be maintained on every state
+   change, not on every state change that also happens to move a counter* — and obligation 2's
+   oracle cannot see the difference, because it only looks at the end.
 2. **An equivalence oracle in the gate.** A REPL assertion that for every key, the SHORT list equals
    the LONG `select`, **compared as a set** — LONG returns table order, SHORT returns insertion
    order, and nothing may depend on that difference.
-3. **A ceiling enforced in the `W_` layer.** If SHORT exists, the write layer must refuse the element
-   that would take the list past its designed bound. The nonce incident is what an unenforced bound
-   costs; a number in a comment is not a bound.
+3. **A ceiling enforced — but NOT in the `W_` layer.** If SHORT exists, something must refuse the
+   element that would take the list past its designed bound. The nonce incident is what an
+   unenforced bound costs; a number in a comment is not a bound.
+
+   **CORRECTED 2026-12-21: it cannot live in `W_`, because no `W_` writer in this tree enforces
+   anything.** Putting it there would be the first exception in the repository. It belongs in the
+   `UEV_` the client path already runs — `UEV_AddRewardLinkContext` for the AQP lanes — tested
+   against the counter the `XI_` tier already maintains, so the check costs no new read.
+
+   **STATE THE SCOPE OF THE BOUND HONESTLY.** A ceiling in a `UEV_` binds the door users come
+   through, not every door that exists: `XE_RpsGlobal` writes a lane row without passing through
+   it. That is safe only while its callers are enumerable (three REPL fixtures), and it is an
+   `XE_`, so that can change. Write the edge down rather than implying the bound is total.
+
+   **AND SAY WHAT THE CEILING COUNTS.** Pact cannot delete a row, so a revoked element keeps its
+   row forever with its flag false. `CT_MAX_REWARD_LANES = 49` bounds the **ENABLED SET**, not the
+   rows — a farm may accumulate more than 49 rows over its life and stay legal.
 4. **The SHORT variant's tree must be heavy-free TRANSITIVELY.** See the trap below — this is the
    expensive obligation and it is routinely underestimated.
 
@@ -142,6 +175,34 @@ reaches **14 distinct heavy readers**, of which the lane readers are two. Execut
 smaller story (~2 scans of a 296,834-gas reassign — the rest are branches a given call does not
 take), but **the prefix answers the static question**, so a `C_` twin of those six is a fourteen-
 reader programme, not a two-reader one. Price the twin before promising it.
+
+**RE-MEASURED 2026-12-21, AND THE FOURTEEN WERE MOSTLY AN ARTEFACT — MEASURE THE WAY `_heavy.py`
+DOES.** The script that produced "14" stripped `@doc` strings but **not `;;` comments**, and RPS is
+full of comments naming heavy readers. Blanking comments and string literals the way `_heavy.py`
+does gives **8**, and the 8 then decompose:
+
+| | |
+|---|---|
+| not scans at all | **5** — the four `AQP-DOM` readers (bounded point-read loops wearing `URH_`) plus `URHC_BelowShareOfPayout`, which only delegates |
+| removed by the lane index | **3** |
+| the last real scan on the path | **1** — `URH_FvtEnabledScoreEntityIdsForFvt`, which got the second index |
+
+**`XI_*StakePhases` then reaches ZERO heavy readers**, and `_heavy.py --check` reports
+`single-reaches-heavy 0` for all three new `C_` twins. So the obligation is real and the *estimate*
+was not: **do not scope this from a hand-rolled grep.** Use the gate's own tool, and read the
+callees before believing a count — `URH_` is applied to things that do not scan.
+
+### And the twin does NOT duplicate the operation
+
+The cheapest way to satisfy obligation 4 is to make the LONG/SHORT choice the **only** thing that
+differs, and to lift it to the CALLER. In the AQP split, both variants call the same three
+`XE_Reassign*WithBundles` doors on `AQP-FVT`, which take the already-built bundles as parameters.
+One authorisation path, one copy of the money code, and the `C_` twin's own body is just the SHORT
+builder plus the call.
+
+**A second copy of the operation is the thing to avoid; a second copy of the BUNDLE BUILDER is
+fine.** If the twin re-implements the write path, obligations 1–3 have to hold across two code
+paths forever.
 
 ---
 
@@ -192,3 +253,78 @@ above.** The membership-changing surface is exactly two `W_` functions, `WI_RpsG
 This is the first application of the DUAL doctrine: the LONG variants already exist and are already
 correctly named `CC_`; the work is to add the SHORT table, maintain it in the `W_` layer, and add the
 `C_` twins — subject to the transitive-heaviness trap above.
+
+
+---
+
+## Worked example 3 — the AQP split as it SHIPPED (PureV76, 2026-12-21)
+
+Both indexes landed, and **they are not the same kind of thing** — which is the distinction that
+decided the whole deploy round's ordering.
+
+| | backs | status of the LONG reader |
+|---|---|---|
+| `FVT\|T\|RPS\|Lanes` | an **opt-in** twin — nothing reads it unless a caller picks SHORT | kept, and it is the oracle |
+| `FVT\|T\|ScoreEntities` | a **straight replacement** — the module's own internal consumers read it | kept as the public reader and the oracle |
+
+The second one has **no crossover at all** (the index wins until roughly ten thousand entities on
+one farm), so it was converted outright per the "some data may use SHORT only" clause.
+
+### The deploy consequence: an empty index does not degrade, it LIES
+
+Every SHORT reader is `with-default-read` returning `[]`, and `[]` is indistinguishable from *"this
+farm employs nobody"*. `URC_InjectDenominatorFresh` over `[]` folds to `0.0` and the inject divides
+by a zero denominator — the money goes to escrow and nobody earns. That is the 2026-11-25
+`dsa-capture-units` failure exactly.
+
+**So the `create-table` and the backfill go in ONE transaction.** Tested before it was written that
+way, and the result is not obvious:
+
+```pact
+(begin-tx)
+(module M GOV ... (deftable T:{S}) (deftable T2:{S2}) ...)   ;; upgrade
+;; (create-table T)                                          ;; suppressed, exists
+(create-table T2)
+(acquire-module-admin M)
+(map (lambda (k:string) (write M.T2 k {...})) (keys M.T))     ;; backfill
+(commit-tx)                                                  ;; Load successful
+```
+
+A module upgrade, a `create-table` and a direct admin `write` all succeed in a single transaction,
+so **there is never a block in which the table exists and is empty.** A separate backfill
+transaction leaves exactly that window.
+
+Two riders, both demonstrated rather than assumed:
+
+- **`acquire-module-admin` is REQUIRED** before a top-level `create-table` on another module's
+  table **in a later transaction** (`Module admin necessary for operation but has not been
+  acquired`). It is **not** required when the `create-table` rides in the module's own transaction,
+  which is why generated deploy files never carry it.
+- **The bundler suppresses `create-table` per MODULE, not per TABLE.** A live module gaining a new
+  table ships it commented out; a NEW module absent from `NEW_MODULES` ships *all* of its tables
+  commented out. Both fail at the first WRITE, not at deploy. `_tableevidence.py` is fatal in the
+  gate and catches the first; `NEW_MODULES` is how you fix the second.
+
+### Test the BACKFILL, not just the readers
+
+A SHORT index has **two** producers: the maintenance path, and the one-shot backfill. The backfill
+is a top-level transaction, so `_conformance.py` cannot see it, `_heavy.py` cannot see it, and no
+suite loads it — while being the only thing that will ever populate the rows already on chain.
+
+`modules/AQP.repl` `<<AQP-BF-001..006>>` runs the deploy transaction's grouping expressions
+**character for character** against the same fixture tree and compares the rows it WOULD write to
+the LONG readers. It needs no table that does not yet exist and leaves no state behind.
+
+### Make the oracle fail before trusting it
+
+The first version of the equivalence oracle **passed against a deliberately broken SHORT reader**,
+because every organic fixture FVT holds exactly one lane and the sabotage was guarded on
+`length > 1`. Three things fixed that, and all three are worth copying:
+
+1. a **count equality over the whole tree** beside the per-key set equality — per-key equality
+   cannot see a dropped element when every key holds one;
+2. a **synthetic multi-element fixture written in REVERSED order**, which is what makes "compare as
+   sets" a tested property instead of a comment;
+3. a **revoked** element and a **disabled** one, so the `enabled` filters are exercised against a
+   population where they can actually drop something. Without them, a backfill that omitted the
+   filter entirely passed every other assertion.

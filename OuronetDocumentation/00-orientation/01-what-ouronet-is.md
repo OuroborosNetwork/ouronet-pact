@@ -12,7 +12,7 @@ That is its designation, and each of the three words is load-bearing:
 - **Layer** — it is not a separate chain and does not pretend to be. Every operation executes on
   StoaChain, in Pact, inside the transaction that requested it.
 
-All of it is smart-contract code: **147,034 lines of Pact across 110 source files**, visible on chain
+All of it is smart-contract code: **147,894 lines of Pact across 112 source files**, visible on chain
 as deployed.
 
 > **On "virtual blockchain".** You will find that phrase in older material, including this
@@ -98,24 +98,26 @@ accounting, not a defence.
 
 | | |
 |---|---|
-| `.pact` source files | 110 |
+| `.pact` source files | 112 |
 | modules declared | 101 forms, 100 distinct names |
 | interfaces declared | 100 |
-| lines of Pact | 147,034 |
-| `defun` forms | 10,246 |
+| lines of Pact | 147,894 |
+| `defun` forms | 10,285 |
 | capabilities (`defcap`) | 992 |
 | schemas / tables | 206 / 231 |
 | multi-step `defpact`s | 6 |
 | **the deploy round** | **80 modules + 85 interfaces, in 24 transactions** |
 | client entrypoints | 427, each with a cost preview |
 
-Measured 2026-09-27 against the tree at `1_SOVEREIGN/` and `2_CITIZEN/`. Every command is in
-`../90-reference/03-how-these-figures-were-obtained.md`.
+Measured 2026-09-27 against the tree at `1_SOVEREIGN/` and `2_CITIZEN/`; the four rows the gate
+re-derives on every run — files, lines, `defun` forms and `defcap` forms — are **current as of
+2026-12-21** and move whenever the tree does, which is why they are generated rather than
+remembered. Every command is in `../90-reference/03-how-these-figures-were-obtained.md`.
 
-**Three of those rows are easy to quote wrongly, so they are spelled out.** 105 is a count of
-*files*, and a file may hold an interface and a module together — it is not 109 modules. 10,246
+**Three of those rows are easy to quote wrongly, so they are spelled out.** 112 is a count of
+*files*, and a file may hold an interface and a module together — it is not 112 modules. 10,285
 counts `defun` **forms**, which includes a function declared in an interface and again in the
-module implementing it; it is not 10,246 distinct functions. And the deploy round is smaller than
+module implementing it; it is not 10,285 distinct functions. And the deploy round is smaller than
 the tree on purpose: citizen minters, the bridge scaffold and the explorer chain are deployed
 separately or not yet, each exclusion recorded with a reason in `Deploy/MANIFEST.md`.
 
