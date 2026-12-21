@@ -8,9 +8,10 @@
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact
 ;;
-;; TOTAL: 0 interface(s), 2 module(s), 26 table(s)
+;; TOTAL: 1 interface(s), 2 module(s), 26 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact
+;;      interface  AcquisitionScoresV17
 ;;      module     AQP-SCORE
 ;;      table      P|T
 ;;      table      P|MT
@@ -48,11 +49,239 @@
 (namespace "ouronet-ns")
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact ============
-;; AcquisitionScoresV16: already deployed and unchanged -- see LIVE_INTERFACES
-
+(interface AcquisitionScoresV17
+    @doc "Interface for the AQP scoring layer. Declares readers for score config/totals, \
+        \ per-(account,pool,score) user weights, SF nonce weights, and NF trait/class \
+        \ definitions with revision nonces; stake-weight URC_ deltas; XE_ hooks for \
+        \ aqpool/fvt links and applying stake deltas; and \
+        \ C_Issue/C_Control/C_CreateBoostLink/C_IssueTriplet/score-definition and \
+        \ score-model client entrypoints returning IGNIS OutputCumulators."
+    (defun P|UEV_IMC ())
+    (defun UCk_UserScore:string (ouronet-account:string pool-id:string score-id:string))
+    (defun UCk_SFScore:string (score-id:string dpsf-id:string nonce:integer))
+    (defun UCk_NFScore:string (score-id:string dpnf-id:string trait-key:string trait-value:string dpnf-nonce-class:integer))
+    (defun UCk_SFDefRevision:string (score-id:string dpsf-id:string))
+    (defun UCk_NFDefRevision:string (score-id:string dpnf-id:string))
+    (defun UCk_NFTraitKeys:string (score-id:string dpnf-id:string))
+    (defun UCk_Triplet:string (bronze-score-id:string silver-score-id:string golden-score-id:string))
+    (defun UR_SCR|ScoreOwnerKonto:string (score-id:string))
+    (defun UR_SCR|ScoreCanUpgrade:bool (score-id:string))
+    (defun UR_SCR|ScoreCanChangeOwner:bool (score-id:string))
+    (defun UR_SCR|ScoreBoostClassLink:string (score-id:string))
+    (defun UR_SCR|ScoreBoostLink:string (score-id:string))
+    (defun UR_SCR|ScoreAqpoolLink:string (score-id:string))
+    (defun UR_SCR|ScoreFvtLink:string (score-id:string))
+    (defun UR_SCR|ScoreDebBoost:bool (score-id:string))
+    (defun UR_SCR|ScoreDriftLocked:bool (score-id:string))
+    (defun UR_SCR|ScorePrecision:integer (score-id:string))
+    (defun UR_SCR|ScoreTotalBaseScore:decimal (score-id:string))
+    (defun UR_SCR|ScoreTotalBoostedScore:decimal (score-id:string))
+    (defun UR_SCR|ScoreTotalDebScore:decimal (score-id:string))
+    (defun UR_SCR|ScoreTotalBaseDebScore:decimal (score-id:string))
+    (defun UR_SCR|ScoreTotalBoostedDebScore:decimal (score-id:string))
+    (defun UR_SCR|ScoreNzsCount:integer (score-id:string))
+    (defun UR_SCR|ScoreVacateGeneration:integer (score-id:string))
+    (defun UR_SCR|ScoreClass:integer (score-id:string))
+    (defun UR_SCR|ScoreLpDenominator:string (score-id:string))
+    (defun UR_SCR|ScoreMxFrozen:decimal (score-id:string))
+    (defun UR_SCR|ScoreMxSleeping:decimal (score-id:string))
+    (defun UR_SCR|ScoreMxHibernated:decimal (score-id:string))
+    (defun UR_SCR|ScoreSftEquality:bool (score-id:string))
+    (defun UR_SCR|SingleShareWeight:bool (score-id:string))
+    (defun UR_SCR|ScoreNftScoreModel:integer (score-id:string))
+    (defun UR_SCR|ScoreScoreId:string (score-id:string))
+    (defun UR_U-SCR|UserScoreBaseScore:decimal (ouronet-account:string pool-id:string score-id:string))
+    (defun UR_U-SCR|UserScoreBoostedScore:decimal (ouronet-account:string pool-id:string score-id:string))
+    (defun UR_U-SCR|UserScoreDebScore:decimal (ouronet-account:string pool-id:string score-id:string))
+    (defun UR_U-SCR|UserScoreBaseDebScore:decimal (ouronet-account:string pool-id:string score-id:string))
+    (defun UR_U-SCR|UserScoreBoostedDebScore:decimal (ouronet-account:string pool-id:string score-id:string))
+    (defun URC_U-SCR|UserScoreDebStale:bool (ouronet-account:string pool-id:string score-id:string))
+    (defun UR_U-SCR|UserScoreOuronetAccount:string (ouronet-account:string pool-id:string score-id:string))
+    (defun UR_U-SCR|UserScorePoolId:string (ouronet-account:string pool-id:string score-id:string))
+    (defun UR_U-SCR|UserScoreScoreId:string (ouronet-account:string pool-id:string score-id:string))
+    (defun UR_S-DEF|SFScoreNonceScoreValue:decimal (score-id:string dpsf-id:string nonce:integer))
+    (defun UR_S-DEF|SFScoreScoreId:string (score-id:string dpsf-id:string nonce:integer))
+    (defun UR_S-DEF|SFScoreDpsfId:string (score-id:string dpsf-id:string nonce:integer))
+    (defun UR_S-DEF|SFScoreNonce:integer (score-id:string dpsf-id:string nonce:integer))
+    (defun UR_N-DEF|NFTraitScoreTraitScoreValue:decimal (score-id:string dpnf-id:string trait-key:string trait-value:string))
+    (defun UR_N-DEF|NFTraitScoreScoreId:string (score-id:string dpnf-id:string trait-key:string trait-value:string))
+    (defun UR_N-DEF|NFTraitScoreDpnfId:string (score-id:string dpnf-id:string trait-key:string trait-value:string))
+    (defun UR_N-DEF|NFTraitScoreTraitKey:string (score-id:string dpnf-id:string trait-key:string trait-value:string))
+    (defun UR_N-DEF|NFTraitScoreTraitValue:string (score-id:string dpnf-id:string trait-key:string trait-value:string))
+    (defun UR_N-DEF|NFClassScoreTraitScoreValue:decimal (score-id:string dpnf-id:string dpnf-nonce-class:integer))
+    (defun UR_N-DEF|NFClassScoreScoreId:string (score-id:string dpnf-id:string dpnf-nonce-class:integer))
+    (defun UR_N-DEF|NFClassScoreDpnfId:string (score-id:string dpnf-id:string dpnf-nonce-class:integer))
+    (defun UR_N-DEF|NFClassScoreNonceClass:integer (score-id:string dpnf-id:string dpnf-nonce-class:integer))
+    (defun UR_S-DEF-REV|SFDefRevisionRevisionNonce:integer (score-id:string dpsf-id:string))
+    (defun UR_S-DEF-REV|SFDefRevisionScoreId:string (score-id:string dpsf-id:string))
+    (defun UR_S-DEF-REV|SFDefRevisionDpsfId:string (score-id:string dpsf-id:string))
+    (defun UR_N-DEF-REV|NFDefRevisionGlobalRevisionNonce:integer (score-id:string dpnf-id:string))
+    (defun UR_N-DEF-REV|NFDefRevisionTraitRevisionNonce:integer (score-id:string dpnf-id:string))
+    (defun UR_N-DEF-REV|NFDefRevisionClassRevisionNonce:integer (score-id:string dpnf-id:string))
+    (defun UR_N-DEF-REV|NFDefRevisionScoreId:string (score-id:string dpnf-id:string))
+    (defun UR_N-DEF-REV|NFDefRevisionDpnfId:string (score-id:string dpnf-id:string))
+    (defun UR_SCR|TripletBronzeScoreId:string (triplet-id:string))
+    (defun UR_SCR|TripletSilverScoreId:string (triplet-id:string))
+    (defun UR_SCR|TripletGoldenScoreId:string (triplet-id:string))
+    (defun UR_SCR|TripletCategory:string (triplet-id:string))
+    (defun UR_SCR|TripletId:string (triplet-id:string))
+    (defun UR_SCR|TripletTrueTriplet:bool (triplet-id:string))
+    (defun UR_SCR|ScoreTriplet:bool (score-id:string))
+    (defun UR_SCR|ScoreTripletId:string (score-id:string))
+    (defun URC_TripletExists:bool (triplet-id:string))
+    (defun URC_ScoreExists:bool (score-id:string))
+    (defun URC_ScoreEntityExists:bool (score-entity-id:string))
+    (defun URC_ScoreEntityType:integer (score-entity-id:string))
+    (defun URC_ScoreEntityAnchorId:string (score-entity-id:string))
+    (defun URC_ScoreEntityMemberIds:[string] (score-entity-id:string))
+    (defun URC_ScoreEntityFvtLinksAllBar:bool (score-entity-id:string))
+    (defun URC_ModelCollectableId:string (model-id:string))
+    (defun URC_ModelScoreClass:integer (model-id:string))
+    (defun URC_ModelMemberScoreIds:[string] (model-id:string agency-name:string))
+    (defun URC_ModelEntityId:string (model-id:string agency-name:string))
+    (defun URC_TripletCategoryMatchesFvtClass:bool (triplet-category:string fvt-class:integer))
+    (defun URC_SignedBaseDeltaForDpnfStake:decimal (score-id:string dpnf-id:string nonces:[integer] nonce-amounts:[integer] direction:bool))
+    (defun URC_IsTrueTriplet:bool (id0:string id1:string id2:string))
+    (defun URH_SCR|AllScoreIds:[string] ())
+    (defun URH_SCR|SFScoreDefinition:[object{AcquisitionSchemasV11.SCR|SF|Schema}] (score-id:string dpsf-id:string))
+    (defun URH_SCR|NFTraitScoreDefinition:[object{AcquisitionSchemasV11.SCR|NF|TraitSchema}] (score-id:string dpnf-id:string))
+    (defun URH_SCR|NFClassScoreDefinition:[object{AcquisitionSchemasV11.SCR|NF|ClassSchema}] (score-id:string dpnf-id:string))
+    (defun URH_SCR|ScoreDefinedSemiFungibles:[string] (score-id:string))
+    (defun URH_SCR|ScoreDefinedNonFungibles:[string] (score-id:string))
+    (defun URCi_IssueScore:object{IgnisCollectorV4.OutputCumulator} (owner-konto:string output:[string]))
+    (defun URCi_IssueScoreStoa:decimal ())
+    (defun URCi_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (score-id:string))
+    (defun URCi_Control:object{IgnisCollectorV4.OutputCumulator} (score-id:string))
+    (defun URCi_CreateBoostClassLink:object{IgnisCollectorV4.OutputCumulator} (score-id:string))
+    (defun URCi_CreateBoostLink:object{IgnisCollectorV4.OutputCumulator} (score-id:string))
+    (defun URCi_EnableDebBoost:object{IgnisCollectorV4.OutputCumulator} (score-id:string))
+    (defun URCi_SetSingleShareWeight:object{IgnisCollectorV4.OutputCumulator} (score-id:string))
+    (defun URCi_LockScoreDrift:object{IgnisCollectorV4.OutputCumulator} (score-id:string))
+    (defun URCi_IssueTriplet:object{IgnisCollectorV4.OutputCumulator} (silver-score-id:string output:[string]))
+    (defun URCi_IssueSemiFungibleScoreDefinition:object{IgnisCollectorV4.OutputCumulator} (score-id:string nonces:[integer]))
+    (defun URCi_IssueNonFungibleScoreDefinition:object{IgnisCollectorV4.OutputCumulator} (score-id:string trait-keys:[string]))
+    (defun URCi_IssueNonFungibleSetScoreDefinition:object{IgnisCollectorV4.OutputCumulator} (score-id:string dpnf-nonce-classes:[integer]))
+    (defun URCi_IssueScoreModel:object{IgnisCollectorV4.OutputCumulator} (op-key:string patron:string output:[string]))
+    (defun URCi_CombineTripletModel:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun UEV_NonFungibleScoreDefinition
+        (score-id:string dpnf-id:string trait-score-values:[decimal] trait-keys:[string] trait-values:[string] dpnf-nonce-classes:[integer])
+    )
+    (defun XE_CreateAqpoolLink:string
+        (score-id:string pool-id:string)
+    )
+    (defun XE_RevokeAqpoolLink:string
+        (score-id:string pool-id:string)
+    )
+    (defun XE_CreateFvtLink:string
+        (score-id:string fvt-id:string)
+    )
+    (defun XE_CreateFvtLinksForEntity:string
+        (score-entity-id:string fvt-id:string)
+    )
+    (defun XE_ApplyTrueFungibleStakeDelta:object{IgnisCollectorV4.OutputCumulator}
+        (pool-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool employed-ids:[string] native-leg:bool)
+    )
+    (defun XE_IssueLiquidityScore:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string score-name:string precision:integer lp-denominator:string mx-frozen:decimal mx-sleeping:decimal))
+    (defun XE_CreateBoostClassLink:object{IgnisCollectorV4.OutputCumulator} (score-id:string boost-class-id:string))
+    (defun XE_CreateBoostLink:object{IgnisCollectorV4.OutputCumulator} (score-id:string boost-score-id:string))
+    (defun XE_EnableDebBoost:object{IgnisCollectorV4.OutputCumulator} (executor:string score-id:string))
+    (defun XE_IssueTriplet:object{IgnisCollectorV4.OutputCumulator} (executor:string bronze-score-id:string silver-score-id:string golden-score-id:string))
+    (defun XE_RefreshUserScoreDeb:string (ouronet-account:string pool-id:string score-id:string))
+    (defun XE_NukeScoreForVacate:string (score-id:string))
+    (defun XE_ApplyOrtoFungibleStakeDelta:object{IgnisCollectorV4.OutputCumulator}
+        (pool-id:string beneficiary-id:string dpof-id:string nonces:[integer] nonce-amounts:[decimal] direction:bool employed-ids:[string])
+    )
+    (defun XE_ApplyCollectableStakeDelta:object{IgnisCollectorV4.OutputCumulator}
+        (
+            pool-id:string
+            beneficiary-id:string
+            collectable-id:string
+            son:bool
+            nonces:[integer]
+            nonce-amounts:[integer]
+            direction:bool
+            employed-ids:[string]
+        )
+    )
+    (defun C_IssueLiquidityScore:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string score-name:string precision:integer lp-denominator:string mx-frozen:decimal mx-sleeping:decimal)
+    )
+    (defun C_IssueTrueFungibleScore:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string score-name:string precision:integer mx-frozen:decimal)
+    )
+    (defun C_IssueOrtoFungibleScore:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string score-name:string precision:integer mx-sleeping:decimal mx-hibernated:decimal)
+    )
+    (defun C_IssueSemiFungibleScore:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string score-name:string precision:integer sft-equality:bool)
+    )
+    (defun C_IssueNonFungibleScore:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string score-name:string precision:integer nft-score-model:integer)
+    )
+    (defun C_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string score-id:string))
+    (defun C_Control:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string score-id:string new-can-upgrade:bool new-can-change-owner:bool))
+    (defun C_CreateBoostClassLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string score-id:string boost-class-id:string))
+    (defun C_CreateBoostLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string score-id:string boost-score-id:string))
+    (defun C_EnableDebBoost:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string score-id:string))
+    (defun C_SetSingleShareWeight:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string score-id:string flag:bool))
+    (defun C_LockScoreDrift:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string score-id:string))
+    (defun C_IssueTriplet:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string bronze-score-id:string silver-score-id:string golden-score-id:string)
+    )
+    (defun C_IssueSemiFungibleScoreDefinition:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string score-id:string dpsf-id:string nonces:[integer] nonce-score-values:[decimal])
+    )
+    (defun C_IssueNonFungibleScoreDefinition:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string score-id:string dpnf-id:string trait-keys:[string] trait-values:[string] trait-score-values:[decimal])
+    )
+    (defun C_IssueNonFungibleSetScoreDefinition:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string score-id:string dpnf-id:string dpnf-nonce-classes:[integer] class-score-values:[decimal])
+    )
+    (defun C_IssueSingleScoreModel:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string model-name:string score-class:integer collectable-id:string precision:integer nonces:[integer] nonce-score-values:[decimal] boost-class-id:string)
+    )
+    (defun C_CombineTripletScoreModel:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string model-name:string bronze-model-id:string silver-model-id:string golden-model-id:string)
+    )
+    (defun C_IssueScoreFromModel:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string model-id:string agency-name:string)
+    )
+    (defun XE_ApplyRawBaseDelta:string (ouronet-account:string pool-id:string score-id:string signed-base-delta:decimal))
+    (defun XE_DrainBase:string (ouronet-account:string pool-id:string score-id:string))
+    (defun XE_SetScoreMultipliers:string (score-id:string mx-frozen:decimal mx-sleeping:decimal mx-hibernated:decimal))
+    (defun UC_ComputeTripletId:string (bronze-score-id:string silver-score-id:string golden-score-id:string))
+    (defun UC_DecayMonthsRemaining:integer (remaining-seconds:decimal cap-months:integer))
+    (defun UC_MxAtMonths:decimal (mx-ceiling:decimal months:integer cap-months:integer))
+    (defun UC_MxForRemaining:decimal (mx-ceiling:decimal remaining-seconds:decimal cap-months:integer))
+    (defun UC_MxFrozenFloor:decimal (mx-sleeping:decimal))
+    (defun UC_MxOrderingOk:bool (mx-frozen:decimal mx-sleeping:decimal))
+    (defun UC_MxSleepIntervalOk:bool (mx-sleeping:decimal))
+    (defun UC_SleepMonthsRemaining:integer (remaining-seconds:decimal))
+    (defun UC_SleepMxAtMonths:decimal (mx-ceiling:decimal months:integer))
+    (defun UCk_NFClassScore:string (score-id:string dpnf-id:string dpnf-nonce-class:integer))
+    (defun UCk_NFTraitScore:string (score-id:string dpnf-id:string trait-key:string trait-value:string))
+    (defun UCk_SleepStake:string (dpof-id:string nonce:integer))
+    (defun UEV_DpnfStakeScoreContext (ouronet-account:string pool-id:string score-id:string))
+    (defun UEV_DpofSpecialStakeScoreContext (ouronet-account:string pool-id:string score-id:string))
+    (defun UEV_DpofStakeScoreContext (ouronet-account:string pool-id:string score-id:string))
+    (defun UEV_DpsfStakeScoreContext (ouronet-account:string pool-id:string score-id:string))
+    (defun UEV_DptfStakeScoreContext (ouronet-account:string pool-id:string score-id:string))
+    (defun UEV_ExecutorIzScoreOwner (executor:string score-id:string))
+    (defun UEV_IzNonFungibleScoreDefinitionTraitBranch:bool (trait-keys:[string] dpnf-nonce-classes:[integer]))
+    (defun UEV_LpStakeScoreContext (ouronet-account:string pool-id:string score-id:string lp-id:string))
+    (defun UEV_NonFungibleScoreDefinitionSet (dpnf-id:string precision:integer dpnf-nonce-classes:[integer] class-score-values:[decimal]))
+    (defun UEV_NonFungibleScoreDefinitionTrait (dpnf-id:string precision:integer trait-keys:[string] trait-values:[string] trait-score-values:[decimal]))
+    (defun UEV_SemiFungibleScoreDefinition (score-id:string dpsf-id:string nonces:[integer] nonce-score-values:[decimal]))
+    (defun URH_SCR|PoolScoreIdsWithHolders:[string] (pool-id:string))
+    (defun URH_SCR|ScoreHolderAccounts:[string] (pool-id:string score-id:string))
+    (defun UR_SCR|ModelEntityType:integer (model-id:string))
+    (defun UR_SCR|SleepRemainingAtStake:decimal (dpof-id:string nonce:integer))
+    (defun UEV_ScoreNotCritical (score-id:string))
+    (defun URC_StakeScoreDeltaIgnisUnit:decimal (score-id:string))
+)
 (module AQP-SCORE GOV
     (implements OuronetPolicyV2)
-    (implements AcquisitionScoresV16)
+    (implements AcquisitionScoresV17)
     (defconst GOV|MD_AQP-SCORE                          (keyset-ref-guard (GOV|Demiurgoi)))
     (defcap GOV ()                                      (compose-capability (GOV|AQP-SCORE_ADMIN)))
     (defcap GOV|AQP-SCORE_ADMIN ()                      (enforce-guard GOV|MD_AQP-SCORE))
@@ -210,20 +439,20 @@
     (defconst CT_SCORE_MODEL_TRIPLET:integer            3)
     (defconst EOC                                       (CT_EmptyCumulator))
     (defconst AQP|SC_NAME                               (CT_AqpScName))
-    (deftable SCR|T|Score:{AcquisitionSchemasV10.SCR|Schema})                         
+    (deftable SCR|T|Score:{AcquisitionSchemasV11.SCR|Schema})                         
     (defschema SCR|SleepStake
         remaining-at-stake:decimal          
     )
-    (deftable SCR|T|UserScore:{AcquisitionSchemasV10.SCR|UserSchema})                 
+    (deftable SCR|T|UserScore:{AcquisitionSchemasV11.SCR|UserSchema})                 
     (deftable SCR|T|SleepStake:{SCR|SleepStake})                                            
-    (deftable SCR|T|SF|Score:{AcquisitionSchemasV10.SCR|SF|Schema})                   
-    (deftable SCR|T|NF|TraitScore:{AcquisitionSchemasV10.SCR|NF|TraitSchema})         
-    (deftable SCR|T|NF|ClassScore:{AcquisitionSchemasV10.SCR|NF|ClassSchema})         
-    (deftable SCR|T|SF|DefRevision:{AcquisitionSchemasV10.SCR|SF|DefRevision})        
-    (deftable SCR|T|NF|DefRevision:{AcquisitionSchemasV10.SCR|NF|DefRevision})        
-    (deftable SCR|T|NF|TraitKeys:{AcquisitionSchemasV10.SCR|NF|TraitKeys})            
-    (deftable SCR|T|Triplet:{AcquisitionSchemasV10.SCR|Triplet})                      
-    (deftable SCR|T|ScoreEntityModel:{AcquisitionSchemasV10.SCR|ScoreEntityModel})    
+    (deftable SCR|T|SF|Score:{AcquisitionSchemasV11.SCR|SF|Schema})                   
+    (deftable SCR|T|NF|TraitScore:{AcquisitionSchemasV11.SCR|NF|TraitSchema})         
+    (deftable SCR|T|NF|ClassScore:{AcquisitionSchemasV11.SCR|NF|ClassSchema})         
+    (deftable SCR|T|SF|DefRevision:{AcquisitionSchemasV11.SCR|SF|DefRevision})        
+    (deftable SCR|T|NF|DefRevision:{AcquisitionSchemasV11.SCR|NF|DefRevision})        
+    (deftable SCR|T|NF|TraitKeys:{AcquisitionSchemasV11.SCR|NF|TraitKeys})            
+    (deftable SCR|T|Triplet:{AcquisitionSchemasV11.SCR|Triplet})                      
+    (deftable SCR|T|ScoreEntityModel:{AcquisitionSchemasV11.SCR|ScoreEntityModel})    
     (defcap SECURE ()
         true
     )
@@ -1028,7 +1257,7 @@
             (ref-ANK::GOV|AQP|SC_NAME)
         )
     )
-    (defun UDC_SCR|UserSchema:object{AcquisitionSchemasV10.SCR|UserSchema}
+    (defun UDC_SCR|UserSchema:object{AcquisitionSchemasV11.SCR|UserSchema}
         (a:decimal b:decimal c:decimal c1:decimal c2:decimal g:integer d:string e:string f:string)
         {"base-score"           : a
         ,"boosted-score"        : b
@@ -1040,7 +1269,7 @@
         ,"pool-id"              : e
         ,"score-id"             : f}
     )
-    (defun UDC_SCR|SingularUserScoreDelta:object{AcquisitionSchemasV10.SCR|SingularUserScoreDelta}
+    (defun UDC_SCR|SingularUserScoreDelta:object{AcquisitionSchemasV11.SCR|SingularUserScoreDelta}
         (
             new-user-base-score:decimal
             new-user-boosted-score:decimal
@@ -1066,7 +1295,7 @@
         ,"delta-global-base-deb-score"      : delta-global-base-deb-score
         ,"delta-global-boosted-deb-score"   : delta-global-boosted-deb-score}
     )
-    (defun UDC_SCR|Schema:object{AcquisitionSchemasV10.SCR|Schema}
+    (defun UDC_SCR|Schema:object{AcquisitionSchemasV11.SCR|Schema}
         (a:string b:bool c:bool d:string e:string f:string g:string v:bool w:string h:bool h2:bool i:integer j:decimal k:decimal l:decimal l1:decimal l2:decimal m:integer m2:integer n:integer o:string p:decimal q:decimal r:decimal s:bool t:integer u:string)
         {"owner-konto"          : a
         ,"can-upgrade"          : b
@@ -1097,20 +1326,20 @@
         ,"nft-score-model"      : t
         ,"score-id"             : u}
     )
-    (defun UDC_SCR|SF|Schema:object{AcquisitionSchemasV10.SCR|SF|Schema}
+    (defun UDC_SCR|SF|Schema:object{AcquisitionSchemasV11.SCR|SF|Schema}
         (a:decimal b:string c:string d:integer)
         {"nonce-score-value" : a
         ,"score-id"          : b
         ,"dpsf-id"           : c
         ,"nonce"             : d}
     )
-    (defun UDC_SCR|SF|DefRevision:object{AcquisitionSchemasV10.SCR|SF|DefRevision}
+    (defun UDC_SCR|SF|DefRevision:object{AcquisitionSchemasV11.SCR|SF|DefRevision}
         (a:integer b:string c:string)
         {"revision-nonce" : a
         ,"score-id"       : b
         ,"dpsf-id"        : c}
     )
-    (defun UDC_SCR|NF|TraitSchema:object{AcquisitionSchemasV10.SCR|NF|TraitSchema}
+    (defun UDC_SCR|NF|TraitSchema:object{AcquisitionSchemasV11.SCR|NF|TraitSchema}
         (a:decimal b:string c:string d:string e:string)
         {"trait-score-value" : a
         ,"score-id"          : b
@@ -1118,14 +1347,14 @@
         ,"trait-key"         : d
         ,"trait-value"       : e}
     )
-    (defun UDC_SCR|NF|ClassSchema:object{AcquisitionSchemasV10.SCR|NF|ClassSchema}
+    (defun UDC_SCR|NF|ClassSchema:object{AcquisitionSchemasV11.SCR|NF|ClassSchema}
         (a:decimal b:string c:string d:integer)
         {"trait-score-value"  : a
         ,"score-id"           : b
         ,"dpnf-id"            : c
         ,"dpnf-nonce-class"   : d}
     )
-    (defun UDC_SCR|NF|DefRevision:object{AcquisitionSchemasV10.SCR|NF|DefRevision}
+    (defun UDC_SCR|NF|DefRevision:object{AcquisitionSchemasV11.SCR|NF|DefRevision}
         (ga:integer tr:integer cl:integer score-id:string dpnf-id:string)
         {"global-revision-nonce" : ga
         ,"trait-revision-nonce"  : tr
@@ -1133,7 +1362,7 @@
         ,"score-id"              : score-id
         ,"dpnf-id"               : dpnf-id}
     )
-    (defun UDC_SCR|Triplet:object{AcquisitionSchemasV10.SCR|Triplet}
+    (defun UDC_SCR|Triplet:object{AcquisitionSchemasV11.SCR|Triplet}
         (bronze-score-id:string silver-score-id:string golden-score-id:string triplet-category:string triplet-id:string true-triplet:bool)
         {"bronze-score-id"  : bronze-score-id
         ,"silver-score-id"  : silver-score-id
@@ -1142,7 +1371,7 @@
         ,"triplet-id"       : triplet-id
         ,"true-triplet"     : true-triplet}
     )
-    (defun UDC_SCR|ScoreEntityModel:object{AcquisitionSchemasV10.SCR|ScoreEntityModel}
+    (defun UDC_SCR|ScoreEntityModel:object{AcquisitionSchemasV11.SCR|ScoreEntityModel}
         (entity-type:integer score-class:integer collectable-id:string precision:integer
          nonces:[integer] nonce-score-values:[decimal] boost-class-id:string
          bronze-model-id:string silver-model-id:string golden-model-id:string model-id:string)
@@ -1257,7 +1486,7 @@
             {"trait-keys" := tk}
             tk)
     )
-    (defun UR_SCR|Score:object{AcquisitionSchemasV10.SCR|Schema} (score-id:string)
+    (defun UR_SCR|Score:object{AcquisitionSchemasV11.SCR|Schema} (score-id:string)
         (read SCR|T|Score score-id)
     )
     (defun UR_SCR|ScoreOwnerKonto:string (score-id:string)
@@ -1409,7 +1638,7 @@
             (UR_SCR|SleepRemainingAtStake dpof-id nonce)
             cap-months)
     )
-    (defun UR_U-SCR|UserScore:object{AcquisitionSchemasV10.SCR|UserSchema} (ouronet-account:string pool-id:string score-id:string)
+    (defun UR_U-SCR|UserScore:object{AcquisitionSchemasV11.SCR|UserSchema} (ouronet-account:string pool-id:string score-id:string)
         (let
             ((score-gen:integer
                 (with-default-read SCR|T|Score score-id
@@ -1496,7 +1725,7 @@
             )
         )
     )
-    (defun UR_S-DEF|SFScore:object{AcquisitionSchemasV10.SCR|SF|Schema} (score-id:string dpsf-id:string nonce:integer)
+    (defun UR_S-DEF|SFScore:object{AcquisitionSchemasV11.SCR|SF|Schema} (score-id:string dpsf-id:string nonce:integer)
         (read SCR|T|SF|Score (UCk_SFScore score-id dpsf-id nonce))
     )
     (defun UR_S-DEF|SFScoreNonceScoreValue:decimal (score-id:string dpsf-id:string nonce:integer)
@@ -1515,7 +1744,7 @@
     (defun UR_S-DEF|SFScoreNonce:integer (score-id:string dpsf-id:string nonce:integer)
         (at "nonce" (read SCR|T|SF|Score (UCk_SFScore score-id dpsf-id nonce) ["nonce"]))
     )
-    (defun UR_N-DEF|NFTraitScore:object{AcquisitionSchemasV10.SCR|NF|TraitSchema} (score-id:string dpnf-id:string trait-key:string trait-value:string)
+    (defun UR_N-DEF|NFTraitScore:object{AcquisitionSchemasV11.SCR|NF|TraitSchema} (score-id:string dpnf-id:string trait-key:string trait-value:string)
         (read SCR|T|NF|TraitScore (UCk_NFTraitScore score-id dpnf-id trait-key trait-value))
     )
     (defun UR_N-DEF|NFTraitScoreTraitScoreValue:decimal (score-id:string dpnf-id:string trait-key:string trait-value:string)
@@ -1533,7 +1762,7 @@
     (defun UR_N-DEF|NFTraitScoreTraitValue:string (score-id:string dpnf-id:string trait-key:string trait-value:string)
         (at "trait-value" (UR_N-DEF|NFTraitScore score-id dpnf-id trait-key trait-value))
     )
-    (defun UR_N-DEF|NFClassScore:object{AcquisitionSchemasV10.SCR|NF|ClassSchema} (score-id:string dpnf-id:string dpnf-nonce-class:integer)
+    (defun UR_N-DEF|NFClassScore:object{AcquisitionSchemasV11.SCR|NF|ClassSchema} (score-id:string dpnf-id:string dpnf-nonce-class:integer)
         (read SCR|T|NF|ClassScore (UCk_NFClassScore score-id dpnf-id dpnf-nonce-class))
     )
     (defun UR_N-DEF|NFClassScoreTraitScoreValue:decimal (score-id:string dpnf-id:string dpnf-nonce-class:integer)
@@ -1548,7 +1777,7 @@
     (defun UR_N-DEF|NFClassScoreNonceClass:integer (score-id:string dpnf-id:string dpnf-nonce-class:integer)
         (at "dpnf-nonce-class" (UR_N-DEF|NFClassScore score-id dpnf-id dpnf-nonce-class))
     )
-    (defun UR_S-DEF-REV|SFDefRevision:object{AcquisitionSchemasV10.SCR|SF|DefRevision} (score-id:string dpsf-id:string)
+    (defun UR_S-DEF-REV|SFDefRevision:object{AcquisitionSchemasV11.SCR|SF|DefRevision} (score-id:string dpsf-id:string)
         (read SCR|T|SF|DefRevision (UCk_SFDefRevision score-id dpsf-id))
     )
     (defun UR_S-DEF-REV|SFDefRevisionRevisionNonce:integer (score-id:string dpsf-id:string)
@@ -1564,7 +1793,7 @@
     (defun UR_S-DEF-REV|SFDefRevisionDpsfId:string (score-id:string dpsf-id:string)
         (at "dpsf-id" (read SCR|T|SF|DefRevision (UCk_SFDefRevision score-id dpsf-id) ["dpsf-id"]))
     )
-    (defun UR_N-DEF-REV|NFDefRevision:object{AcquisitionSchemasV10.SCR|NF|DefRevision} (score-id:string dpnf-id:string)
+    (defun UR_N-DEF-REV|NFDefRevision:object{AcquisitionSchemasV11.SCR|NF|DefRevision} (score-id:string dpnf-id:string)
         (read SCR|T|NF|DefRevision (UCk_NFDefRevision score-id dpnf-id))
     )
     (defun UR_N-DEF-REV|NFDefRevisionGlobalRevisionNonce:integer (score-id:string dpnf-id:string)
@@ -1594,7 +1823,7 @@
     (defun UR_N-DEF-REV|NFDefRevisionDpnfId:string (score-id:string dpnf-id:string)
         (at "dpnf-id" (read SCR|T|NF|DefRevision (UCk_NFDefRevision score-id dpnf-id) ["dpnf-id"]))
     )
-    (defun UR_SCR|Triplet:object{AcquisitionSchemasV10.SCR|Triplet} (triplet-id:string)
+    (defun UR_SCR|Triplet:object{AcquisitionSchemasV11.SCR|Triplet} (triplet-id:string)
         (read SCR|T|Triplet triplet-id)
     )
     (defun UR_SCR|TripletBronzeScoreId:string (triplet-id:string)
@@ -2018,18 +2247,18 @@
         (+ (filter (lambda (sid:string) (=  (UR_SCR|ScoreBoostLink sid) BAR)) score-ids)
            (filter (lambda (sid:string) (!= (UR_SCR|ScoreBoostLink sid) BAR)) score-ids))
     )
-    (defun URC_SingularUserScoreDeltaFromSignedUserBase:object{AcquisitionSchemasV10.SCR|SingularUserScoreDelta}
+    (defun URC_SingularUserScoreDeltaFromSignedUserBase:object{AcquisitionSchemasV11.SCR|SingularUserScoreDelta}
         (ouronet-account:string pool-id:string score-id:string signed-user-base-delta:decimal)
         (let
             (
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (scr:object{AcquisitionSchemasV10.SCR|Schema} (UR_SCR|Score score-id))
+                (scr:object{AcquisitionSchemasV11.SCR|Schema} (UR_SCR|Score score-id))
                 (p:integer (at "precision" scr))
                 (bcl:string (at "boost-class-link" scr))
                 (bl:string (at "boost-link" scr))
                 (db-boost:bool (at "deb-boost" scr))
-                (old-u:object{AcquisitionSchemasV10.SCR|UserSchema} (UR_U-SCR|UserScore ouronet-account pool-id score-id))
+                (old-u:object{AcquisitionSchemasV11.SCR|UserSchema} (UR_U-SCR|UserScore ouronet-account pool-id score-id))
                 (ob:decimal (at "base-score" old-u))
                 (obb:decimal (at "boosted-score" old-u))
                 (od:decimal (at "deb-score" old-u))
@@ -2183,7 +2412,7 @@
     (defun URC_ScoreEntityModelExists:bool (model-id:string)
         (with-default-read SCR|T|ScoreEntityModel model-id {"model-id" : BAR} {"model-id" := m} (!= m BAR))
     )
-    (defun UR_SCR|ScoreEntityModel:object{AcquisitionSchemasV10.SCR|ScoreEntityModel} (model-id:string)
+    (defun UR_SCR|ScoreEntityModel:object{AcquisitionSchemasV11.SCR|ScoreEntityModel} (model-id:string)
         (read SCR|T|ScoreEntityModel model-id)
     )
     (defun UR_SCR|ModelEntityType:integer (model-id:string)
@@ -2192,7 +2421,7 @@
     (defun URH_SCR|AllScoreIds:[string] ()
         (keys SCR|T|Score)
     )
-    (defun URH_SCR|SFScoreDefinition:[object{AcquisitionSchemasV10.SCR|SF|Schema}]
+    (defun URH_SCR|SFScoreDefinition:[object{AcquisitionSchemasV11.SCR|SF|Schema}]
         (score-id:string dpsf-id:string)
         (sort ["nonce"]
             (select SCR|T|SF|Score
@@ -2203,7 +2432,7 @@
             )
         )
     )
-    (defun URH_SCR|NFTraitScoreDefinition:[object{AcquisitionSchemasV10.SCR|NF|TraitSchema}]
+    (defun URH_SCR|NFTraitScoreDefinition:[object{AcquisitionSchemasV11.SCR|NF|TraitSchema}]
         (score-id:string dpnf-id:string)
         (sort ["trait-key" "trait-value"]
             (select SCR|T|NF|TraitScore
@@ -2214,7 +2443,7 @@
             )
         )
     )
-    (defun URH_SCR|NFClassScoreDefinition:[object{AcquisitionSchemasV10.SCR|NF|ClassSchema}]
+    (defun URH_SCR|NFClassScoreDefinition:[object{AcquisitionSchemasV11.SCR|NF|ClassSchema}]
         (score-id:string dpnf-id:string)
         (sort ["dpnf-nonce-class"]
             (select SCR|T|NF|ClassScore
@@ -2662,7 +2891,7 @@
         )
     )
     (defun WI_Score:string
-        (score-id:string row:object{AcquisitionSchemasV10.SCR|Schema})
+        (score-id:string row:object{AcquisitionSchemasV11.SCR|Schema})
         (require-capability (SECURE))
         (insert SCR|T|Score score-id row)
     )
@@ -2759,12 +2988,12 @@
         (update SCR|T|Score score-id {"triplet": true, "triplet-id": triplet-id})
     )
     (defun WU3_Score|VaultTotals:string
-        (score-id:string scr:object{AcquisitionSchemasV10.SCR|Schema} d:object{AcquisitionSchemasV10.SCR|SingularUserScoreDelta})
+        (score-id:string scr:object{AcquisitionSchemasV11.SCR|Schema} d:object{AcquisitionSchemasV11.SCR|SingularUserScoreDelta})
         (require-capability (SECURE))
         (let
             (
                 (p:integer (at "precision" scr))
-                (fresh:object{AcquisitionSchemasV10.SCR|Schema} (UR_SCR|Score score-id))
+                (fresh:object{AcquisitionSchemasV11.SCR|Schema} (UR_SCR|Score score-id))
                 (old-tb:decimal (at "total-base-score" fresh))
                 (old-tbst:decimal (at "total-boosted-score" fresh))
                 (old-td:decimal (at "total-deb-score" fresh))
@@ -2781,7 +3010,7 @@
         )
     )
     (defun WU_Score|NzsCount:string
-        (score-id:string scr:object{AcquisitionSchemasV10.SCR|Schema} d:object{AcquisitionSchemasV10.SCR|SingularUserScoreDelta})
+        (score-id:string scr:object{AcquisitionSchemasV11.SCR|Schema} d:object{AcquisitionSchemasV11.SCR|SingularUserScoreDelta})
         (require-capability (SECURE))
         (let
             (
@@ -2804,32 +3033,32 @@
             ,"vacate-generation"        : (+ (at "vacate-generation" (read SCR|T|Score score-id ["vacate-generation"])) 1)})
     )
     (defun WW_UserScore:string
-        (ouronet-account:string pool-id:string score-id:string row:object{AcquisitionSchemasV10.SCR|UserSchema})
+        (ouronet-account:string pool-id:string score-id:string row:object{AcquisitionSchemasV11.SCR|UserSchema})
         (require-capability (SECURE))
         (write SCR|T|UserScore (UCk_UserScore ouronet-account pool-id score-id) row)
     )
     (defun WW_SFScore:string
-        (score-id:string dpsf-id:string nonce:integer row:object{AcquisitionSchemasV10.SCR|SF|Schema})
+        (score-id:string dpsf-id:string nonce:integer row:object{AcquisitionSchemasV11.SCR|SF|Schema})
         (require-capability (SECURE))
         (write SCR|T|SF|Score (UCk_SFScore score-id dpsf-id nonce) row)
     )
     (defun WW_NFTraitScore:string
-        (score-id:string dpnf-id:string trait-key:string trait-value:string row:object{AcquisitionSchemasV10.SCR|NF|TraitSchema})
+        (score-id:string dpnf-id:string trait-key:string trait-value:string row:object{AcquisitionSchemasV11.SCR|NF|TraitSchema})
         (require-capability (SECURE))
         (write SCR|T|NF|TraitScore (UCk_NFTraitScore score-id dpnf-id trait-key trait-value) row)
     )
     (defun WW_NFClassScore:string
-        (score-id:string dpnf-id:string dpnf-nonce-class:integer row:object{AcquisitionSchemasV10.SCR|NF|ClassSchema})
+        (score-id:string dpnf-id:string dpnf-nonce-class:integer row:object{AcquisitionSchemasV11.SCR|NF|ClassSchema})
         (require-capability (SECURE))
         (write SCR|T|NF|ClassScore (UCk_NFClassScore score-id dpnf-id dpnf-nonce-class) row)
     )
     (defun WW_SFDefRevision:string
-        (score-id:string dpsf-id:string row:object{AcquisitionSchemasV10.SCR|SF|DefRevision})
+        (score-id:string dpsf-id:string row:object{AcquisitionSchemasV11.SCR|SF|DefRevision})
         (require-capability (SECURE))
         (write SCR|T|SF|DefRevision (UCk_SFDefRevision score-id dpsf-id) row)
     )
     (defun WW_NFDefRevision:string
-        (score-id:string dpnf-id:string row:object{AcquisitionSchemasV10.SCR|NF|DefRevision})
+        (score-id:string dpnf-id:string row:object{AcquisitionSchemasV11.SCR|NF|DefRevision})
         (require-capability (SECURE))
         (write SCR|T|NF|DefRevision (UCk_NFDefRevision score-id dpnf-id) row)
     )
@@ -2840,11 +3069,11 @@
             {"trait-keys" : trait-keys, "score-id" : score-id, "dpnf-id" : dpnf-id})
     )
     (defun WI_Triplet:string
-        (triplet-id:string row:object{AcquisitionSchemasV10.SCR|Triplet})
+        (triplet-id:string row:object{AcquisitionSchemasV11.SCR|Triplet})
         (require-capability (SECURE))
         (insert SCR|T|Triplet triplet-id row)
     )
-    (defun WI_ScoreEntityModel:string (model-id:string row:object{AcquisitionSchemasV10.SCR|ScoreEntityModel})
+    (defun WI_ScoreEntityModel:string (model-id:string row:object{AcquisitionSchemasV11.SCR|ScoreEntityModel})
         (require-capability (SECURE))
         (insert SCR|T|ScoreEntityModel model-id row)
     )
@@ -3191,8 +3420,8 @@
         (ouronet-account:string pool-id:string score-id:string signed-user-base-delta:decimal)
         (let
             (
-                (scr:object{AcquisitionSchemasV10.SCR|Schema} (UR_SCR|Score score-id))
-                (d:object{AcquisitionSchemasV10.SCR|SingularUserScoreDelta}
+                (scr:object{AcquisitionSchemasV11.SCR|Schema} (UR_SCR|Score score-id))
+                (d:object{AcquisitionSchemasV11.SCR|SingularUserScoreDelta}
                     (URC_SingularUserScoreDeltaFromSignedUserBase ouronet-account pool-id score-id signed-user-base-delta)
                 )
                 (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
@@ -3224,7 +3453,7 @@
         (let
             (
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (m:object{AcquisitionSchemasV10.SCR|ScoreEntityModel} (UR_SCR|ScoreEntityModel single-model-id))
+                (m:object{AcquisitionSchemasV11.SCR|ScoreEntityModel} (UR_SCR|ScoreEntityModel single-model-id))
             )
             (let
                 (
@@ -3799,7 +4028,7 @@
                                 (XI_IssueOneFromModel executor model-id agency-name)
                                 (let
                                     (
-                                        (m:object{AcquisitionSchemasV10.SCR|ScoreEntityModel} (UR_SCR|ScoreEntityModel model-id))
+                                        (m:object{AcquisitionSchemasV11.SCR|ScoreEntityModel} (UR_SCR|ScoreEntityModel model-id))
                                     )
                                     (let
                                         (
@@ -3985,17 +4214,17 @@
     (defconst GAS|SYNC-COLLECTABLE-ANCHORS          (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "sync-anchors")))
     (defconst EOC                                       (CT_EmptyCumulator))
     (defconst AQP|SC_NAME                               (CT_AqpScName))
-    (deftable AQP|T|Pool:{AcquisitionSchemasV10.AQP|Schema})                                  
-    (deftable AQP|T|DPTFTracker:{AcquisitionSchemasV10.AQP|TrueFungibleTracker})              
-    (deftable AQP|T|DPOFTracker:{AcquisitionSchemasV10.AQP|OrtoFungibleTracker})              
-    (deftable AQP|T|DPSFTracker:{AcquisitionSchemasV10.AQP|SemiFungibleTracker})              
-    (deftable AQP|T|DPNFTracker:{AcquisitionSchemasV10.AQP|NonFungibleTracker})               
-    (deftable AQP|T|BenDptfTotal:{AcquisitionSchemasV10.AQP|BenDptfTotal})                    
-    (deftable AQP|T|BenDpsfNonceTotal:{AcquisitionSchemasV10.AQP|BenDpsfNonceTotal})          
-    (deftable AQP|T|BenDpnfNonceTotal:{AcquisitionSchemasV10.AQP|BenDpnfNonceTotal})          
-    (deftable AQP|T|BenDpsfAnkMeta:{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta})                
-    (deftable AQP|T|BenDpnfAnkMeta:{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta})                
-    (deftable AQP|T|UserOccupancy:{AcquisitionSchemasV10.AQP|UserOccupancy})                  
+    (deftable AQP|T|Pool:{AcquisitionSchemasV11.AQP|Schema})                                  
+    (deftable AQP|T|DPTFTracker:{AcquisitionSchemasV11.AQP|TrueFungibleTracker})              
+    (deftable AQP|T|DPOFTracker:{AcquisitionSchemasV11.AQP|OrtoFungibleTracker})              
+    (deftable AQP|T|DPSFTracker:{AcquisitionSchemasV11.AQP|SemiFungibleTracker})              
+    (deftable AQP|T|DPNFTracker:{AcquisitionSchemasV11.AQP|NonFungibleTracker})               
+    (deftable AQP|T|BenDptfTotal:{AcquisitionSchemasV11.AQP|BenDptfTotal})                    
+    (deftable AQP|T|BenDpsfNonceTotal:{AcquisitionSchemasV11.AQP|BenDpsfNonceTotal})          
+    (deftable AQP|T|BenDpnfNonceTotal:{AcquisitionSchemasV11.AQP|BenDpnfNonceTotal})          
+    (deftable AQP|T|BenDpsfAnkMeta:{AcquisitionSchemasV11.AQP|BenDpsfAnkMeta})                
+    (deftable AQP|T|BenDpnfAnkMeta:{AcquisitionSchemasV11.AQP|BenDpnfAnkMeta})                
+    (deftable AQP|T|UserOccupancy:{AcquisitionSchemasV11.AQP|UserOccupancy})                  
     (defcap SECURE ()
         true
     )
@@ -4192,7 +4421,7 @@
         @event
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
             )
             (enforce
                 (= executor (ref-SCR::UR_SCR|ScoreOwnerKonto score-id))
@@ -4231,7 +4460,7 @@
         )
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
             )
             (enforce
                 (and
@@ -4304,7 +4533,7 @@
             (ref-ANK::GOV|AQP|SC_NAME)
         )
     )
-    (defun UDC_AQP|TrueFungibleTracker:object{AcquisitionSchemasV10.AQP|TrueFungibleTracker}
+    (defun UDC_AQP|TrueFungibleTracker:object{AcquisitionSchemasV11.AQP|TrueFungibleTracker}
         (bal:decimal pool-id:string dptf-id:string owner-id:string beneficiary-id:string)
         {"balance"          : bal
         ,"pool-id"          : pool-id
@@ -4312,7 +4541,7 @@
         ,"owner-id"         : owner-id
         ,"beneficiary-id"   : beneficiary-id}
     )
-    (defun UDC_AQP|OrtoFungibleTracker:object{AcquisitionSchemasV10.AQP|OrtoFungibleTracker}
+    (defun UDC_AQP|OrtoFungibleTracker:object{AcquisitionSchemasV11.AQP|OrtoFungibleTracker}
         (bal:decimal pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer)
         {"balance"          : bal
         ,"pool-id"          : pool-id
@@ -4321,7 +4550,7 @@
         ,"beneficiary-id"   : beneficiary-id
         ,"nonce"            : nonce}
     )
-    (defun UDC_AQP|SemiFungibleTracker:object{AcquisitionSchemasV10.AQP|SemiFungibleTracker}
+    (defun UDC_AQP|SemiFungibleTracker:object{AcquisitionSchemasV11.AQP|SemiFungibleTracker}
         (bal:decimal pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer)
         {"balance"          : bal
         ,"pool-id"          : pool-id
@@ -4330,7 +4559,7 @@
         ,"beneficiary-id"   : beneficiary-id
         ,"nonce"            : nonce}
     )
-    (defun UDC_AQP|NonFungibleTracker:object{AcquisitionSchemasV10.AQP|NonFungibleTracker}
+    (defun UDC_AQP|NonFungibleTracker:object{AcquisitionSchemasV11.AQP|NonFungibleTracker}
         (bal:decimal pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer)
         {"balance"          : bal
         ,"pool-id"          : pool-id
@@ -4339,48 +4568,48 @@
         ,"beneficiary-id"   : beneficiary-id
         ,"nonce"            : nonce}
     )
-    (defun UDC_AQP|BenDptfTotal:object{AcquisitionSchemasV10.AQP|BenDptfTotal}
+    (defun UDC_AQP|BenDptfTotal:object{AcquisitionSchemasV11.AQP|BenDptfTotal}
         (total:decimal sync-count:integer beneficiary-id:string dptf-id:string)
         {"total-balance"        : total
         ,"last-ank-sync-count"  : sync-count
         ,"beneficiary-id"       : beneficiary-id
         ,"dptf-id"              : dptf-id}
     )
-    (defun UDC_AQP|BenDpsfNonceTotal:object{AcquisitionSchemasV10.AQP|BenDpsfNonceTotal}
+    (defun UDC_AQP|BenDpsfNonceTotal:object{AcquisitionSchemasV11.AQP|BenDpsfNonceTotal}
         (amount:integer beneficiary-id:string dpsf-id:string nonce:integer)
         {"amount"           : amount
         ,"beneficiary-id"   : beneficiary-id
         ,"dpsf-id"          : dpsf-id
         ,"nonce"            : nonce}
     )
-    (defun UDC_AQP|BenDpnfNonceTotal:object{AcquisitionSchemasV10.AQP|BenDpnfNonceTotal}
+    (defun UDC_AQP|BenDpnfNonceTotal:object{AcquisitionSchemasV11.AQP|BenDpnfNonceTotal}
         (amount:integer beneficiary-id:string dpnf-id:string nonce:integer)
         {"amount"           : amount
         ,"beneficiary-id"   : beneficiary-id
         ,"dpnf-id"          : dpnf-id
         ,"nonce"            : nonce}
     )
-    (defun UDC_AQP|BenDpsfAnkMeta:object{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta}
+    (defun UDC_AQP|BenDpsfAnkMeta:object{AcquisitionSchemasV11.AQP|BenDpsfAnkMeta}
         (sync-count:integer active-nonce-count:integer beneficiary-id:string dpsf-id:string)
         {"last-ank-sync-count"  : sync-count
         ,"active-nonce-count"   : active-nonce-count
         ,"beneficiary-id"       : beneficiary-id
         ,"dpsf-id"              : dpsf-id}
     )
-    (defun UDC_AQP|BenDpnfAnkMeta:object{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta}
+    (defun UDC_AQP|BenDpnfAnkMeta:object{AcquisitionSchemasV11.AQP|BenDpnfAnkMeta}
         (sync-count:integer active-nonce-count:integer beneficiary-id:string dpnf-id:string)
         {"last-ank-sync-count"  : sync-count
         ,"active-nonce-count"   : active-nonce-count
         ,"beneficiary-id"       : beneficiary-id
         ,"dpnf-id"              : dpnf-id}
     )
-    (defun UDC_AQP|UserOccupancy:object{AcquisitionSchemasV10.AQP|UserOccupancy}
+    (defun UDC_AQP|UserOccupancy:object{AcquisitionSchemasV11.AQP|UserOccupancy}
         (unn:integer pool-id:string beneficiary-id:string)
         {"unn"                  : unn
         ,"pool-id"              : pool-id
         ,"beneficiary-id"       : beneficiary-id}
     )
-    (defun UDC_AQP|Schema:object{AcquisitionSchemasV10.AQP|Schema}
+    (defun UDC_AQP|Schema:object{AcquisitionSchemasV11.AQP|Schema}
         (aqp-class:integer asset-id:string aqp-id:string)
         {"aqp-class"            : aqp-class
         ,"asset-id"             : asset-id
@@ -4400,7 +4629,7 @@
         ,"delegation-floor"     : 0.0
         ,"aqp-id"               : aqp-id}
     )
-    (defun UDC_AQP|DelegationSchema:object{AcquisitionSchemasV10.AQP|Schema}
+    (defun UDC_AQP|DelegationSchema:object{AcquisitionSchemasV11.AQP|Schema}
         (aqp-class:integer asset-id:string aqp-id:string
          delegation-fvt:string delegation-operator:string delegation-floor:decimal)
         (+ {"delegation-fvt"      : delegation-fvt
@@ -4408,8 +4637,8 @@
            ,"delegation-floor"    : delegation-floor}
            (UDC_AQP|Schema aqp-class asset-id aqp-id))
     )
-    (defun UDC_AQP|SchemaWithScoreSlots:object{AcquisitionSchemasV10.AQP|Schema}
-        (pool:object{AcquisitionSchemasV10.AQP|Schema}
+    (defun UDC_AQP|SchemaWithScoreSlots:object{AcquisitionSchemasV11.AQP|Schema}
+        (pool:object{AcquisitionSchemasV11.AQP|Schema}
             score-primary:string
             score-secondary:string
             score-tertiary:string
@@ -4428,8 +4657,8 @@
             pool
         )
     )
-    (defun UDC_AQP|SchemaWithScoreAtSlot:object{AcquisitionSchemasV10.AQP|Schema}
-        (pool:object{AcquisitionSchemasV10.AQP|Schema} slot-index:integer score-id:string)
+    (defun UDC_AQP|SchemaWithScoreAtSlot:object{AcquisitionSchemasV11.AQP|Schema}
+        (pool:object{AcquisitionSchemasV11.AQP|Schema} slot-index:integer score-id:string)
         (UDC_AQP|SchemaWithScoreSlots pool
             (if (= slot-index 0) score-id (at "score-primary" pool))
             (if (= slot-index 1) score-id (at "score-secondary" pool))
@@ -4492,7 +4721,7 @@
             )
         )
     )
-    (defun UR_AQP|Pool:object{AcquisitionSchemasV10.AQP|Schema} (pool-id:string)
+    (defun UR_AQP|Pool:object{AcquisitionSchemasV11.AQP|Schema} (pool-id:string)
         (read AQP|T|Pool pool-id)
     )
     (defun UR_AQP|PoolAqpClass:integer (pool-id:string)
@@ -4502,7 +4731,7 @@
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
             )
             (if (or (= pool-id BAR) (> (UR_AQP|PoolAqpClass pool-id) 1))
@@ -4586,7 +4815,7 @@
     (defun UR_AQP|PoolSweepInProgress:bool (pool-id:string)
         (at "sweep-in-progress" (read AQP|T|Pool pool-id ["sweep-in-progress"]))
     )
-    (defun UR_AQP|DPTFTracker:object{AcquisitionSchemasV10.AQP|TrueFungibleTracker}
+    (defun UR_AQP|DPTFTracker:object{AcquisitionSchemasV11.AQP|TrueFungibleTracker}
         (pool-id:string dptf-id:string owner-id:string beneficiary-id:string)
         (with-default-read AQP|T|DPTFTracker (UCk_DPTFTracker pool-id dptf-id owner-id beneficiary-id)
             (UDC_AQP|TrueFungibleTracker 0.0 pool-id dptf-id owner-id beneficiary-id)
@@ -4613,7 +4842,7 @@
     (defun UR_AQP|DPTFTrackerBeneficiaryId:string (pool-id:string dptf-id:string owner-id:string beneficiary-id:string)
         (at "beneficiary-id" (UR_AQP|DPTFTracker pool-id dptf-id owner-id beneficiary-id))
     )
-    (defun UR_AQP|BenDptfTotal:object{AcquisitionSchemasV10.AQP|BenDptfTotal}
+    (defun UR_AQP|BenDptfTotal:object{AcquisitionSchemasV11.AQP|BenDptfTotal}
         (beneficiary-id:string dptf-id:string)
         (with-default-read AQP|T|BenDptfTotal (UCk_BenDptfTotal beneficiary-id dptf-id)
             (UDC_AQP|BenDptfTotal 0.0 0 beneficiary-id dptf-id)
@@ -4641,7 +4870,7 @@
             (and (> total 0.0) (> live-count last-sync))
         )
     )
-    (defun UR_AQP|BenDpsfNonceTotal:object{AcquisitionSchemasV10.AQP|BenDpsfNonceTotal}
+    (defun UR_AQP|BenDpsfNonceTotal:object{AcquisitionSchemasV11.AQP|BenDpsfNonceTotal}
         (beneficiary-id:string dpsf-id:string nonce:integer)
         (with-default-read AQP|T|BenDpsfNonceTotal
             (UCk_BenDpsfNonceTotal beneficiary-id dpsf-id nonce)
@@ -4656,7 +4885,7 @@
     (defun UR_AQP|BenDpsfNonceAmount:integer (beneficiary-id:string dpsf-id:string nonce:integer)
         (at "amount" (UR_AQP|BenDpsfNonceTotal beneficiary-id dpsf-id nonce))
     )
-    (defun UR_AQP|BenDpsfAnkMeta:object{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta}
+    (defun UR_AQP|BenDpsfAnkMeta:object{AcquisitionSchemasV11.AQP|BenDpsfAnkMeta}
         (beneficiary-id:string dpsf-id:string)
         (with-default-read AQP|T|BenDpsfAnkMeta
             (UCk_BenDpsfAnkMeta beneficiary-id dpsf-id)
@@ -4687,7 +4916,7 @@
             (and (URC_BenDpsfHasStake beneficiary-id dpsf-id) (> live-count last-sync))
         )
     )
-    (defun UR_AQP|BenDpnfNonceTotal:object{AcquisitionSchemasV10.AQP|BenDpnfNonceTotal}
+    (defun UR_AQP|BenDpnfNonceTotal:object{AcquisitionSchemasV11.AQP|BenDpnfNonceTotal}
         (beneficiary-id:string dpnf-id:string nonce:integer)
         (with-default-read AQP|T|BenDpnfNonceTotal
             (UCk_BenDpnfNonceTotal beneficiary-id dpnf-id nonce)
@@ -4702,7 +4931,7 @@
     (defun UR_AQP|BenDpnfNonceAmount:integer (beneficiary-id:string dpnf-id:string nonce:integer)
         (at "amount" (UR_AQP|BenDpnfNonceTotal beneficiary-id dpnf-id nonce))
     )
-    (defun UR_AQP|BenDpnfAnkMeta:object{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta}
+    (defun UR_AQP|BenDpnfAnkMeta:object{AcquisitionSchemasV11.AQP|BenDpnfAnkMeta}
         (beneficiary-id:string dpnf-id:string)
         (with-default-read AQP|T|BenDpnfAnkMeta
             (UCk_BenDpnfAnkMeta beneficiary-id dpnf-id)
@@ -4733,7 +4962,7 @@
             (and (URC_BenDpnfHasStake beneficiary-id dpnf-id) (> live-count last-sync))
         )
     )
-    (defun UR_AQP|DPOFTracker:object{AcquisitionSchemasV10.AQP|OrtoFungibleTracker}
+    (defun UR_AQP|DPOFTracker:object{AcquisitionSchemasV11.AQP|OrtoFungibleTracker}
         (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer)
         (with-default-read AQP|T|DPOFTracker (UCk_DPOFTracker pool-id dpof-id owner-id beneficiary-id nonce)
             (UDC_AQP|OrtoFungibleTracker 0.0 pool-id dpof-id owner-id beneficiary-id nonce)
@@ -4764,7 +4993,7 @@
     (defun UR_AQP|DPOFTrackerNonce:integer (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer)
         (at "nonce" (UR_AQP|DPOFTracker pool-id dpof-id owner-id beneficiary-id nonce))
     )
-    (defun UR_AQP|DPSFTracker:object{AcquisitionSchemasV10.AQP|SemiFungibleTracker}
+    (defun UR_AQP|DPSFTracker:object{AcquisitionSchemasV11.AQP|SemiFungibleTracker}
         (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer)
         (with-default-read AQP|T|DPSFTracker (UCk_DPSFTracker pool-id dpsf-id owner-id beneficiary-id nonce)
             (UDC_AQP|SemiFungibleTracker 0.0 pool-id dpsf-id owner-id beneficiary-id nonce)
@@ -4795,7 +5024,7 @@
     (defun UR_AQP|DPSFTrackerNonce:integer (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer)
         (at "nonce" (UR_AQP|DPSFTracker pool-id dpsf-id owner-id beneficiary-id nonce))
     )
-    (defun UR_AQP|DPNFTracker:object{AcquisitionSchemasV10.AQP|NonFungibleTracker}
+    (defun UR_AQP|DPNFTracker:object{AcquisitionSchemasV11.AQP|NonFungibleTracker}
         (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer)
         (with-default-read AQP|T|DPNFTracker (UCk_DPNFTracker pool-id dpnf-id owner-id beneficiary-id nonce)
             (UDC_AQP|NonFungibleTracker 0.0 pool-id dpnf-id owner-id beneficiary-id nonce)
@@ -4991,7 +5220,7 @@
     (defun URC_NoEmployedBoostLinkTarget:bool (pool-id:string score-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (active-ids:[string] (URC_PoolActiveScoreIds pool-id))
             )
             (fold (and) true
@@ -5367,7 +5596,7 @@
     (defun URC_AQP|ScoreBackfillSupported:bool (pool-id:string score-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
             )
             (fold (and) true
                 [
@@ -5387,7 +5616,7 @@
     (defun URC_AQP|ScoreAutoFreezeOnAdd:bool (pool-id:string score-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
             )
             (and
                 (URC_AQP|ScoreBackfillSupported pool-id score-id)
@@ -5400,7 +5629,7 @@
          nat-rows:[object] frz-rows:[object] slp-rows:[object])
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
             )
             (if (= (ref-SCR::UR_SCR|ScoreClass score-id) 3)
                 (URH_AQP|ScoreTargetBaseForBeneficiarySf
@@ -5417,7 +5646,7 @@
         (pool-id:string score-id:string beneficiary-id:string nat-rows:[object])
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (pairs:object (UC_AQP|BackfillNoncePairsForBeneficiary beneficiary-id nat-rows))
             )
             (if (= (length (at "nonces" pairs)) 0)
@@ -5432,7 +5661,7 @@
         (pool-id:string score-id:string beneficiary-id:string nat-rows:[object])
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (pairs:object (UC_AQP|BackfillNoncePairsForBeneficiary beneficiary-id nat-rows))
             )
             (if (= (length (at "nonces" pairs)) 0)
@@ -5448,7 +5677,7 @@
          nat-rows:[object] frz-rows:[object] slp-rows:[object])
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (legs:object (URC_AQP|PoolLiquidityLegs pool-id))
                 (slp-mine:[object] (UC_AQP|BackfillRowsForBeneficiary beneficiary-id slp-rows))
             )
@@ -5520,7 +5749,7 @@
             )
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 )
                 (ref-SCR::URH_SCR|ScoreHolderAccounts pool-id score-id)
             )
@@ -5531,7 +5760,7 @@
             []
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (leg-rows:object (URH_AQP|ScoreBackfillLegRows pool-id))
                 )
                 (filter
@@ -5567,7 +5796,7 @@
     (defun URC_AQP|PoolHasWeightedStakers:bool (pool-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
             )
             (> (length
                    (filter
@@ -5579,7 +5808,7 @@
     (defun URHC_AQP|PoolOrphanedScores:[string] (pool-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (employed:[string] (URC_PoolActiveScoreIds pool-id))
             )
             (filter
@@ -5593,7 +5822,7 @@
             []
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 )
                 (ref-SCR::URH_SCR|ScoreHolderAccounts pool-id score-id)
             )
@@ -5848,7 +6077,7 @@
     (defun UEV_ScoreDefinitionTargetMatchesPool (score-id:string asset-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (aqpool:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
             )
             (enforce
@@ -5944,7 +6173,7 @@
     (defun UEV_AddScorePoolAndScore (pool-id:string score-id:string slot-index:integer)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-SWP:module{SwapperV5} SWP)
                 (aqp-class:integer (UR_AQP|PoolAqpClass pool-id))
                 (asset-id:string (UR_AQP|PoolAssetId pool-id))
@@ -5989,7 +6218,7 @@
     (defun UEV_RevokeScorePoolAndScore (pool-id:string score-id:string slot-index:integer)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
             )
             (enforce (!= slot-index -1) "score-id is not assigned to pool")
             (enforce
@@ -6049,7 +6278,7 @@
     (defun UEV_BeginScoreRevoke (pool-id:string score-id:string slot-index:integer)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
             )
             (enforce (!= slot-index -1) "score-id is not assigned to pool")
             (enforce
@@ -6135,7 +6364,7 @@
         )
     )
     (defun WI_Pool:string
-        (pool-id:string row:object{AcquisitionSchemasV10.AQP|Schema})
+        (pool-id:string row:object{AcquisitionSchemasV11.AQP|Schema})
         (require-capability (SECURE))
         (insert AQP|T|Pool pool-id row)
     )
@@ -6219,66 +6448,66 @@
         )
     )
     (defun WW_DPTFTracker:string
-        (pool-id:string dptf-id:string owner-id:string beneficiary-id:string row:object{AcquisitionSchemasV10.AQP|TrueFungibleTracker})
+        (pool-id:string dptf-id:string owner-id:string beneficiary-id:string row:object{AcquisitionSchemasV11.AQP|TrueFungibleTracker})
         (require-capability (SECURE))
         (write AQP|T|DPTFTracker (UCk_DPTFTracker pool-id dptf-id owner-id beneficiary-id) row)
     )
     (defun WW_DPOFTracker:string
-        (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer row:object{AcquisitionSchemasV10.AQP|OrtoFungibleTracker})
+        (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer row:object{AcquisitionSchemasV11.AQP|OrtoFungibleTracker})
         (require-capability (SECURE))
         (write AQP|T|DPOFTracker (UCk_DPOFTracker pool-id dpof-id owner-id beneficiary-id nonce) row)
     )
     (defun WW_DPSFTracker:string
-        (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer row:object{AcquisitionSchemasV10.AQP|SemiFungibleTracker})
+        (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer row:object{AcquisitionSchemasV11.AQP|SemiFungibleTracker})
         (require-capability (SECURE))
         (write AQP|T|DPSFTracker (UCk_DPSFTracker pool-id dpsf-id owner-id beneficiary-id nonce) row)
     )
     (defun WW_DPNFTracker:string
-        (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer row:object{AcquisitionSchemasV10.AQP|NonFungibleTracker})
+        (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer row:object{AcquisitionSchemasV11.AQP|NonFungibleTracker})
         (require-capability (SECURE))
         (write AQP|T|DPNFTracker (UCk_DPNFTracker pool-id dpnf-id owner-id beneficiary-id nonce) row)
     )
     (defun WW_BenDptfTotal:string
-        (beneficiary-id:string dptf-id:string row:object{AcquisitionSchemasV10.AQP|BenDptfTotal})
+        (beneficiary-id:string dptf-id:string row:object{AcquisitionSchemasV11.AQP|BenDptfTotal})
         (require-capability (SECURE))
         (write AQP|T|BenDptfTotal (UCk_BenDptfTotal beneficiary-id dptf-id) row)
     )
     (defun WU_BenDptfTotal|LastAnkSyncCount:string
-        (beneficiary-id:string dptf-id:string row:object{AcquisitionSchemasV10.AQP|BenDptfTotal} sync-count:integer)
+        (beneficiary-id:string dptf-id:string row:object{AcquisitionSchemasV11.AQP|BenDptfTotal} sync-count:integer)
         (require-capability (SECURE))
         (update AQP|T|BenDptfTotal (UCk_BenDptfTotal beneficiary-id dptf-id)
             {"last-ank-sync-count": sync-count}
         )
     )
     (defun WW_BenDpsfNonceTotal:string
-        (beneficiary-id:string dpsf-id:string nonce:integer row:object{AcquisitionSchemasV10.AQP|BenDpsfNonceTotal})
+        (beneficiary-id:string dpsf-id:string nonce:integer row:object{AcquisitionSchemasV11.AQP|BenDpsfNonceTotal})
         (require-capability (SECURE))
         (write AQP|T|BenDpsfNonceTotal (UCk_BenDpsfNonceTotal beneficiary-id dpsf-id nonce) row)
     )
     (defun WW_BenDpnfNonceTotal:string
-        (beneficiary-id:string dpnf-id:string nonce:integer row:object{AcquisitionSchemasV10.AQP|BenDpnfNonceTotal})
+        (beneficiary-id:string dpnf-id:string nonce:integer row:object{AcquisitionSchemasV11.AQP|BenDpnfNonceTotal})
         (require-capability (SECURE))
         (write AQP|T|BenDpnfNonceTotal (UCk_BenDpnfNonceTotal beneficiary-id dpnf-id nonce) row)
     )
     (defun WW_BenDpsfAnkMeta:string
-        (beneficiary-id:string dpsf-id:string row:object{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta})
+        (beneficiary-id:string dpsf-id:string row:object{AcquisitionSchemasV11.AQP|BenDpsfAnkMeta})
         (require-capability (SECURE))
         (write AQP|T|BenDpsfAnkMeta (UCk_BenDpsfAnkMeta beneficiary-id dpsf-id) row)
     )
     (defun WU_BenDpsfAnkMeta|LastAnkSyncCount:string
-        (beneficiary-id:string dpsf-id:string row:object{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta} sync-count:integer)
+        (beneficiary-id:string dpsf-id:string row:object{AcquisitionSchemasV11.AQP|BenDpsfAnkMeta} sync-count:integer)
         (require-capability (SECURE))
         (write AQP|T|BenDpsfAnkMeta (UCk_BenDpsfAnkMeta beneficiary-id dpsf-id)
             (UDC_AQP|BenDpsfAnkMeta sync-count (at "active-nonce-count" row) beneficiary-id dpsf-id)
         )
     )
     (defun WW_BenDpnfAnkMeta:string
-        (beneficiary-id:string dpnf-id:string row:object{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta})
+        (beneficiary-id:string dpnf-id:string row:object{AcquisitionSchemasV11.AQP|BenDpnfAnkMeta})
         (require-capability (SECURE))
         (write AQP|T|BenDpnfAnkMeta (UCk_BenDpnfAnkMeta beneficiary-id dpnf-id) row)
     )
     (defun WU_BenDpnfAnkMeta|LastAnkSyncCount:string
-        (beneficiary-id:string dpnf-id:string row:object{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta} sync-count:integer)
+        (beneficiary-id:string dpnf-id:string row:object{AcquisitionSchemasV11.AQP|BenDpnfAnkMeta} sync-count:integer)
         (require-capability (SECURE))
         (write AQP|T|BenDpnfAnkMeta (UCk_BenDpnfAnkMeta beneficiary-id dpnf-id)
             (UDC_AQP|BenDpnfAnkMeta sync-count (at "active-nonce-count" row) beneficiary-id dpnf-id)
@@ -6382,7 +6611,7 @@
                 (amt:integer (UR_AQP|BenDpsfNonceAmount beneficiary-id dpsf-id nonce))
                 (delta:integer (if direction amount (- amount)))
                 (new-amt:integer (+ amt delta))
-                (meta:object{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta} (UR_AQP|BenDpsfAnkMeta beneficiary-id dpsf-id))
+                (meta:object{AcquisitionSchemasV11.AQP|BenDpsfAnkMeta} (UR_AQP|BenDpsfAnkMeta beneficiary-id dpsf-id))
                 (sc:integer (at "last-ank-sync-count" meta))
                 (anc:integer (at "active-nonce-count" meta))
                 (new-anc:integer
@@ -6415,7 +6644,7 @@
                 (amt:integer (UR_AQP|BenDpnfNonceAmount beneficiary-id dpnf-id nonce))
                 (delta:integer (if direction amount (- amount)))
                 (new-amt:integer (+ amt delta))
-                (meta:object{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta} (UR_AQP|BenDpnfAnkMeta beneficiary-id dpnf-id))
+                (meta:object{AcquisitionSchemasV11.AQP|BenDpnfAnkMeta} (UR_AQP|BenDpnfAnkMeta beneficiary-id dpnf-id))
                 (sc:integer (at "last-ank-sync-count" meta))
                 (anc:integer (at "active-nonce-count" meta))
                 (new-anc:integer
@@ -6686,7 +6915,7 @@
                 true
                 (let*
                     (
-                        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                         (scores:[string] (URC_PoolActiveScoreIds pool-id))
                         (current:decimal
                             (fold (+) 0.0
@@ -6780,7 +7009,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (row:object{AcquisitionSchemasV10.AQP|BenDptfTotal} (UR_AQP|BenDptfTotal beneficiary-id dptf-id))
+                    (row:object{AcquisitionSchemasV11.AQP|BenDptfTotal} (UR_AQP|BenDptfTotal beneficiary-id dptf-id))
                     (live-count:integer (ref-ANK::UR_AA|AnchorsActive dptf-id))
                 )
                 (WU_BenDptfTotal|LastAnkSyncCount beneficiary-id dptf-id row live-count)
@@ -6801,13 +7030,13 @@
                 (if son
                     (let
                         (
-                            (row:object{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta} (UR_AQP|BenDpsfAnkMeta beneficiary-id collectable-id))
+                            (row:object{AcquisitionSchemasV11.AQP|BenDpsfAnkMeta} (UR_AQP|BenDpsfAnkMeta beneficiary-id collectable-id))
                         )
                         (WU_BenDpsfAnkMeta|LastAnkSyncCount beneficiary-id collectable-id row live-count)
                     )
                     (let
                         (
-                            (row:object{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta} (UR_AQP|BenDpnfAnkMeta beneficiary-id collectable-id))
+                            (row:object{AcquisitionSchemasV11.AQP|BenDpnfAnkMeta} (UR_AQP|BenDpnfAnkMeta beneficiary-id collectable-id))
                         )
                         (WU_BenDpnfAnkMeta|LastAnkSyncCount beneficiary-id collectable-id row live-count)
                     )
@@ -6843,7 +7072,7 @@
             (with-capability (AQP|C>ADD-SCORE executor pool-id score-id slot-index)
                 (let
                     (
-                        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                     )
@@ -6868,7 +7097,7 @@
             (with-capability (AQP|C>REVOKE-SCORE executor pool-id score-id slot-index)
                 (let
                     (
-                        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                     )
@@ -6916,7 +7145,7 @@
             (AQP|C>UPDATE-SCORE-MULTIPLIERS patron executor score-id mx-frozen mx-sleeping mx-hibernated)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 )
                 (ref-SCR::XE_SetScoreMultipliers score-id mx-frozen mx-sleeping mx-hibernated)
             )
@@ -6931,7 +7160,7 @@
         (with-capability (AQP|C>BACKFILL-SCORE-SLICE patron pool-id score-id beneficiaries)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (leg-rows:object (URH_AQP|ScoreBackfillLegRows pool-id))
                 )
                 (map
@@ -6979,7 +7208,7 @@
         (with-capability (AQP|C>DRAIN-SCORE-SLICE patron pool-id score-id accounts)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 )
                 (map
                     (lambda (a:string) (ref-SCR::XE_DrainBase a pool-id score-id))
@@ -6997,7 +7226,7 @@
         (with-capability (AQP|C>FINALIZE-SCORE-REVOKE patron executor pool-id score-id)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 )
                 (ref-SCR::XE_RevokeAqpoolLink score-id pool-id)
             )

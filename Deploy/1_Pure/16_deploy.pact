@@ -756,7 +756,7 @@
             (let*
                 (
                     (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ref-DSA:module{DsaV10} AQP-DSA)
                     (ref-DPDC:module{DpdcV4} DPDC)
                     (collectable-id:string

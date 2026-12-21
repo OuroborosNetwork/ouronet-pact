@@ -10,7 +10,7 @@
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/01_TS02-C1.pact
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/02_TS02-C2.pact
 ;;
-;; TOTAL: 0 interface(s), 4 module(s), 13 table(s)
+;; TOTAL: 1 interface(s), 4 module(s), 13 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact
 ;;      module     AQP-DSA
@@ -22,6 +22,7 @@
 ;;      table      DSA|T|OperatorAgency
 ;;      table      DSA|T|AgencyAdmin
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact
+;;      interface  AcquisitionRewardEvictionV6
 ;;      module     AQP-EVCT
 ;;      table      P|T
 ;;      table      P|MT
@@ -215,10 +216,10 @@
         fvt-id:string
         score-entity-id:string
     )
-    (deftable DSA|T|Template:{AcquisitionSchemasV10.DSA|Template})                    
-    (deftable DSA|T|Agency:{AcquisitionSchemasV10.DSA|Agency})                        
-    (deftable DSA|T|OracleAuth:{AcquisitionSchemasV10.DSA|OracleAuth})                
-    (deftable DSA|T|OperatorAgency:{AcquisitionSchemasV10.DSA|OperatorAgency})        
+    (deftable DSA|T|Template:{AcquisitionSchemasV11.DSA|Template})                    
+    (deftable DSA|T|Agency:{AcquisitionSchemasV11.DSA|Agency})                        
+    (deftable DSA|T|OracleAuth:{AcquisitionSchemasV11.DSA|OracleAuth})                
+    (deftable DSA|T|OperatorAgency:{AcquisitionSchemasV11.DSA|OperatorAgency})        
     (deftable DSA|T|AgencyAdmin:{DSA|AgencyAdmin})              
     (defcap SECURE ()
         true
@@ -227,11 +228,11 @@
         (patron:string executor:string fvt-id:string model-id:string unit-score:integer
          multiplet-family-id:string)
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
                 (enforce (= (ref-RPS::UR_FVT|FvtClass fvt-id) 0) "DSA vault must be a class-0 FVT")
@@ -261,14 +262,14 @@
     )
     (defcap DSA|C>RECOMPUTE-CAPTURE (patron:string fvt-id:string score-entity-id:string)
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
             (enforce (ref-RPS::UR_FVT-SEL|Delegation fvt-id score-entity-id) "Score entity is not a delegation member")
             (compose-capability (P|SECURE-CALLER))
         ))
     (defcap DSA|C>SET-ORACLE-AUTH (patron:string executor:string fvt-id:string)
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
@@ -282,7 +283,7 @@
         ))
     (defcap DSA|C>WITHDRAW-ROYALTY (patron:string executor:string fvt-id:string)
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
@@ -296,7 +297,7 @@
         ))
     (defcap DSA|C>BURN-ROYALTY (patron:string executor:string fvt-id:string)
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
@@ -310,7 +311,7 @@
         ))
     (defcap DSA|C>FUEL-ROYALTY (patron:string executor:string fvt-id:string swpair:string)
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
@@ -325,7 +326,7 @@
     (defcap DSA|C>SET-AGENCY-ADMIN-NAME
         (patron:string executor:string fvt-id:string score-entity-id:string admin-name:string)
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
@@ -367,7 +368,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
                 (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
                 (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
             )
@@ -424,7 +425,7 @@
     )
     (defcap DSA|A>ORACLE-WRITE (fvt-id:string score-entity-id:string nodes:integer uptime:integer)
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (enforce-guard (UR_DSA-ORA|Guard fvt-id))
             (enforce (ref-RPS::UR_FVT-SEL|Delegation fvt-id score-entity-id) "Score entity is not a delegation member")
             (enforce (fold (and) true
@@ -449,14 +450,14 @@
             (ref-IGNIS::UDC_EmptyOutputCumulatorV2)
         )
     )
-    (defun UDC_DSA|Template:object{AcquisitionSchemasV10.DSA|Template}
+    (defun UDC_DSA|Template:object{AcquisitionSchemasV11.DSA|Template}
         (model-id:string unit-score:integer active:bool fvt-id:string)
         {"model-id"            : model-id
         ,"unit-score"          : unit-score
         ,"active"              : active
         ,"fvt-id"              : fvt-id}
     )
-    (defun UDC_DSA|Agency:object{AcquisitionSchemasV10.DSA|Agency}
+    (defun UDC_DSA|Agency:object{AcquisitionSchemasV11.DSA|Agency}
         (operator-konto:string fee-per-mille:integer nodes:integer uptime:integer fvt-id:string score-entity-id:string)
         {"operator-konto" : operator-konto
         ,"fee-per-mille"  : fee-per-mille
@@ -467,14 +468,14 @@
         ,"fvt-id"         : fvt-id
         ,"score-entity-id": score-entity-id}
     )
-    (defun UDC_DSA|OperatorAgency:object{AcquisitionSchemasV10.DSA|OperatorAgency}
+    (defun UDC_DSA|OperatorAgency:object{AcquisitionSchemasV11.DSA|OperatorAgency}
         (score-entity-id:string pool-id:string fvt-id:string operator-konto:string)
         {"score-entity-id" : score-entity-id
         ,"pool-id"         : pool-id
         ,"fvt-id"          : fvt-id
         ,"operator-konto"  : operator-konto}
     )
-    (defun UDC_DSA|OracleAuth:object{AcquisitionSchemasV10.DSA|OracleAuth}
+    (defun UDC_DSA|OracleAuth:object{AcquisitionSchemasV11.DSA|OracleAuth}
         (oracle-guard:guard fvt-id:string)
         {"oracle-guard" : oracle-guard
         ,"fvt-id"       : fvt-id}
@@ -505,7 +506,7 @@
     (defun UC_CaptureWeight:decimal (capture-units:decimal uptime:integer)
         (* capture-units (/ (dec uptime) (dec DSA_UPTIME_FULL)))
     )
-    (defun UR_DSA-TMP|Template:object{AcquisitionSchemasV10.DSA|Template} (fvt-id:string)
+    (defun UR_DSA-TMP|Template:object{AcquisitionSchemasV11.DSA|Template} (fvt-id:string)
         (read DSA|T|Template fvt-id)
     )
     (defun UR_DSA-TMP|ModelId:string (fvt-id:string)
@@ -517,7 +518,7 @@
     (defun UR_DSA-TMP|Active:bool (fvt-id:string)
         (at "active" (read DSA|T|Template fvt-id ["active"]))
     )
-    (defun UR_DSA-AGN|Agency:object{AcquisitionSchemasV10.DSA|Agency} (fvt-id:string score-entity-id:string)
+    (defun UR_DSA-AGN|Agency:object{AcquisitionSchemasV11.DSA|Agency} (fvt-id:string score-entity-id:string)
         (with-default-read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)
             {"operator-konto": "", "fee-per-mille": DSA_FEE_MIN, "nodes": 0, "uptime": DSA_UPTIME_FULL
             ,"fvt-id": fvt-id, "score-entity-id": score-entity-id}
@@ -569,7 +570,7 @@
     (defun URC_AgencyQuintessence:decimal (score-entity-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
             )
             (fold (+) 0.0
                 (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreTotalBaseScore sid))
@@ -649,7 +650,7 @@
     (defun URC_OperatorBaseScore:decimal (fvt-id:string score-entity-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
             )
             (fold (+) 0.0
@@ -660,7 +661,7 @@
         )
     )
     (defun URC_AgencyAdmissionCap:decimal (fvt-id:string score-entity-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (unit:decimal (dec (UR_DSA-TMP|UnitScore fvt-id)))
@@ -695,7 +696,7 @@
             )
         ))
     (defun URC_CaptureUnits:decimal (fvt-id:string score-entity-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (raw:integer (floor (/ (URC_AgencyQuintessence score-entity-id) (dec (UR_DSA-TMP|UnitScore fvt-id)))))
@@ -764,7 +765,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
             )
             (ref-IGNIS::UDC_ConcatenateOutputCumulators
@@ -830,7 +831,7 @@
                 patron (r::URC_IsVirtualGasZero) output)
         ))
     (defun URCi_WithdrawRoyaltyFull:decimal (patron:string fvt-id:string reward-dptf-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -925,7 +926,7 @@
     (defun URC_ScoreEntityDebTotal:decimal (score-entity-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
             )
             (fold (+) 0.0
                 (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreTotalDebScore sid))
@@ -935,7 +936,7 @@
     (defun URC_OperatorDebScore:decimal (fvt-id:string score-entity-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
             )
             (fold (+) 0.0
@@ -946,7 +947,7 @@
         )
     )
     (defun URC_AgencyDilution:object (fvt-id:string score-entity-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let*
                 (
                     (unit:decimal (dec (UR_DSA-TMP|UnitScore fvt-id)))
@@ -1000,7 +1001,7 @@
     (defun UEV_AgencyMatchesTemplate:bool (fvt-id:string score-entity-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 (model-id:string (UR_DSA-TMP|ModelId fvt-id))
             )
@@ -1038,16 +1039,16 @@
         (enforce (>= (URC_AgencyQuintessence score-entity-id) (URC_DsaOpenGate fvt-id))
             "Open gate: operator must stake quintessence >= unit-score/2 to open")
     )
-    (defun WI_Template:string (fvt-id:string row:object{AcquisitionSchemasV10.DSA|Template})
+    (defun WI_Template:string (fvt-id:string row:object{AcquisitionSchemasV11.DSA|Template})
         (require-capability (SECURE))
         (insert DSA|T|Template fvt-id row)
     )
-    (defun WI_Agency:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV10.DSA|Agency})
+    (defun WI_Agency:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV11.DSA|Agency})
         (require-capability (SECURE))
         (insert DSA|T|Agency (UCk_Agency fvt-id score-entity-id) row)
     )
     (defun WI_OperatorAgency:string
-        (fvt-id:string operator-konto:string row:object{AcquisitionSchemasV10.DSA|OperatorAgency})
+        (fvt-id:string operator-konto:string row:object{AcquisitionSchemasV11.DSA|OperatorAgency})
         (require-capability (SECURE))
         (insert DSA|T|OperatorAgency (UCk_OperatorAgency fvt-id operator-konto) row)
     )
@@ -1077,12 +1078,12 @@
             , "fvt-id"          : fvt-id
             , "score-entity-id" : score-entity-id })
     )
-    (defun WI_OracleAuth:string (fvt-id:string row:object{AcquisitionSchemasV10.DSA|OracleAuth})
+    (defun WI_OracleAuth:string (fvt-id:string row:object{AcquisitionSchemasV11.DSA|OracleAuth})
         (require-capability (SECURE))
         (write DSA|T|OracleAuth fvt-id row)
     )
     (defun XI_ApplyCapture:string (fvt-id:string score-entity-id:string oracle-ts:time)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (require-capability (SECURE))
             (let
                 (
@@ -1099,7 +1100,7 @@
     (defun C_DefineDelegationVault:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string model-id:string unit-score:integer
          multiplet-family-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>DEFINE-VAULT patron executor fvt-id model-id unit-score multiplet-family-id)
                 (let
@@ -1145,7 +1146,7 @@
         )
     )
     (defun A_ToggleExternalOracle:string (patron:string executor:string on:bool)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-DALOS-X:module{OuronetDalosV4} DALOS)
@@ -1159,7 +1160,7 @@
             )
         ))
     (defun A_SetOracleValidity:string (patron:string executor:string seconds:integer)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-DALOS-X:module{OuronetDalosV4} DALOS)
@@ -1175,7 +1176,7 @@
         ))
     (defun C_WithdrawRoyalty:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string reward-dptf-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>WITHDRAW-ROYALTY patron executor fvt-id)
                 (let
@@ -1191,7 +1192,7 @@
         ))
     (defun C_BurnRoyalty:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string reward-dptf-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>BURN-ROYALTY patron executor fvt-id)
                 (let
@@ -1207,7 +1208,7 @@
         ))
     (defun C_FuelRoyalty:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string reward-dptf-id:string swpair:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>FUEL-ROYALTY patron executor fvt-id swpair)
                 (let
@@ -1253,7 +1254,7 @@
     )
     (defun C_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>SET-AGENCY-FEE patron executor fvt-id score-entity-id fee-per-mille)
                 (let
@@ -1269,7 +1270,7 @@
         ))
     (defun C_CloseAgency:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>CLOSE-AGENCY patron executor fvt-id score-entity-id)
                 (let
@@ -1288,7 +1289,7 @@
         ))
     (defun C_ReopenAgency:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer display-name:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>REOPEN-AGENCY patron executor fvt-id score-entity-id fee-per-mille)
                 (let
@@ -1311,7 +1312,7 @@
         ))
     (defun C_AdmitAgency:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>OPEN-AGENCY patron executor fvt-id score-entity-id fee-per-mille)
                 (let
@@ -1324,7 +1325,7 @@
                         "This account already has an agency on this vault. Reopen it instead of opening a second.")
                     (ref-RPS::XE_SetMemberDelegation fvt-id score-entity-id true)
                     (WI_Agency fvt-id score-entity-id (UDC_DSA|Agency executor fee-per-mille 0 DSA_UPTIME_FULL fvt-id score-entity-id))
-                    (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+                    (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
                         (WI_OperatorAgency fvt-id executor
                             (UDC_DSA|OperatorAgency score-entity-id
                                 (ref-SCR::UR_SCR|ScoreAqpoolLink
@@ -1337,7 +1338,7 @@
         ))
     (defun C_RecomputeCapture:object{IgnisCollectorV4.OutputCumulator}
         (patron:string fvt-id:string score-entity-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>RECOMPUTE-CAPTURE patron fvt-id score-entity-id)
                 (let
@@ -1367,11 +1368,41 @@
 ;; (create-table DSA|T|AgencyAdmin)
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact ============
-;; AcquisitionRewardEvictionV5: already deployed and unchanged -- see LIVE_INTERFACES
-
+(interface AcquisitionRewardEvictionV6
+    @doc "Reward eviction for an FVT: the owner collects on behalf of every staker with a \
+        \ positive claimable. Plan readers, the slice partitioner, cost readers and THREE \
+        \ owner-gated client entrypoints that differ only in how many legs one transaction \
+        \ carries — all legs (Full), one leg (Single), or a packed slice (Multi). Writes nothing \
+        \ itself: every write is a forward call into AQP-FVT's eviction surface, which runs the \
+        \ collect path's own phase functions."
+    (defun UC_EvictLegsFromParallelArrays:[object] (beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string]))
+    (defun UC_EvictBulkArrays:object (paid:[object]))
+    (defun UC_EvictLaneReceivers:[string] (lane:string paid:[object]))
+    (defun UC_EvictLaneAmounts:[decimal] (lane:string paid:[object]))
+    (defun UC_CeilDiv:integer (numerator:integer denominator:integer))
+    (defun UC_EvictSlots:[object] (plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}]))
+    (defun URHC_EvictCandidateCount:integer (fvt-id:string))
+    (defun URHC_EvictPage:object (fvt-id:string slot:integer after-user:string limit:integer))
+    (defun URHC_BuildEvictPlans:[object] (fvt-id:string))
+    (defun URH_EvictInventory:object (fvt-id:string))
+    (defun URHC_EvictLegCount:integer (fvt-id:string))
+    (defun URHC_BuildEvictSlicePlan:object (fvt-id:string slice-count:integer))
+    (defun URCi_EvictMultiRewards:decimal (patron:string fvt-id:string beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string]))
+    (defun URCi_EvictSingleReward:decimal (patron:string fvt-id:string beneficiary:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URCi_FullEvictRewards:decimal (patron:string fvt-id:string))
+    (defun UEV_EvictSliceShape (beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string]))
+    (defun CAP_EvctFvtOwner (fvt-id:string))
+    (defun CCp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string evictor:string fvt-id:string beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string]))
+    (defun CC_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string evictor:string fvt-id:string beneficiary:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun CC_FullEvictRewards:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string evictor:string fvt-id:string))
+    (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ())
+)
 (module AQP-EVCT GOV
     (implements OuronetPolicyV2)
-    (implements AcquisitionRewardEvictionV5)
+    (implements AcquisitionRewardEvictionV6)
     (defconst GOV|MD_EVCT (keyset-ref-guard (GOV|Demiurgoi)))
     (defcap GOV () (compose-capability (GOV|EVCT_ADMIN)))
     (defcap GOV|EVCT_ADMIN () (enforce-guard GOV|MD_EVCT))
@@ -1564,18 +1595,18 @@
         )
     )
     (defun URHC_BuildEvictPlans:[object] (fvt-id:string)
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
                 (let
                     (
                         (users:[string] (ref-RPS::URH_FvtPresentUsers fvt-id))
-                        (plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}]
+                        (plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}]
                             (ref-RPS::URHC_BuildInjectScorePlans fvt-id))
                     )
                     (filter
                         (lambda (leg:object) (> (at "claimable" leg) 0.0))
                         (fold
-                            (lambda (acc:[object] plan:object{AcquisitionSchemasV10.FVT|SettleScorePlan})
+                            (lambda (acc:[object] plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
                                 (+ acc
                                    (let
                                        (
@@ -1618,9 +1649,9 @@
                 )
             )
         ))
-    (defun UC_EvictSlots:[object] (plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}])
+    (defun UC_EvictSlots:[object] (plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}])
         (fold
-            (lambda (acc:[object] plan:object{AcquisitionSchemasV10.FVT|SettleScorePlan})
+            (lambda (acc:[object] plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
                 (+ acc
                    (map (lambda (lane:string)
                           {"score-entity-type" : (at "score-entity-type" plan)
@@ -1631,15 +1662,15 @@
             plans)
     )
     (defun URHC_EvictCandidateCount:integer (fvt-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
                 (* (length (ref-RPS::URH_FvtPresentUsers fvt-id))
                    (length (UC_EvictSlots (ref-RPS::URHC_BuildInjectScorePlans fvt-id))))
             )
         ))
     (defun URHC_EvictPage:object (fvt-id:string slot:integer after-user:string limit:integer)
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
                 (let*
                     (
                         (users:[string] (sort (ref-RPS::URH_FvtPresentUsers fvt-id)))
@@ -1780,7 +1811,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         )
@@ -1887,7 +1918,7 @@
     (defun CCp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (P|UEV_IMC)
             (with-capability
                 (EVCT|C>EVICT-MULTI evictor fvt-id beneficiaries score-entity-types score-entity-ids reward-dptf-ids)
@@ -1917,7 +1948,7 @@
     (defun CC_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (P|UEV_IMC)
             (with-capability (EVCT|C>EVICT-SINGLE evictor fvt-id)
                 (let

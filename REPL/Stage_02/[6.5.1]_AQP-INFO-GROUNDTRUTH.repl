@@ -419,7 +419,7 @@
         )
         (let
             (
-                (legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}]
+                (legs:[object{AcquisitionSchemasV11.VCT|VacateTfLeg}]
                     (AQP-VCT.UC_TfLegsFromParallelArrays [owner-id] [beneficiary-id] [staked-bal]))
             )
         (let
@@ -475,12 +475,12 @@
     ;; PHASE-1 dirty-read scan: the exact lane plan the exec consumes, fed to BOTH INFO and exec.
     (let
         (
-            (lane:object{AcquisitionSchemasV10.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateOrtoFungiblePoolLegs pool-id)))
+            (lane:object{AcquisitionSchemasV11.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateOrtoFungiblePoolLegs pool-id)))
         )
         (let
             (
                 (dpof-id:string (at "asset-id" lane))
-                (legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}] (at "legs" lane))
+                (legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}] (at "legs" lane))
             )
             (let
                 (
@@ -494,9 +494,9 @@
                 (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateOrtoFungible)> => \"{}\""
                     [(ref-TS02-C3::AQP-POOL|CCp_BatchVacateOrtoFungible
                         patron pool-id dpof-id
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs))]))
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "nonces" l)) legs))]))
                 (let ((post-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron)))
                     (print (format "<(post-gas)> = {} ; actual delta = {}" [post-gas (- pre-gas post-gas)]))
                     (map print
@@ -536,12 +536,12 @@
     )
     (let
         (
-            (lane:object{AcquisitionSchemasV10.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateCollectablesPoolLegs pool-id son)))
+            (lane:object{AcquisitionSchemasV11.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateCollectablesPoolLegs pool-id son)))
         )
         (let
             (
                 (dpsf-id:string (at "asset-id" lane))
-                (legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}] (at "legs" lane))
+                (legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}] (at "legs" lane))
             )
             (let
                 (
@@ -555,10 +555,10 @@
                 (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateCollectables)> => \"{}\""
                     [(ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables
                         patron pool-id dpsf-id son
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))]))
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))]))
                 (let ((post-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron)))
                     (print (format "<(post-gas)> = {} ; actual delta = {}" [post-gas (- pre-gas post-gas)]))
                     (map print
@@ -665,12 +665,12 @@
     ;; PHASE-1 dirty-read scan: the exact TF lane plan, fed to BOTH INFO and exec.
     (let
         (
-            (lane:object{AcquisitionSchemasV10.VCT|VacateTfLane} (at 0 (AQP-VCT.URH_VacateTrueFungiblePoolLegs pool-id)))
+            (lane:object{AcquisitionSchemasV11.VCT|VacateTfLane} (at 0 (AQP-VCT.URH_VacateTrueFungiblePoolLegs pool-id)))
         )
         (let
             (
                 (dptf-id:string (at "asset-id" lane))
-                (legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}] (at "legs" lane))
+                (legs:[object{AcquisitionSchemasV11.VCT|VacateTfLeg}] (at "legs" lane))
             )
             (let
                 (
@@ -683,9 +683,9 @@
                     [predicted (length legs) pre-gas]))
                 (print (format "<(TS02-C3.AQP-POOL|AAp_BatchDrainTrueFungible)> => \"{}\""
                     [(ref-TS02-C3::AQP-POOL|AAp_BatchDrainTrueFungible pool-id dptf-id
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateTfLeg}) (at "owner-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateTfLeg}) (at "beneficiary-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateTfLeg}) (at "balance" l)) legs))]))
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateTfLeg}) (at "owner-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateTfLeg}) (at "beneficiary-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateTfLeg}) (at "balance" l)) legs))]))
                 (let ((post-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron)))
                     (print (format "<(post-gas)> = {} ; actual delta = {}" [post-gas (- pre-gas post-gas)]))
                     (map print
@@ -799,11 +799,11 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "InfoGtOfDrPool"))
     )
-    (let ((lane:object{AcquisitionSchemasV10.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateOrtoFungiblePoolLegs pool-id))))
+    (let ((lane:object{AcquisitionSchemasV11.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateOrtoFungiblePoolLegs pool-id))))
         (let
             (
                 (dpof-id:string (at "asset-id" lane))
-                (legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}] (at "legs" lane))
+                (legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}] (at "legs" lane))
             )
             (let
                 (
@@ -816,9 +816,9 @@
                     [predicted (length legs) pre-gas]))
                 (print (format "<(CCp_BatchDrainOrtoFungible)> => \"{}\""
                     [(ref-TS02-C3::AQP-POOL|AAp_BatchDrainOrtoFungible pool-id dpof-id
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs))]))
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "nonces" l)) legs))]))
                 (let ((post-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron)))
                     (print (format "<(post-gas)> = {} ; actual delta = {}" [post-gas (- pre-gas post-gas)]))
                     (map print
@@ -928,11 +928,11 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "InfoGtSfDrPool"))
     )
-    (let ((lane:object{AcquisitionSchemasV10.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateCollectablesPoolLegs pool-id son))))
+    (let ((lane:object{AcquisitionSchemasV11.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateCollectablesPoolLegs pool-id son))))
         (let
             (
                 (coll-id:string (at "asset-id" lane))
-                (legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}] (at "legs" lane))
+                (legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}] (at "legs" lane))
             )
             (let
                 (
@@ -945,10 +945,10 @@
                     [predicted (length legs) pre-gas]))
                 (print (format "<(CCp_BatchDrainCollectable)> => \"{}\""
                     [(ref-TS02-C3::AQP-POOL|AAp_BatchDrainCollectable pool-id coll-id son
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg})
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg})
                                 (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))]))
                 (let ((post-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron)))
                     (print (format "<(post-gas)> = {} ; actual delta = {}" [post-gas (- pre-gas post-gas)]))
@@ -1060,9 +1060,9 @@
     ;; CC_FullVacate scans TF + OF satellite lanes ONLY (never collectables), so coll-lanes = [].
     (let
         (
-            (tf-lanes:[object{AcquisitionSchemasV10.VCT|VacateTfLane}] (AQP-VCT.URH_VacateTrueFungiblePoolLegs pool-id))
-            (of-lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}] (AQP-VCT.URH_VacateOrtoFungiblePoolLegs pool-id))
-            (coll-lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}] [])
+            (tf-lanes:[object{AcquisitionSchemasV11.VCT|VacateTfLane}] (AQP-VCT.URH_VacateTrueFungiblePoolLegs pool-id))
+            (of-lanes:[object{AcquisitionSchemasV11.VCT|VacateNonceLane}] (AQP-VCT.URH_VacateOrtoFungiblePoolLegs pool-id))
+            (coll-lanes:[object{AcquisitionSchemasV11.VCT|VacateNonceLane}] [])
         )
         (let
             (
@@ -1344,7 +1344,7 @@
     (
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
         (patron:string KST.ANHD)
         (pool-id:string "InfoGtSfDrPool-98c486052a51")
         (gas-id:string "GAS-98c486052a51")
@@ -1413,7 +1413,7 @@
     (
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
         (patron:string KST.ANHD)
         (pool-id:string "InfoGtTfDrPool-98c486052a51")
         (gas-id:string "GAS-98c486052a51")
@@ -2291,7 +2291,7 @@
     (
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
         (gas-id:string "GAS-98c486052a51")
@@ -3343,7 +3343,7 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
         (gas-id:string "GAS-98c486052a51")
@@ -4445,7 +4445,7 @@
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
         (patron:string KST.ANHD)
         (t0:string "GTM0-98c486052a51")
         (t1:string "GTM1-98c486052a51")

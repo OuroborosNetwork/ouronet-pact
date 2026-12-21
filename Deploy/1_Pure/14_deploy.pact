@@ -254,7 +254,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
             )
             (compose-capability (P|ADMINISTRATIVE-SUMMONER))
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -474,7 +474,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                 (score-name:string (concat [vault-name "Score"]))
@@ -508,7 +508,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateTrueFungible executor pool-id))
                 (format "Successfully vacated the TrueFungible leg of Pool {}." [pool-id])
@@ -521,7 +521,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateOrtoFungible patron executor pool-id dpof-id))
                 (format "Successfully vacated OrtoFungible {} of Pool {}." [dpof-id pool-id])
@@ -534,7 +534,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateSemiFungible executor pool-id dpsf-id))
                 (format "Successfully vacated SemiFungible {} of Pool {}." [dpsf-id pool-id])
@@ -547,7 +547,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateNonFungible executor pool-id dpnf-id))
                 (format "Successfully vacated NonFungible {} of Pool {}." [dpnf-id pool-id])
@@ -870,7 +870,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueLiquidityScore patron executor score-name precision lp-denominator mx-frozen mx-sleeping)
                     )
@@ -887,7 +887,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueTrueFungibleScore patron executor score-name precision mx-frozen)
                     )
@@ -904,7 +904,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueOrtoFungibleScore patron executor score-name precision mx-sleeping mx-hibernated)
                     )
@@ -921,7 +921,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueSemiFungibleScore patron executor score-name precision sft-equality)
                     )
@@ -938,7 +938,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueNonFungibleScore patron executor score-name precision nft-score-model)
                     )
@@ -954,7 +954,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_RotateOwnership patron executor executee score-id))
                 (format "Successfully rotated ownership for score {} to {}." [score-id (ref-I|OURONET::OI|UC_ShortAccount executee)])
@@ -966,7 +966,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-SCR::C_Control patron executor score-id new-can-upgrade new-can-change-owner)
@@ -980,7 +980,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_CreateBoostClassLink patron executor score-id boost-class-id))
                 (format "Successfully linked score {} to BoostClass {}." [score-id boost-class-id])
@@ -992,7 +992,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_CreateBoostLink patron executor score-id boost-score-id))
                 (format "Successfully linked score {} to boost score {}." [score-id boost-score-id])
@@ -1005,7 +1005,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_SetSingleShareWeight patron executor score-id flag))
                 (format "Score {} now weighs a raw single share: {}." [score-id flag])
@@ -1017,7 +1017,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_EnableDebBoost patron executor score-id))
                 (format "Successfully enabled DEB boost for score {}." [score-id])
@@ -1029,7 +1029,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_LockScoreDrift patron executor score-id))
                 (format "Score {} is now permanently drift-locked." [score-id])
@@ -1041,7 +1041,7 @@
             (let
                 (
                     (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 )
                 (ref-UVV::XE_UVV|LinkScore score-id)
@@ -1109,7 +1109,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
-                    (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+                    (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_RegisterScoreEntity patron executor fvt-id score-entity-type score-entity-id))
@@ -1181,7 +1181,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueTriplet patron executor bronze-score-id silver-score-id golden-score-id)
                     )
@@ -1199,7 +1199,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueSingleScoreModel patron executor model-name score-class collectable-id precision nonces nonce-score-values boost-class-id)
                     )
@@ -1216,7 +1216,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_CombineTripletScoreModel patron executor model-name bronze-model-id silver-model-id golden-model-id)
                     )
@@ -1232,7 +1232,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueScoreFromModel patron executor model-id agency-name)
                     )
@@ -1249,7 +1249,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-AQP::UEV_ScoreDefinitionTargetMatchesPool score-id dpsf-id)
@@ -1266,7 +1266,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-AQP::UEV_ScoreDefinitionTargetMatchesPool score-id dpnf-id)
@@ -1283,7 +1283,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                 )
                 (ref-AQP::UEV_ScoreDefinitionTargetMatchesPool score-id dpnf-id)
@@ -1768,7 +1768,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VCT::C_AbortVacate patron executor pool-id)
@@ -1786,7 +1786,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV4} DALOS)
-                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -1802,7 +1802,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::CC_FullVacate patron executor pool-id))
                 (format "Successfully full-vacated Pool {} (all asset types)." [pool-id])
@@ -1815,7 +1815,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VCT::CCp_BatchVacateTrueFungible pool-id dptf-id owner-ids beneficiary-ids amounts))
@@ -1830,7 +1830,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV4} DALOS)
-                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -1847,7 +1847,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV4} DALOS)
-                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -1864,7 +1864,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV4} DALOS)
-                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -1880,7 +1880,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VCT::CCp_BatchVacateOrtoFungible patron pool-id dpof-id owner-ids beneficiary-ids nonces-array))
@@ -1894,7 +1894,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV13} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VCT::CCp_BatchVacateCollectables pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
@@ -2296,7 +2296,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
                     (score-name:string (concat [vault-name "Score"]))
@@ -2618,7 +2618,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-EVCT::CCp_EvictMultiRewards patron executor fvt-id beneficiaries
@@ -2636,7 +2636,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV4} DALOS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -2654,7 +2654,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-EVCT::CC_EvictSingleReward patron executor fvt-id beneficiary
@@ -2671,7 +2671,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV4} DALOS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -2687,7 +2687,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-EVCT::CC_FullEvictRewards patron executor fvt-id))
@@ -2701,7 +2701,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV4} DALOS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -2740,7 +2740,7 @@
             (let*
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (ref-DSA:module{DsaV10} AQP-DSA)
                     (model-id:string (ref-DSA::UR_DSA-TMP|ModelId fvt-id))
                     (collectable-id:string (ref-SCR::URC_ModelCollectableId model-id))
@@ -2966,7 +2966,7 @@
     )
     (defun INFO_AQP-SCR|IssueLiquidityScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer lp-denominator:string mx-frozen:decimal mx-sleeping:decimal)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -2981,7 +2981,7 @@
         ))
     (defun INFO_AQP-SCR|IssueTrueFungibleScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer mx-frozen:decimal)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -2996,7 +2996,7 @@
         ))
     (defun INFO_AQP-SCR|IssueOrtoFungibleScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer mx-sleeping:decimal mx-hibernated:decimal)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3011,7 +3011,7 @@
         ))
     (defun INFO_AQP-SCR|IssueSemiFungibleScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer sft-equality:bool)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3026,7 +3026,7 @@
         ))
     (defun INFO_AQP-SCR|IssueNonFungibleScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer nft-score-model:integer)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3041,7 +3041,7 @@
         ))
     (defun INFO_AQP-SCR|RotateScoreOwnership:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string new-owner-konto:string)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3056,7 +3056,7 @@
         ))
     (defun INFO_AQP-SCR|ControlScore:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string new-can-upgrade:bool new-can-change-owner:bool)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3071,7 +3071,7 @@
         ))
     (defun INFO_AQP-SCR|CreateScoreBoostClassLink:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string boost-class-id:string)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3086,7 +3086,7 @@
         ))
     (defun INFO_AQP-SCR|CreateScoreBoostLink:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string boost-score-id:string)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3101,7 +3101,7 @@
         ))
     (defun INFO_AQP-SCR|SetSingleShareWeight:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string flag:bool)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3118,7 +3118,7 @@
         ))
     (defun INFO_AQP-SCR|EnableDebBoost:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3133,7 +3133,7 @@
         ))
     (defun INFO_AQP-SCR|LockScoreDrift:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3149,7 +3149,7 @@
         ))
     (defun INFO_AQP-SCR|IssueTriplet:object{OuronetInfoV4.ClientInfo}
         (patron:string bronze-score-id:string silver-score-id:string golden-score-id:string)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3164,7 +3164,7 @@
         ))
     (defun INFO_AQP-SCR|IssueSingleScoreModel:object{OuronetInfoV4.ClientInfo}
         (patron:string model-name:string score-class:integer collectable-id:string precision:integer nonces:[integer] nonce-score-values:[decimal])
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3179,7 +3179,7 @@
         ))
     (defun INFO_AQP-SCR|CombineTripletScoreModel:object{OuronetInfoV4.ClientInfo}
         (patron:string model-name:string bronze-model-id:string silver-model-id:string golden-model-id:string)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3194,7 +3194,7 @@
         ))
     (defun INFO_AQP-SCR|IssueScoreFromModel:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string model-id:string agency-name:string)
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3209,7 +3209,7 @@
         ))
     (defun INFO_AQP-SCR|IssueSemiFungibleScoreDefinition:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string dpsf-id:string nonces:[integer] nonce-score-values:[decimal])
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3224,7 +3224,7 @@
         ))
     (defun INFO_AQP-SCR|IssueNonFungibleScoreDefinition:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string dpnf-id:string trait-keys:[string] trait-values:[string] trait-score-values:[decimal])
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3239,7 +3239,7 @@
         ))
     (defun INFO_AQP-SCR|IssueNonFungibleSetScoreDefinition:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string dpnf-id:string dpnf-nonce-classes:[integer] class-score-values:[decimal])
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3613,8 +3613,8 @@
         )
     )
     (defun INFO_AQP-POOL|BatchVacateTrueFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateTfLeg}])
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3630,8 +3630,8 @@
             )
         ))
     (defun INFO_AQP-POOL|BatchVacateOrtoFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3647,8 +3647,8 @@
             )
         ))
     (defun INFO_AQP-POOL|BatchVacateCollectables:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3664,8 +3664,8 @@
             )
         ))
     (defun INFO_AQP-POOL|BatchDrainTrueFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateTfLeg}])
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3681,8 +3681,8 @@
             )
         ))
     (defun INFO_AQP-POOL|BatchDrainOrtoFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3698,8 +3698,8 @@
             )
         ))
     (defun INFO_AQP-POOL|BatchDrainCollectable:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3716,7 +3716,7 @@
         ))
     (defun INFO_AQP-POOL|VacateTrueFungible:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string)
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3733,7 +3733,7 @@
         ))
     (defun INFO_AQP-POOL|VacateOrtoFungible:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string dpof-id:string)
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3750,7 +3750,7 @@
         ))
     (defun INFO_AQP-POOL|VacateSemiFungible:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string dpsf-id:string)
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3767,7 +3767,7 @@
         ))
     (defun INFO_AQP-POOL|VacateNonFungible:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string dpnf-id:string)
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3784,11 +3784,11 @@
         ))
     (defun INFO_AQP-POOL|FullVacate:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string
-         tf-lanes:[object{AcquisitionSchemasV10.VCT|VacateTfLane}]
-         of-lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}]
-         coll-lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}]
+         tf-lanes:[object{AcquisitionSchemasV11.VCT|VacateTfLane}]
+         of-lanes:[object{AcquisitionSchemasV11.VCT|VacateNonceLane}]
+         coll-lanes:[object{AcquisitionSchemasV11.VCT|VacateNonceLane}]
          coll-son:bool)
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -3806,7 +3806,7 @@
         ))
     (defun INFO_AQP-POOL|FinalizeVacate:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string)
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -4006,7 +4006,7 @@
     )
     (defun INFO_AQP-FVT|RecomputeMemberCounts:object{OuronetInfoV4.ClientInfo}
         (patron:string fvt-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -4027,7 +4027,7 @@
         ))
     (defun INFO_AQP-FVT|LatchFarmTemplate:object{OuronetInfoV4.ClientInfo}
         (patron:string fvt-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -4059,7 +4059,7 @@
         ))
     (defun INFO_AQP-FVT|ClearFarmTemplate:object{OuronetInfoV4.ClientInfo}
         (patron:string fvt-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -4078,7 +4078,7 @@
         ))
     (defun INFO_AQP-FVT|RegisterScoreEntity:object{OuronetInfoV4.ClientInfo}
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -4105,7 +4105,7 @@
         ))
     (defun INFO_AQP-FVT|AdmitScoreEntity:object{OuronetInfoV4.ClientInfo}
         (patron:string fvt-id:string score-entity-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -4123,7 +4123,7 @@
         ))
     (defun INFO_AQP-FVT|RejectScoreEntity:object{OuronetInfoV4.ClientInfo}
         (patron:string executor:string fvt-id:string score-entity-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -4150,7 +4150,7 @@
         ))
     (defun INFO_AQP-FVT|WithdrawScoreEntity:object{OuronetInfoV4.ClientInfo}
         (patron:string executor:string fvt-id:string score-entity-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -4180,7 +4180,7 @@
         ))
     (defun INFO_AQP-FVT|SetSplitMode:object{OuronetInfoV4.ClientInfo}
         (patron:string fvt-id:string split-mode:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -4196,7 +4196,7 @@
         ))
     (defun INFO_AQP-FVT|SetMinInjectAmount:object{OuronetInfoV4.ClientInfo}
         (patron:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -4869,7 +4869,7 @@
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
         (let
             (
-                (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+                (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -4889,7 +4889,7 @@
          score-entity-id:string reward-dptf-id:string)
         (let
             (
-                (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+                (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -4924,7 +4924,7 @@
         (patron:string fvt-id:string)
         (let
             (
-                (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+                (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo

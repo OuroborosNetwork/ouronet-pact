@@ -199,6 +199,29 @@ SHIPPING = {
     # by editing their own score. Construction is the opposite case: what it builds is checked
     # against that snapshot anyway, so reading live is self-correcting. The question to ask is
     # which of the two a given reader is, and the first cut never asked it.
+    #
+    # FILLED AGAIN 2026-12-21 FOR PureV76, the AQP LONG/SHORT lane split, and it is the SAME
+    # SHAPE as every entry above: a NEW TABLE ON A MODULE THAT IS ALREADY LIVE. `RPS` carries
+    # twenty tables that exist and one that does not, and `NEW_MODULES` cannot serve it because
+    # it is per-MODULE -- using it here would un-suppress all twenty-one and abort the
+    # transaction on the first that already exists.
+    #
+    # Verified against mainnet rather than assumed, 2026-12-21:
+    #     (describe-table ouronet-ns.RPS.FVT|T|RPS|Global) -> "EXISTS"            102 gas
+    #     (describe-table ouronet-ns.RPS.FVT|T|RPS|Lanes)  -> "has no such member"
+    # and the emitted round shows the suppression directly:
+    #     Deploy/1_Pure/11_deploy.pact:5620   ;; (create-table FVT|T|RPS|Lanes)
+    #
+    # THIS TOOL FOUND IT, which is worth recording because the author of the change had already
+    # written in the handoff that "nothing in the repo can enforce that ordering". That was
+    # false. The gate reported `UNVERIFIED RPS.FVT|T|RPS|Lanes -- its create-table is suppressed
+    # and no probe covers it` on the first run after the table was declared.
+    "RPS.FVT|T|RPS|Lanes": (
+        "Deploy/PureV76/02_MANUAL_create-rps-lanes-table.pact",
+        "The SHORT half of the reward-lane set. New table on a live module, so the bundler "
+        "suppresses its create-table along with RPS's twenty existing ones; the separate file "
+        "creates it after the module upgrade and before the backfill writes into it. "
+        "Precedent: RPS.FVT|T|RPS|LegWeight (V68), AQP-FVT.FVT|T|FarmTemplateBoost (V51)."),
 }
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case

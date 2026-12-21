@@ -287,6 +287,117 @@ times.
 
 ---
 
+## 5b. BUILT 2026-12-21 — the SHORT half, and what it does NOT yet cover
+
+Landed in `RPS`, both LONG readers untouched (this is the DUAL doctrine, not a replacement):
+
+| | |
+|---|---|
+| `AcquisitionSchemasV11.FVT\|RPS\|Lanes` | schema |
+| `FVT\|T\|RPS\|Lanes` | table + `create-table` |
+| `UR_FVT-RG\|EnabledRewardLanes` | SHORT twin of `URH_FVT-RG\|EnabledRewardRows` |
+| `URC_FVT\|SettleFvtRewardBundleShort` | SHORT twin of `URH_FVT\|SettleFvtRewardBundle` |
+| `WW_RpsLanes` | single-table writer, no enforce |
+| `CT_MAX_REWARD_LANES = 49` | enforced in `UEV_AddRewardLinkContext` |
+| maintained in | `XI_AddRewardLink`, `XI_ToggleRewardLink`, `XE_RpsGlobal` |
+
+**Three conventions corrected the design, and all three were MEASURED rather than remembered:**
+**0** `W_` writers in the tree enforce; **0** touch a second table; and the cascade is **73 files**,
+not the 17 this document first recorded — `_ifacebump.py` found the REPL suites, which bind these
+interfaces too and would have been left unable to load by a hand edit.
+
+### Two things the oracle does NOT prove, stated rather than implied
+
+1. **SET ORDER IS UNTESTED.** Every fixture FVT carries exactly ONE lane, and a one-element list
+   is set-equal to itself whatever the order — so the order-independence claim in the reader's own
+   docstring is not exercised. Mainnet's `OuroLpFarm` carries FOUR, so **the untested shape is the
+   live one.** Pinned as `<<AQP-SHORT-006>>`, which asserts max-lanes-per-fixture is 1 and goes RED
+   the day that changes. Closing it needs two separate `AQP-FVT|C_AddRewardLink` calls on one FVT;
+   no suite does that today, and a dominance-split link does NOT count — it writes ONE row with
+   `below-dptf-id`/`above-dptf-id` as FIELDS.
+
+   This was found by sabotage, not by review: the first version of the oracle **passed against a
+   SHORT reader deliberately broken to drop a lane**, because the sabotage was guarded on
+   `length > 1` and no fixture reaches 2. The fix was a COUNT equality across the whole tree.
+
+2. **THE CEILING BINDS THE PRODUCTION DOOR, NOT EVERY DOOR.** It sits in
+   `UEV_AddRewardLinkContext`, which `XI_AddRewardLink` reaches; `XE_RpsGlobal` writes a lane row
+   without passing through it. Harmless today — its only callers are `AQP-FVT`'s three
+   `REPL_Bootstrap*` fixtures — but it is an `XE_`, so an IMC-registered module could add a 50th
+   lane tomorrow. Not fixed, because the available fix is a check in the wrong layer
+   (`RPS|XE>WRITE` is shared by many writers).
+
+## 5c. THE ROUND NEEDS TWO HAND-WRITTEN TRANSACTIONS, AND THE GENERATOR CANNOT EMIT EITHER
+
+**MEASURED 2026-12-21, after `_deploybundle.py --write`:**
+
+```
+Deploy/1_Pure/11_deploy.pact:5620:   ;; (create-table FVT|T|RPS|Lanes)      <- COMMENTED OUT
+```
+
+`RPS` is LIVE, so the bundler treats the whole module as an UPGRADE and strips every
+`create-table` in it — correct for the twenty tables that already exist, and **wrong for the one
+that does not.** Table novelty is a per-TABLE property; the bundler decides it per-MODULE. A live
+module gaining a new table is invisible to that logic.
+
+**THE FAILURE MODE IS THE DANGEROUS KIND: IT DOES NOT FAIL AT DEPLOY.** The round would install an
+`RPS` whose `deftable FVT|T|RPS|Lanes` names storage the chain has never created. Nothing aborts.
+The first failure is the first WRITE — i.e. the first time anyone adds or toggles a reward lane —
+and by then the round is live and the deployer has moved on.
+
+Confirmed against mainnet rather than reasoned about:
+
+```
+(describe-table ouronet-ns.RPS.FVT|T|RPS|Global)  -> "EXISTS"                        102 gas
+(describe-table ouronet-ns.RPS.FVT|T|RPS|Lanes)   -> "has no such member"
+```
+
+`Deploy/TABLES.md` ALREADY carries the probe line for the new table and already states the rule:
+*"`(create-table X)` fails if X already exists, and which tables exist is a property of the chain
+that this repository cannot determine. So ask the chain."* The mechanism exists; what it cannot do
+is write the transaction.
+
+**REQUIRED, IN THIS ORDER:**
+
+1. **`(create-table FVT|T|RPS|Lanes)`** — AFTER the `RPS` upgrade (the module must already declare
+   the `deftable`) and BEFORE any lane write.
+2. **The backfill** — one `A_` pass that reads `FVT|T|RPS|Global` and writes one `FVT|T|RPS|Lanes`
+   row per FVT. **Until it runs, every SHORT read returns `[]` while the LONG read returns the
+   real lanes** — the `with-default-read` default is indistinguishable from "this FVT pays
+   nothing", so a settle would silently skip every lane rather than abort. 30 rows on mainnet
+   today, so the pass itself is trivial; the ordering is not.
+
+**DO NOT SHIP THE SHORT READERS TO ANY CALLER BEFORE BOTH HAVE RUN.**
+
+**CORRECTED 2026-12-21 — THE SENTENCE THAT STOOD HERE WAS FALSE.** It read *"Nothing in the repo
+can enforce that ordering, which is exactly why it is written here,"* followed by a paragraph
+proposing a tool to close the gap. **The tool already exists.** `REPL/tools/_tableevidence.py` is
+fatal in the gate and reported this on the FIRST run after the `deftable` was declared:
+
+```
+UNVERIFIED  RPS.FVT|T|RPS|Lanes -- its create-table is suppressed and no probe covers it
+GATE FAILED: a suppressed create-table has no evidence the table exists.
+```
+
+It found by machine, in one run, what had taken a hand-written `describe-table` against mainnet to
+notice — and unlike a line in a handoff, it will keep finding it for whoever comes next. Writing
+"nothing enforces this" ABOUT A THING THAT IS ENFORCED is worse than saying nothing: it invites
+the next reader to build the check that exists, and it understates the guarantee they already have.
+
+**RESOLVED the way the tool prescribes**, not by hand-editing its registry — which its own header
+forbids: *"The registry is EVIDENCE, not a wish: it is only ever written by `--probe`, which talks
+to the chain. Editing it by hand to make the gate pass reintroduces exactly the assumption that
+caused this."*
+
+- `Deploy/PureV76/02_MANUAL_create-rps-lanes-table.pact` — the create-table, as its own
+  transaction, for the reason the V68 and V51 precedents give.
+- A `SHIPPING` entry in `_tableevidence.py` queueing the table **behind that named file**. The
+  queue is a claim with an expiry, not a waiver: the entry reports itself STALE the first time a
+  probe finds the table live. Seven previous entries were all removed by that staleness report
+  rather than by anyone remembering.
+
+`live tables: clean -- 245 suppressed create-table(s), 243 confirmed on chain, 2 queued for repair`
+
 ## 6. OPEN — must be answered before build
 
 1. **Module name `AQP-STAKE`?** Immutable after deploy.

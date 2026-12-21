@@ -11689,7 +11689,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]"
+    "type": "[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchDrainOrtoFungible": [
@@ -11707,7 +11707,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]"
+    "type": "[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchDrainTrueFungible": [
@@ -11725,7 +11725,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV10.VCT|VacateTfLeg}]"
+    "type": "[object{AcquisitionSchemasV11.VCT|VacateTfLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchVacateCollectables": [
@@ -11747,7 +11747,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]"
+    "type": "[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchVacateOrtoFungible": [
@@ -11765,7 +11765,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]"
+    "type": "[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchVacateTrueFungible": [
@@ -11783,7 +11783,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV10.VCT|VacateTfLeg}]"
+    "type": "[object{AcquisitionSchemasV11.VCT|VacateTfLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BeginScoreRevoke": [
@@ -11877,15 +11877,15 @@
    },
    {
     "name": "tf-lanes",
-    "type": "[object{AcquisitionSchemasV10.VCT|VacateTfLane}]"
+    "type": "[object{AcquisitionSchemasV11.VCT|VacateTfLane}]"
    },
    {
     "name": "of-lanes",
-    "type": "[object{AcquisitionSchemasV10.VCT|VacateNonceLane}]"
+    "type": "[object{AcquisitionSchemasV11.VCT|VacateNonceLane}]"
    },
    {
     "name": "coll-lanes",
-    "type": "[object{AcquisitionSchemasV10.VCT|VacateNonceLane}]"
+    "type": "[object{AcquisitionSchemasV11.VCT|VacateNonceLane}]"
    },
    {
     "name": "coll-son",
@@ -20235,5 +20235,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "19c78dff8fe4ecf3"
+ "surfaceHash": "de423eadbaa1c404"
 }

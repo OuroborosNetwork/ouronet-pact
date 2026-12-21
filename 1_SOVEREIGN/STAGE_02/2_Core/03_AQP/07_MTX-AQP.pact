@@ -334,8 +334,8 @@
             \ recompute-set size. Read-only; sweep-in-progress keeps it fixed across defpact steps."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
             (fold (+) 0
                 (map
@@ -359,8 +359,8 @@
                 (lambda (acc:object sid:string)
                     (let
                         (
-                            (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
-                            (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+                            (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                            (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
                             (seen-before:integer (at "seen" acc))
                             (fvt:string (ref-SCR::UR_SCR|ScoreFvtLink sid))
                             (member:string
@@ -445,7 +445,7 @@
             (let
                 (
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
-                    (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+                    (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
                 )
                 (require-capability (MTX-AQP|C>INJECT patron fvt-id reward-dptf-id amount))
               (let
@@ -500,7 +500,7 @@
                             (
                                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
-                                (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+                                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
                             )
                           (let
                             (

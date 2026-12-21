@@ -418,7 +418,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (ouro-id:string "DLN-98c486052a51")
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
@@ -506,7 +506,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (ouro-id:string "DLN-98c486052a51")
@@ -629,7 +629,7 @@
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (stake-id:string "OURO-98c486052a51")
@@ -768,7 +768,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1008,7 +1008,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1093,7 +1093,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (anhd:string KST.ANHD)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))

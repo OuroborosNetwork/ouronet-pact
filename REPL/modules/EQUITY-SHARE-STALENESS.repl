@@ -64,7 +64,7 @@
         (edh-id:string "E|DH-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
     )
     (let
         (
@@ -182,7 +182,7 @@
         (edh-id:string "E|DH-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-EQUITY:module{EquityV7} EQUITY)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
@@ -281,7 +281,7 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
     )
     (let
@@ -458,7 +458,7 @@
 (let
     (
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         ;;
         (patron:string KST.ANHD)
         (coding-id:string "TheCodingDivision-98c486052a51")
@@ -575,7 +575,7 @@
 ;;be non-empty. Support alone would not have shown that: a wrong target is "supported" too.
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
         ;;
         (pool:string "DHBunnies-98c486052a51")

@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-25 file(s) · 24 module(s) · 25 interface(s) · 55,527 lines
+25 file(s) · 24 module(s) · 25 interface(s) · 55,658 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -103,12 +103,12 @@ is*; that section answers *what it does and why*.
 | `DPDC-N` | `STAGE_02/2_Core/01_DPDC/10_DPDC-N.pact` | 944 | 35 | 15 | 0/2 | DPDC-N is the DPDC-family module for updating the mutable metadata of existing NFT/SFT nonces (and set-classes). |
 | `EQUITY` | `STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact` | 1,528 | 53 | 14 | 0/2 | EQUITY implements OuronetPolicyV2 and EquityV5 to create and manage Shareholder DPSF (SFT) collections representing company equity, where nonce 1 is t… |
 | `DEMIPAD` | `STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact` | 1,768 | 90 | 24 | 5/4 | Demiourgos Launchpad, is a permissioned Launchpad operated by Demiourgos.Holdings allowing the Company to sell Assets (DPTFs, DPMFs, DPSFs and DPNFs)… |
-| *AcquisitionSchemasV10* | `STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact` | 1,213 | 0 | 0 | 67/0 | DPSF custody: staked balance per pool, collection, owner, beneficiary, nonce. |
+| *AcquisitionSchemasV11* | `STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact` | 1,240 | 0 | 0 | 68/0 | DPSF custody: staked balance per pool, collection, owner, beneficiary, nonce. |
 | `AQP-ANK` | `STAGE_02/2_Core/03_AQP/01_ANK.pact` | 2,692 | 126 | 21 | 0/8 | Sovereign anchor module for AQP. |
 | `AQP-SCORE` | `STAGE_02/2_Core/03_AQP/02_SCORE.pact` | 6,245 | 276 | 41 | 1/13 | AQP-SCORE — sovereign acquisition scoring for AQP pools. |
 | `AQP-POOL` | `STAGE_02/2_Core/03_AQP/03_AQP.pact` | 5,162 | 260 | 24 | 0/13 | Sovereign acquisition-pool module. |
 | `AQP-DOM` | `STAGE_02/2_Core/03_AQP/03b_DOM.pact` | 1,371 | 49 | 7 | 2/4 | THE DOMINANCE POINT -- an AQP earning algorithm tied to the Elite Account, plus the per-account capacity terms that scale it. |
-| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 5,192 | 394 | 12 | 1/20 | — |
+| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 5,296 | 397 | 12 | 1/21 | SHORT read of this FVT\|s enabled reward-DPTF ids -- ONE point read of `FVT\|T\|RPS\|Lanes`. |
 | `AQP-RPSC` | `STAGE_02/2_Core/03_AQP/04b_RPSC.pact` | 1,174 | 43 | 2 | 0/0 | AQP reward-engine COST and CLIENT surface. |
 | `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 6,348 | 158 | 48 | 0/5 | THE FARM TEMPLATE GATE -- one predicate, called from every client function that can put a member into a farm: C_AddScoreEntity, C_RegisterScoreEntity,… |
 | `AQP-VCT` | `STAGE_02/2_Core/03_AQP/06_VCT.pact` | 3,891 | 144 | 15 | 0/2 | Sovereign vacate module that unwinds an AQP pool by returning every staked position to owners. |
@@ -203,10 +203,10 @@ is*; that section answers *what it does and why*.
 | files | 111 |
 | module forms | 105 |
 | interface forms | 106 |
-| lines | 146,903 |
-| `defun` forms | 6,220 |
+| lines | 147,034 |
+| `defun` forms | 6,223 |
 | `defcap` forms | 1080 |
-| schemas / tables | 227 / 253 |
+| schemas / tables | 228 / 254 |
 <!-- @end:module-map -->
 
 ---
@@ -237,9 +237,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 10,242 | **6,220** | the front page counts the whole file; this page counts the module BODY only. The difference — **4,022** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defun` forms | 10,246 | **6,223** | the front page counts the whole file; this page counts the module BODY only. The difference — **4,023** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,081 | **1,080** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 146,903 | **146,903** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
+| lines | 147,034 | **147,034** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
 
 **THIS TABLE IS HAND-MAINTAINED AND HAS DRIFTED EVERY TIME THE TREE MOVED.** Both columns it
 compares are GENERATED — the left from `_docsfigures.py`'s tree-wide counts, the right from the

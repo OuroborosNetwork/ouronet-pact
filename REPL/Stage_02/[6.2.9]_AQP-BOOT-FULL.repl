@@ -1973,8 +1973,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
-        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
     )
     (let
         (
@@ -2098,7 +2098,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
     )
     (let
         (

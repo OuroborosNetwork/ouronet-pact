@@ -13,9 +13,9 @@ Counts are of definitions in the tree, interface declarations included.
 
 | prefix | uses | what it promises |
 |---|---:|---|
-| `UR_` | 1,603 | reads one row or field by key |
+| `UR_` | 1,605 | reads one row or field by key |
 | `C_` | 1,499 | client entry — builds the bill; reachable only through Talos |
-| `URC_` | 966 | reads and derives; no `enforce` |
+| `URC_` | 967 | reads and derives; no `enforce` |
 | `UEV_` | 728 | reads and `enforce`s; failure aborts the transaction |
 | `URCi_` | 698 | **cost reader** — the single source both billing and the preview call |
 | `INFO_` | 681 | operation preview returning a client-facing cost and description |
@@ -38,7 +38,7 @@ Counts are of definitions in the tree, interface declarations included.
 | `UCv_` | 44 | `UC_` whose `enforce` is intrinsic to its own computation |
 | `CAP_` | 44 | account-ownership enforcement |
 | `URCv_` | 42 | `URC_` with an intrinsic guard |
-| `WW_` | 28 | write — upsert |
+| `WW_` | 29 | write — upsert |
 | `URCx_` | 27 | `URC_` auxiliary |
 | `AA_` | 25 | admin mutation that reaches a **scan** |
 | `WI_` | 25 | write — insert |

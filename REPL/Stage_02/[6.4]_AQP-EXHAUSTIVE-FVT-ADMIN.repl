@@ -207,9 +207,9 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
-        (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
     )
     (let

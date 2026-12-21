@@ -120,7 +120,7 @@
             \ scan -- so unlike everything else here this one is safe inside a `try`."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
             {"enabled-globally" : (ref-RPS::UR_ExternalOracle)
             ,"window-seconds"   : (ref-RPS::UR_OracleValidity)}
@@ -136,7 +136,7 @@
             \ original rather than plausibility."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
             ;;ASK, DO NOT RE-IMPLEMENT (PureV42). This was a HAND COPY of
             ;;`URC_MemberEffectiveCapture` -- read the stored weight, zero it when the oracle is
@@ -165,7 +165,7 @@
             \ needs the id is the one deciding whether to take one."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV16} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
             )
             ;;`UC_SplitString` takes the SPLITTER first and the subject second -- the opposite of
@@ -189,7 +189,7 @@
             \ baked in `block-time` would hand back a number that is already stale."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
                 (ref-DSA:module{DsaV10} AQP-DSA)
                 (see:string (at "score-entity-id" agency))
             )

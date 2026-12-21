@@ -24,7 +24,7 @@
 
 (namespace "ouronet-ns")
 
-(interface AcquisitionSchemasV10
+(interface AcquisitionSchemasV11
 
     ;;<=========================================================================>
     ;;{1}  ANK   — anchors, boost classes, user boost
@@ -659,6 +659,33 @@
         ;;Select Keys
         fvt-id:string
         dptf-id:string
+    )
+    (defschema FVT|RPS|Lanes
+        @doc "Key = <FVT-ID>. The SHORT half of this FVT|s reward-lane set -- the enabled reward \
+            \ DPTF ids held as ONE list on ONE row, so reading |which lanes does this FVT pay?| \
+            \ is a point read instead of a scan. \
+            \ \
+            \ WHY THIS EXISTS. `FVT|T|RPS|Global` is keyed (fvt-id, dptf-id) -- the LONG shape -- \
+            \ so the same question needed a `select`, and a `select` costs ~40,000 gas FLAT. \
+            \ MEASURED on mainnet 2026-12-21: the table holds 30 rows and the scan costs 40,002; \
+            \ a scan for an FVT THAT DOES NOT EXIST costs 40,028, which is the proof the charge \
+            \ is opening the table, not reading the data. A reassign pays it TWICE -- 80,062 of \
+            \ 296,834 gas, 27%, to answer a question about four lanes. A point read is ~7 gas \
+            \ plus ~0.15/byte, so a full 49-lane row is ~200. \
+            \ \
+            \ WHY A LIST IS SAFE HERE, when a list of 15,000 NFT nonces once made minting \
+            \ impossible: that list was rewritten ON EVERY MINT, so the hot path paid for the \
+            \ whole history. This one is READ on every stake and WRITTEN only when a reward \
+            \ token is registered or toggled. Read-often/write-rarely is the shape a SHORT set \
+            \ is for -- see pact5/STORAGE-PATTERNS.md for the rule and the measurements. \
+            \ \
+            \ BOUNDED AT 49 by owner ruling 2026-12-21 (|7 by 7|), enforced in the W_ layer \
+            \ against the already-maintained UR_FVT|EnabledRewardCount. The ceiling counts \
+            \ ENABLED lanes, not rows: Pact cannot delete a row, so a revoked lane stays in \
+            \ FVT|T|RPS|Global as reward-enabled:false forever and an FVT may legally hold more \
+            \ than 49 rows over its life."
+        fvt-id:string
+        lanes:[string]
     )
     (defschema FVT|RPS|Member
         @doc "Key = <FVT-ID> | <Score-Entity-ID> | <DPTF-ID>. Member reward line per score-entity × reward DPTF."

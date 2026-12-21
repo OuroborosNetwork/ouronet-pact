@@ -63,7 +63,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
-        (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+        (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
@@ -243,7 +243,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV15} AQP-FVT)
-        (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+        (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV20} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
@@ -524,8 +524,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
-        (ref-RPS:module{AcquisitionRewardPerShareV17} RPS)
+        (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
     )
     (let*
         (

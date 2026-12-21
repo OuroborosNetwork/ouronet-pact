@@ -203,7 +203,7 @@
     (defun INFO_AQP-SCR|IssueLiquidityScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer lp-denominator:string mx-frozen:decimal mx-sleeping:decimal)
         @doc "Cost preview for AQP-SCR|C_IssueLiquidityScore. IGNIS GAS|ISSUE-SCORE + STOA 'smart'."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -220,7 +220,7 @@
     (defun INFO_AQP-SCR|IssueTrueFungibleScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer mx-frozen:decimal)
         @doc "Cost preview for AQP-SCR|C_IssueTrueFungibleScore. IGNIS GAS|ISSUE-SCORE + STOA 'smart'."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -237,7 +237,7 @@
     (defun INFO_AQP-SCR|IssueOrtoFungibleScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer mx-sleeping:decimal mx-hibernated:decimal)
         @doc "Cost preview for AQP-SCR|C_IssueOrtoFungibleScore. IGNIS GAS|ISSUE-SCORE + STOA 'smart'."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -254,7 +254,7 @@
     (defun INFO_AQP-SCR|IssueSemiFungibleScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer sft-equality:bool)
         @doc "Cost preview for AQP-SCR|C_IssueSemiFungibleScore. IGNIS GAS|ISSUE-SCORE + STOA 'smart'."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -271,7 +271,7 @@
     (defun INFO_AQP-SCR|IssueNonFungibleScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer nft-score-model:integer)
         @doc "Cost preview for AQP-SCR|C_IssueNonFungibleScore. IGNIS GAS|ISSUE-SCORE + STOA 'smart'."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -288,7 +288,7 @@
     (defun INFO_AQP-SCR|RotateScoreOwnership:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string new-owner-konto:string)
         @doc "Cost preview for AQP-SCR|C_RotateScoreOwnership. IGNIS 'ignis|medium' tier; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -305,7 +305,7 @@
     (defun INFO_AQP-SCR|ControlScore:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string new-can-upgrade:bool new-can-change-owner:bool)
         @doc "Cost preview for AQP-SCR|C_ControlScore. IGNIS 'ignis|medium' tier; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -322,7 +322,7 @@
     (defun INFO_AQP-SCR|CreateScoreBoostClassLink:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string boost-class-id:string)
         @doc "Cost preview for AQP-SCR|C_CreateScoreBoostClassLink. IGNIS 'ignis|biggest' tier; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -339,7 +339,7 @@
     (defun INFO_AQP-SCR|CreateScoreBoostLink:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string boost-score-id:string)
         @doc "Cost preview for AQP-SCR|C_CreateScoreBoostLink. IGNIS 'ignis|biggest' tier; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -357,7 +357,7 @@
         (patron:string score-id:string flag:bool)
         @doc "Cost preview for AQP-SCR|C_SetSingleShareWeight. IGNIS 'ignis|medium' tier; no STOA. \
             \ Reversible, but refused unless the score is empty (vacate first) and not drift-locked."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -376,7 +376,7 @@
     (defun INFO_AQP-SCR|EnableDebBoost:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string)
         @doc "Cost preview for AQP-SCR|C_EnableDebBoost. IGNIS 'ignis|medium' tier; no STOA. Irreversible."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -395,7 +395,7 @@
         @doc "Cost preview for AQP-SCR|C_LockScoreDrift. IGNIS only; no STOA. IRREVERSIBLE -- and \
             \ the preview says what it costs the score afterwards, not just what it costs now: a \
             \ locked score can never acquire deb-boost or a boost-class link."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -413,7 +413,7 @@
     (defun INFO_AQP-SCR|IssueTriplet:object{OuronetInfoV4.ClientInfo}
         (patron:string bronze-score-id:string silver-score-id:string golden-score-id:string)
         @doc "Cost preview for AQP-SCR|C_IssueTriplet. IGNIS GAS|ISSUE-TRIPLET; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -430,7 +430,7 @@
     (defun INFO_AQP-SCR|IssueSingleScoreModel:object{OuronetInfoV4.ClientInfo}
         (patron:string model-name:string score-class:integer collectable-id:string precision:integer nonces:[integer] nonce-score-values:[decimal])
         @doc "Cost preview for AQP-SCR|C_IssueSingleScoreModel. IGNIS GAS|ISSUE-SCORE-MODEL; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -447,7 +447,7 @@
     (defun INFO_AQP-SCR|CombineTripletScoreModel:object{OuronetInfoV4.ClientInfo}
         (patron:string model-name:string bronze-model-id:string silver-model-id:string golden-model-id:string)
         @doc "Cost preview for AQP-SCR|C_CombineTripletScoreModel. IGNIS GAS|ISSUE-SCORE-MODEL; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -464,7 +464,7 @@
     (defun INFO_AQP-SCR|IssueScoreFromModel:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string model-id:string agency-name:string)
         @doc "Cost preview for AQP-SCR|C_IssueScoreFromModel. IGNIS GAS|ISSUE-SCORE-MODEL; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -481,7 +481,7 @@
     (defun INFO_AQP-SCR|IssueSemiFungibleScoreDefinition:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string dpsf-id:string nonces:[integer] nonce-score-values:[decimal])
         @doc "Cost preview for AQP-SCR|C_IssueSemiFungibleScoreDefinition. IGNIS = count × 'ignis|big'; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -498,7 +498,7 @@
     (defun INFO_AQP-SCR|IssueNonFungibleScoreDefinition:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string dpnf-id:string trait-keys:[string] trait-values:[string] trait-score-values:[decimal])
         @doc "Cost preview for AQP-SCR|C_IssueNonFungibleScoreDefinition. IGNIS = count × 'ignis|biggest'; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -515,7 +515,7 @@
     (defun INFO_AQP-SCR|IssueNonFungibleSetScoreDefinition:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string dpnf-id:string dpnf-nonce-classes:[integer] class-score-values:[decimal])
         @doc "Cost preview for AQP-SCR|C_IssueNonFungibleSetScoreDefinition. IGNIS = count × 'ignis|biggest'; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV16} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -966,11 +966,11 @@
     )
     ;;<---- vacate lifecycle (fixed-cost endpoints) ---->
     (defun INFO_AQP-POOL|BatchVacateTrueFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
+        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateTfLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchVacateTrueFungible. Multi-leg IGNIS (per-leg \
             \ tracker-zero + per-beneficiary unwind + one bulk transfer); no STOA. Fed the same \
             \ dirty-read <legs> slice the exec is fed."
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -987,11 +987,11 @@
         
         ))
     (defun INFO_AQP-POOL|BatchVacateOrtoFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchVacateOrtoFungible. Multi-leg IGNIS (bulk DPOF \
             \ transfer + per-nonce tracker + per-beneficiary score unwind); no STOA. Fed the same \
             \ dirty-read nonce <legs> slice the exec is fed."
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1008,11 +1008,11 @@
         
         ))
     (defun INFO_AQP-POOL|BatchVacateCollectables:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchVacateCollectables (son=DPSF true / DPNF false). \
             \ Multi-leg IGNIS (bulk transfer + per-nonce tracker + rollup + flat anchor + per- \
             \ beneficiary class-matched score unwind); no STOA. Fed the dirty-read nonce <legs>."
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1029,11 +1029,11 @@
         
         ))
     (defun INFO_AQP-POOL|BatchDrainTrueFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
+        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateTfLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchDrainTrueFungible. Score-free drain: per-leg \
             \ tracker-zero + rollup, settle-on-last-drain only for beneficiaries fully drained \
             \ this round (live UserUnn), then one bulk transfer; no STOA. Fed the dirty-read legs."
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1050,10 +1050,10 @@
         
         ))
     (defun INFO_AQP-POOL|BatchDrainOrtoFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchDrainOrtoFungible. Score-free drain: bulk DPOF \
             \ transfer + per-nonce tracker + settle-on-last-drain (no anchor); no STOA. Fed the legs."
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1070,11 +1070,11 @@
         
         ))
     (defun INFO_AQP-POOL|BatchDrainCollectable:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchDrainCollectable (son=DPSF true / DPNF false). \
             \ Score-free drain: bulk transfer + per-leg tracker + rollup + flat anchor + settle- \
             \ on-last-drain; no STOA. Fed the dirty-read nonce <legs>."
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1099,7 +1099,7 @@
             \ plan because its caller has already scanned. `URCi_VacateTrueFungible` performs \
             \ the same scan the exec does, so this is previewable from what the user has in \
             \ front of them."
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1120,7 +1120,7 @@
         @doc "Cost preview for AQP-POOL|CC_VacateOrtoFungible -- ONE OrtoFungible satellite of a \
             \ pool, not the pool. A class-1 pool has a TF leg plus one or more OF satellites; \
             \ this prices one of them. No STOA."
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1142,7 +1142,7 @@
             \ The DPSF and DPNF previews differ only in which side of the shared reader they \
             \ select, so they are separate functions rather than one with a flag: a client that \
             \ passed the wrong flag would quote the other asset's cost and never know."
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1162,7 +1162,7 @@
         (patron:string pool-id:string dpnf-id:string)
         @doc "Cost preview for AQP-POOL|CC_VacateNonFungible -- ONE DPNF collection of a pool. \
             \ See the DPSF sibling for why these are two functions and not one."
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1180,14 +1180,14 @@
         ))
     (defun INFO_AQP-POOL|FullVacate:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string
-         tf-lanes:[object{AcquisitionSchemasV10.VCT|VacateTfLane}]
-         of-lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}]
-         coll-lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}]
+         tf-lanes:[object{AcquisitionSchemasV11.VCT|VacateTfLane}]
+         of-lanes:[object{AcquisitionSchemasV11.VCT|VacateNonceLane}]
+         coll-lanes:[object{AcquisitionSchemasV11.VCT|VacateNonceLane}]
          coll-son:bool)
         @doc "Cost preview for AQP-POOL|CC_FullVacate — the single-tx whole-pool vacate. Sums the \
             \ per-asset vacate cost across every dirty-read lane (TF + OF satellites + collectables); \
             \ no STOA. Fed the same lane plan the exec's phase-1 scan builds."
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1207,7 +1207,7 @@
     (defun INFO_AQP-POOL|FinalizeVacate:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string)
         @doc "Cost preview for AQP-POOL|C_FinalizeVacate. IGNIS one flat 'ignis|medium' tier (05_VCT:3016); no STOA."
-        (let ((ref-VCT:module{AcquisitionVacateV13} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1446,7 +1446,7 @@
         @doc "Cost preview for AQP-FVT|CC_RecomputeMemberCounts. PERMISSIONLESS -- anyone may \
             \ call it; the FVT OWNER is billed, because a stranger fixing somebody's counters \
             \ should not pay for the privilege."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -1470,7 +1470,7 @@
         (patron:string fvt-id:string)
         @doc "Cost preview for AQP-FVT|CC_LatchFarmTemplate. Reports what the template WOULD be \
             \ pinned to, so the owner sees the shape before committing the farm to it."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -1516,7 +1516,7 @@
         (patron:string fvt-id:string)
         @doc "Cost preview for AQP-FVT|C_ClearFarmTemplate. Reports whether the farm is empty \
             \ enough to clear, since that is the condition most likely to refuse."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -1539,7 +1539,7 @@
         @doc "Cost preview for AQP-FVT|C_RegisterScoreEntity. Says WHICH of the two outcomes the \
             \ caller will get -- admitted now, or pending -- because that is decided by whether \
             \ the registrant is the farm owner and is the thing a caller most needs to know."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -1572,7 +1572,7 @@
         (patron:string fvt-id:string score-entity-id:string)
         @doc "Cost preview for AQP-FVT|C_AdmitScoreEntity. Reports who registered it, since the \
             \ farm owner is accepting somebody else's score and that is the decision being made."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -1597,7 +1597,7 @@
             \ away. Takes `executor` where INFO_AQP-FVT|AdmitScoreEntity does not: the panel \
             \ that offers reject and withdraw side by side needs to say which of the two the \
             \ signed-in account is entitled to, and that is decided by who it is."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -1633,7 +1633,7 @@
             \ score, not who owns it now, so a score that changed hands leaves the new owner \
             \ unable to withdraw and the original registrant still able to. That distinction \
             \ is invisible from the outside, so the preview states it."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -1667,7 +1667,7 @@
         (patron:string fvt-id:string split-mode:string)
         @doc "Cost preview for AQP-FVT|C_SetSplitMode. IGNIS GAS|SET-SPLIT-MODE; no STOA. Reports the farm's current \
             \ reward-split mode alongside the requested one."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -1696,7 +1696,7 @@
             \ priced as AQP-FVT|C_ToggleRewardLink), so quoting anything else here would preview a \
             \ number the execution does not charge -- which is the one thing a preview must never \
             \ do."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV17} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
             (let
                 (
                     (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
@@ -2567,7 +2567,7 @@
             \ live stream, because the payout is read pre-drip."
         (let
             (
-                (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+                (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -2598,7 +2598,7 @@
             \ payout is read pre-drip."
         (let
             (
-                (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+                (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -2648,7 +2648,7 @@
             \ come from one reader."
         (let
             (
-                (ref-EVCT:module{AcquisitionRewardEvictionV5} AQP-EVCT)
+                (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo

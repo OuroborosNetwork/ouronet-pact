@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 9 of 17
 ;; This is STEP 9 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-8 must have run first, including the init steps between deploys.
-;; 4 source file(s), 340,119 gas measured in the REPL gas model, 229,499 bytes
+;; 4 source file(s), 340,119 gas measured in the REPL gas model, 231,417 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact
@@ -10,7 +10,7 @@
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact
 ;;
-;; TOTAL: 0 interface(s), 3 module(s), 14 table(s)
+;; TOTAL: 1 interface(s), 3 module(s), 14 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact
 ;;      module     EQUITY
@@ -23,6 +23,7 @@
 ;;      table      DEMIPAD|T|Ledger
 ;;      table      DEMIPAD|T|Properties
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact
+;;      interface  AcquisitionSchemasV11
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact
 ;;      module     AQP-ANK
 ;;      table      P|T
@@ -2098,8 +2099,838 @@
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact ======
 (namespace "ouronet-ns")
-;; AcquisitionSchemasV10: already deployed and unchanged -- see LIVE_INTERFACES
-
+(interface AcquisitionSchemasV11
+    (defschema ANK|Schema
+        @doc "General Anchor Definition \
+            \ Each Anchor is defined via a so called Anchored-Asset \
+            \ This may be a DPTF, DPSF or DPNF; It designation is stored here; \
+            \ Along with the Anchor Precision and the Anchor ID itself \
+            \ [.]   = fixed, cannot be changed \
+            \ [M]   = mutable, can be modified via <CAP_Owner>"
+        ank-asset:string            
+        ank-fungibility:[bool]      
+        boost-class-id:string       
+        ank-precision:integer       
+        ank-active:bool             
+        ank-promile:decimal         
+        dptf-amount:decimal         
+        dpsf-nonce:integer          
+        dpnf-trait-key:string       
+        dpnf-trait-value:string     
+        dpnf-nonce-class:integer    
+        anchor-id:string
+    )
+    (defschema ANK|BoostClass
+        @doc "Heterogeneous anchor grouping for score boosting. \
+            \ Not tied to any asset-id. Up to 7 anchor slots from different asset types."
+        anchor-primary:string       
+        anchor-secondary:string     
+        anchor-tertiary:string      
+        anchor-quaternary:string    
+        anchor-quinary:string       
+        anchor-senary:string        
+        anchor-septenary:string     
+        anchors:integer             
+        class-active:bool           
+        class-owner:string          
+        boost-class-id:string       
+    )
+    (defschema ANK|InternalGroup
+        @doc "Nested schema for ANK|AssetAnchors group slots (not a table). Up to 7 anchor slots per group."
+        anchor-primary:string
+        anchor-secondary:string
+        anchor-tertiary:string
+        anchor-quaternary:string
+        anchor-quinary:string
+        anchor-senary:string
+        anchor-septenary:string
+        anchors:integer             
+    )
+    (defschema ANK|AssetAnchors
+        @doc "Tracks all anchors for one asset-id. 7 internal groups x 7 slots = 49 cap. \
+            \ Single read gives all anchor-ids for an asset."
+        group-primary:object{ANK|InternalGroup}
+        group-secondary:object{ANK|InternalGroup}
+        group-tertiary:object{ANK|InternalGroup}
+        group-quaternary:object{ANK|InternalGroup}
+        group-quinary:object{ANK|InternalGroup}
+        group-senary:object{ANK|InternalGroup}
+        group-septenary:object{ANK|InternalGroup}
+        groups-active:integer       
+        anchors-active:integer      
+        asset-id:string             
+    )
+    (defschema ANK|UserSchema
+        @doc "Stores the cumulate promile of a given <ouronet-account> for a given <anchor-id> \
+            \ [.]   = fixed, cannot be changed \
+            \ [M]   = mutable, can be modified via <ouronet-account> Ownership"
+        promile:decimal             
+        ouronet-account:string      
+        anchor-id:string            
+    )
+    (defschema ANK|UserBoostSchema
+        @doc "Aggregate promile for one user across all anchors in one BoostClass. \
+            \ Eagerly updated whenever any member anchor promile changes for this user."
+        aggregate-promile:decimal   
+        ouronet-account:string      
+        boost-class-id:string       
+    )
+    (defschema ANK|BoostClassScoreLinks
+        @doc "Key = <Boost-Class-ID>. The SET of SCORE ids whose boost-class-link references this class — the H4 \
+            \ REVERSE INDEX (sweep phase 1): enumerable (the re-score sweep walks it to find every score/position \
+            \ an anchor change touches) AND the #9 revoke lock (the class's anchors are locked while the set is \
+            \ non-empty). AQP-SCORE maintains it in XI_CreateBoostClassLink: add on link, remove on re-point/unlink. \
+            \ The lock count = (length score-links) — this set is the single source of truth."
+        score-links:[string]
+        boost-class-id:string
+    )
+    (defschema SCR|Schema
+        @doc "General Score Definition \
+            \ [.]   = fixed, cannot be changed \
+            \ [..]  = Once linked, cannot be changed \
+            \ [.t]  = Once set to true, cannot be changed \
+            \ [M]   = mutable, can be modified  <owner-konto> \
+            \ [Mu]  = mutable via upgrade, can be modified via \
+            \        <owner-konto> and true <can-upgrade> \
+            \ \
+            \ Identity: No separate scr-asset on the score. Staking asset is \
+            \ defined on the AQP pool. Resolve Score -> aqpool-link -> Pool \
+            \ -> asset-id. FVT must only add ScoreLink when aqpool-link is \
+            \ set, so membership checks (e.g. farm common-denominator vs LP \
+            \ construction) use that chain. \
+            \ \
+            \ Class-0 LP: One score employed per pool aggregates all stake \
+            \ that pool allows. Multiple token ids (e.g. native LP, sleeping \
+            \ OF, frozen TF) may stake into the same pool when the protocol \
+            \ verifies they are the same LP family; trackers distinguish ids, \
+            \ but SCR|T|UserScore rows are per pool-id x score-id for \
+            \ beneficiaries. \
+            \ \
+            \ Immutability vs users: Per-user weights in SCR|T|UserScore are \
+            \ advanced on Stake/Unstake (and FVT Inject/Collect handle \
+            \ rewards), matching the UrStoa vault pattern; there is no \
+            \ practical global recomputation over all accounts. Do not change \
+            \ [.] semantic fields (score-class, multipliers, sft/nft models), \
+            \ links [..], or deb-boost [.t] after positions \
+            \ exist; that would leave existing rows wrong until users \
+            \ restake. Correct mistakes by issuing a new score-id, removing \
+            \ the old score from pool slots and FVT membership, then wiring \
+            \ the new score. \
+            \ \
+            \ [M] totals on this row are aggregate bookkeeping; they do not \
+            \ replace the rule that meaning-of-weight is fixed by [.] fields \
+            \ at issue."
+        owner-konto:string          
+        can-upgrade:bool            
+        can-change-owner:bool       
+        boost-class-link:string     
+        boost-link:string           
+        aqpool-link:string          
+        fvt-link:string             
+        triplet:bool                
+        triplet-id:string           
+        deb-boost:bool              
+        drift-locked:bool           
+        precision:integer           
+        total-base-score:decimal    
+        total-boosted-score:decimal 
+        total-deb-score:decimal     
+        total-base-deb-score:decimal    
+        total-boosted-deb-score:decimal 
+        nzs-count:integer           
+        vacate-generation:integer   
+        score-class:integer         
+        lp-denominator:string       
+        mx-frozen:decimal           
+        mx-sleeping:decimal         
+        mx-hibernated:decimal       
+        sft-equality:bool           
+        single-share-weight:bool    
+        nft-score-model:integer     
+        score-id:string             
+    )
+    (defschema SCR|UserSchema
+        @doc "Per account x pool x score. base-score, boosted-score, \
+            \ deb-score are updated on Stake/Unstake (and related paths), \
+            \ not by bulk recompute when SCR|Schema rules change; migrate \
+            \ via a new score-id."
+        base-score:decimal
+        boosted-score:decimal
+        deb-score:decimal
+        base-deb-score:decimal      
+        boosted-deb-score:decimal   
+        stamped-generation:integer  
+        ouronet-account:string
+        pool-id:string
+        score-id:string
+    )
+    (defschema SCR|SingularUserScoreDelta
+        @doc "Result of applying one signed user-base delta at score precision: new user triple, nz-count delta, and deltas to SCR|T|Score aggregate totals \
+            \ (LP stake legs are one consumer; other forward paths can reuse the same derivation object). Aggregate totals are floored at the score precision field in XI."
+        new-user-base-score:decimal
+        new-user-boosted-score:decimal
+        new-user-deb-score:decimal
+        new-user-base-deb-score:decimal
+        new-user-boosted-deb-score:decimal
+        nz-delta:integer
+        delta-global-base-score:decimal
+        delta-global-boosted-score:decimal
+        delta-global-deb-score:decimal
+        delta-global-base-deb-score:decimal
+        delta-global-boosted-deb-score:decimal
+    )
+    (defschema SCR|SF|Schema
+        @doc "Per (score-id, dpsf-id, nonce). Changing nonce-score-value \
+            \ changes weights for that nonce going forward; wholesale rule \
+            \ changes still favor a new score-id if fairness requires it."
+        nonce-score-value:decimal   
+        score-id:string
+        dpsf-id:string
+        nonce:integer
+    )
+    (defschema SCR|NF|TraitSchema
+        @doc "Per (score-id, dpnf-id, trait-key, trait-value). trait-score-value is mutable."
+        trait-score-value:decimal   
+        score-id:string
+        dpnf-id:string
+        trait-key:string
+        trait-value:string
+    )
+    (defschema SCR|NF|ClassSchema
+        @doc "Per (score-id, dpnf-id, dpnf-nonce-class). trait-score-value is mutable (set-mode class weights)."
+        trait-score-value:decimal   
+        score-id:string
+        dpnf-id:string
+        dpnf-nonce-class:integer    
+    )
+    (defschema SCR|SF|DefRevision
+        @doc "Per (score-id, dpsf-id). revision-nonce bumps on any add or \
+            \ update in SCR|T|SF|Score for that score-id and dpsf-id."
+        revision-nonce:integer      
+        score-id:string
+        dpsf-id:string
+    )
+    (defschema SCR|NF|DefRevision
+        @doc "Per (score-id, dpnf-id). global-revision-nonce bumps on any trait or class definition change; \
+            \ trait-revision-nonce only on SCR|T|NF|TraitScore change; class-revision-nonce only on SCR|T|NF|ClassScore change."
+        global-revision-nonce:integer   
+        trait-revision-nonce:integer    
+        class-revision-nonce:integer     
+        score-id:string
+        dpnf-id:string
+    )
+    (defschema SCR|NF|TraitKeys
+        @doc "Per (score-id, dpnf-id): the DISTINCT trait-keys with any SCR|T|NF|TraitScore definition. Lets model-1 \
+            \ trait scoring point-read each defined key against a staked nonce's metadata instead of scanning."
+        trait-keys:[string]         
+        score-id:string
+        dpnf-id:string
+    )
+    (defschema SCR|Triplet
+        @doc "Key = T|<bronze-score-id>|<silver-score-id>|<golden-score-id>. Bundles three SCORE rows for FVT TripletLink membership. \
+            \ Positions bronze/silver/golden are id slots only (not boost roles). true-triplet when one score has BAR boost-link and the other two boost-link to it. \
+            \ Tags: [.] fixed at issue."
+        bronze-score-id:string                               
+        silver-score-id:string                               
+        golden-score-id:string                               
+        triplet-category:string                              
+        triplet-id:string                                    
+        true-triplet:bool                                    
+    )
+    (defschema SCR|ScoreEntityModel
+        @doc "Key = <Model-ID>. A reusable score-entity TEMPLATE so many entities issue IDENTICALLY (DSA: every \
+            \ agency scores the same). single (entity-type 1): the scoring spec — issue 1 score + its SF definition \
+            \ from it. triplet (entity-type 3): references three single model-ids — issue the 3 singles, then \
+            \ C_IssueTriplet. Tags: [.] fixed at define."
+        entity-type:integer                                  
+        score-class:integer                                  
+        collectable-id:string                                
+        precision:integer                                    
+        nonces:[integer]                                     
+        nonce-score-values:[decimal]                         
+        boost-class-id:string                                
+        bronze-model-id:string                               
+        silver-model-id:string
+        golden-model-id:string
+        model-id:string                                      
+    )
+    (defschema AQP|Schema
+        @doc "One aqp-class and one canonical asset-id per pool; employed \
+            \ scores must match that class. Staking asset identity is \
+            \ authoritative here (SCORE: Score -> aqpool-link -> this pool \
+            \ -> asset-id). Class 0: asset-id is the primary LP key; stake \
+            \ paths may accept additional linked LP token ids (native / \
+            \ sleeping OF / frozen TF) when verified as the same LP family; \
+            \ all credit the same pool score slots. Fix wrong pool economics \
+            \ by issuing a new pool and new scores, not by mutating class or \
+            \ primary asset-id after stake exists."
+        aqp-class:integer                                       
+        asset-id:string                                         
+        score-primary:string
+        score-secondary:string
+        score-tertiary:string
+        score-quaternary:string
+        score-quinary:string
+        score-senary:string
+        score-septenary:string
+        stake-enabled:bool                                      
+        vacate-in-progress:bool                                 
+        sweep-in-progress:bool                                  
+        nns:integer                                             
+        delegation-fvt:string                                   
+        delegation-operator:string                              
+        delegation-floor:decimal                                
+        aqp-id:string
+    )
+    (defschema AQP|TrueFungibleTracker
+        balance:decimal                                         
+        pool-id:string                                          
+        dptf-id:string                                          
+        owner-id:string                                         
+        beneficiary-id:string                                   
+    )
+    (defschema AQP|OrtoFungibleTracker
+        balance:decimal                                         
+        pool-id:string                                          
+        dpof-id:string                                          
+        owner-id:string                                         
+        beneficiary-id:string                                   
+        nonce:integer                                           
+    )
+    (defschema AQP|SemiFungibleTracker
+        @doc "DPSF custody: staked balance per pool, collection, owner, beneficiary, nonce."
+        balance:decimal                                         
+        pool-id:string                                          
+        dpsf-id:string                                          
+        owner-id:string                                         
+        beneficiary-id:string                                   
+        nonce:integer                                           
+    )
+    (defschema AQP|NonFungibleTracker
+        @doc "DPNF custody: staked balance per pool, collection, owner, beneficiary, nonce."
+        balance:decimal                                         
+        pool-id:string                                          
+        dpnf-id:string                                          
+        owner-id:string                                         
+        beneficiary-id:string                                   
+        nonce:integer                                           
+    )
+    (defschema AQP|BenDptfTotal
+        @doc "Cross-pool rollup: total DPTF staked by one beneficiary on one exact dptf-id leg \
+            \ (native X and F|X are separate rows). Maintained on every TF stake/unstake POOL leg \
+            \ (FVT::CC_TrueFungibleStakeFlow → XE_TrueFungible* legs → XI bump). Input to \
+            \ ANK::XE_UpdateTrueFungibleUserAnchorValues without scanning AQP|T|DPTFTracker keys. \
+            \ last-ank-sync-count stores AQP-ANK::UR_AA|AnchorsActive(dptf-id) after the last successful \
+            \ anchor refresh; URC_BenDptfAnchorsNeedSync compares it to the live count so the UI can \
+            \ prompt C_SyncTrueFungibleAnchors when new anchors are issued after stake. Per-pool detail \
+            \ remains in AQP|T|DPTFTracker; this row is the single O(1) read for anchor promile."
+        total-balance:decimal                                           
+        last-ank-sync-count:integer                                     
+        beneficiary-id:string                                           
+        dptf-id:string                                                  
+    )
+    (defschema AQP|BenDpsfNonceTotal
+        @doc "Cross-pool per-nonce DPSF rollup for one beneficiary. Separate table from DPNF so SELECT inventory \
+            \ does not scan NFT rows. Maintained on DPSF stake/unstake POOL legs (phase 1.3, planned). amount is \
+            \ integer supply staked on that nonce across all pools; 0 means fully unstaked (row may remain)."
+        amount:integer                                                  
+        beneficiary-id:string                                           
+        dpsf-id:string                                                  
+        nonce:integer                                                   
+    )
+    (defschema AQP|BenDpnfNonceTotal
+        @doc "Cross-pool per-nonce DPNF rollup for one beneficiary. Separate table from DPSF — same id string may \
+            \ exist on both collections when minted in one tx, but rows live in disjoint tables. Maintained on DPNF \
+            \ stake/unstake POOL legs (phase 1.3, planned)."
+        amount:integer                                                  
+        beneficiary-id:string                                           
+        dpnf-id:string                                                  
+        nonce:integer                                                   
+    )
+    (defschema AQP|BenDpsfAnkMeta
+        @doc "Per (beneficiary, dpsf-id) ANK sync metadata. last-ank-sync-count is leg-wide, not per nonce — \
+            \ mirrors AQP|BenDptfTotal for TF. active-nonce-count is O(1) has-stake for defcaps (no select). \
+            \ Bumped when BenDpsfNonceTotal crosses 0↔positive; preserved on sync stamp."
+        last-ank-sync-count:integer                                     
+        active-nonce-count:integer                                      
+        beneficiary-id:string                                           
+        dpsf-id:string                                                  
+    )
+    (defschema AQP|BenDpnfAnkMeta
+        @doc "Per (beneficiary, dpnf-id) ANK sync metadata — DPNF counterpart of AQP|BenDpsfAnkMeta."
+        last-ank-sync-count:integer                                     
+        active-nonce-count:integer                                      
+        beneficiary-id:string                                           
+        dpnf-id:string                                                  
+    )
+    (defschema AQP|UserOccupancy
+        @doc "Vacate-v2 §4: per (pool, beneficiary) occupancy — the count of this beneficiary's OCCUPIED \
+            \ tracker positions in the pool (nonce rows for class 2/3/4; the single TF leg contributes 1 for \
+            \ class 1). Maintained alongside the pool nns on every tracker 0<->occupied transition (stake / \
+            \ unstake / vacate-drain). The fast-vacate drain settles a beneficiary exactly once, the moment \
+            \ this hits 0 (their last position drained). Point-readable so the drain never scans tracker keys."
+        unn:integer                                                     
+        pool-id:string                                                  
+        beneficiary-id:string                                           
+    )
+    (defschema FVT|RPS|Global
+        @doc "Key = <FVT-ID> | <DPTF-ID>. One registered reward DPTF on this FVT."
+        reward-enabled:bool
+        current-rps:decimal
+        available-rewards:decimal
+        unclaimed-count:integer                                 
+        dormant-claim-count:integer                             
+        zombie-rewards:decimal
+        segmentation:bool
+        reward-kind:string                                      
+        multiplet-family-id:string                              
+        stream-count:integer
+        stream-last-release:time
+        stream-unreleased:decimal
+        royalty-rewards:decimal
+        min-inject-amount:decimal
+        epoch:integer                                           
+        below-dptf-id:string                                    
+        above-dptf-id:string                                    
+        fvt-id:string
+        dptf-id:string
+    )
+    (defschema FVT|RPS|Lanes
+        @doc "Key = <FVT-ID>. The SHORT half of this FVT|s reward-lane set -- the enabled reward \
+            \ DPTF ids held as ONE list on ONE row, so reading |which lanes does this FVT pay?| \
+            \ is a point read instead of a scan. \
+            \ \
+            \ WHY THIS EXISTS. `FVT|T|RPS|Global` is keyed (fvt-id, dptf-id) -- the LONG shape -- \
+            \ so the same question needed a `select`, and a `select` costs ~40,000 gas FLAT. \
+            \ MEASURED on mainnet 2026-12-21: the table holds 30 rows and the scan costs 40,002; \
+            \ a scan for an FVT THAT DOES NOT EXIST costs 40,028, which is the proof the charge \
+            \ is opening the table, not reading the data. A reassign pays it TWICE -- 80,062 of \
+            \ 296,834 gas, 27%, to answer a question about four lanes. A point read is ~7 gas \
+            \ plus ~0.15/byte, so a full 49-lane row is ~200. \
+            \ \
+            \ WHY A LIST IS SAFE HERE, when a list of 15,000 NFT nonces once made minting \
+            \ impossible: that list was rewritten ON EVERY MINT, so the hot path paid for the \
+            \ whole history. This one is READ on every stake and WRITTEN only when a reward \
+            \ token is registered or toggled. Read-often/write-rarely is the shape a SHORT set \
+            \ is for -- see pact5/STORAGE-PATTERNS.md for the rule and the measurements. \
+            \ \
+            \ BOUNDED AT 49 by owner ruling 2026-12-21 (|7 by 7|), enforced in the W_ layer \
+            \ against the already-maintained UR_FVT|EnabledRewardCount. The ceiling counts \
+            \ ENABLED lanes, not rows: Pact cannot delete a row, so a revoked lane stays in \
+            \ FVT|T|RPS|Global as reward-enabled:false forever and an FVT may legally hold more \
+            \ than 49 rows over its life."
+        fvt-id:string
+        lanes:[string]
+    )
+    (defschema FVT|RPS|Member
+        @doc "Key = <FVT-ID> | <Score-Entity-ID> | <DPTF-ID>. Member reward line per score-entity × reward DPTF."
+        last-farm-rps-g:decimal
+        member-deb-rps:decimal
+        pending-member-rewards:decimal
+        fvt-id:string
+        score-entity-id:string
+        dptf-id:string
+    )
+    (defschema FVT|RPS|User
+        @doc "Key = <User-ID> | <FVT-ID> | <Score-Entity-ID> | <DPTF-ID>. Per-staker row."
+        last-rps:decimal
+        pending-rewards:decimal
+        last-epoch:integer                                      
+        below-share:decimal                                     
+        user-id:string
+        fvt-id:string
+        score-entity-id:string
+        dptf-id:string
+    )
+    (defschema FVT|RPS|Stream
+        @doc "Key = <FVT-ID> | <DPTF-ID> | <position 1..49>. One live linear-release stream on a reward lane. \
+            \ Positions are kept COMPACT (occupied = 1..stream-count); a finished stream is pruned and later \
+            \ positions shift down. UI renders position n as tier-style major.minor (major = ceil(n/7), \
+            \ minor = ((n-1) mod 7) + 1). rate = amount/duration (token-per-second, high precision); finish = \
+            \ block-time the stream stops; amount = original streamed amount; released = cumulative released so \
+            \ far, so the finish drip flushes (amount - released) and per-stream conservation is exact."
+        rate:decimal
+        finish:time
+        amount:decimal
+        released:decimal
+        fvt-id:string
+        dptf-id:string
+        position:integer
+    )
+    (defschema FVT|MemberVault
+        @doc "Key = <FVT-ID> | <Score-Entity-ID> | <DPTF-ID> (base ATS token). The per-member mini-vault for the \
+            \ Tier-1 dust sweep (M1 / #10): available-rewards = rewards routed to this member (farm split-at-inject \
+            \ slice, or vault Tier-2 earned) minus what its users have been paid; unclaimed-count = users in this \
+            \ member with a live claim. When unclaimed-count hits 1, the member's last user is paid available-rewards \
+            \ (sweeping the member's floor dust). Mirrors FVT|RPS|Global's available-rewards/unclaimed-count one tier down."
+        available-rewards:decimal
+        unclaimed-count:integer
+        dormant-claim-count:integer                             
+        fvt-id:string
+        score-entity-id:string
+        dptf-id:string
+    )
+    (defschema FVT|MemberUserWeight
+        @doc "Key = <User-ID> | <FVT-ID> | <Score-Entity-ID>. Farm-triplet per-user Level-1 weight snapshot — \
+            \ w-user (Σ lanes) as of the user's last score stake/unstake. Summed into \
+            \ ScoreEntityLink.total-lane-weight and used as the user's Tier-1 numerator, so numerator and \
+            \ divisor share one snapshot basis (reward conservation), exactly like a singular score uses \
+            \ stored deb-score + maintained total-deb-score."
+        contrib-weight:decimal
+        user-id:string
+        fvt-id:string
+        score-entity-id:string
+    )
+    (defschema FVT|ForcedFixCount
+        @doc "Key = <FVT-ID> | <DPTF-ID> | <User-ID>. M3 #12 2e penalty: how many of this user's stale scores an \
+            \ enforced inject (CC_Inject / MTX|n|C_Inject) FORCE-fixed on this reward lane since the user last \
+            \ collected it. At collect the user pays `count × RATE` NON-discountable IGNIS (a gas reimbursement — \
+            \ the inject did N fixes for him; reward paid is untouched) and the count is zeroed. Self-fixing at \
+            \ collect (PHASE 6 backstop) does NOT bump this — only inject-forced fixes do, so self-fixing stays \
+            \ the cheaper path."
+        count:integer
+        fvt-id:string
+        dptf-id:string
+        user-id:string
+    )
+    (defschema FVT|RewardAggregate
+        @doc "Key = <FVT-ID>. Reward-computation aggregates split out of FVT|Schema (#75 B' Stage 1) so \
+            \ the reward orchestration owns them; identity/config stays in FVT|Schema."
+        fvt-class:integer                                       
+        owner-konto:string                                      
+        mosaic:bool                                             
+        membership-mode:string                                  
+        split-mode:string                                       
+        total-ghost-tvl-weight:decimal                          
+        total-base-score:decimal
+        total-boosted-score:decimal
+        total-deb-score:decimal
+        total-nzs-count:integer
+        earning-leg-count:integer                               
+        enabled-reward-count:integer
+        member-link-count:integer                               
+        dsa-family-id:string                                    
+        dsa-unit-score:integer                                  
+        fvt-id:string
+    )
+    (defschema FVT|ScoreEntityLink
+        @doc "Key = <FVT-ID> | <Score-Entity-ID>. Unified membership — score (type 1) or triplet (type 3)."
+        score-entity-type:integer                               
+        earning-user-count:integer                              
+        enabled:bool                                            
+        swpair:string                                           
+        ghost-tvl-weight:decimal                                
+        total-lane-weight:decimal                               
+        delegation:bool                                         
+        capture-units:decimal                                   
+        capture-weight:decimal                                  
+        oracle-ts:time                                          
+        fvt-id:string                                           
+        score-entity-id:string                                  
+    )
+    (defschema FVT|MultipletFamily
+        @doc "Key = F|<token-0-id>|<token-1-id>|<token-2-id>. Reward ladder for MULTIPLET_BASE collect."
+        token-0-id:string
+        token-1-id:string
+        token-2-id:string
+        ats-0-1-id:string
+        ats-1-2-id:string
+        rank:integer                                            
+        active:bool
+        multiplet-family-id:string
+    )
+    (defschema FVT|UserPresence
+        @doc "Key = <FVT-ID> | <Ouronet-ID>. Membership marker (M3 #12 / shared with the H4 anchor sweep): \
+            \ is-present = true while the user holds a live position (nonzero weight) in AT LEAST ONE of this \
+            \ FVT's score-entities. Written true (add-only) on every stake; recomputed to false on the unstake \
+            \ that drops the user's LAST position in the FVT. Maintained for ALL FVT classes. Lets a sweep \
+            \ enumerate one FVT's users with a single `select` over a small purpose-built table (no giant \
+            \ RPS|User scan). A stale `true` is harmless — the sweep no-ops on a zero-weight user."
+        is-present:bool
+        fvt-id:string
+        ouronet-id:string
+    )
+    (defschema FVT|AgencyFee
+        @doc "Key = <FVT-ID> | <Score-Entity-ID>. DSA operator fee for a delegation member (the agency), mirrored \
+            \ from DSA|Agency so the FVT inject settle can read it locally (FVT can't reach DSA). At inject the \
+            \ member-slice is split: the delegator-facing index L_i advances by member-slice·(1−fee) (so ALL \
+            \ stakers accrue net), and the whole member-slice·fee is credited DIRECTLY to the operator's pending — \
+            \ giving the operator its own weighted share + the fee (effective weight own + fee·Σdelegators), \
+            \ delegators (1−fee), conserved. The fee is never baked into a stored weight, so a fee change is O(1) \
+            \ (it only reprices the NEXT inject). Set by DSA at open + C_SetAgencyFee."
+        operator-konto:string
+        fee-per-mille:integer
+    )
+    (defschema FVT|QualitySplit
+        @doc "Key = <FVT-ID> | <DPTF-ID> (same as RPS|Global). Round B: the per-FVT reward MODE + heterogeneous \
+            \ split MATRIX for a MULTIPLET_BASE triplet reward. HOMOGENEOUS ⇒ each lane routes to its one ladder \
+            \ token (bronze→t0, silver→t1, gold→t2) — the default when this row is absent. HETEROGENEOUS ⇒ each \
+            \ lane splits across ALL 3 ladder tokens per its row [to-t0 to-t1 to-t2] (per-mille, sums to 1000): \
+            \ bronze-split for the bronze lane, silver-split for silver, gold-split for gold. Per-FVT-reward + \
+            \ owner-tunable (unlike the chain-wide immutable FVT|MultipletFamily ladder)."
+        mode:string                                             
+        bronze-split:[integer]                                  
+        silver-split:[integer]                                  
+        gold-split:[integer]                                    
+        fvt-id:string
+        dptf-id:string
+    )
+    (defschema FVT|DsaOracleConfig
+        @doc "Single GLOBAL row (key = FVT|DSA-ORACLE-KEY). The protocol-wide DSA external-oracle switch + validity \
+            \ window, replacing the per-FVT oracle-on + the DSA_ORACLE_TTL constant. `external-oracle` = is external \
+            \ oracling on at all: ON ⇒ a delegation member captures its weight only while its last oracle write is \
+            \ fresher than `oracle-validity` seconds (no/stale entry ⇒ effective 0); OFF ⇒ oracling is bypassed \
+            \ entirely and the stored capture-weight is trusted as-is. Read lazily (defaults: on=true, \
+            \ validity=DSA_ORACLE_TTL) so no init is needed; written only by A_ToggleExternalOracle / \
+            \ A_SetOracleValidity (DSA module admin) via the FVT XE_ setters."
+        external-oracle:bool
+        oracle-validity:integer
+    )
+    (defschema FVT|MemberCounts
+        @doc "Key = <FVT-ID>. How many members are ENABLED, and how many are not. \
+            \ \
+            \ A COUNTER, NOT A SCAN: the admission gate runs under module-admin governance \
+            \ (AQP-BOOT wraps steps in GOV|AQP_BOOT_ADMIN) where Pact refuses a table scan -- \
+            \ measured, \"Operation disallowed in read-only or sys-only mode\". So it must be a \
+            \ POINT READ. And not `member-link-count`: that counts ROWS, and disabling never \
+            \ removes one, so it never decrements -- a farm whose first score was wrong could \
+            \ never take a second. \
+            \ \
+            \ TWO COUNTERS, NOT ONE, is what makes this mirror safe: enabled + disabled MUST \
+            \ equal member-link-count, which XI_AddScoreEntity maintains independently. That is a \
+            \ cross-check available as a point read, so the gate detects its own drift \
+            \ (URC_FvtMemberCountsCoherent) and FAILS CLOSED on it. Drift is also detectable, \
+            \ non-silent and recoverable (CC_RecomputeMemberCounts is permissionless and derives) \
+            \ -- three things the PureV37/V41/V42 mirrors were not. \
+            \ \
+            \ Maintained for every FVT class so the invariant is universal; only farms read it."
+        enabled-count:integer                                   
+        disabled-count:integer                                  
+        fvt-id:string
+    )
+    (defschema FVT|FarmTemplate
+        @doc "Key = <FVT-ID>. The score shape every member of a LATCHED class-0 farm must match. \
+            \ A vault/treasury is single-user (admission enforces score-owner = fvt-owner); a FARM \
+            \ admits other people's pools, so a stranger's score definition is adversarial input \
+            \ and this makes admission a RULE rather than the owner's judgement. \
+            \ \
+            \ A POLICY LATCH, NOT A FIX FOR A SKEW -- measured (farm-mixed-scores <<FMS-9>>): two \
+            \ LP scores mismatched on precision, multipliers and boost class, equal stakes, \
+            \ collected EQUALLY. The farm split is denominated in STOA value, not score. \
+            \ \
+            \ VALUES ARE SNAPSHOTTED, NOT POINTED AT. `boost-class-link` is [..] and `deb-boost` \
+            \ is [.t] -- both can still move once on the exemplar, so a template that re-read it \
+            \ would silently change what the farm admits. `exemplar-id` is provenance only. \
+            \ \
+            \ ABSENT ON PURPOSE: the ASSET (every member stakes a different LP -- the opposite of \
+            \ DSA|Template), and `lp-denominator` (already enforced live against the farm's \
+            \ common-denominator; copying a live rule into a snapshot is the one-rule-many-copies \
+            \ trap). V1: a TRIPLET compares anchor-to-anchor, `boosted` compares presence."
+        exemplar-id:string                                      
+        score-entity-type:integer                               
+        precision:integer                                       
+        mx-frozen:decimal                                       
+        mx-sleeping:decimal                                     
+        mx-hibernated:decimal                                   
+        boosted:bool                                            
+        deb-boost:bool                                          
+        fvt-id:string
+    )
+    (defschema FVT|PendingMember
+        @doc "Key = <FVT-ID> | <Score-Entity-ID>. A score whose OWNER has offered it to a farm and \
+            \ which the FARM OWNER has not yet admitted. Two parties, two decisions; without this \
+            \ row both would have to sign one transaction. \
+            \ \
+            \ EVERY ADMISSION GATE RUNS AT REGISTRATION, so a row here is a standing claim that \
+            \ the gates passed WHEN IT WAS WRITTEN. Admission re-checks, because the farm may have \
+            \ been cleared and re-latched since. No row is written when the registrant IS the farm \
+            \ owner -- that path admits in the same transaction."
+        registrant:string                                       
+        score-entity-type:integer                               
+        swpair:string                                           
+        ghost-weight:decimal                                    
+        fvt-id:string
+        score-entity-id:string
+    )
+    (defschema FVT|ScorePreNzFlag
+        @doc "Pre-SCORE snapshot for one employed score."
+        score-id:string
+        was-nz:bool
+    )
+    (defschema FVT|SettleFvtRewards
+        @doc "One distinct FVT row in URH_FVT|SettleFvtRewardBundle."
+        fvt-id:string
+        reward-dptf-ids:[string]
+    )
+    (defschema FVT|SettleScorePlan
+        @doc "One score-entity row in URC_SettleScorePlanRows — entity + fvt + reward list."
+        score-entity-type:integer
+        score-entity-id:string
+        fvt-id:string
+        reward-dptf-ids:[string]
+    )
+    (defschema FVT|MemberPreDeb
+        @doc "Pre-SCORE live deb-weight snapshot for one settled member (M2/#11 incremental total-deb mirror). \
+            \ Self-describing (carries its keys) so no positional alignment with settle-plans is needed."
+        fvt-id:string
+        score-entity-type:integer
+        score-entity-id:string
+        pre-deb:decimal
+    )
+    (defschema FVT|StakeSettleBundle
+        @doc "Precomputed stake/unstake settle scope."
+        settle-scores:[string]
+        distinct-fvts:[string]
+        settle-plans:[object{FVT|SettleScorePlan}]
+        pre-nz-flags:[object{FVT|ScorePreNzFlag}]
+        pre-member-debs:[object{FVT|MemberPreDeb}]
+    )
+    (defschema FVT|Schema
+        @doc "Key = <FVT-ID>. One farm, vault, or treasury (FVT) entity: class, owner, enabled-reward-count, SCORE aggregate mirrors. \
+            \ Farm (fvt-class 0): common-denominator + total-ghost-tvl-weight S is inject denominator. \
+            \ Vault/Treasury: total-deb-score mirror for inject; common-denominator sentinel \"|\"; total-ghost-tvl-weight 0.0. \
+            \ UrStoa analogue: vault header (urstoa-supply on SCORE side; S or total-deb here is FVT-side denominator). \
+            \ Field tags: [.] fixed at issue; [..] fixed once set; [M] mutable; [Mu] mutable only under owner + can-upgrade."
+        can-upgrade:bool
+        can-change-owner:bool
+        common-denominator:string                               
+        oracle-on:bool                                          
+        stream-eligible:bool                                    
+        fvt-id:string
+    )
+    (defschema FVT|VacateFreeze
+        @doc "Key = <FVT-ID>. True while a pool this FVT serves is mid-vacate — blocks collect + inject on the FVT \
+            \ so the owner-forced vacate is not interfered with (stake/unstake are frozen pool-side via \
+            \ PoolVacateInProgress). Set by AQP-VCT begin (XI_EnsureVacateBegun) on each of the vacating pool's \
+            \ employed-score FVTs; cleared by VCT finalize. Read via UR_FVT|VacateFrozen (with-default-read false)."
+        frozen:bool
+    )
+    (defschema FVT|SweepProgress
+        @doc "Key = <Anchor-ID>. Cursor for the paginated defun+gate re-score sweep (CC_SweepBegin → \
+            \ CCp_SweepRecomputeChunk*), the scalable twin of the fixed 2-step MTX|2|C_SweepRevokeAnchor defpact. \
+            \ `total` = the recompute-set size captured at BEGIN (sweep-in-progress freeze holds URH_FvtPresentUsers \
+            \ fixed across the batch's separate txs); `offset` = holders recomputed so far over the GLOBAL flattened \
+            \ present set (present users concatenated across the boost-class's score-ids in order); `active` = a \
+            \ sweep is open. The finalizing chunk (win-hi reaches total) unfreezes every affected pool + clears \
+            \ active — completeness is ENFORCED (pools cannot unfreeze until offset reaches total). Read via \
+            \ UR_FVT|SweepProgress / UR_FVT|SweepActive (with-default-read inactive)."
+        total:integer
+        offset:integer
+        active:bool
+    )
+    (defschema VCT|SlicePayload
+        @doc "Vacate slice payload for plan OC and hash commitment. \
+            \ TF (vacate-asset-kind=1): amounts populated; nonces-array and amounts-array empty. \
+            \ OF/DPSF/DPNF: nonces-array + amounts-array populated; amounts empty. \
+            \ OF uses zero-sentinel amounts-array; collectables use full tracker balances per nonce."
+        pool-id:string
+        asset-id:string
+        vacate-asset-kind:integer
+        owner-ids:[string]
+        beneficiary-ids:[string]
+        amounts:[decimal]
+        nonces-array:[[integer]]
+        amounts-array:[[integer]]
+    )
+    (defschema VCT|VacateSlicePlan
+        @doc "Offline Legs split plan — full slice payloads for UI (no on-chain job writes). \
+            \ vacate-job-id is unused under Legs (always \"\")."
+        vacate-job-id:string
+        pool-id:string
+        asset-id:string
+        vacate-asset-kind:integer
+        slice-count:integer
+        slices:[object{VCT|SlicePayload}]
+    )
+    (defschema VCT|VacateTfLeg
+        owner-id:string
+        beneficiary-id:string
+        balance:decimal
+    )
+    (defschema VCT|VacateNonceRow
+        owner-id:string
+        beneficiary-id:string
+        nonce:integer
+        balance:decimal
+    )
+    (defschema VCT|VacateNonceLeg
+        owner-id:string
+        beneficiary-id:string
+        nonces:[integer]
+        amounts:[decimal]
+    )
+    (defschema VCT|VacateTfInventory
+        @doc "UI pre-flight bundle: TF vacate legs + leg-count."
+        legs:[object{VCT|VacateTfLeg}]
+        leg-count:integer
+    )
+    (defschema VCT|VacateNonceLegInventory
+        @doc "UI pre-flight bundle: grouped nonce vacate legs + leg-count."
+        legs:[object{VCT|VacateNonceLeg}]
+        leg-count:integer
+    )
+    (defschema VCT|VacateTfLane
+        @doc "One DPTF asset-lane of a pool + its TF vacate legs (PHASE-1 scan output; consumed per asset)."
+        asset-id:string
+        legs:[object{VCT|VacateTfLeg}]
+    )
+    (defschema VCT|VacateNonceLane
+        @doc "One DPOF/DPSF/DPNF asset-lane of a pool + its nonce vacate legs (PHASE-1 scan output)."
+        asset-id:string
+        legs:[object{VCT|VacateNonceLeg}]
+    )
+    (defschema DSA|Template
+        @doc "Key = <FVT-ID>. Per DSA vault: binds a class-0 FVT to the score-entity MODEL every agency \
+            \ instantiates (SCR|ScoreEntityModel) + the unit-score (1 staking unit = 1 node; open gate = \
+            \ unit-score/2). The model fixes the scoring (Custodians nonce→quintessence) so all agencies are comparable."
+        model-id:string                                         
+        unit-score:integer                                      
+        active:bool                                             
+        fvt-id:string
+    )
+    (defschema DSA|Agency
+        @doc "Key = <FVT-ID> | <Score-Entity-ID>. One agency = one FVT member (its triplet). Operator is an \
+            \ ownership role independent of stake; fee is skimmed from delegators only. nodes + uptime are the \
+            \ oracle inputs to the capture transform (the derived capture-units/weight live on the FVT member)."
+        operator-konto:string                                   
+        fee-per-mille:integer                                   
+        nodes:integer                                           
+        uptime:integer                                          
+        closed:bool                                             
+        display-name:string                                     
+        fvt-id:string
+        score-entity-id:string
+    )
+    (defschema DSA|OperatorAgency
+        @doc "Key = <FVT-ID> | <operator-konto>. ONE AGENCY PER OPERATOR PER VAULT, EVER -- the \
+            \ anti-respawn gate and the reuse index, in one row. \
+            \ \
+            \ Open/close cycling is an attack on the whole vault, not just untidiness: every open \
+            \ mints three PERMANENT fvt-links and a ScoreEntityLink row, and the vault's \
+            \ score-entity count is exactly what CC_OpenAgency's stake leg scans \
+            \ (RPS::URH_FvtEnabledScoreEntityIdsForFvt). Left unchecked, one account could make \
+            \ every future open dearer for everybody, permanently and for free. \
+            \ \
+            \ THIS ROW IS WHY THAT IS FREE NO LONGER: CC_IssueAgency refuses when it exists, and \
+            \ C_ReopenAgency reads it to find the pool and triplet to pick back up. A keyed row \
+            \ rather than a `select` over agencies, deliberately -- gating opens on a scan would \
+            \ make open scale with the very count being defended. \
+            \ \
+            \ IT DOES NOT MAKE SPAM IMPOSSIBLE, and should not be described as if it did: N \
+            \ accounts still buy N agencies. What it removes is the ZERO-COST path, where one \
+            \ account recycles its open gate indefinitely."
+        score-entity-id:string                                  
+        pool-id:string                                          
+        fvt-id:string
+        operator-konto:string
+    )
+    (defschema DSA|OracleAuth
+        @doc "Key = <FVT-ID>. The FVT-owner-delegated key allowed to write the daily {nodes, uptime} oracle values \
+            \ for every agency on this vault."
+        oracle-guard:guard                                      
+        fvt-id:string
+    )
+)
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact ==============
 ;; AcquisitionAnchorsV4: already deployed and unchanged -- see LIVE_INTERFACES
@@ -2240,12 +3071,12 @@
     (defconst CT_ANK_LP_PREFIXES:[string]               ["S|" "W|" "P|"])
     (defconst CT_ANK_MIN_DPTF_AMOUNT:decimal            1000.0)     
     (defconst CT_ANK_MAX_DPTF_AMOUNT:decimal            1000000.0)  
-    (deftable ANK|T|Anchor:{AcquisitionSchemasV10.ANK|Schema})                        
-    (deftable ANK|T|BoostClass:{AcquisitionSchemasV10.ANK|BoostClass})                
-    (deftable ANK|T|AssetAnchors:{AcquisitionSchemasV10.ANK|AssetAnchors})            
-    (deftable ANK|T|BoostClassScoreLinks:{AcquisitionSchemasV10.ANK|BoostClassScoreLinks}) 
-    (deftable ANK|T|Anchors:{AcquisitionSchemasV10.ANK|UserSchema})                   
-    (deftable ANK|T|UserBoost:{AcquisitionSchemasV10.ANK|UserBoostSchema})            
+    (deftable ANK|T|Anchor:{AcquisitionSchemasV11.ANK|Schema})                        
+    (deftable ANK|T|BoostClass:{AcquisitionSchemasV11.ANK|BoostClass})                
+    (deftable ANK|T|AssetAnchors:{AcquisitionSchemasV11.ANK|AssetAnchors})            
+    (deftable ANK|T|BoostClassScoreLinks:{AcquisitionSchemasV11.ANK|BoostClassScoreLinks}) 
+    (deftable ANK|T|Anchors:{AcquisitionSchemasV11.ANK|UserSchema})                   
+    (deftable ANK|T|UserBoost:{AcquisitionSchemasV11.ANK|UserBoostSchema})            
     (defcap SECURE ()
         true
     )
@@ -2298,7 +3129,7 @@
         @event
         (let
             (
-                (bc:object{AcquisitionSchemasV10.ANK|BoostClass} (UR_BC|Data boost-class-id))
+                (bc:object{AcquisitionSchemasV11.ANK|BoostClass} (UR_BC|Data boost-class-id))
             )
             (enforce (= (at "anchors" bc) 0) (format "{} BoostClass {} not empty" [E-ANK boost-class-id]))
             (enforce (at "class-active" bc) (format "{} BoostClass {} already inactive" [E-ANK boost-class-id]))
@@ -2461,7 +3292,7 @@
             (ref-U|CT::CT_BAR)
         )
     )
-    (defun UDC_ANK|Schema:object{AcquisitionSchemasV10.ANK|Schema}
+    (defun UDC_ANK|Schema:object{AcquisitionSchemasV11.ANK|Schema}
         (a:string b:[bool] c:string d:integer e:bool f:decimal g:decimal h:integer i:string j:string k:integer l:string)
         {"ank-asset"            : a
         ,"ank-fungibility"      : b
@@ -2476,7 +3307,7 @@
         ,"dpnf-nonce-class"     : k
         ,"anchor-id"            : l}
     )
-    (defun UDC_BoostClass:object{AcquisitionSchemasV10.ANK|BoostClass}
+    (defun UDC_BoostClass:object{AcquisitionSchemasV11.ANK|BoostClass}
         (a:string b:string c:string d:string e:string f:string g:string h:integer i:bool j:string k:string)
         {"anchor-primary"       : a
         ,"anchor-secondary"     : b
@@ -2490,7 +3321,7 @@
         ,"boost-class-id"       : j
         ,"class-owner"          : k}
     )
-    (defun UDC_EmptyInternalGroup:object{AcquisitionSchemasV10.ANK|InternalGroup} ()
+    (defun UDC_EmptyInternalGroup:object{AcquisitionSchemasV11.ANK|InternalGroup} ()
         {"anchor-primary"       : BAR
         ,"anchor-secondary"     : BAR
         ,"anchor-tertiary"      : BAR
@@ -2500,8 +3331,8 @@
         ,"anchor-septenary"     : BAR
         ,"anchors"              : 0}
     )
-    (defun UDC_IG|WithAddedAnchor:object{AcquisitionSchemasV10.ANK|InternalGroup}
-        (ig:object{AcquisitionSchemasV10.ANK|InternalGroup} new-anchor-id:string)
+    (defun UDC_IG|WithAddedAnchor:object{AcquisitionSchemasV11.ANK|InternalGroup}
+        (ig:object{AcquisitionSchemasV11.ANK|InternalGroup} new-anchor-id:string)
         (let
             (
                 (a1:string (at "anchor-primary" ig))
@@ -2525,8 +3356,8 @@
             )
         )
     )
-    (defun UDC_IG|WithRemovedAnchor:object{AcquisitionSchemasV10.ANK|InternalGroup}
-        (ig:object{AcquisitionSchemasV10.ANK|InternalGroup} revoked-anchor-id:string)
+    (defun UDC_IG|WithRemovedAnchor:object{AcquisitionSchemasV11.ANK|InternalGroup}
+        (ig:object{AcquisitionSchemasV11.ANK|InternalGroup} revoked-anchor-id:string)
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
@@ -2565,8 +3396,8 @@
             ,"anchors"          : (- n 1)}
         )
     )
-    (defun UDC_BC|WithAddedAnchor:object{AcquisitionSchemasV10.ANK|BoostClass}
-        (bc:object{AcquisitionSchemasV10.ANK|BoostClass} new-anchor-id:string)
+    (defun UDC_BC|WithAddedAnchor:object{AcquisitionSchemasV11.ANK|BoostClass}
+        (bc:object{AcquisitionSchemasV11.ANK|BoostClass} new-anchor-id:string)
         (let
             (
                 (a1:string (at "anchor-primary" bc))
@@ -2594,8 +3425,8 @@
             )
         )
     )
-    (defun UDC_BC|WithRemovedAnchor:object{AcquisitionSchemasV10.ANK|BoostClass}
-        (bc:object{AcquisitionSchemasV10.ANK|BoostClass} revoked-anchor-id:string)
+    (defun UDC_BC|WithRemovedAnchor:object{AcquisitionSchemasV11.ANK|BoostClass}
+        (bc:object{AcquisitionSchemasV11.ANK|BoostClass} revoked-anchor-id:string)
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
@@ -2632,8 +3463,8 @@
             )
         )
     )
-    (defun UDC_AA|PlaceAnchor:object{AcquisitionSchemasV10.ANK|AssetAnchors}
-        (aa:object{AcquisitionSchemasV10.ANK|AssetAnchors} new-anchor-id:string)
+    (defun UDC_AA|PlaceAnchor:object{AcquisitionSchemasV11.ANK|AssetAnchors}
+        (aa:object{AcquisitionSchemasV11.ANK|AssetAnchors} new-anchor-id:string)
         (let
             (
                 (ga:integer (at "groups-active" aa))
@@ -2649,7 +3480,7 @@
                                     acc
                                     (let
                                         (
-                                            (grp:object{AcquisitionSchemasV10.ANK|InternalGroup} (URC_AA|GroupAtSlot aa gi))
+                                            (grp:object{AcquisitionSchemasV11.ANK|InternalGroup} (URC_AA|GroupAtSlot aa gi))
                                             (gn:integer (at "anchors" grp))
                                         )
                                         (if (< gn 7)
@@ -2668,9 +3499,9 @@
                 (if (= placed 1)
                     (let
                         (
-                            (updated-grp:object{AcquisitionSchemasV10.ANK|InternalGroup} (at 0 result))
+                            (updated-grp:object{AcquisitionSchemasV11.ANK|InternalGroup} (at 0 result))
                             (slot:integer (at 2 result))
-                            (prev-grp:object{AcquisitionSchemasV10.ANK|InternalGroup} (URC_AA|GroupAtSlot aa slot))
+                            (prev-grp:object{AcquisitionSchemasV11.ANK|InternalGroup} (URC_AA|GroupAtSlot aa slot))
                             (new-ga:integer
                                 (if (and (= (at "anchors" prev-grp) 0) (> (at "anchors" updated-grp) 0))
                                     (if (> ga (+ slot 1)) ga (+ slot 1))
@@ -2682,7 +3513,7 @@
                     )
                     (let
                         (
-                            (new-grp:object{AcquisitionSchemasV10.ANK|InternalGroup} (UDC_IG|WithAddedAnchor (UDC_EmptyInternalGroup) new-anchor-id))
+                            (new-grp:object{AcquisitionSchemasV11.ANK|InternalGroup} (UDC_IG|WithAddedAnchor (UDC_EmptyInternalGroup) new-anchor-id))
                         )
                         (URC_AA|SetGroupAtSlot aa new-grp ga (+ ta 1) ga true)
                     )
@@ -2690,8 +3521,8 @@
             )
         )
     )
-    (defun UDC_AA|RemoveAnchor:object{AcquisitionSchemasV10.ANK|AssetAnchors}
-        (aa:object{AcquisitionSchemasV10.ANK|AssetAnchors} revoked-anchor-id:string)
+    (defun UDC_AA|RemoveAnchor:object{AcquisitionSchemasV11.ANK|AssetAnchors}
+        (aa:object{AcquisitionSchemasV11.ANK|AssetAnchors} revoked-anchor-id:string)
         (let
             (
                 (ga:integer (at "groups-active" aa))
@@ -2699,15 +3530,15 @@
                 (aid:string (at "asset-id" aa))
             )
             (fold
-                (lambda (acc:object{AcquisitionSchemasV10.ANK|AssetAnchors} gi:integer)
+                (lambda (acc:object{AcquisitionSchemasV11.ANK|AssetAnchors} gi:integer)
                     (let
                         (
-                            (grp:object{AcquisitionSchemasV10.ANK|InternalGroup} (URC_AA|GroupAtSlot acc gi))
+                            (grp:object{AcquisitionSchemasV11.ANK|InternalGroup} (URC_AA|GroupAtSlot acc gi))
                         )
                         (if (URC_IG|ContainsAnchor grp revoked-anchor-id)
                             (let
                                 (
-                                    (updated-grp:object{AcquisitionSchemasV10.ANK|InternalGroup} (UDC_IG|WithRemovedAnchor grp revoked-anchor-id))
+                                    (updated-grp:object{AcquisitionSchemasV11.ANK|InternalGroup} (UDC_IG|WithRemovedAnchor grp revoked-anchor-id))
                                     (was-ga:integer (at "groups-active" acc))
                                     (was-ta:integer (at "anchors-active" acc))
                                     (grp-now-empty:bool (= (at "anchors" updated-grp) 0))
@@ -2723,13 +3554,13 @@
             )
         )
     )
-    (defun UDC_AccountAnchor:object{AcquisitionSchemasV10.ANK|UserSchema}
+    (defun UDC_AccountAnchor:object{AcquisitionSchemasV11.ANK|UserSchema}
         (a:decimal b:string c:string)
         {"promile"              : a
         ,"ouronet-account"      : b
         ,"anchor-id"            : c}
     )
-    (defun UDC_UserBoost:object{AcquisitionSchemasV10.ANK|UserBoostSchema}
+    (defun UDC_UserBoost:object{AcquisitionSchemasV11.ANK|UserBoostSchema}
         (aggregate-promile:decimal ouronet-account:string boost-class-id:string)
         {"aggregate-promile"   : aggregate-promile
         ,"ouronet-account"     : ouronet-account
@@ -2743,7 +3574,7 @@
         (account:string boost-class-id:string)
         (concat [account BAR boost-class-id])
     )
-    (defun UR_ANK|Data:object{AcquisitionSchemasV10.ANK|Schema} (anchor-id:string)
+    (defun UR_ANK|Data:object{AcquisitionSchemasV11.ANK|Schema} (anchor-id:string)
         (read ANK|T|Anchor anchor-id)
     )
     (defun UR_ANK|AnchoredAsset:string (anchor-id:string)
@@ -2786,7 +3617,7 @@
     (defun UR_ANK|ID:string (anchor-id:string)
         (at "anchor-id" (UR_ANK|Data anchor-id))
     )
-    (defun UR_BC|Data:object{AcquisitionSchemasV10.ANK|BoostClass} (boost-class-id:string)
+    (defun UR_BC|Data:object{AcquisitionSchemasV11.ANK|BoostClass} (boost-class-id:string)
         (read ANK|T|BoostClass boost-class-id)
     )
     (defun UR_BC|Anchors:integer (boost-class-id:string)
@@ -2808,10 +3639,10 @@
     (defun UR_BC|ID:string (boost-class-id:string)
         (at "boost-class-id" (read ANK|T|BoostClass boost-class-id ["boost-class-id"]))
     )
-    (defun UR_AA|Data:object{AcquisitionSchemasV10.ANK|AssetAnchors} (asset-id:string)
+    (defun UR_AA|Data:object{AcquisitionSchemasV11.ANK|AssetAnchors} (asset-id:string)
         (let
             (
-                (eg:object{AcquisitionSchemasV10.ANK|InternalGroup} (UDC_EmptyInternalGroup))
+                (eg:object{AcquisitionSchemasV11.ANK|InternalGroup} (UDC_EmptyInternalGroup))
             )
             (with-default-read ANK|T|AssetAnchors asset-id
                 {"group-primary"     : eg
@@ -2856,7 +3687,7 @@
     (defun UR_ANK|AnchorsForAsset:[string] (asset-id:string)
         (let
             (
-                (aa:object{AcquisitionSchemasV10.ANK|AssetAnchors} (UR_AA|Data asset-id))
+                (aa:object{AcquisitionSchemasV11.ANK|AssetAnchors} (UR_AA|Data asset-id))
                 (ga:integer (at "groups-active" aa))
             )
             (if (<= ga 0)
@@ -2865,7 +3696,7 @@
                     (lambda (acc:[string] gi:integer)
                         (let
                             (
-                                (grp:object{AcquisitionSchemasV10.ANK|InternalGroup} (URC_AA|GroupAtSlot aa gi))
+                                (grp:object{AcquisitionSchemasV11.ANK|InternalGroup} (URC_AA|GroupAtSlot aa gi))
                                 (q:integer (at "anchors" grp))
                             )
                             (if (<= q 0)
@@ -2894,7 +3725,7 @@
             )
         )
     )
-    (defun UR_ANK-U|Data:object{AcquisitionSchemasV10.ANK|UserSchema} (account:string anchor-id:string)
+    (defun UR_ANK-U|Data:object{AcquisitionSchemasV11.ANK|UserSchema} (account:string anchor-id:string)
         (with-default-read ANK|T|Anchors (UCk_Anchors account anchor-id)
             (UDC_AccountAnchor 0.0 account anchor-id)
             {"promile"                  := p
@@ -2912,7 +3743,7 @@
     (defun UR_ANK-U|ID:string (account:string anchor-id:string)
         (at "anchor-id" (UR_ANK-U|Data account anchor-id))
     )
-    (defun UR_UB|Data:object{AcquisitionSchemasV10.ANK|UserBoostSchema} (account:string boost-class-id:string)
+    (defun UR_UB|Data:object{AcquisitionSchemasV11.ANK|UserBoostSchema} (account:string boost-class-id:string)
         (with-default-read ANK|T|UserBoost (UCk_UserBoost account boost-class-id)
             (UDC_UserBoost 0.0 account boost-class-id)
             {"aggregate-promile"   := ap
@@ -3114,7 +3945,7 @@
             )
         )
     )
-    (defun URC_BC|AnchorIdAtSlot:string (bc:object{AcquisitionSchemasV10.ANK|BoostClass} idx:integer)
+    (defun URC_BC|AnchorIdAtSlot:string (bc:object{AcquisitionSchemasV11.ANK|BoostClass} idx:integer)
         (cond
             ((= idx 0) (at "anchor-primary" bc))
             ((= idx 1) (at "anchor-secondary" bc))
@@ -3126,7 +3957,7 @@
             BAR
         )
     )
-    (defun URC_AA|GroupAtSlot:object{AcquisitionSchemasV10.ANK|InternalGroup} (aa:object{AcquisitionSchemasV10.ANK|AssetAnchors} idx:integer)
+    (defun URC_AA|GroupAtSlot:object{AcquisitionSchemasV11.ANK|InternalGroup} (aa:object{AcquisitionSchemasV11.ANK|AssetAnchors} idx:integer)
         (cond
             ((= idx 0) (at "group-primary" aa))
             ((= idx 1) (at "group-secondary" aa))
@@ -3138,7 +3969,7 @@
             (UDC_EmptyInternalGroup)
         )
     )
-    (defun URC_IG|AnchorIdAtSlot:string (ig:object{AcquisitionSchemasV10.ANK|InternalGroup} idx:integer)
+    (defun URC_IG|AnchorIdAtSlot:string (ig:object{AcquisitionSchemasV11.ANK|InternalGroup} idx:integer)
         (cond
             ((= idx 0) (at "anchor-primary" ig))
             ((= idx 1) (at "anchor-secondary" ig))
@@ -3150,7 +3981,7 @@
             BAR
         )
     )
-    (defun URC_IG|ContainsAnchor:bool (ig:object{AcquisitionSchemasV10.ANK|InternalGroup} anchor-id:string)
+    (defun URC_IG|ContainsAnchor:bool (ig:object{AcquisitionSchemasV11.ANK|InternalGroup} anchor-id:string)
         (or (= anchor-id (at "anchor-primary" ig))
         (or (= anchor-id (at "anchor-secondary" ig))
         (or (= anchor-id (at "anchor-tertiary" ig))
@@ -3159,17 +3990,17 @@
         (or (= anchor-id (at "anchor-senary" ig))
             (= anchor-id (at "anchor-septenary" ig))))))))
     )
-    (defun URC_AA|SetGroupAtSlot:object{AcquisitionSchemasV10.ANK|AssetAnchors}
-        (aa:object{AcquisitionSchemasV10.ANK|AssetAnchors} grp:object{AcquisitionSchemasV10.ANK|InternalGroup} slot:integer ta:integer ga:integer adjust-ga:bool)
+    (defun URC_AA|SetGroupAtSlot:object{AcquisitionSchemasV11.ANK|AssetAnchors}
+        (aa:object{AcquisitionSchemasV11.ANK|AssetAnchors} grp:object{AcquisitionSchemasV11.ANK|InternalGroup} slot:integer ta:integer ga:integer adjust-ga:bool)
         (let
             (
-                (g1:object{AcquisitionSchemasV10.ANK|InternalGroup} (if (= slot 0) grp (at "group-primary" aa)))
-                (g2:object{AcquisitionSchemasV10.ANK|InternalGroup} (if (= slot 1) grp (at "group-secondary" aa)))
-                (g3:object{AcquisitionSchemasV10.ANK|InternalGroup} (if (= slot 2) grp (at "group-tertiary" aa)))
-                (g4:object{AcquisitionSchemasV10.ANK|InternalGroup} (if (= slot 3) grp (at "group-quaternary" aa)))
-                (g5:object{AcquisitionSchemasV10.ANK|InternalGroup} (if (= slot 4) grp (at "group-quinary" aa)))
-                (g6:object{AcquisitionSchemasV10.ANK|InternalGroup} (if (= slot 5) grp (at "group-senary" aa)))
-                (g7:object{AcquisitionSchemasV10.ANK|InternalGroup} (if (= slot 6) grp (at "group-septenary" aa)))
+                (g1:object{AcquisitionSchemasV11.ANK|InternalGroup} (if (= slot 0) grp (at "group-primary" aa)))
+                (g2:object{AcquisitionSchemasV11.ANK|InternalGroup} (if (= slot 1) grp (at "group-secondary" aa)))
+                (g3:object{AcquisitionSchemasV11.ANK|InternalGroup} (if (= slot 2) grp (at "group-tertiary" aa)))
+                (g4:object{AcquisitionSchemasV11.ANK|InternalGroup} (if (= slot 3) grp (at "group-quaternary" aa)))
+                (g5:object{AcquisitionSchemasV11.ANK|InternalGroup} (if (= slot 4) grp (at "group-quinary" aa)))
+                (g6:object{AcquisitionSchemasV11.ANK|InternalGroup} (if (= slot 5) grp (at "group-senary" aa)))
+                (g7:object{AcquisitionSchemasV11.ANK|InternalGroup} (if (= slot 6) grp (at "group-septenary" aa)))
                 (new-ta:integer ta)
                 (new-ga:integer
                     (if adjust-ga
@@ -3289,8 +4120,8 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (bc:object{AcquisitionSchemasV10.ANK|BoostClass} (UR_BC|Data boost-class-id))
-                (aa:object{AcquisitionSchemasV10.ANK|AssetAnchors} (UR_AA|Data ank-asset))
+                (bc:object{AcquisitionSchemasV11.ANK|BoostClass} (UR_BC|Data boost-class-id))
+                (aa:object{AcquisitionSchemasV11.ANK|AssetAnchors} (UR_AA|Data ank-asset))
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (at "class-owner" bc))
             (enforce (at "class-active" bc) (format "{} BoostClass {} must be active" [E-ANK boost-class-id]))
@@ -3367,7 +4198,7 @@
     (defun UEV_AssetAnchorCap (ank-asset:string)
         (let
             (
-                (aa:object{AcquisitionSchemasV10.ANK|AssetAnchors} (UR_AA|Data ank-asset))
+                (aa:object{AcquisitionSchemasV11.ANK|AssetAnchors} (UR_AA|Data ank-asset))
             )
             (enforce (< (at "anchors-active" aa) 49) (format "{} Asset {} at 49-anchor cap" [E-ANK ank-asset]))
         )
@@ -3406,7 +4237,7 @@
         )
     )
     (defun WI_Anchor:string
-        (anchor-id:string row:object{AcquisitionSchemasV10.ANK|Schema})
+        (anchor-id:string row:object{AcquisitionSchemasV11.ANK|Schema})
         (require-capability (SECURE))
         (insert ANK|T|Anchor anchor-id row)
     )
@@ -3435,12 +4266,12 @@
             ,"boost-class-id"  : boost-class-id})
     )
     (defun WI_BoostClass:string
-        (boost-class-id:string row:object{AcquisitionSchemasV10.ANK|BoostClass})
+        (boost-class-id:string row:object{AcquisitionSchemasV11.ANK|BoostClass})
         (require-capability (SECURE))
         (insert ANK|T|BoostClass boost-class-id row)
     )
     (defun WW_BoostClass:string
-        (boost-class-id:string row:object{AcquisitionSchemasV10.ANK|BoostClass})
+        (boost-class-id:string row:object{AcquisitionSchemasV11.ANK|BoostClass})
         (require-capability (SECURE))
         (write ANK|T|BoostClass boost-class-id row)
     )
@@ -3450,7 +4281,7 @@
         (update ANK|T|BoostClass boost-class-id {"class-active": class-active})
     )
     (defun WW_AssetAnchors:string
-        (asset-id:string row:object{AcquisitionSchemasV10.ANK|AssetAnchors})
+        (asset-id:string row:object{AcquisitionSchemasV11.ANK|AssetAnchors})
         (require-capability (SECURE))
         (write ANK|T|AssetAnchors asset-id row)
     )
@@ -3503,8 +4334,8 @@
     (defun XI_PlaceAnchorInBookkeeping (anchor-id:string asset-id:string boost-class-id:string)
         (let
             (
-                (bc:object{AcquisitionSchemasV10.ANK|BoostClass} (UR_BC|Data boost-class-id))
-                (aa:object{AcquisitionSchemasV10.ANK|AssetAnchors} (UR_AA|Data asset-id))
+                (bc:object{AcquisitionSchemasV11.ANK|BoostClass} (UR_BC|Data boost-class-id))
+                (aa:object{AcquisitionSchemasV11.ANK|AssetAnchors} (UR_AA|Data asset-id))
             )
             (WW_BoostClass boost-class-id (UDC_BC|WithAddedAnchor bc anchor-id))
             (WW_AssetAnchors asset-id (UDC_AA|PlaceAnchor aa anchor-id))
@@ -3515,8 +4346,8 @@
             (
                 (ank-asset:string (UR_ANK|AnchoredAsset anchor-id))
                 (boost-class-id:string (UR_ANK|BoostClassId anchor-id))
-                (bc:object{AcquisitionSchemasV10.ANK|BoostClass} (UR_BC|Data boost-class-id))
-                (aa:object{AcquisitionSchemasV10.ANK|AssetAnchors} (UR_AA|Data ank-asset))
+                (bc:object{AcquisitionSchemasV11.ANK|BoostClass} (UR_BC|Data boost-class-id))
+                (aa:object{AcquisitionSchemasV11.ANK|AssetAnchors} (UR_AA|Data ank-asset))
             )
             (WW_BoostClass boost-class-id (UDC_BC|WithRemovedAnchor bc anchor-id))
             (WW_AssetAnchors ank-asset (UDC_AA|RemoveAnchor aa anchor-id))
@@ -3681,7 +4512,7 @@
             (lambda (bcid:string)
                 (let
                     (
-                        (bc:object{AcquisitionSchemasV10.ANK|BoostClass} (UR_BC|Data bcid))
+                        (bc:object{AcquisitionSchemasV11.ANK|BoostClass} (UR_BC|Data bcid))
                         (n:integer (at "anchors" bc))
                     )
                     (if (<= n 0)
