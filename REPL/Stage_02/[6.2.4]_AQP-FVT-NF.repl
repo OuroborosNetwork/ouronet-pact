@@ -491,11 +491,11 @@
 (print "")
 (begin-tx "TX-FVT-NF-DRAIN - vacate-v2 collectable(NF) fast-drain: nonce back + occupancy cleared + not finalized")
 (print "")
-(print "=== TX-FVT-NF-DRAIN — v2 CCp_BatchDrainCollectable(son=false): return nonce, occupancy via unn (ghost) ==")
+(print "=== TX-FVT-NF-DRAIN — v2 Cp_BatchDrainCollectable(son=false): return nonce, occupancy via unn (ghost) ==")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
 ;; DEDICATED class-4 NF pool (freeze isolated). Mint 1 DHB nonce (a model-0 GHOST -> score 0), stake it, then
-;; FAST-DRAIN via CCp_BatchDrainCollectable. Proves the collectable drain wiring end-to-end: nonce returns, the
+;; FAST-DRAIN via Cp_BatchDrainCollectable. Proves the collectable drain wiring end-to-end: nonce returns, the
 ;; pool nns / user unn track the ghost position (nns/unn go 0->1->0 — the #FP1 point, caught by occupancy not
 ;; nzs), settle-on-last-drain fires, score is UNTOUCHED (0 ghost), and the pool stays FROZEN (never finalizes).
 ;;==== TX-FVT-NF-DRAIN - vacate-v2 collectable(NF) fast-drain: nonce back + occupancy cleared + not finalized · 01 · let / invocation ==== 
@@ -568,7 +568,7 @@
                 (print "--- [TX-FVT-NF-DRAIN · 02 · FAST-DRAIN the nonce] ---")
                 (let
                     (
-                        (y:string (ref-TS02-C3::AQP-POOL|AAp_BatchDrainCollectable pool-id dpnf-id false [owner-id] [beneficiary-id] [[stake-nonce]] [[1]]))
+                        (y:string (ref-TS02-C3::AQP-POOL|Ap_BatchDrainCollectable pool-id dpnf-id false [owner-id] [beneficiary-id] [[stake-nonce]] [[1]]))
                     )
                     (let
                         (
@@ -674,8 +674,8 @@
                                 (ref-TS02-C3::AQP-POOL|CC_StakeNonFungibleCollectable patron owner-id ben pool-id dpnf-id minted)
                                 (let ((g0:integer (env-gas)))
                                     (if drain
-                                        (ref-TS02-C3::AQP-POOL|AAp_BatchDrainCollectable pool-id dpnf-id false [owner-id] [ben] [minted] [amts])
-                                        (ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables patron pool-id dpnf-id false [owner-id] [ben] [minted] [amts]))
+                                        (ref-TS02-C3::AQP-POOL|Ap_BatchDrainCollectable pool-id dpnf-id false [owner-id] [ben] [minted] [amts])
+                                        (ref-TS02-C3::AQP-POOL|Cp_BatchVacateCollectables patron pool-id dpnf-id false [owner-id] [ben] [minted] [amts]))
                                     (- (env-gas) g0)
                                 )
                             )
@@ -798,8 +798,8 @@
                                     (ref-TS02-C3::AQP-POOL|CC_StakeNonFungibleCollectable patron owner-id ben pool-id kbn-id ns)
                                     (let ((g0:integer (env-gas)))
                                         (if drain
-                                            (ref-TS02-C3::AQP-POOL|AAp_BatchDrainCollectable pool-id kbn-id false [owner-id] [ben] [ns] [amts])
-                                            (ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables patron pool-id kbn-id false [owner-id] [ben] [ns] [amts]))
+                                            (ref-TS02-C3::AQP-POOL|Ap_BatchDrainCollectable pool-id kbn-id false [owner-id] [ben] [ns] [amts])
+                                            (ref-TS02-C3::AQP-POOL|Cp_BatchVacateCollectables patron pool-id kbn-id false [owner-id] [ben] [ns] [amts]))
                                         (- (env-gas) g0)
                                     )
                                 )

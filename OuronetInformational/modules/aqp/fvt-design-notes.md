@@ -359,7 +359,7 @@ stops parsing. Rewrite a docstring whole, including its closing quote, and re-ru
 ;;  4d-4f] pending and unclaimed-count updates; last-rps_user := L_i
 ;;
 ;;5]SWP / AQP — SWP|Pairs.stoa-value updated by TS01 swap/liquidity txs (no FVT call from SWP).
-;;  FVT lazy-sync on reward entry (C_AddScoreEntity, C_Inject, XI_SettleStakePendingRewards phase-2 entry, CC_Collect):
+;;  FVT lazy-sync on reward entry (C_AddScoreEntity, C_Inject, XI_SettleStakePendingRewards phase-2 entry, C_Collect):
 ;;  read SWP::UR_StoaValue via ScoreEntityLink.swpair; if W_live ≠ W_cached settle Tier-2 at old W_i; write W_i; fix S.
 ;;
 ;; --- Block L · Lifecycle XI (C_Issue / C_AddScoreEntity / …) ---
@@ -370,7 +370,7 @@ stops parsing. Rewrite a docstring whole, including its closing quote, and re-ru
 ;;   C_AddRewardLink / C_ToggleRewardLink
 ;;     └ XI_AddRewardLink / XI_ToggleRewardLink
 ;;   C_Inject — phased recipe (see canonical inject map above C_Inject)
-;;   CC_Collect — phased recipe (see canonical collect map above CC_Collect)
+;;   C_Collect — phased recipe (see canonical collect map above C_Collect)
 ;;
 ```
 
@@ -388,7 +388,7 @@ stops parsing. Rewrite a docstring whole, including its closing quote, and re-ru
 ;;     └ WU_RpsGlobal|AvailableRewards
 ;;
 ;; --- Block E · Collect (UrStoa C_URV|Collect analogue) ---
-;;   CC_Collect — phased recipe in C_ body (same structure as C_Inject / CC_TrueFungibleStakeFlow)
+;;   C_Collect — phased recipe in C_ body (same structure as C_Inject / CC_TrueFungibleStakeFlow)
 ;;     ├ XI_TransferRewardDptfFromVault            (coin 1 · URC_CollectClaimableRewards inside)
 ;;     ├ WU_RpsGlobal|AvailableRewards decrement (coin 5 · pre-reset URC read)
 ;;     ├ WU_RpsUser|PendingRewards reset           (coin 2)
@@ -521,7 +521,7 @@ stops parsing. Rewrite a docstring whole, including its closing quote, and re-ru
 ;; so before this branch a stranger could inject one smallest-unit and force-bill
 ;; every stale member in the FVT. Now that costs the victims nothing.
 ;;
-;; NOT APPLIED to `CCp_FvtFixSlice` / `CCp_InjectFixChunk`, which are EXECUTORLESS
+;; NOT APPLIED to `Cp_FvtFixSlice` / `CCp_InjectFixChunk`, which are EXECUTORLESS
 ;; BY DESIGN -- they carry no caller identity to compare, and giving them one is an
 ;; interface change. They still always penalize; revisit when that fallback is wired.
 ;;
@@ -569,7 +569,7 @@ Same incident as 26, told from the emit site rather than from the capability.
 ;; ═══════════════════════════════════════════════════════════════════════════
 ;; THE COLLECT CORE, EXTRACTED 2026-10-29 -- so EVICTION runs the same code
 ;; ═══════════════════════════════════════════════════════════════════════════
-;; <CC_Collect> was the only way to run a collect, and it opens with
+;; <C_Collect> was the only way to run a collect, and it opens with
 ;; <CAP_EnforceAccountOwnership executor> -- the claimant signing for its own
 ;; claim. Reward EVICTION is the same operation triggered by the FVT OWNER for
 ;; somebody else, so it cannot pass that check and cannot reuse the function.
@@ -582,7 +582,7 @@ Same incident as 26, told from the emit site rather than from the capability.
 ;; claimable check must run AFTER the drip (a streamed lane reads zero before it)
 ;; and an <XI_> must not enforce -- so the drip and the payment cannot be one
 ;; function. Each caller drips, enforces, then pays, which is the order
-;; <CC_Collect> already had.
+;; <C_Collect> already had.
 ;;
 ;; PHASE 7 IS A THIRD PIECE because only self-collect charges it. Owner ruling,
 ;; 2026-10-29: eviction ZEROES the accumulated forced-fix penalty instead of
@@ -903,7 +903,7 @@ Same incident as 16, told from the capability rather than from the emit site.
     \ expensive path leaves the cheap path looking like the broken one all over again."
 ```
 
-## 27. `CCp_FvtFixSlice` -- the fed slice, and why the cursor pager cannot be fanned out
+## 27. `Cp_FvtFixSlice` -- the fed slice, and why the cursor pager cannot be fanned out
 
 *Was `05_FVT.pact:3726-3754`.*
 
@@ -941,7 +941,7 @@ Same incident as 16, told from the capability rather than from the emit site.
 
 ## 28. `XI_1|CollectPayCore` -- `move` is the only thing the two callers disagree about
 
-This docstring also carried a MERGE ARTEFACT: the line *"shared verbatim by `<CC_Collect>`
+This docstring also carried a MERGE ARTEFACT: the line *"shared verbatim by `<C_Collect>`
 and by the eviction path."* appeared twice, once in the new opening and once again inside the
 `ORIGINAL DOC FOLLOWS` block it was pasted above — along with a dangling `<collector> is the
 REWARD` fragment the second copy interrupted. The verbatim text below preserves both so the
@@ -951,7 +951,7 @@ artefact is on record; the module now carries one copy and the fragment is repai
 
 ```
 @doc "PHASES 1-6 of a collect, plus the <URCi_Collect> billing leg -- the whole payment, \
-    \ shared verbatim by <CC_Collect> and by the eviction path. \
+    \ shared verbatim by <C_Collect> and by the eviction path. \
     \ \
     \ <move> IS THE ONLY THING THE TWO CALLERS DISAGREE ABOUT, and it exists so there is ONE \
     \ copy of this phase list rather than two. False omits PHASE 1 -- the token movement -- \
@@ -971,7 +971,7 @@ artefact is on record; the module now carries one copy and the fragment is repai
     \ ORIGINAL DOC FOLLOWS. \
     \ \
     \ <collector> is the REWARD \
-    \ shared verbatim by <CC_Collect> and by the eviction path. <collector> is the REWARD \
+    \ shared verbatim by <C_Collect> and by the eviction path. <collector> is the REWARD \
     \ SUBJECT: its claimable is computed, its lanes are read, and every payout leg credits it. \
     \ <patron> only pays IGNIS. \
     \ \

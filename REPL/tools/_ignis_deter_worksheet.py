@@ -198,7 +198,7 @@ OWNER={
  ('03_AQP.pact','C_DisablePoolStake'):dict(deter=50.0,why='owner-priced deterrent — pool-stake toggle'),
  ('03_AQP.pact','C_EnablePoolStake'):dict(deter=50.0,why='owner-priced deterrent — pool-stake toggle'),
  ('03_AQP.pact','C_RevokeScore'):dict(deter=250.0,why='owner-priced deterrent for revoking a score from a pool'),
- ('05_FVT.pact','CC_UnstaleMyScores'):dict(deter=100.0,why='owner-priced deterrent — heavy unstale scan over caller\'s scores'),
+ ('05_FVT.pact','C_UnstaleMyScores'):dict(deter=100.0,why='owner-priced deterrent — heavy unstale scan over caller\'s scores'),
  ('05_FVT.pact','C_SetCommonDenominator'):dict(deter=100.0,why='owner-priced deterrent — FVT split-mode/denominator setup'),
  ('05_FVT.pact','C_SetMosaic'):dict(deter=100.0,why='owner-priced deterrent — FVT split-mode/denominator setup'),
  ('05_FVT.pact','C_SetQualitySplit'):dict(deter=100.0,why='owner-priced deterrent — FVT split-mode/denominator setup'),
@@ -308,7 +308,50 @@ CIT=[m for m in glob.glob('2_CITIZEN/7_Launchpad/**/*.pact',recursive=True)
      if 'TS02-CPAD' not in m]
 MODS=sorted(SOV+CIT)
 
+
+# ---------------------------------------------------------------------------------------------
+# EVERY OWNER KEY MUST NAME A FUNCTION THAT EXISTS. Added 2026-12-21, after a rename silently
+# UN-PRICED an operation.
+#
+# `OWNER` is keyed `(module-file, function-name)`, so a function that is RENAMED leaves its
+# deterrent behind, pointing at a name nothing defines. Nothing failed: the generator simply did
+# not find a deterrent and emitted the DEFAULT. Measured when it happened --
+# `CC_UnstaleMyScores` -> `C_UnstaleMyScores` in the V76 prefix sweep:
+#
+#     before   C_UnstaleMyScores   1x    14 ignis   "legit activity -- pure compute, no deterrent"
+#     after    C_UnstaleMyScores 100x   113 ignis   "owner-priced deterrent -- heavy unstale scan"
+#
+# An 87-ignis price cut, applied by a rename, visible nowhere. `_pricesync.py --check` compares
+# the artefact to the GENERATOR, so both agreed and both were wrong -- the generator's INPUT had
+# rotted, and a diff between two things derived from the same bad input cannot see that.
+#
+# So the key is checked against the source instead. A deterrent the owner decided on must either
+# apply or fail loudly; it must never quietly stop applying.
+def _assert_owner_keys_resolve():
+    import glob as _glob, os, sys
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    defined = {}
+    for f in (_glob.glob(f"{root}/1_SOVEREIGN/**/*.pact", recursive=True)
+              + _glob.glob(f"{root}/2_CITIZEN/**/*.pact", recursive=True)):
+        src = open(f, encoding="utf8", errors="ignore").read()
+        names = {m.group(2) for m in
+                 re.finditer(r'^\s{1,8}\((defun|defcap|defpact)\s+([^\s():]+)', src, re.M)}
+        defined.setdefault(os.path.basename(f), set()).update(names)
+    stale = [(f, fn) for (f, fn) in OWNER
+             if f in defined and fn not in defined[f]
+             and fn.split("|")[-1] not in {n.split("|")[-1] for n in defined[f]}]
+    if stale:
+        sys.stderr.write(
+            "\n_ignis_deter_worksheet: %d OWNER deterrent key(s) name a function that does not "
+            "exist.\nA renamed function leaves its price behind and the default applies "
+            "SILENTLY.\n" % len(stale))
+        for f, fn in sorted(stale):
+            sys.stderr.write(f"   STALE  {f}::{fn}\n")
+        sys.exit(1)
+
+
 def main():
+    _assert_owner_keys_resolve()
     print("# IGNIS deterrence worksheet (#76) — OWNER-DECIDED (2026-09-05 batch), regenerable\n")
     print("FINAL = deter·IG|TX(1) + components, where components =")
     print(f"[ {IG_INS}·wbucket per insert/write + ceil(update-fields/{IG_UPD_FLDDIV}) per update"

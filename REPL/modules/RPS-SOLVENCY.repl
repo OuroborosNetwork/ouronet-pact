@@ -338,10 +338,10 @@
                             true (<= (+ cl-a3 cl-e3) av3)) ])
                     ;;3] DRAIN. Everyone who is owed collects. The pot must never go negative.
                     (if (> cl-a3 0.0)
-                        (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd farm-id 3 triplet-id ouro-id)
+                        (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd farm-id 3 triplet-id ouro-id)
                         "ANHD owed nothing")
                     (if (> (RPS.URC_LiveClaimable emma farm-id pool-id 3 triplet-id ouro-id) 0.0)
-                        (ref-TS02-C3::AQP-FVT|CC_Collect emma emma farm-id 3 triplet-id ouro-id)
+                        (ref-TS02-C3::AQP-FVT|C_Collect emma emma farm-id 3 triplet-id ouro-id)
                         "EMMA owed nothing")
                     (let
                         (
@@ -415,7 +415,7 @@
                             true (<= owed-pre av-pre)) ])
                     ;;EVICT every leg the plan names, exactly as the cronoton does
                     (map (lambda (p:object)
-                            (ref-TS02-C3::AQP-EVCT|CC_EvictSingleReward
+                            (ref-TS02-C3::AQP-EVCT|C_EvictSingleReward
                                 patron anhd farm-id (at "beneficiary" p)
                                 (at "score-entity-type" p) (at "score-entity-id" p)
                                 (at "reward-dptf-id" p)))

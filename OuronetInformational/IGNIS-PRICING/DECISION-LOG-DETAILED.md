@@ -1025,7 +1025,7 @@ resolutions (`CC_Stake/UnstakeOrtoFungible` -> `≥ 3`) and 8 false-zero correct
 ### TWO FIXES TRIED AND REJECTED — do not retry these blind
 
   1. **Walk depth 3 -> 5.** Resolves more, but the walk CROSSES INTO SIBLING OPERATIONS:
-     `AQP-FVT|CC_Collect` absorbed `deter:aqp-inject 500` and `DPTF|C_Mint`'s components, its
+     `AQP-FVT|C_Collect` absorbed `deter:aqp-inject 500` and `DPTF|C_Mint`'s components, its
      floor going 557 -> 1150 with legs it never charges. Depth stays 3, with a comment saying why.
   2. **Following same-module `C_*` delegation (`BILL_FN` + `CC?p?_`).** This is the RIGHT idea —
      `DPOF::C_WipeClean` is a thin alias onto `C_WipePure`, so the walk stops before the
@@ -1137,7 +1137,7 @@ by the collector the wrapper actually uses, never by the helper's name.
 **Two rules the walk must keep** (both violated, both caught by the invariant, both reverted):
 depth stays 3 and escalates only for unresolved rows; same-module `C_*` is followed for ONE hop
 from the op's own body. Transitive following reaches sibling ops and charges their deterrence to
-the caller — `CC_Collect` absorbed `aqp-inject` 500 (557 -> 1150), `C_MergeFragments` absorbed
+the caller — `C_Collect` absorbed `aqp-inject` 500 (557 -> 1150), `C_MergeFragments` absorbed
 `frag-enable` 100 (18 -> 152). One hop captures a delegation alias; more hops capture the
 neighbourhood.
 

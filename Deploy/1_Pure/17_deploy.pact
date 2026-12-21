@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 17 of 17
 ;; This is STEP 18 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-17 must have run first, including the init steps between deploys.
-;; 1 source file(s), 161,893 gas measured in the REPL gas model, 117,831 bytes
+;; 1 source file(s), 161,893 gas measured in the REPL gas model, 117,827 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/Stage_Z/03_DSP+.pact
@@ -673,7 +673,7 @@
                         (cond
                             ((= kind "inject")
                                 (if fresh
-                                    (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                                    (ref-TS02-C3::AQP-FVT|C_InjectCurrent
                                         GASLESS-PATRON dispenser target rt amount)
                                     (ref-TS02-C3::AQP-FVT|CC_Inject
                                         GASLESS-PATRON dispenser target rt amount)))
@@ -1070,7 +1070,7 @@
                                                 (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
                                             )
                                             (if fresh
-                                                (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                                                (ref-TS02-C3::AQP-FVT|C_InjectCurrent
                                                     GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount)
                                                 (ref-TS02-C3::AQP-FVT|CC_Inject
                                                     GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount))
@@ -1449,7 +1449,7 @@
                         (cond
                             ((= kind "inject")
                                 (if fresh
-                                    (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                                    (ref-TS02-C3::AQP-FVT|C_InjectCurrent
                                         GASLESS-PATRON dalos-sc target rt amount)
                                     (ref-TS02-C3::AQP-FVT|CC_Inject
                                         GASLESS-PATRON dalos-sc target rt amount)))
@@ -2268,7 +2268,7 @@
                             (target:string (at "target" l))
                         )
                         (if fresh
-                            (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                            (ref-TS02-C3::AQP-FVT|C_InjectCurrent
                                 GASLESS-PATRON DSP1|SC_NAME target rt amount)
                             (ref-TS02-C3::AQP-FVT|CC_Inject
                                 GASLESS-PATRON DSP1|SC_NAME target rt amount))

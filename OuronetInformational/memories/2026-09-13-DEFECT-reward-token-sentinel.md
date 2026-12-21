@@ -104,7 +104,7 @@ Eager `let` again. On an empty batch `legs` faulted on `(enumerate 0 -1)` -> `[0
     (expect-failure
         "<<TX-VCT-N01 expect-failure>> empty batch arrays rejected (GAS-OK REQUIRES L>0)"
         "Array index out of bounds. Length (0), Index (0)"        ; <- what actually happened
-        (… CCp_BatchVacateTrueFungible patron pool-id ouro-id [] [] []))
+        (… Cp_BatchVacateTrueFungible patron pool-id ouro-id [] [] []))
 
 The label states the INTENT (the shape guard); the expected string records the SYMPTOM (a native
 fault). Both were true simultaneously, which is exactly why it survived review — the test was green,

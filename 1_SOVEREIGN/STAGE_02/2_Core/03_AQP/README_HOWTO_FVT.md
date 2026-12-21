@@ -45,7 +45,7 @@ All client calls below are **`TS02-C3.AQP-*|C_*`** unless noted.
 | 7 | `AQP-POOL|C_EnablePoolStake` | If not already enabled at issue policy |
 | 8 | `AQP-FVT|C_AddScoreEntity` ×3 **or** entity type 3 with triplet id | Type **1** per score-id, or type **3** triplet — follow product wiring used in BOOT/golden |
 | 9 | Users `CC_StakeTrueFungible` / `CC_StakeOrtoFungible` | Native LP and/or Z\| orto leg |
-| 10 | Ops `C_Inject` / users `CC_Collect` | Collect: type 1 or 3 matching how ScoreEntity was added |
+| 10 | Ops `C_Inject` / users `C_Collect` | Collect: type 1 or 3 matching how ScoreEntity was added |
 
 ### Adding a second OURO LP to the **same** farm
 
@@ -72,7 +72,7 @@ Repeat steps 1–9 with **new score names** and a **new pool**. Add ScoreEntity 
 5. `AQP-FVT|C_Issue` — `fvt-class=1` (Vault).
 6. `C_AddRewardLink` + `C_AddScoreEntity` (type 1).
 7. Users `CC_StakeTrueFungible` / `CC_UnstakeTrueFungible`.
-8. `C_Inject` / `CC_Collect`.
+8. `C_Inject` / `C_Collect`.
 
 **Sleeping / hibernating DPOF satellites** on class-1 pools: use `CC_StakeOrtoFungible` / unstake for Z\|/H\| legs when product supports them — pool class must allow that OF id.
 

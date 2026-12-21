@@ -104,8 +104,8 @@
         )
         (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
         (print (format "ZZZ preview = {}" [pv]))
-        (print (format "<(CC_Collect)> => \"{}\""
-            [(TS02-C3.AQP-FVT|CC_Collect patron patron fvt-id 3 anhd-triplet ouro-id)]))
+        (print (format "<(C_Collect)> => \"{}\""
+            [(TS02-C3.AQP-FVT|C_Collect patron patron fvt-id 3 anhd-triplet ouro-id)]))
         ;;==== TX-LPG-02 - preview vs deltas · 02 · assertions ==== ===============================
         (print "--- [TX-LPG-02 - preview vs deltas · 02 · assertions] ---")
         (let
@@ -291,8 +291,8 @@
         (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
         (print (format "ZZZ lanes   = {}" [lanes]))
         (print (format "ZZZ preview = {}" [pv]))
-        (print (format "<(CC_Collect)> => \"{}\""
-            [(TS02-C3.AQP-FVT|CC_Collect patron patron fvt-id 3 anhd-triplet ouro-id)]))
+        (print (format "<(C_Collect)> => \"{}\""
+            [(TS02-C3.AQP-FVT|C_Collect patron patron fvt-id 3 anhd-triplet ouro-id)]))
         ;;==== TX-LPG-05 - homogeneous preview · 02 · assertions ==== =============================
         (print "--- [TX-LPG-05 - homogeneous preview · 02 · assertions] ---")
         (let
@@ -406,8 +406,8 @@
         (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
         (print (format "ZZZ lanes   = {}" [lanes]))
         (print (format "ZZZ preview = {}" [pv]))
-        (print (format "<(CC_Collect)> => \"{}\""
-            [(TS02-C3.AQP-FVT|CC_Collect patron patron fvt-id 3 anhd-triplet ouro-id)]))
+        (print (format "<(C_Collect)> => \"{}\""
+            [(TS02-C3.AQP-FVT|C_Collect patron patron fvt-id 3 anhd-triplet ouro-id)]))
         ;;==== TX-LPG-07 - keep/ladder split · 02 · assertions ==== ===============================
         (print "--- [TX-LPG-07 - keep/ladder split · 02 · assertions] ---")
         (let

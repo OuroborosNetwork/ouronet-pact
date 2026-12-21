@@ -2,7 +2,7 @@
 
 ## What shipped
 
-Two one-way latches that make `CC_InjectStream` honest by construction rather than by a scan:
+Two one-way latches that make `C_InjectStream` honest by construction rather than by a scan:
 
 - `SCR|Schema.drift-locked:bool [.t]` (`02_SCORE.pact`) — settable only while `deb-boost = false`
   **and** `boost-class-link = BAR`, i.e. only on a score whose stored weight is already

@@ -135,7 +135,7 @@ asked and has not decided. **Do not begin this without that decision.**
   ```
 
   `AQP-POOL`'s 11 are stake/unstake/sync; the 18 remaining are vacate, batch-drain and pool
-  administration. `AQP-FVT`'s 2 are `CC_Collect` and `CC_UnstaleMyScores` — both holder actions;
+  administration. `AQP-FVT`'s 2 are `C_Collect` and `C_UnstaleMyScores` — both holder actions;
   the 21 remaining are owner operations. `AQP-DSA` (Delegated Aggregators) is untouched.
 
   **Do not hand-count this** — run `aqp-surface-coverage.test.ts`. It reads the spec OBJECTS,

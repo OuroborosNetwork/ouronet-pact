@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 5 of 6
 ;; This is STEP 5 of 6 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-4 must have run first, including the init steps between deploys.
-;; 4 source file(s), 473,562 gas measured in the REPL gas model, 276,628 bytes
+;; 4 source file(s), 473,562 gas measured in the REPL gas model, 276,574 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact
@@ -1797,9 +1797,9 @@
     (defun URCi_FullEvictRewards:decimal (patron:string fvt-id:string))
     (defun UEV_EvictSliceShape (beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string]))
     (defun CAP_EvctFvtOwner (fvt-id:string))
-    (defun CCp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string]))
-    (defun CC_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiary:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
     (defun CC_FullEvictRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string))
@@ -2320,7 +2320,7 @@
             (ref-IGNIS::UDC_ConstructOutputCumulator 0.0 "" false [])
         )
     )
-    (defun CCp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
         (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
@@ -2350,7 +2350,7 @@
                 )
             )
         ))
-    (defun CC_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
@@ -2438,10 +2438,10 @@
     (defun AQP-SCR|C_EnableDebBoost:string (patron:string executor:string score-id:string))
     (defun AQP-SCR|C_SetSingleShareWeight:string (patron:string executor:string score-id:string flag:bool))
     (defun AQP-SCR|C_LockScoreDrift:string (patron:string executor:string score-id:string))
-    (defun AQP-FVT|CC_LatchStreamEligible:string (patron:string executor:string fvt-id:string))
-    (defun AQP-FVT|CC_RecomputeMemberCounts:string (patron:string fvt-id:string))
+    (defun AQP-FVT|C_LatchStreamEligible:string (patron:string executor:string fvt-id:string))
+    (defun AQP-FVT|C_RecomputeMemberCounts:string (patron:string fvt-id:string))
     (defun AQP-FVT|C_IssueScoreFromLatchedTemplate:[string] (patron:string executor:string fvt-id:string))
-    (defun AQP-FVT|CC_LatchFarmTemplate:string (patron:string executor:string fvt-id:string))
+    (defun AQP-FVT|C_LatchFarmTemplate:string (patron:string executor:string fvt-id:string))
     (defun AQP-FVT|C_ClearFarmTemplate:string (patron:string executor:string fvt-id:string))
     (defun AQP-FVT|C_RegisterScoreEntity:string (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string))
     (defun AQP-FVT|C_AdmitScoreEntity:string (patron:string executor:string fvt-id:string score-entity-id:string))
@@ -2564,17 +2564,17 @@
     )
     (defun AQP-POOL|A_FinalizeVacate:string (pool-id:string))
     (defun AQP-POOL|CC_FullVacate:string (patron:string executor:string pool-id:string))
-    (defun AQP-POOL|CCp_BatchVacateTrueFungible:string
+    (defun AQP-POOL|Cp_BatchVacateTrueFungible:string
         (patron:string pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
-    (defun AQP-POOL|CCp_BatchVacateOrtoFungible:string
+    (defun AQP-POOL|Cp_BatchVacateOrtoFungible:string
         (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
-    (defun AQP-POOL|CCp_BatchVacateCollectables:string
+    (defun AQP-POOL|Cp_BatchVacateCollectables:string
         (patron:string pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
     (defun AQP-POOL|AAp_BatchDrainTrueFungible:string
         (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
-    (defun AQP-POOL|AAp_BatchDrainOrtoFungible:string
+    (defun AQP-POOL|Ap_BatchDrainOrtoFungible:string
         (pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
-    (defun AQP-POOL|AAp_BatchDrainCollectable:string
+    (defun AQP-POOL|Ap_BatchDrainCollectable:string
         (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
     (defun AQP-FVT|C_Issue:string
         (patron:string executor:string fvt-name:string fvt-class:integer common-denominator:string)
@@ -2626,10 +2626,10 @@
     (defun AQP-FVT|C_IssueGenericEarningVault:string
         (patron:string executor:string vault-name:string stake-dptf-id:string reward-dptf-id:string)
     )
-    (defun AQP-FVT|CC_InjectStream:string
+    (defun AQP-FVT|C_InjectStream:string
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
     )
-    (defun AQP-FVT|CC_InjectCurrent:string
+    (defun AQP-FVT|C_InjectCurrent:string
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
     )
     (defun AQP-FVT|CC_Inject:string
@@ -2659,25 +2659,25 @@
     (defun AQP-FVT|CCp_SweepRecomputeChunk:string
         (patron:string anchor-id:string chunk:integer)
     )
-    (defun AQP-FVT|CC_UnstaleMyScores:string
+    (defun AQP-FVT|C_UnstaleMyScores:string
         (patron:string executor:string fvt-ids:[string])
     )
-    (defun AQP-FVT|CC_Collect:string
+    (defun AQP-FVT|C_Collect:string
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
     )
-    (defun AQP-EVCT|CCp_EvictMultiRewards:string
+    (defun AQP-EVCT|Cp_EvictMultiRewards:string
         (patron:string executor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
     )
-    (defun AQP-EVCT|AAp_EvictMultiRewards:string
+    (defun AQP-EVCT|Ap_EvictMultiRewards:string
         (executor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
     )
-    (defun AQP-EVCT|CC_EvictSingleReward:string
+    (defun AQP-EVCT|C_EvictSingleReward:string
         (patron:string executor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
     )
-    (defun AQP-EVCT|AA_EvictSingleReward:string
+    (defun AQP-EVCT|A_EvictSingleReward:string
         (executor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
     )
@@ -2736,7 +2736,7 @@
     (defun AQP-DSA|A_ToggleExternalOracle:string (patron:string executor:string on:bool))
     (defun AQP-DSA|A_SetOracleValidity:string (patron:string executor:string seconds:integer))
     (defun AQP-FVT|CC_ClearPoolSweep:string (patron:string pool-id:string))
-    (defun AQP-FVT|CCp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
+    (defun AQP-FVT|Cp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
     (defun AQP-POOL|CC_FinalizeScoreRevoke:string (patron:string executor:string pool-id:string score-id:string))
     (defun AQP-POOL|CC_ReassignCollectableStakeBeneficiary:string (
             patron:string
@@ -3874,14 +3874,14 @@
             )
         )
     )
-    (defun AQP-FVT|CC_RecomputeMemberCounts:string (patron:string fvt-id:string)
+    (defun AQP-FVT|C_RecomputeMemberCounts:string (patron:string fvt-id:string)
         (with-capability (P|TS)
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 )
-                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::CC_RecomputeMemberCounts patron fvt-id))
+                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::C_RecomputeMemberCounts patron fvt-id))
                 (format "FVT {} member counters recomputed from its membership." [fvt-id])
             )
         )
@@ -3901,14 +3901,14 @@
             )
         )
     )
-    (defun AQP-FVT|CC_LatchFarmTemplate:string (patron:string executor:string fvt-id:string)
+    (defun AQP-FVT|C_LatchFarmTemplate:string (patron:string executor:string fvt-id:string)
         (with-capability (P|TS)
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 )
-                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::CC_LatchFarmTemplate patron executor fvt-id))
+                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::C_LatchFarmTemplate patron executor fvt-id))
                 (format "Farm {} is latched to the shape of its current member." [fvt-id])
             )
         )
@@ -3986,14 +3986,14 @@
             )
         )
     )
-    (defun AQP-FVT|CC_LatchStreamEligible:string (patron:string executor:string fvt-id:string)
+    (defun AQP-FVT|C_LatchStreamEligible:string (patron:string executor:string fvt-id:string)
         (with-capability (P|TS)
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 )
-                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::CC_LatchStreamEligible patron executor fvt-id))
+                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::C_LatchStreamEligible patron executor fvt-id))
                 (format "FVT {} is now stream-eligible; its membership is permanently drift-locked." [fvt-id])
             )
         )
@@ -4965,7 +4965,7 @@
             )
         )
     )
-    (defun AQP-POOL|CCp_BatchVacateTrueFungible:string
+    (defun AQP-POOL|Cp_BatchVacateTrueFungible:string
         (patron:string pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal])
         (with-capability (P|TS)
             (let
@@ -4974,7 +4974,7 @@
                     (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-VCT::CCp_BatchVacateTrueFungible pool-id dptf-id owner-ids beneficiary-ids amounts))
+                    (ref-VCT::Cp_BatchVacateTrueFungible pool-id dptf-id owner-ids beneficiary-ids amounts))
                 (format "Batch-vacated {} TF leg(s) on Pool {} (asset {})." [(length owner-ids) pool-id dptf-id])
             )
         )
@@ -4996,7 +4996,7 @@
             )
         )
     )
-    (defun AQP-POOL|AAp_BatchDrainOrtoFungible:string
+    (defun AQP-POOL|Ap_BatchDrainOrtoFungible:string
         (pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]])
         (with-capability (P|ADMINISTRATIVE-SUMMONER)
             (let
@@ -5007,13 +5007,13 @@
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
-                    (ref-VCT::CCp_BatchDrainOrtoFungible gasless pool-id dpof-id owner-ids beneficiary-ids nonces-array))
+                    (ref-VCT::Cp_BatchDrainOrtoFungible gasless pool-id dpof-id owner-ids beneficiary-ids nonces-array))
                 (format "Fast-drained {} OF leg(s) on Pool {} (asset {}) — scores untouched, awaiting finalize. [gasless admin]"
                     [(length owner-ids) pool-id dpof-id])
             )
         )
     )
-    (defun AQP-POOL|AAp_BatchDrainCollectable:string
+    (defun AQP-POOL|Ap_BatchDrainCollectable:string
         (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]])
         (with-capability (P|ADMINISTRATIVE-SUMMONER)
             (let
@@ -5024,13 +5024,13 @@
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
-                    (ref-VCT::CCp_BatchDrainCollectable pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
+                    (ref-VCT::Cp_BatchDrainCollectable pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
                 (format "Fast-drained {} collectable leg(s) on Pool {} (asset {}) — scores untouched, awaiting finalize. [gasless admin]"
                     [(length owner-ids) pool-id collectable-id])
             )
         )
     )
-    (defun AQP-POOL|CCp_BatchVacateOrtoFungible:string
+    (defun AQP-POOL|Cp_BatchVacateOrtoFungible:string
         (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]])
         (with-capability (P|TS)
             (let
@@ -5039,12 +5039,12 @@
                     (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-VCT::CCp_BatchVacateOrtoFungible patron pool-id dpof-id owner-ids beneficiary-ids nonces-array))
+                    (ref-VCT::Cp_BatchVacateOrtoFungible patron pool-id dpof-id owner-ids beneficiary-ids nonces-array))
                 (format "Batch-vacated {} OF leg(s) on Pool {} (asset {})." [(length owner-ids) pool-id dpof-id])
             )
         )
     )
-    (defun AQP-POOL|CCp_BatchVacateCollectables:string
+    (defun AQP-POOL|Cp_BatchVacateCollectables:string
         (patron:string pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]])
         (with-capability (P|TS)
             (let
@@ -5053,7 +5053,7 @@
                     (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-VCT::CCp_BatchVacateCollectables pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
+                    (ref-VCT::Cp_BatchVacateCollectables pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
                 (format "Batch-vacated {} collectable leg(s) on Pool {} (asset {}, son {})."
                     [(length owner-ids) pool-id collectable-id son])
             )
@@ -5489,7 +5489,7 @@
             )
         )
     )
-    (defun AQP-FVT|CC_InjectStream:string
+    (defun AQP-FVT|C_InjectStream:string
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
         (with-capability (P|TS)
             (let
@@ -5499,14 +5499,14 @@
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-FVT::CC_InjectStream patron executor fvt-id reward-dptf-id amount duration)
+                    (ref-FVT::C_InjectStream patron executor fvt-id reward-dptf-id amount duration)
                 )
                 (ref-TS01-A::XB_DynamicFuelSTOA)
                 (format "Successfully streamed {} {} into FVT {} over {}s." [amount reward-dptf-id fvt-id duration])
             )
         )
     )
-    (defun AQP-FVT|CC_InjectCurrent:string
+    (defun AQP-FVT|C_InjectCurrent:string
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
         (with-capability (P|TS)
             (let
@@ -5542,7 +5542,7 @@
             )
         )
     )
-    (defun AQP-FVT|CCp_FvtFixSlice:string
+    (defun AQP-FVT|Cp_FvtFixSlice:string
         (patron:string fvt-id:string reward-dptf-id:string users:[string])
         (with-capability (P|TS)
             (let
@@ -5552,7 +5552,7 @@
                 )
                 (let
                     (
-                        (r:string (ref-FVT::CCp_FvtFixSlice patron fvt-id reward-dptf-id users))
+                        (r:string (ref-FVT::Cp_FvtFixSlice patron fvt-id reward-dptf-id users))
                     )
                     (ref-TS01-A::XB_DynamicFuelSTOA)
                     r
@@ -5723,7 +5723,7 @@
             )
         )
     )
-    (defun AQP-FVT|CC_UnstaleMyScores:string
+    (defun AQP-FVT|C_UnstaleMyScores:string
         (patron:string executor:string fvt-ids:[string])
         (with-capability (P|TS)
             (let
@@ -5733,14 +5733,14 @@
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-FVT::CC_UnstaleMyScores patron executor fvt-ids)
+                    (ref-FVT::C_UnstaleMyScores patron executor fvt-ids)
                 )
                 (ref-TS01-A::XB_DynamicFuelSTOA)
                 (format "Refreshed your stale scores across {} FVT(s)." [(length fvt-ids)])
             )
         )
     )
-    (defun AQP-FVT|CC_Collect:string
+    (defun AQP-FVT|C_Collect:string
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         (with-capability (P|TS)
             (let
@@ -5752,7 +5752,7 @@
                     (bal-before:decimal (ref-DPTF::UR_AccountSupply reward-dptf-id executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-FVT::CC_Collect patron executor fvt-id score-entity-type score-entity-id reward-dptf-id)
+                    (ref-FVT::C_Collect patron executor fvt-id score-entity-type score-entity-id reward-dptf-id)
                 )
                 (ref-TS01-A::XB_DynamicFuelSTOA)
                 (let
@@ -5767,7 +5767,7 @@
             )
         )
     )
-    (defun AQP-EVCT|CCp_EvictMultiRewards:string
+    (defun AQP-EVCT|Cp_EvictMultiRewards:string
         (patron:string executor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
         (with-capability (P|TS)
@@ -5777,14 +5777,14 @@
                     (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-EVCT::CCp_EvictMultiRewards patron executor fvt-id beneficiaries
+                    (ref-EVCT::Cp_EvictMultiRewards patron executor fvt-id beneficiaries
                         score-entity-types score-entity-ids reward-dptf-ids))
                 (format "Evicted {} reward leg(s) on FVT {} to their beneficiaries."
                     [(length beneficiaries) fvt-id])
             )
         )
     )
-    (defun AQP-EVCT|AAp_EvictMultiRewards:string
+    (defun AQP-EVCT|Ap_EvictMultiRewards:string
         (executor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
         (with-capability (P|ADMINISTRATIVE-SUMMONER)
@@ -5796,14 +5796,14 @@
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
-                    (ref-EVCT::CCp_EvictMultiRewards gasless executor fvt-id beneficiaries
+                    (ref-EVCT::Cp_EvictMultiRewards gasless executor fvt-id beneficiaries
                         score-entity-types score-entity-ids reward-dptf-ids))
                 (format "Evicted {} reward leg(s) on FVT {} to their beneficiaries. [gasless admin]"
                     [(length beneficiaries) fvt-id])
             )
         )
     )
-    (defun AQP-EVCT|CC_EvictSingleReward:string
+    (defun AQP-EVCT|C_EvictSingleReward:string
         (patron:string executor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         (with-capability (P|TS)
@@ -5813,13 +5813,13 @@
                     (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-EVCT::CC_EvictSingleReward patron executor fvt-id beneficiary
+                    (ref-EVCT::C_EvictSingleReward patron executor fvt-id beneficiary
                         score-entity-type score-entity-id reward-dptf-id))
                 (format "Evicted {} on FVT {} to {}." [reward-dptf-id fvt-id beneficiary])
             )
         )
     )
-    (defun AQP-EVCT|AA_EvictSingleReward:string
+    (defun AQP-EVCT|A_EvictSingleReward:string
         (executor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         (with-capability (P|ADMINISTRATIVE-SUMMONER)
@@ -5831,7 +5831,7 @@
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
-                    (ref-EVCT::CC_EvictSingleReward gasless executor fvt-id beneficiary
+                    (ref-EVCT::C_EvictSingleReward gasless executor fvt-id beneficiary
                         score-entity-type score-entity-id reward-dptf-id))
                 (format "Evicted {} on FVT {} to {}. [gasless admin]"
                     [reward-dptf-id fvt-id beneficiary])

@@ -147,7 +147,7 @@ defensively, which is not evidence of different pools.
 ### Wiring status — THE ACTUAL REMAINING WORK
 | Site | State |
 |---|---|
-| `PoolsTab.tsx:2105` pool-level panel | wired to real `CC_UnstaleMyScores` |
+| `PoolsTab.tsx:2105` pool-level panel | wired to real `C_UnstaleMyScores` |
 | `ScoresTab.tsx` "My score entities" batch bar | **DEAD — `onRun={() => {}}`** |
 | `ScoreDetail.tsx:299` per-score Unstale | **DEAD — "not wired to a transaction yet"** |
 
@@ -166,7 +166,7 @@ The mount to copy (`PoolsTab.tsx:2105`):
 ```
 `UNSTALE_MY_SCORES` is `aqpConsumerSpecs.tsx:357`. `ScoresTab` ALREADY computes the right
 argument: `const staleFvts = [...new Set(stale.map(r => r.fvtId).filter(Boolean))]`.
-**The unit of repair is the FVT, not the score** — `CC_UnstaleMyScores(patron, executor,
+**The unit of repair is the FVT, not the score** — `C_UnstaleMyScores(patron, executor,
 fvt-ids:[string])`; one transaction mends every stale entity.
 
 ### The incentive to surface
@@ -179,8 +179,8 @@ refreshing saves money — add it.
 ### Parallelism contract (do not fan out the wrong one)
 | entrypoint | shape | parallel |
 |---|---|---|
-| `CC_UnstaleMyScores` | single tx | — |
-| `CCp_FvtFixSlice(patron, fvt-id, reward-dptf-id, users)` | fed-slice | **YES**, disjoint lists |
+| `C_UnstaleMyScores` | single tx | — |
+| `Cp_FvtFixSlice(patron, fvt-id, reward-dptf-id, users)` | fed-slice | **YES**, disjoint lists |
 | `CCp_UnstaleAll` / `CCp_InjectFixChunk` | `take chunk` of shared list | **NO** |
 | `CCp_SweepRecomputeChunk(patron, anchor-id, chunk)` | cursor pager | **NO** |
 Two concurrent chunk calls *"record the 2e forced-fix penalty TWICE for those users, which is not

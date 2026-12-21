@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 11 of 17
 ;; This is STEP 11 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-10 must have run first, including the init steps between deploys.
-;; 3 source file(s), 576,089 gas measured in the REPL gas model, 336,664 bytes
+;; 3 source file(s), 576,089 gas measured in the REPL gas model, 336,661 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact
@@ -5947,7 +5947,7 @@
                     (r:module{IgnisCollectorV4} IGNIS)
                 )
                 (r::UDC_ConstructOutputCumulator
-                    (r::UC_IgnisPrice "AQP-FVT|CC_RecomputeMemberCounts" "recompute-counts")
+                    (r::UC_IgnisPrice "AQP-FVT|C_RecomputeMemberCounts" "recompute-counts")
                     (ref-RPS::UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
             )
         ))
@@ -5958,7 +5958,7 @@
                     (r:module{IgnisCollectorV4} IGNIS)
                 )
                 (r::UDC_ConstructOutputCumulator
-                    (r::UC_IgnisPrice "AQP-FVT|CC_LatchFarmTemplate" "fvt-split-setup")
+                    (r::UC_IgnisPrice "AQP-FVT|C_LatchFarmTemplate" "fvt-split-setup")
                     (ref-RPS::UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
             )
         ))
@@ -6084,7 +6084,7 @@
                     (r:module{IgnisCollectorV4} IGNIS)
                 )
                 (r::UDC_ConstructOutputCumulator
-                    (r::UC_IgnisPrice "AQP-FVT|CC_Collect" "aqp-collect")
+                    (r::UC_IgnisPrice "AQP-FVT|C_Collect" "aqp-collect")
                     (ref-RPS::UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
             )
         ))

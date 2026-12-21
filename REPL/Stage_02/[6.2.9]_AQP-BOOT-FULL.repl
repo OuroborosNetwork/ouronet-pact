@@ -1131,9 +1131,9 @@
                             (e0e:decimal (DPTF.UR_AccountSupply elite KST.EMMA))
                         )
                         (print (format "<(ANHD collect)> => \"{}\""
-                            [(TS02-C3.AQP-FVT|CC_Collect patron patron fvt-id 3 anhd-triplet ouro)]))
+                            [(TS02-C3.AQP-FVT|C_Collect patron patron fvt-id 3 anhd-triplet ouro)]))
                         (print (format "<(EMMA collect)> => \"{}\""
-                            [(TS02-C3.AQP-FVT|CC_Collect KST.EMMA KST.EMMA fvt-id 3 emma-triplet ouro)]))
+                            [(TS02-C3.AQP-FVT|C_Collect KST.EMMA KST.EMMA fvt-id 3 emma-triplet ouro)]))
                         (print (format "<(ANHD gained)> ouro={} auryn={} elite={}"
                             [(- (DPTF.UR_AccountSupply ouro patron) a0)
                              (- (DPTF.UR_AccountSupply auryn patron) a0a)

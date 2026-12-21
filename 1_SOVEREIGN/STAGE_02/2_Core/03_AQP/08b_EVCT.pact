@@ -3,14 +3,14 @@
 ;; ==============================================================================
 ;; AQP-EVCT — REWARD EVICTION. The FVT owner collects FOR their stakers.
 ;;
-;; A collect is triggered by the beneficiary: `CC_Collect` opens with
+;; A collect is triggered by the beneficiary: `C_Collect` opens with
 ;; `CAP_EnforceAccountOwnership executor`, because only the claimant may trigger
 ;; its own claim. An EVICTION is the same operation triggered by the FVT OWNER on
 ;; the beneficiary's behalf — a benevolence, paid for by the owner.
 ;;
 ;; IT RUNS THE SAME CODE, NOT A COPY. `AQP-FVT::XE_EvictDrip` and
 ;; `XE_EvictPay` call `XI_CollectDrip` / `XI_CollectPay` — the phase functions
-;; extracted out of `CC_Collect` on the same day — so a beneficiary receives
+;; extracted out of `C_Collect` on the same day — so a beneficiary receives
 ;; exactly what a self-collect would have paid them. That is a property of the
 ;; call graph, not of a test.
 ;;
@@ -20,7 +20,7 @@
 ;; so the ladder was reachable by the beneficiary alone. It now coils as
 ;; `AQP|SC_NAME` through `ATSU::XB_Coil`, whose ownership the AQP
 ;; remote-governor guard satisfies. Owner's framing: "we could, with the creation
-;; of the reward eviction mechanic and module, to also change how CC_Collect
+;; of the reward eviction mechanic and module, to also change how C_Collect
 ;; itself handles the triplet rewards ... This way we would have a common core."
 ;;
 ;; ──────────────────────────────────────────────────────────────────────────────
@@ -55,16 +55,16 @@
 ;;                           by the node gas meter, which is why the other two
 ;;                           exist.
 ;;
-;;   CC_EvictSingleReward    ONE leg, ONE transaction. WHAT THE UI FALLS BACK TO
-;;   AA_EvictSingleReward    when Full does not fit, and the owner's preferred
+;;   C_EvictSingleReward    ONE leg, ONE transaction. WHAT THE UI FALLS BACK TO
+;;   A_EvictSingleReward    when Full does not fit, and the owner's preferred
 ;;                           shape: "you can see instantly if there are 120 tx
 ;;                           constructed there are 120 legs." The transaction
 ;;                           count IS the leg count, no packing loop, and no
 ;;                           single transaction can approach the ceiling — safe
 ;;                           BY CONSTRUCTION rather than by measurement.
 ;;
-;;   CCp_EvictMultiRewards   N legs per transaction, packed toward the 2,000,000
-;;   AAp_EvictMultiRewards   limit. FEWER transactions, at the cost of a
+;;   Cp_EvictMultiRewards   N legs per transaction, packed toward the 2,000,000
+;;   Ap_EvictMultiRewards   limit. FEWER transactions, at the cost of a
 ;;                           construct-measure-resize loop. Owner: "I would keep
 ;;                           that only for demonstration purposes" — reachable by
 ;;                           a UI toggle, not the default.
@@ -91,7 +91,7 @@
 ;; `object{Schema}` argument would have to live in `AcquisitionSchemasV8`, whose
 ;; bump cascades through nine modules. Parallel arrays need no shared schema, and
 ;; the objects are built inside this module where the schema is local. It is also
-;; the shape `AQP-VCT::CCp_BatchVacateTrueFungible` already uses.
+;; the shape `AQP-VCT::Cp_BatchVacateTrueFungible` already uses.
 ;;
 ;; The UI dirty-reads `URHC_BuildEvictPlans` (or `URHC_BuildEvictSlicePlan` for
 ;; ready-made arrays), splits into gas-bounded slices, and fires them in PARALLEL
@@ -134,9 +134,9 @@
     ;;{5.5}  Write [W]
     ;;{5.6}  Aux/X
     ;;{5.7}  User [A/C]
-    (defun CCp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string]))
-    (defun CC_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiary:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
     (defun CC_FullEvictRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string))
@@ -694,7 +694,7 @@
     )
     (defun URHC_BuildEvictSlicePlan:object (fvt-id:string slice-count:integer)
         @doc "HEAVY. The inventory already PARTITIONED into <slice-count> disjoint slices, each as the \
-            \ four parallel arrays CCp_EvictMultiRewards takes -- so a client loops rather than reshaping. \
+            \ four parallel arrays Cp_EvictMultiRewards takes -- so a client loops rather than reshaping. \
             \ Mirrors AQP-VCT::URHC_BuildVacateSlicePlan, whose UI contract is written out in \
             \ README_VACATE_UI.md. \
             \ \
@@ -888,7 +888,7 @@
                                 legs))
                 )
                 ;;ONE PLAIN LEG IS NOT WORTH A BULK. A multi-bulk of a single receiver carries
-                ;;list overhead for nothing, and CC_EvictSingleReward is exactly that case -- it
+                ;;list overhead for nothing, and C_EvictSingleReward is exactly that case -- it
                 ;;reaches here with a one-element list. So the single-leg shape keeps the path it
                 ;;has always had, byte for byte: it joins the ladder legs on the per-leg route.
                 ;;
@@ -898,9 +898,9 @@
                 ;;`ref-FVT::XE_EvictPay` edge in THIS function's body -- which the generated price
                 ;;sheet depends on. `_ignis_price_sheet.py` resolves an op's billing legs at DEPTH
                 ;;3 and escalates only when depth 3 finds NOTHING; a delegating helper here pushed
-                ;;`UC_IgnisPrice "AQP-FVT|CC_Collect"` to depth 4, so the row still "resolved" --
-                ;;partially -- and the published floor for CC_EvictSingleReward and
-                ;;CCp_EvictMultiRewards fell from 57 to 6. Measured, and caught by the gate. See
+                ;;`UC_IgnisPrice "AQP-FVT|C_Collect"` to depth 4, so the row still "resolved" --
+                ;;partially -- and the published floor for C_EvictSingleReward and
+                ;;Cp_EvictMultiRewards fell from 57 to 6. Measured, and caught by the gate. See
                 ;;FINDINGS-2026-11-08.md F7: the same shape as `C_Coil` delegating to `XB_Coil`,
                 ;;which took the sheet from 93 exact prices to 87 and was REVERTED for it.
                 (let
@@ -1047,7 +1047,7 @@
     )
     ;;{5.7}  User [A/C]
     ;; [C]   client
-    (defun CCp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
         @doc "ONE EVICTION SLICE -- a fed slice of a UI-sliced campaign. The client dirty-reads \
@@ -1096,7 +1096,7 @@
             )
         
         ))
-    (defun CC_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         @doc "ONE LEG, ONE TRANSACTION. The third and smallest of the three eviction shapes, and the \
@@ -1154,11 +1154,11 @@
     (defun CC_FullEvictRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string)
         @doc "WHOLE-FVT eviction in ONE transaction, scanning its own legs. The convenience path for a \
-            \ small FVT; a large one must use CCp_EvictMultiRewards, because the node gas meter is the real \
+            \ small FVT; a large one must use Cp_EvictMultiRewards, because the node gas meter is the real \
             \ ceiling and this scans before it pays. Mirrors AQP-VCT::CC_FullVacate, which stands in \
             \ the same relation to its CCp_Batch* siblings. \
             \ \
-            \ NO CLAIMABLE ENFORCE, and the asymmetry with CCp_EvictMultiRewards is deliberate: the legs \
+            \ NO CLAIMABLE ENFORCE, and the asymmetry with Cp_EvictMultiRewards is deliberate: the legs \
             \ here come from URHC_BuildEvictPlans in the SAME transaction, which filters on a positive \
             \ claimable, so there is no window for a leg to go stale. The sliced path cannot say that \
             \ -- its arrays were read in an earlier transaction."

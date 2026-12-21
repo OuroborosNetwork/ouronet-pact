@@ -71,7 +71,7 @@ WonderCoachTreasury       cls 2  coherent false  counters 0/0  links 1  scan 1
 VestaMinerVault           cls 1  coherent false  counters 0/0  links 1  scan 1
 ```
 
-The other six are coherent. `CC_RecomputeMemberCounts` is permissionless, so **anyone** can clear
+The other six are coherent. `C_RecomputeMemberCounts` is permissionless, so **anyone** can clear
 these; the backfill is one transaction each and has not been run.
 
 All three class-0 farms are `coherent / unlatched / exactly 1 enabled` — i.e. **`must-latch`, and

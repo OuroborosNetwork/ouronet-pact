@@ -790,23 +790,23 @@
 | `04_RPS` | `P|A_RemoveIMP` | — |
 | `04_RPS` | `P|A_SetIMP` | — |
 | `05_FVT` | `CC_ClearPoolSweep` | — |
-| `05_FVT` | `CC_Collect` | `UR_Konto`, `account`, `account:string`, `client`, `executor`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `05_FVT` | `C_Collect` | `UR_Konto`, `account`, `account:string`, `client`, `executor`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `05_FVT` | `CC_CollectableStakeFlow` | `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
 | `05_FVT` | `CC_Inject` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
 | `05_FVT` | `CC_InjectFinalize` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
-| `05_FVT` | `CC_InjectStream` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
-| `05_FVT` | `CC_LatchFarmTemplate` | `account:string`, `fvt-owner` |
-| `05_FVT` | `CC_LatchStreamEligible` | `account:string`, `owner-konto` |
+| `05_FVT` | `C_InjectStream` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
+| `05_FVT` | `C_LatchFarmTemplate` | `account:string`, `fvt-owner` |
+| `05_FVT` | `C_LatchStreamEligible` | `account:string`, `owner-konto` |
 | `05_FVT` | `CC_OrtoFungibleStakeFlow` | `account:string`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
 | `05_FVT` | `CC_ReassignCollectableStakeBeneficiary` | `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `owner`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
 | `05_FVT` | `CC_ReassignOrtoStakeBeneficiary` | `account:string`, `owner`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
 | `05_FVT` | `CC_ReassignTrueFungibleStakeBeneficiary` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `owner`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
-| `05_FVT` | `CC_RecomputeMemberCounts` | — |
+| `05_FVT` | `C_RecomputeMemberCounts` | — |
 | `05_FVT` | `CC_SweepBegin` | `UR_CreatorKonto`, `UR_OwnerKonto`, `account:string`, `anchor-id`, `anchor-id:string`, `ank-asset`, `dptf-id:string`, `id`, `id:string`, `owner` |
 | `05_FVT` | `CC_SweepRevokeAnchor` | `UR_CreatorKonto`, `UR_OwnerKonto`, `account:string`, `anchor-id`, `anchor-id:string`, `ank-asset`, `dptf-id:string`, `id`, `id:string`, `owner` |
 | `05_FVT` | `CC_TrueFungibleStakeFlow` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
-| `05_FVT` | `CC_UnstaleMyScores` | `account:string`, `executor` |
-| `05_FVT` | `CCp_FvtFixSlice` | — |
+| `05_FVT` | `C_UnstaleMyScores` | `account:string`, `executor` |
+| `05_FVT` | `Cp_FvtFixSlice` | — |
 | `05_FVT` | `CCp_InjectFixChunk` | — |
 | `05_FVT` | `CCp_ReleaseSpecialCustodial` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
 | `05_FVT` | `CCp_StakeSpecialCustodial` | `account:string`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
@@ -853,12 +853,12 @@
 | `05b_STAKE` | `P|A_RemoveIMP` | — |
 | `05b_STAKE` | `P|A_SetIMP` | — |
 | `06_VCT` | `CC_FullVacate` | `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
-| `06_VCT` | `CCp_BatchDrainCollectable` | `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
-| `06_VCT` | `CCp_BatchDrainOrtoFungible` | `account:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
+| `06_VCT` | `Cp_BatchDrainCollectable` | `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
+| `06_VCT` | `Cp_BatchDrainOrtoFungible` | `account:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
 | `06_VCT` | `CCp_BatchDrainTrueFungible` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto` |
-| `06_VCT` | `CCp_BatchVacateCollectables` | `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
-| `06_VCT` | `CCp_BatchVacateOrtoFungible` | `account:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
-| `06_VCT` | `CCp_BatchVacateTrueFungible` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto` |
+| `06_VCT` | `Cp_BatchVacateCollectables` | `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
+| `06_VCT` | `Cp_BatchVacateOrtoFungible` | `account:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
+| `06_VCT` | `Cp_BatchVacateTrueFungible` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto` |
 | `06_VCT` | `C_AbortVacate` | `account:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto` |
 | `06_VCT` | `C_FinalizeVacate` | `account:string`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto` |
 | `06_VCT` | `P|A_Add` | — |
@@ -893,9 +893,9 @@
 | `08_DSA` | `P|A_Define` | — |
 | `08_DSA` | `P|A_RemoveIMP` | — |
 | `08_DSA` | `P|A_SetIMP` | — |
-| `08b_EVCT` | `CC_EvictSingleReward` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
+| `08b_EVCT` | `C_EvictSingleReward` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
 | `08b_EVCT` | `CC_FullEvictRewards` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
-| `08b_EVCT` | `CCp_EvictMultiRewards` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
+| `08b_EVCT` | `Cp_EvictMultiRewards` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
 | `08b_EVCT` | `P|A_Add` | — |
 | `08b_EVCT` | `P|A_AddIMP` | — |
 | `08b_EVCT` | `P|A_Define` | — |
@@ -1065,25 +1065,25 @@
 | `04_TS02-C3` | `AQP-DSA|C_SetAgencySlots` | `DALOS|SC_NAME`, `account:string`, `executor`, `patron` |
 | `04_TS02-C3` | `AQP-DSA|C_SetOracleAuth` | `DALOS|SC_NAME`, `account:string`, `fvt-owner`, `patron` |
 | `04_TS02-C3` | `AQP-DSA|C_WithdrawRoyalty` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `fvt-owner`, `id`, `id:string`, `patron`, `receiver`, `sender` |
-| `04_TS02-C3` | `AQP-EVCT|AA_EvictSingleReward` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
+| `04_TS02-C3` | `AQP-EVCT|A_EvictSingleReward` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
 | `04_TS02-C3` | `AQP-EVCT|AA_FullEvictRewards` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
-| `04_TS02-C3` | `AQP-EVCT|AAp_EvictMultiRewards` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
-| `04_TS02-C3` | `AQP-EVCT|CC_EvictSingleReward` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
+| `04_TS02-C3` | `AQP-EVCT|Ap_EvictMultiRewards` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
+| `04_TS02-C3` | `AQP-EVCT|C_EvictSingleReward` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
 | `04_TS02-C3` | `AQP-EVCT|CC_FullEvictRewards` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
-| `04_TS02-C3` | `AQP-EVCT|CCp_EvictMultiRewards` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
+| `04_TS02-C3` | `AQP-EVCT|Cp_EvictMultiRewards` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|CC_ClearPoolSweep` | `DALOS|SC_NAME`, `account:string`, `patron` |
-| `04_TS02-C3` | `AQP-FVT|CC_Collect` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `executor`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `04_TS02-C3` | `AQP-FVT|C_Collect` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `executor`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|CC_Inject` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
-| `04_TS02-C3` | `AQP-FVT|CC_InjectCurrent` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `04_TS02-C3` | `AQP-FVT|C_InjectCurrent` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|CC_InjectFinalize` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
-| `04_TS02-C3` | `AQP-FVT|CC_InjectStream` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
-| `04_TS02-C3` | `AQP-FVT|CC_LatchFarmTemplate` | `DALOS|SC_NAME`, `account:string`, `fvt-owner`, `patron` |
-| `04_TS02-C3` | `AQP-FVT|CC_LatchStreamEligible` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
-| `04_TS02-C3` | `AQP-FVT|CC_RecomputeMemberCounts` | `DALOS|SC_NAME`, `account:string`, `patron` |
+| `04_TS02-C3` | `AQP-FVT|C_InjectStream` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `04_TS02-C3` | `AQP-FVT|C_LatchFarmTemplate` | `DALOS|SC_NAME`, `account:string`, `fvt-owner`, `patron` |
+| `04_TS02-C3` | `AQP-FVT|C_LatchStreamEligible` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
+| `04_TS02-C3` | `AQP-FVT|C_RecomputeMemberCounts` | `DALOS|SC_NAME`, `account:string`, `patron` |
 | `04_TS02-C3` | `AQP-FVT|CC_SweepBegin` | `UR_CreatorKonto`, `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `anchor-id`, `anchor-id:string`, `ank-asset`, `client`, `dptf-id:string`, `id`, `id:string`, `owner`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|CC_SweepRevokeAnchor` | `UR_CreatorKonto`, `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `anchor-id`, `anchor-id:string`, `ank-asset`, `client`, `dptf-id:string`, `id`, `id:string`, `owner`, `receiver`, `sender` |
-| `04_TS02-C3` | `AQP-FVT|CC_UnstaleMyScores` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `executor`, `id`, `id:string`, `patron`, `receiver`, `sender` |
-| `04_TS02-C3` | `AQP-FVT|CCp_FvtFixSlice` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
+| `04_TS02-C3` | `AQP-FVT|C_UnstaleMyScores` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `executor`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `04_TS02-C3` | `AQP-FVT|Cp_FvtFixSlice` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|CCp_InjectFixChunk` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|CCp_SweepRecomputeChunk` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|CCp_UnstaleAll` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
@@ -1107,8 +1107,8 @@
 | `04_TS02-C3` | `AQP-FVT|C_ToggleRewardLink` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
 | `04_TS02-C3` | `AQP-FVT|C_ToggleScoreEntityLink` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
 | `04_TS02-C3` | `AQP-FVT|C_WithdrawScoreEntity` | `DALOS|SC_NAME`, `account:string`, `patron`, `registrant` |
-| `04_TS02-C3` | `AQP-POOL|AAp_BatchDrainCollectable` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
-| `04_TS02-C3` | `AQP-POOL|AAp_BatchDrainOrtoFungible` | `DALOS|SC_NAME`, `account:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
+| `04_TS02-C3` | `AQP-POOL|Ap_BatchDrainCollectable` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
+| `04_TS02-C3` | `AQP-POOL|Ap_BatchDrainOrtoFungible` | `DALOS|SC_NAME`, `account:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
 | `04_TS02-C3` | `AQP-POOL|AAp_BatchDrainTrueFungible` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto` |
 | `04_TS02-C3` | `AQP-POOL|A_FinalizeVacate` | `DALOS|SC_NAME`, `account:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto` |
 | `04_TS02-C3` | `AQP-POOL|CC_FinalizeScoreRevoke` | `DALOS|SC_NAME`, `URC_AqpOwnerKonto`, `account:string`, `owner-konto`, `patron`, `pool-id`, `pool-id:string` |
@@ -1132,9 +1132,9 @@
 | `04_TS02-C3` | `AQP-POOL|CC_VacateSemiFungible` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
 | `04_TS02-C3` | `AQP-POOL|CC_VacateTrueFungible` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto` |
 | `04_TS02-C3` | `AQP-POOL|CCp_BackfillScoreSlice` | `DALOS|SC_NAME`, `account:string`, `patron` |
-| `04_TS02-C3` | `AQP-POOL|CCp_BatchVacateCollectables` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
-| `04_TS02-C3` | `AQP-POOL|CCp_BatchVacateOrtoFungible` | `DALOS|SC_NAME`, `account:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
-| `04_TS02-C3` | `AQP-POOL|CCp_BatchVacateTrueFungible` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto` |
+| `04_TS02-C3` | `AQP-POOL|Cp_BatchVacateCollectables` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
+| `04_TS02-C3` | `AQP-POOL|Cp_BatchVacateOrtoFungible` | `DALOS|SC_NAME`, `account:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
+| `04_TS02-C3` | `AQP-POOL|Cp_BatchVacateTrueFungible` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto` |
 | `04_TS02-C3` | `AQP-POOL|CCp_ReleaseSpecialCustodial` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `owner-id`, `owner-id:string`, `patron`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-POOL|CCp_StakeSpecialCustodial` | `DALOS|SC_NAME`, `account:string`, `owner-id`, `owner-id:string`, `patron`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-POOL|C_AbortVacate` | `DALOS|SC_NAME`, `account:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto` |

@@ -545,7 +545,7 @@ because they are the screens' input.
 
 ### What the correct measure then showed, which I also had wrong
 
-I expected `AQP-FVT` to be 0 wired. It is **2** — `CC_Collect` and `CC_UnstaleMyScores`, both
+I expected `AQP-FVT` to be 0 wired. It is **2** — `C_Collect` and `C_UnstaleMyScores`, both
 things a HOLDER does, correctly wired on the client side. The 21 remaining are owner operations.
 Same shape on `AQP-POOL`: 11 wired are stake/unstake/sync, 18 unwired are vacate, batch-drain and
 administration.

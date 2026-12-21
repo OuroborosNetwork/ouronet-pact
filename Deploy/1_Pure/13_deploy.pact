@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 13 of 17
 ;; This is STEP 13 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-12 must have run first, including the init steps between deploys.
-;; 5 source file(s), 446,334 gas measured in the REPL gas model, 240,660 bytes
+;; 5 source file(s), 446,334 gas measured in the REPL gas model, 240,656 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact
@@ -1801,9 +1801,9 @@
     (defun URCi_FullEvictRewards:decimal (patron:string fvt-id:string))
     (defun UEV_EvictSliceShape (beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string]))
     (defun CAP_EvctFvtOwner (fvt-id:string))
-    (defun CCp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string]))
-    (defun CC_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiary:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
     (defun CC_FullEvictRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string))
@@ -2324,7 +2324,7 @@
             (ref-IGNIS::UDC_ConstructOutputCumulator 0.0 "" false [])
         )
     )
-    (defun CCp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
         (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
@@ -2354,7 +2354,7 @@
                 )
             )
         ))
-    (defun CC_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
         (patron:string evictor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))

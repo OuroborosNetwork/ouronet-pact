@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 2 of 17
 ;; This is STEP 2 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 5 source file(s), 469,462 gas measured in the REPL gas model, 321,886 bytes
+;; 5 source file(s), 469,462 gas measured in the REPL gas model, 321,875 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
@@ -308,16 +308,16 @@
         ,"AQP-DSA|C_SetAgencyAdmin"                     : 5.0
         ,"AQP-DSA|C_SetOracleAuth"                      : 10.0
         ,"AQP-DSA|C_WithdrawRoyalty"                    : 5.0
-        ,"AQP-FVT|CC_Collect"                           : 57.0
+        ,"AQP-FVT|C_Collect"                           : 57.0
         ,"AQP-FVT|CC_Inject"                            : 21.0
         ,"AQP-FVT|CC_InjectFinalize"                    : 7.0
-        ,"AQP-FVT|CC_InjectStream"                      : 5.0
-        ,"AQP-FVT|CC_LatchStreamEligible"               : 23.0
+        ,"AQP-FVT|C_InjectStream"                      : 5.0
+        ,"AQP-FVT|C_LatchStreamEligible"               : 23.0
         ,"AQP-FVT|CC_SweepBegin"                        : 19.0
-        ,"AQP-FVT|CC_LatchFarmTemplate"                 : 23.0
-        ,"AQP-FVT|CC_RecomputeMemberCounts"             : 17.0
+        ,"AQP-FVT|C_LatchFarmTemplate"                 : 23.0
+        ,"AQP-FVT|C_RecomputeMemberCounts"             : 17.0
         ,"AQP-FVT|CC_SweepRevokeAnchor"                 : 29.0
-        ,"AQP-FVT|CC_UnstaleMyScores"                   : 11.0
+        ,"AQP-FVT|C_UnstaleMyScores"                   : 11.0
         ,"AQP-FVT|CCp_InjectFixChunk"                   : 13.0
         ,"AQP-FVT|CCp_SweepRecomputeChunk"              : 17.0
         ,"AQP-FVT|CCp_UnstaleAll"                       : 23.0
@@ -347,12 +347,12 @@
         ,"AQP-POOL|CC_UnstakeOrtoFungible"              : 27.0
         ,"AQP-POOL|CC_UnstakeSemiFungibleCollectable"   : 39.0
         ,"AQP-POOL|CC_UnstakeTrueFungible"              : 39.0
-        ,"AQP-POOL|CCp_BatchDrainCollectable"           : 41.0
-        ,"AQP-POOL|CCp_BatchDrainOrtoFungible"          : 37.0
+        ,"AQP-POOL|Cp_BatchDrainCollectable"           : 41.0
+        ,"AQP-POOL|Cp_BatchDrainOrtoFungible"          : 37.0
         ,"AQP-POOL|CCp_BatchDrainTrueFungible"          : 43.0
-        ,"AQP-POOL|CCp_BatchVacateCollectables"         : 63.0
-        ,"AQP-POOL|CCp_BatchVacateOrtoFungible"         : 59.0
-        ,"AQP-POOL|CCp_BatchVacateTrueFungible"         : 65.0
+        ,"AQP-POOL|Cp_BatchVacateCollectables"         : 63.0
+        ,"AQP-POOL|Cp_BatchVacateOrtoFungible"         : 59.0
+        ,"AQP-POOL|Cp_BatchVacateTrueFungible"         : 65.0
         ,"AQP-POOL|C_AbortVacate"                       : 13.0
         ,"AQP-POOL|C_AddScore"                          : 43.0
         ,"AQP-POOL|C_DisablePoolStake"                  : 6.0

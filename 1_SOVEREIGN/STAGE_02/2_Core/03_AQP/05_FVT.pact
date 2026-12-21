@@ -1,13 +1,13 @@
 ;; net: v1   ·   dev: v2   ;; AcquisitionFarmsVaultsTreasuriesV3 -> V4 (2026-10-25): the streaming
 ;; latch -- UR_FVT|StreamEligible, UEV_DriftLockedScoreEntity, UEV_StreamEligibleMemberOk,
-;; CC_LatchStreamEligible, URCi_LatchStreamEligible. CC_InjectStream now refuses on an un-latched
+;; C_LatchStreamEligible, URCi_LatchStreamEligible. C_InjectStream now refuses on an un-latched
 ;; FVT. PRIOR: bumped by the StoicSyntax refactor — deploy v2 then set net: v2
 (interface AcquisitionFarmsVaultsTreasuriesV16
     @doc "Interface for the AQP reward-distribution layer (Farms/Vaults/Treasuries). \
         \ Declares readers for FVT config, member score-entity links, RPS (reward-per-share) \
         \ global/member/user/stream accumulators, and per-user presence/weight state; UC_ \
         \ key builders; and the CC_*StakeFlow, CC_Inject/InjectStream/InjectFinalize, \
-        \ CC_Collect, CC_SweepRevokeAnchor/SweepBegin, CC_UnstaleMyScores and FVT config C_ \
+        \ C_Collect, CC_SweepRevokeAnchor/SweepBegin, C_UnstaleMyScores and FVT config C_ \
         \ entrypoints returning IGNIS OutputCumulators."
 
     ;;<=========================================================================>
@@ -74,7 +74,7 @@
     ;;{5.6}  Aux/X
     ;; [XE]
     ;;REWARD EVICTION, 2026-10-29. The FVT owner runs a collect FOR a beneficiary who is not
-    ;;signing, so these two exist instead of CC_Collect -- which enforces the claimant's own
+    ;;signing, so these two exist instead of C_Collect -- which enforces the claimant's own
     ;;ownership and therefore cannot serve. They call the SAME XI_CollectDrip / XI_CollectPay the
     ;;collect path calls, which is what makes the two paths identical by construction rather than
     ;;by test. TWO entrypoints, not one, because the claimable ENFORCE sits between them and an
@@ -153,7 +153,7 @@
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
     )
     ;;FARM TEMPLATES + foreign-score admission (class-0 farms only).
-    (defun CC_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string))
+    (defun C_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string))
     ;;THE BOOST HALF OF THE LATCH IS NOT STORED -- it is DERIVED from the exemplar the
     ;;template already records. Both return plain types, so both are declared here.
     (defun URC_FarmTemplateBuildable:bool (fvt-id:string))
@@ -162,7 +162,7 @@
     (defun URC_ScoreEntityRungTemplateFields:[object] (score-entity-type:integer score-entity-id:string))
     (defun UC_NameFromScoreId:string (score-id:string))
     (defun C_IssueScoreFromLatchedTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
-    (defun CC_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
+    (defun C_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
     (defun C_ClearFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
     (defun C_RegisterScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string))
     (defun C_AdmitScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-id:string))
@@ -195,10 +195,10 @@
         (patron:string executor:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
     )
     (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string))
-    (defun CC_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string)
     )
-    (defun CC_InjectStream:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_InjectStream:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
     )
     (defun CC_Inject:object{IgnisCollectorV4.OutputCumulator}
@@ -216,8 +216,8 @@
     (defun CC_SweepRevokeAnchor (patron:string executor:string anchor-id:string))
     (defun CC_SweepBegin:integer (patron:string executor:string anchor-id:string))
     (defun CCp_SweepRecomputeChunk:string (patron:string anchor-id:string chunk:integer))
-    (defun CC_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-ids:[string]))
-    (defun CC_Collect:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-ids:[string]))
+    (defun C_Collect:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
     )
 
@@ -265,7 +265,7 @@
          current-beneficiary:string new-beneficiary:string))
     (defun CC_ReassignTrueFungibleStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
          current-beneficiary:string new-beneficiary:string))
-    (defun CCp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
+    (defun Cp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
     (defun CCp_ReleaseSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string executee:string dpof-id:string nonce:integer))
     (defun CCp_StakeSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dpof-id:string
          nonces:[integer] nonce-amounts:[decimal]))
@@ -1146,7 +1146,7 @@
                 ;; (read-only under module admin), so if this one scanned instead, the two
                 ;; would be different questions that only look the same.
                 (enforce (ref-RPS::URC_FvtMemberCountsCoherent fvt-id)
-                    "Farm member counters disagree with the membership: run AQP-FVT|CC_RecomputeMemberCounts first")
+                    "Farm member counters disagree with the membership: run AQP-FVT|C_RecomputeMemberCounts first")
                 (enforce (= (ref-RPS::URC_FvtEnabledMemberCount fvt-id) 1)
                     "Latching takes the template from the farm's ONE enabled member: add exactly one first")
             )
@@ -1179,7 +1179,7 @@
                 (enforce (ref-RPS::URC_FvtIzLatched fvt-id)
                     "This farm has no template to clear")
                 (enforce (ref-RPS::URC_FvtMemberCountsCoherent fvt-id)
-                    "Farm member counters disagree with the membership: run AQP-FVT|CC_RecomputeMemberCounts first")
+                    "Farm member counters disagree with the membership: run AQP-FVT|C_RecomputeMemberCounts first")
                 (enforce (= (ref-RPS::URC_FvtEnabledMemberCount fvt-id) 0)
                     "Disable every member before clearing the template")
             )
@@ -1307,7 +1307,7 @@
         @doc "Permanently latch an FVT as eligible to open TIME-STREAMED injects. FVT owner; \
             \ one-way; HEAVY -- it scans every enabled member and requires each to be drift-locked. \
             \ \
-            \ WHY THE SCAN IS THE POINT. CC_InjectStream divides by the STORED total-deb mirror and \
+            \ WHY THE SCAN IS THE POINT. C_InjectStream divides by the STORED total-deb mirror and \
             \ pays each member against their STORED deb for the stream's whole duration, with no \
             \ fix loop and no freshness enforce; a mis-split is never corrected retroactively \
             \ (memories/2026-10-23 §4). Proving the membership cannot drift is therefore a \
@@ -1540,7 +1540,7 @@
         ;; proven the membership cannot drift. Streams opened before this shipped keep dripping --
         ;; the drip is not gated here -- but no NEW one may start on an un-latched FVT.
         (enforce (UR_FVT|StreamEligible fvt-id)
-            "FVT is not stream-eligible: the owner must latch it (AQP-FVT|CC_LatchStreamEligible) after making every member drift-locked — use an instant inject instead, which fixes staleness inline")
+            "FVT is not stream-eligible: the owner must latch it (AQP-FVT|C_LatchStreamEligible) after making every member drift-locked — use an instant inject instead, which fixes staleness inline")
         (compose-capability (P|SECURE-CALLER))
         (compose-capability (P|FVT|REMOTE-GOV))
     )
@@ -1642,7 +1642,7 @@
         (compose-capability (P|SECURE-CALLER))
     )
     (defcap FVT|C>UNSTALE-MY-SCORES (executor:string)
-        @doc "User SELF-SERVICE deb-unstale (CC_UnstaleMyScores): the caller refreshes THEIR OWN stale scores \
+        @doc "User SELF-SERVICE deb-unstale (C_UnstaleMyScores): the caller refreshes THEIR OWN stale scores \
             \ across the listed FVTs — settle pending at the old deb, refresh the score deb to the live Elite-DEB, \
             \ resync the FVT total-deb mirror — NON-penalized (contrast the inject's forced fix, which bills the \
             \ 2e penalty; self-service is deliberately the cheaper path so users proactively unstale). Auth = \
@@ -2038,7 +2038,7 @@
     (defun UR_FVT|StreamEligible:bool (fvt-id:string)
         @doc "The streaming latch: may this FVT open a TIME-STREAMED inject. One-way to true, \
             \ owner-set, and true only once every enabled member was proven drift-locked. \
-            \ CC_InjectStream refuses while false; the instant CC_Inject path ignores it entirely, \
+            \ C_InjectStream refuses while false; the instant CC_Inject path ignores it entirely, \
             \ because that path fixes staleness inline and needs no such promise."
         (at "stream-eligible" (read FVT|T fvt-id ["stream-eligible"]))
     )
@@ -2205,7 +2205,7 @@
                 owner-konto (r::URC_IsVirtualGasZero) output)
         ))
     (defun URCi_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        @doc "Cost preview for AQP-FVT|CC_LatchStreamEligible, billed to the FVT owner. HEAVY: the \
+        @doc "Cost preview for AQP-FVT|C_LatchStreamEligible, billed to the FVT owner. HEAVY: the \
             \ latch scans every enabled member, so the price carries the scan."
         (let
             (
@@ -2213,7 +2213,7 @@
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
             (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-FVT|CC_LatchStreamEligible" "setup")
+                (r::UC_IgnisPrice "AQP-FVT|C_LatchStreamEligible" "setup")
                 (ref-RPS::UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
         ))
     (defun URCi_IssueStoa:decimal ()
@@ -2243,13 +2243,13 @@
                 (r:module{IgnisCollectorV4} IGNIS)
             )
             (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-FVT|CC_UnstaleMyScores" "unstale")
+                (r::UC_IgnisPrice "AQP-FVT|C_UnstaleMyScores" "unstale")
                 patron (r::URC_IsVirtualGasZero) output)
         ))
     ;; [URCi]   DSA royalty-disposal CUSTODY-move ifp readers — read-only mirror of the XE_*Royalty custody legs
     ;;   (the DSA A_*Royalty exec concats URCi_*Royalty gas leg with the FVT XE_*Royalty custody cumulator).
     ;;   The disposal amount/token are reconstructed from the live royalty pool balance + IGNIS-normalize decision.
-    ;; [URCi/URC]   CC_Collect FULL-cost readers — read-only mirror of the reward-payout leg (XI_TransferRewardDptfFromVault:
+    ;; [URCi/URC]   C_Collect FULL-cost readers — read-only mirror of the reward-payout leg (XI_TransferRewardDptfFromVault:
     ;;   plain single TFT transfer, or a MULTIPLET_BASE triplet Coil/Curl ladder, homogeneous or heterogeneous) + the
     ;;   Phase-7 forced-fix penalty + GAS|COLLECT. The payout is derived on the CURRENT (pre-drip) claimable state —
     ;;   exact for un-streamed / settled lanes (see URCi_CollectFull residual note).
@@ -2453,7 +2453,7 @@
                         ;; we can prove wrong. That is the difference from V41/V42, where a
                         ;; stale mirror answered confidently. The repair is permissionless.
                         (enforce (ref-RPS::URC_FvtMemberCountsCoherent fvt-id)
-                            "Farm member counters disagree with the membership: call AQP-FVT|CC_RecomputeMemberCounts on this farm first")
+                            "Farm member counters disagree with the membership: call AQP-FVT|C_RecomputeMemberCounts on this farm first")
                         (enforce
                             (= (ref-RPS::URC_FvtEnabledMemberCount fvt-id) 0)
                             "Farm has an enabled member and no template: latch the template before adding a second score")
@@ -2781,7 +2781,7 @@
     )
     (defun UEV_CollectContext
         (patron:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
-        @doc "CC_Collect: dispatch by score-entity-type; MULTIPLET_BASE triplet collect requires matching global."
+        @doc "C_Collect: dispatch by score-entity-type; MULTIPLET_BASE triplet collect requires matching global."
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
@@ -2793,7 +2793,7 @@
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (reward-kind:string (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
-                ;; the score's employing pool (triplet ⇒ silver leg's pool — mirrors CC_Collect's resolution)
+                ;; the score's employing pool (triplet ⇒ silver leg's pool — mirrors C_Collect's resolution)
                 (pool-id:string
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                         (ref-SCR::UR_SCR|ScoreAqpoolLink (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
@@ -3403,7 +3403,7 @@
         )
     )
 
-    (defun CC_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator}
         (patron:string fvt-id:string)
         @doc "Recompute this FVT's enabled/disabled member counters from its membership. \
             \ HEAVY -- it scans. GAS|RECOMPUTE-MEMBER-COUNTS. \
@@ -3676,7 +3676,7 @@
         )
     )
 
-    (defun CC_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string)
         @doc "Pin this farm's template from its ONE enabled member. HEAVY -- the gate scans the \
             \ membership. GAS|LATCH-FARM-TEMPLATE."
@@ -4175,12 +4175,12 @@
     ;; treasury<->SF/NF(3/4). Inject cost scales with MEMBER count, not staker count.
     ;; Full note: fvt-design-notes.md 14
     ;;
-    (defun CC_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string)
         @doc "HEAVY (`CC_`). Permanently latches this FVT as eligible to open TIME-STREAMED injects, \
             \ after proving every enabled member is drift-locked. FVT owner; irreversible. \
             \ \
-            \ WHAT IT BUYS. CC_InjectStream refuses on an un-latched FVT. The reason is in \
+            \ WHAT IT BUYS. C_InjectStream refuses on an un-latched FVT. The reason is in \
             \ FVT|C>LATCH-STREAM-ELIGIBLE: a stream divides by the stored total-deb mirror and pays \
             \ against stored per-member deb for its whole duration, with no fix loop and no \
             \ freshness enforce, and a mis-split is never corrected retroactively. Latching pays \
@@ -4201,7 +4201,7 @@
         )
         (URCi_LatchStreamEligible fvt-id [fvt-id])
     )
-    (defun CC_InjectStream:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_InjectStream:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
         @doc "Inject a reward DPTF as a TIME-STREAM — the DELAYED inject path (any FVT class): `amount` vests \
             \ LINEARLY over `duration` seconds (1h..365d) and whoever is staked during each slice earns that slice \
@@ -4223,7 +4223,7 @@
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT-STREAM patron fvt-id reward-dptf-id amount duration)
-            (ref-RPS::XE_FvtAddStream "AQP-FVT|CC_InjectStream" patron executor fvt-id reward-dptf-id amount duration)
+            (ref-RPS::XE_FvtAddStream "AQP-FVT|C_InjectStream" patron executor fvt-id reward-dptf-id amount duration)
         )
     )
     )
@@ -4268,7 +4268,7 @@
                         ;;   owner injects       → XE_FixUserFvtDebPenalizedIn  (fix + record the 2e)
                         ;;   anyone else injects → XE_FixUserFvtDeb             (fix, record NOTHING)
                         ;;
-                        ;; NOT APPLIED to `CCp_FvtFixSlice` / `CCp_InjectFixChunk`, which are EXECUTORLESS BY DESIGN
+                        ;; NOT APPLIED to `Cp_FvtFixSlice` / `CCp_InjectFixChunk`, which are EXECUTORLESS BY DESIGN
                         ;; and still always penalize. THE NON-OWNER BRANCH IS HEAVIER ON PURPOSE -- do not
                         ;; "optimise" it: `XE_FixUserFvtDeb` re-derives members/reward-rows internally, and the
                         ;; hoisted-list variant would be a new interface member and the whole AQP cascade.
@@ -4310,7 +4310,7 @@
         )
     )
     )
-    (defun CCp_FvtFixSlice:string
+    (defun Cp_FvtFixSlice:string
         (patron:string fvt-id:string reward-dptf-id:string users:[string])
         @doc "HYDRA FED SLICE — refresh exactly the LISTED stale members of an FVT, so a stale set \
             \ can be cleared in PARALLEL instead of one page at a time. \
@@ -4368,7 +4368,7 @@
                         ;;SAY WHAT THE SLICE DID. `batch` is `users` FILTERED to the actually-stale,
                         ;;so this is the refreshed count, not the listed count -- the distinction the
                         ;;acquired FVT|C>INJECT-FIX cannot make, since it carries (length users).
-                        (emit-event (FVT|C>UNSTALED "CCp_FvtFixSlice" fvt-id reward-dptf-id (length batch) true))
+                        (emit-event (FVT|C>UNSTALED "Cp_FvtFixSlice" fvt-id reward-dptf-id (length batch) true))
                         (format "Fix slice: refreshed {} of {} listed staker(s) ({} were already fresh). Complete when URH_FvtStalePresentUsers returns []."
                             [(length batch) (length users) (- (length users) (length batch))])
                     )
@@ -5082,7 +5082,7 @@
         )
     )
     )
-    (defun CC_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-ids:[string])
         @doc "User SELF-SERVICE deb-unstale: the caller refreshes THEIR OWN stale scores across `fvt-ids` — per \
             \ FVT, XI_FixUserFvtDeb settles the caller's pending at the OLD deb, refreshes each score deb to the \
@@ -5121,7 +5121,7 @@
                             ;;NON-penalized: self-service is the cheap path, only inject-forced fixes
                             ;;bill the 2e. `subject` is the CALLER here, not an FVT -- this op is
                             ;;scoped to a person across their FVTs, not to one entity.
-                            (emit-event (FVT|C>UNSTALED "CC_UnstaleMyScores" executor BAR (length stale-in) false))
+                            (emit-event (FVT|C>UNSTALED "C_UnstaleMyScores" executor BAR (length stale-in) false))
                             (UC_EmptyOc))
                         ;; GAS — the user pays for their own refresh
                         (URCi_UnstaleMyScores patron [(format "{}" [(length fvt-ids)])])
@@ -5135,7 +5135,7 @@
     ;; ═══════════════════════════════════════════════════════════════════════════
     ;; THE COLLECT CORE, EXTRACTED 2026-10-29 -- so EVICTION runs the same code
     ;; ═══════════════════════════════════════════════════════════════════════════
-    ;; <CC_Collect> opens with <CAP_EnforceAccountOwnership executor>, which an OWNER-triggered
+    ;; <C_Collect> opens with <CAP_EnforceAccountOwnership executor>, which an OWNER-triggered
     ;; eviction can never pass -- so the phases are split into three pieces both paths share, and
     ;; byte-for-byte identity becomes STRUCTURAL. THE SPLIT POINT IS THE ENFORCE, and it is
     ;; forced rather than chosen: the claimable check must run AFTER the drip and an <XI_> must
@@ -5145,7 +5145,7 @@
     (defun URC_CollectPoolId:string (score-entity-type:integer score-entity-id:string)
         @doc "The pool a score-entity's rewards are measured at. A TRIPLET resolves through its \
             \ SILVER leg -- the three legs each own a pool, and silver is the one the collect path has \
-            \ always used. Lifted out of <CC_Collect>'s let so the evict path derives it identically."
+            \ always used. Lifted out of <C_Collect>'s let so the evict path derives it identically."
         (let
             (
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
@@ -5185,7 +5185,7 @@
         (patron:string collector:string pool-id:string fvt-id:string score-entity-type:integer
          score-entity-id:string reward-dptf-id:string move:bool)
         @doc "PHASES 1-6 of a collect, plus the <URCi_Collect> billing leg -- the whole payment, \
-            \ shared verbatim by <CC_Collect> and by the eviction path. <collector> is the REWARD \
+            \ shared verbatim by <C_Collect> and by the eviction path. <collector> is the REWARD \
             \ SUBJECT: its claimable is computed, its lanes are read, and every payout leg credits it. \
             \ <patron> only pays IGNIS. \
             \ \
@@ -5326,7 +5326,7 @@
     (defun XI_CollectPay:object{IgnisCollectorV4.OutputCumulator}
         (patron:string collector:string pool-id:string fvt-id:string score-entity-type:integer
          score-entity-id:string reward-dptf-id:string)
-        @doc "A collect that MOVES the tokens -- the shape <CC_Collect> and the unbulked eviction \
+        @doc "A collect that MOVES the tokens -- the shape <C_Collect> and the unbulked eviction \
             \ path both use. Signature deliberately unchanged when the core gained its <move> flag, \
             \ so the self-collect path has exactly the call it always had."
         (require-capability (SECURE))
@@ -5354,7 +5354,7 @@
             \ FVT OWNER rather than by the beneficiary. \
             \ \
             \ THE CONTRAST WITH FVT|C>COLLECT IS THE POINT. That capability validates the CONTEXT and \
-            \ proves NO account, because CC_Collect proves the CLAIMANT separately -- only the claimant \
+            \ proves NO account, because C_Collect proves the CLAIMANT separately -- only the claimant \
             \ may trigger its own claim. Eviction inverts the actor: the owner acts FOR a beneficiary \
             \ who is not present to sign, so the authority moved to the owner konto and the beneficiary \
             \ is an EXECUTEE -- acted upon, needing no signature. That is why it is safe for no \
@@ -5407,7 +5407,7 @@
             \ pays without clearing it. The penalty still bites the user who is unstaled by an inject \
             \ and then collects for themselves, which is the behaviour the charge exists for. \
             \ \
-            \ AFTER the payment, mirroring where PHASE 7 sits in CC_Collect."
+            \ AFTER the payment, mirroring where PHASE 7 sits in C_Collect."
         (P|UEV_IMC)
         (with-capability (FVT|XE>EVICT-REWARD evictor fvt-id score-entity-type score-entity-id reward-dptf-id)
             (let
@@ -5619,7 +5619,7 @@
             )
         )
     )
-    (defun CC_Collect:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_Collect:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         @doc "Collect reward DPTF — phases 0 → 5 — see canonical collect map above. UrStoa ≡ C_URV|Collect."
         (let

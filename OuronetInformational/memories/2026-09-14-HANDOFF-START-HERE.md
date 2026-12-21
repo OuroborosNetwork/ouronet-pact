@@ -673,7 +673,7 @@ transfer leg** -- `URCi_TrueFungibleStakeFlow` leg 1.1 counts `TFT.URCi_Transfer
 inject family was the only one with no `*Full` reader at all. Added `RPS::URCi_InjectFull`; after the
 fix, delta 0.0000.
 
-**All four members shared it** (`CC_Inject`, `CC_InjectStream`, `CC_InjectFinalize`,
+**All four members shared it** (`CC_Inject`, `C_InjectStream`, `CC_InjectFinalize`,
 `MTX-AQP|2|CC_Inject`) because they route through the same core. Verified the other two phases
 (`XI_ReleaseStream`, `XI_DistributeInjectAmount`) build no cumulator before crediting the transfer.
 

@@ -145,8 +145,8 @@
         (print (format "ZZZ claimable = {}"
             [(AQP-FVT.URC_CollectClaimableRewards patron pool-id fvt-id 3 anhd-triplet ouro-id)]))
         (env-gas 0)
-        (print (format "<(CC_Collect)> => \"{}\"" [(TS02-C3.AQP-FVT|CC_Collect patron patron fvt-id 3 anhd-triplet ouro-id)]))
-        (print (format ">>> GAS  CC_Collect (TRIPLET, BASELINE)   = {}" [(env-gas)]))
+        (print (format "<(C_Collect)> => \"{}\"" [(TS02-C3.AQP-FVT|C_Collect patron patron fvt-id 3 anhd-triplet ouro-id)]))
+        (print (format ">>> GAS  C_Collect (TRIPLET, BASELINE)   = {}" [(env-gas)]))
         (print (format "ZZZ gained ouro={} auryn={} elite={}"
             [(- (DPTF.UR_AccountSupply ouro-id patron) o0)
              (- (DPTF.UR_AccountSupply auryn   patron) a0)

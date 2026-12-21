@@ -273,7 +273,7 @@
                     (r:module{IgnisCollectorV4} IGNIS)
                 )
                 (r::UDC_ConstructOutputCumulator
-                    (r::UC_IgnisPrice "AQP-FVT|CC_RecomputeMemberCounts" "recompute-counts")
+                    (r::UC_IgnisPrice "AQP-FVT|C_RecomputeMemberCounts" "recompute-counts")
                     (ref-RPS::UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
             )
         ))
@@ -284,7 +284,7 @@
                     (r:module{IgnisCollectorV4} IGNIS)
                 )
                 (r::UDC_ConstructOutputCumulator
-                    (r::UC_IgnisPrice "AQP-FVT|CC_LatchFarmTemplate" "fvt-split-setup")
+                    (r::UC_IgnisPrice "AQP-FVT|C_LatchFarmTemplate" "fvt-split-setup")
                     (ref-RPS::UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
             )
         ))
@@ -439,7 +439,7 @@
                     (r:module{IgnisCollectorV4} IGNIS)
                 )
                 (r::UDC_ConstructOutputCumulator
-                    (r::UC_IgnisPrice "AQP-FVT|CC_Collect" "aqp-collect")
+                    (r::UC_IgnisPrice "AQP-FVT|C_Collect" "aqp-collect")
                     (ref-RPS::UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
             )
         ))
@@ -1023,7 +1023,7 @@
         ))
     (defun URC_CollectForcedFixIgnis:decimal
         (patron:string collector:string fvt-id:string reward-dptf-id:string)
-        @doc "IGNIS ifp mirror of CC_Collect PHASE 7 forced-fix penalty: (ffc x CT_FORCED_FIX_RATE / patron-discount) \
+        @doc "IGNIS ifp mirror of C_Collect PHASE 7 forced-fix penalty: (ffc x CT_FORCED_FIX_RATE / patron-discount) \
             \ gated by the virtual-gas toggle; 0 when ffc<=0. \
             \ TOOK A SECOND PARAMETER rather than a rename: the COUNT is the collector's (the exec reads \
             \ it for <executor>) while the DISCOUNT dividing it is the patron's, who actually pays."
@@ -1042,7 +1042,7 @@
         ))
     (defun URCi_CollectFull:decimal
         (patron:string collector:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
-        @doc "FULL reconstructed IGNIS ifp of CC_Collect = reward-payout leg (URC_CollectTransferLegIgnis) + Phase-7 \
+        @doc "FULL reconstructed IGNIS ifp of C_Collect = reward-payout leg (URC_CollectTransferLegIgnis) + Phase-7 \
             \ forced-fix penalty (URC_CollectForcedFixIgnis) + the URCi_Collect leg. Residual: the payout is read pre-drip, so \
             \ a lane carrying a LIVE stream (whose exec drip vests extra reward before payout) can shift the transfer \
             \ tier — exact only for un-streamed / already-settled lanes."

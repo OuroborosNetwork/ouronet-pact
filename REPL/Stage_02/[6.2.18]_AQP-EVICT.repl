@@ -89,7 +89,7 @@
             ;;first guarantees the priming collect has something to drain, and the checkpoint it
             ;;leaves behind is what makes rounds A and B symmetric.
             (inj-0:string (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id amt))
-            (prime:string (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id ouro-id))
+            (prime:string (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id ouro-id))
             (ffc-primed:integer (ref-FVT::UR_FVT-FFC|Count fvt-id ouro-id patron))
             (rps-primed:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
             (lastrps-primed:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps patron fvt-id score-id ouro-id))
@@ -100,7 +100,7 @@
             (rg-a-pre:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro-id))
             (mv-a-pre:decimal (ref-FVT::UR_FVT-MV|AvailableRewards fvt-id score-id ouro-id))
             (bal-a-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id patron))
-            (run-a:string (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id ouro-id))
+            (run-a:string (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id ouro-id))
             (bal-a-post:decimal (ref-DPTF::UR_AccountSupply ouro-id patron))
             (payout-a:decimal (- bal-a-post bal-a-pre))
             (lastrps-a:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps patron fvt-id score-id ouro-id))
@@ -276,7 +276,7 @@
             (_scan:[string] (ouronet-ns.RPS.URH_FVT-RG|EnabledRewardRows fvt-id))
             (g-scan:integer (- (env-gas) s-pre))
             (g-pre:integer (env-gas))
-            (run:string (ref-TS02-C3::AQP-EVCT|CC_EvictSingleReward
+            (run:string (ref-TS02-C3::AQP-EVCT|C_EvictSingleReward
                             patron patron fvt-id patron 1 score-id ouro-id))
             (g-leg:integer (- (env-gas) g-pre))
             (post:decimal (ref-DPTF::UR_AccountSupply ouro-id patron))
@@ -308,7 +308,7 @@
                 ;;THE PER-LEG GAS, PINNED AS A CEILING -- 2026-12-21, and the number is the whole
                 ;;argument for the eviction campaign being survivable.
                 ;;
-                ;;EVERY LEG USED TO PAY A ~40,000-GAS `select`. `CC_EvictSingleReward` reaches
+                ;;EVERY LEG USED TO PAY A ~40,000-GAS `select`. `C_EvictSingleReward` reaches
                 ;;`RPS.URH_FVT-RG|EnabledRewardRows` through
                 ;;`XE_EvictPay -> XI_CollectPay -> XI_1|CollectPayCore -> XE_FixUserMemberDeb`,
                 ;;and a scan costs ~40,000 gas FLAT no matter how few rows it returns. On the live
@@ -462,19 +462,19 @@
             ;;shortest array pays some legs and drops the rest with no error at all.
             (expect-failure
                 "<<TX-EVICT-03>> a slice with unequal parallel arrays is refused"
-                (ref-TS02-C3::AQP-EVCT|CCp_EvictMultiRewards patron patron fvt-id
+                (ref-TS02-C3::AQP-EVCT|Cp_EvictMultiRewards patron patron fvt-id
                     [patron patron] [1] [score-id] [ouro-id]))
             ;;AN EMPTY SLICE would bill a transaction that moves nothing.
             (expect-failure
                 "<<TX-EVICT-03>> an empty slice is refused"
-                (ref-TS02-C3::AQP-EVCT|CCp_EvictMultiRewards patron patron fvt-id [] [] [] []))
+                (ref-TS02-C3::AQP-EVCT|Cp_EvictMultiRewards patron patron fvt-id [] [] [] []))
             ;;A ZERO-CLAIMABLE LEG. Owner ruling: "0 reward simply means there is nothing to
             ;;collect" -- so the slice is refused rather than billed. TX-EVICT-01 and -02 already
             ;;drained this lane, so the leg really is at zero here, which is why this test is
             ;;placed after them rather than before.
             (expect-failure
                 "<<TX-EVICT-03>> a slice whose legs have nothing claimable is refused"
-                (ref-TS02-C3::AQP-EVCT|CCp_EvictMultiRewards patron patron fvt-id
+                (ref-TS02-C3::AQP-EVCT|Cp_EvictMultiRewards patron patron fvt-id
                     [patron] [1] [score-id] [ouro-id]))
         ]
     )
@@ -758,7 +758,7 @@
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (ouro-id:string "OURO-98c486052a51")
-        (col:string (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id ouro-id))
+        (col:string (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id ouro-id))
         (co:object (ouronet-ns.RPS.URHC_LaneCountersCoherent fvt-id ouro-id))
     )
     (map print

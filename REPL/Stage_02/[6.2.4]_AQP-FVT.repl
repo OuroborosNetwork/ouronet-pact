@@ -414,7 +414,7 @@
         )
         (print "--- [TX-FVT-05 · 02 · collect once + FULL-cost ground truth (plain reward)] ---")
         ;; GROUND TRUTH: FULL reconstructed collect reader (URCi_CollectFull = payout transfer leg + forced-fix + gas)
-        ;; through OI|UDC_DynamicIgnisCost == the REAL IGNIS the patron pays for the Talos CC_Collect. Plain (non-triplet)
+        ;; through OI|UDC_DynamicIgnisCost == the REAL IGNIS the patron pays for the Talos C_Collect. Plain (non-triplet)
         ;; OURO reward, instant-injected lane (no live stream) → payout is drift-free, so reader == exec exactly.
         (let
             (
@@ -426,8 +426,8 @@
                 (pre-gas:decimal (ref-DPTF::UR_AccountSupply "GAS-98c486052a51" patron))
             )
             (print (format "<(URCi_CollectFull plain→ignis-need)> = {} ; patron pre-gas = {}" [predicted pre-gas]))
-            (print (format "<(TS02-C3.AQP-FVT|CC_Collect type=1)> => \"{}\"" [
-                (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id ouro-id)
+            (print (format "<(TS02-C3.AQP-FVT|C_Collect type=1)> => \"{}\"" [
+                (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id ouro-id)
             ]))
             (let ((post-gas:decimal (ref-DPTF::UR_AccountSupply "GAS-98c486052a51" patron)))
                 (map print
@@ -482,7 +482,7 @@
                         (expect-failure
                             "<<TX-FVT-05>> a second collect REFUSES rather than billing for nothing"
                             "Nothing to collect"
-                            (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id ouro-id))
+                            (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id ouro-id))
                         ;;AND NOTHING MOVED. The refusal must leave the holder's balance exactly
                         ;;where the first collect left it -- an abort that still debited would be
                         ;;a worse defect than the one being fixed.
@@ -508,7 +508,7 @@
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 (print "")
 ;;
-;; TX-FVT-05b — Streamed inject (linear vesting) smoke: CC_InjectStream 240 OURO over 24h; the sole staker (ANHD)
+;; TX-FVT-05b — Streamed inject (linear vesting) smoke: C_InjectStream 240 OURO over 24h; the sole staker (ANHD)
 ;;   collects ~half at +12h and the exact remainder at +24h (finish flush → stream pruned). Proves the drip's
 ;;   time-based release, the exact-remainder flush, and compaction. Block-time driven via env-chain-data.
 (begin-tx "TX-FVT-05a2 - drift-lock + stream-eligible latches (V14)")
@@ -530,7 +530,7 @@
 ;;                                    drift between stakes -- the owner asserts it, one-way.
 ;;   FVT|RewardAggregate.stream-eligible  set only after proving EVERY enabled member is locked.
 ;;
-;; CC_InjectStream refuses unless the FVT is latched, and UEV_StreamEligibleMemberOk keeps the
+;; C_InjectStream refuses unless the FVT is latched, and UEV_StreamEligibleMemberOk keeps the
 ;; proof true for every later admission/re-enable. Both latches are irreversible by construction,
 ;; which is what the one-way assertions below pin.
 ;;
@@ -560,20 +560,20 @@
             ;;THE GATE ITSELF: a stream is refused outright on an un-latched FVT. This is the
             ;;assertion that would have caught the original gap, and it is the reason the whole
             ;;round exists.
-            (expect-failure "<<05a2>> CC_InjectStream refused while the FVT is not stream-eligible"
+            (expect-failure "<<05a2>> C_InjectStream refused while the FVT is not stream-eligible"
                 "FVT is not stream-eligible"
-                (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400))
+                (ref-TS02-C3::AQP-FVT|C_InjectStream patron patron fvt-id ouro-id 240.0 86400))
             ;;THE FVT LATCH CANNOT OUTRUN ITS MEMBERS: TfStakeScore is still unlocked here, so the
             ;;member scan refuses. Latching is a PROOF over the membership, not a declaration.
             (expect-failure "<<05a2>> FVT latch refused while a member is not drift-locked"
                 "must be drift-locked"
-                (ref-TS02-C3::AQP-FVT|CC_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id))
+                (ref-TS02-C3::AQP-FVT|C_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id))
         ])
     ;;LOCK THE SCORE, THEN THE FVT -- the real-world order, and the only order that works.
     (print (format "<(AQP-SCR|C_LockScoreDrift)> => \"{}\""
         [(ref-TS02-C3::AQP-SCR|C_LockScoreDrift patron (AQP-SCORE.UR_SCR|ScoreOwnerKonto score-id) score-id)]))
-    (print (format "<(AQP-FVT|CC_LatchStreamEligible)> => \"{}\""
-        [(ref-TS02-C3::AQP-FVT|CC_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id)]))
+    (print (format "<(AQP-FVT|C_LatchStreamEligible)> => \"{}\""
+        [(ref-TS02-C3::AQP-FVT|C_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id)]))
     (map print
         [
             (expect "<<05a2>> score is now drift-locked" true (AQP-SCORE.UR_SCR|ScoreDriftLocked score-id))
@@ -585,7 +585,7 @@
                 (ref-TS02-C3::AQP-SCR|C_LockScoreDrift patron (AQP-SCORE.UR_SCR|ScoreOwnerKonto score-id) score-id))
             (expect-failure "<<05a2>> latching an already-latched FVT is refused (one-way)"
                 "already stream-eligible"
-                (ref-TS02-C3::AQP-FVT|CC_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id))
+                (ref-TS02-C3::AQP-FVT|C_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id))
             ;;AND THE LOCK IS LOAD-BEARING AFTERWARDS: the two things that would make the score
             ;;drift again are refused for good. Without these the latch would be a label.
             (expect-failure "<<05a2>> deb-boost refused on a drift-locked score"
@@ -601,7 +601,7 @@
 ;;||
 (begin-tx "TX-FVT-05b - streamed inject linear vesting smoke")
 (print "")
-(print "=== TX-FVT-05b — CC_InjectStream 240 OURO / 24h → collect @12h (~120) + @24h (~120) ===")
+(print "=== TX-FVT-05b — C_InjectStream 240 OURO / 24h → collect @12h (~120) + @24h (~120) ===")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
 ;;==== TX-FVT-05b - streamed inject linear vesting smoke · 01 · let / invocation ==== =============
@@ -620,11 +620,11 @@
         (t0:time (time "2026-09-01T00:00:00Z"))
     )
     ;;==== TX-FVT-05b · 01 · inject stream at T0 ====
-    (print "--- [TX-FVT-05b · 01 · CC_InjectStream 240 / 24h @ T0] ---")
+    (print "--- [TX-FVT-05b · 01 · C_InjectStream 240 / 24h @ T0] ---")
     (env-chain-data { "block-time": t0 })
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
     (let ((ouro-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id patron)))
-        (print (format "<(AQP-FVT|CC_InjectStream)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)]))
+        (print (format "<(AQP-FVT|C_InjectStream)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|C_InjectStream patron patron fvt-id ouro-id 240.0 86400)]))
         (map print
             [ (expect "<<05b>> stream-count = 1 after inject" 1 (RPS.UR_FVT-RG|StreamCount fvt-id ouro-id))
               (expect "<<05b>> stream-unreleased = 240 after inject" 240.0 (RPS.UR_FVT-RG|StreamUnreleased fvt-id ouro-id))
@@ -642,7 +642,7 @@
             [ (format "<<05b>> URC_LiveClaimable @12h (pre-collect) = {}" [live])
               (expect (format "<<05b>> URC_LiveClaimable projects ~120 @12h got={}" [live]) true (and (> live 119.99) (< live 120.01))) ]))
     (let ((ouro-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id patron)))
-        (print (format "<(CC_Collect @12h)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id ouro-id)]))
+        (print (format "<(C_Collect @12h)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id ouro-id)]))
         (let ((payout:decimal (- (ref-DPTF::UR_AccountSupply ouro-id patron) ouro-pre)))
             (map print
                 [ (format "<<05b>> payout @12h = {}" [payout])
@@ -654,7 +654,7 @@
     (env-chain-data { "block-time": (add-time t0 86400) })
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
     (let ((ouro-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id patron)))
-        (print (format "<(CC_Collect @24h)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id ouro-id)]))
+        (print (format "<(C_Collect @24h)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id ouro-id)]))
         (let
             (
                 (payout:decimal (- (ref-DPTF::UR_AccountSupply ouro-id patron) ouro-pre))
@@ -1097,11 +1097,11 @@
             (print (format "<(C_Inject {})> => \"{}\"" [inject-amt
                 (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id inject-amt)
             ]))
-            (print (format "<(CC_Collect ANHD)> => \"{}\"" [
-                (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
+            (print (format "<(C_Collect ANHD)> => \"{}\"" [
+                (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 1 score-id ouro-id)
             ]))
-            (print (format "<(CC_Collect EMMA)> => \"{}\"" [
-                (ref-TS02-C3::AQP-FVT|CC_Collect emma emma fvt-id 1 score-id ouro-id)
+            (print (format "<(C_Collect EMMA)> => \"{}\"" [
+                (ref-TS02-C3::AQP-FVT|C_Collect emma emma fvt-id 1 score-id ouro-id)
             ]))
             (let
                 (

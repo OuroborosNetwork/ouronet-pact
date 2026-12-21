@@ -290,7 +290,7 @@ INDIRECT = {
     "05b_STAKE.pact::C_UnstakeSemiFungibleCollectable": "CAP_StakeOwner",
     "05b_STAKE.pact::C_StakeNonFungibleCollectable": "CAP_StakeOwner",
     "05b_STAKE.pact::C_UnstakeNonFungibleCollectable": "CAP_StakeOwner",
-    "05_FVT.pact::CC_InjectStream":    "XE_FvtAddStream",
+    "05_FVT.pact::C_InjectStream":    "XE_FvtAddStream",
     "05_FVT.pact::CC_Inject":          "XE_FvtInjectCore",
     "05_FVT.pact::CC_InjectFinalize":  "XE_FvtInjectCore",
     # 07_MTX-AQP (2026-09-22). A THIRD reason the matcher cannot see a real forward, and the

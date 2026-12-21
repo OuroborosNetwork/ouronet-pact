@@ -8092,7 +8092,21 @@
     "type": "string"
    }
   ],
-  "TS02-C3.AQP-EVCT|CC_EvictSingleReward": [
+  "TS02-C3.AQP-EVCT|CC_FullEvictRewards": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   }
+  ],
+  "TS02-C3.AQP-EVCT|C_EvictSingleReward": [
    {
     "name": "patron",
     "type": "string"
@@ -8122,21 +8136,7 @@
     "type": "string"
    }
   ],
-  "TS02-C3.AQP-EVCT|CC_FullEvictRewards": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executor",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   }
-  ],
-  "TS02-C3.AQP-EVCT|CCp_EvictMultiRewards": [
+  "TS02-C3.AQP-EVCT|Cp_EvictMultiRewards": [
    {
     "name": "patron",
     "type": "string"
@@ -8176,55 +8176,7 @@
     "type": "string"
    }
   ],
-  "TS02-C3.AQP-FVT|CC_Collect": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executor",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "score-entity-type",
-    "type": "integer"
-   },
-   {
-    "name": "score-entity-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   }
-  ],
   "TS02-C3.AQP-FVT|CC_Inject": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executor",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "amount",
-    "type": "decimal"
-   }
-  ],
-  "TS02-C3.AQP-FVT|CC_InjectCurrent": [
    {
     "name": "patron",
     "type": "string"
@@ -8268,70 +8220,6 @@
     "type": "decimal"
    }
   ],
-  "TS02-C3.AQP-FVT|CC_InjectStream": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executor",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "amount",
-    "type": "decimal"
-   },
-   {
-    "name": "duration",
-    "type": "integer"
-   }
-  ],
-  "TS02-C3.AQP-FVT|CC_LatchFarmTemplate": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executor",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   }
-  ],
-  "TS02-C3.AQP-FVT|CC_LatchStreamEligible": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executor",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   }
-  ],
-  "TS02-C3.AQP-FVT|CC_RecomputeMemberCounts": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   }
-  ],
   "TS02-C3.AQP-FVT|CC_SweepBegin": [
    {
     "name": "patron",
@@ -8358,38 +8246,6 @@
    {
     "name": "anchor-id",
     "type": "string"
-   }
-  ],
-  "TS02-C3.AQP-FVT|CC_UnstaleMyScores": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executor",
-    "type": "string"
-   },
-   {
-    "name": "fvt-ids",
-    "type": "[string]"
-   }
-  ],
-  "TS02-C3.AQP-FVT|CCp_FvtFixSlice": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "users",
-    "type": "[string]"
    }
   ],
   "TS02-C3.AQP-FVT|CCp_InjectFixChunk": [
@@ -8526,6 +8382,32 @@
     "type": "string"
    }
   ],
+  "TS02-C3.AQP-FVT|C_Collect": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "score-entity-type",
+    "type": "integer"
+   },
+   {
+    "name": "score-entity-id",
+    "type": "string"
+   },
+   {
+    "name": "reward-dptf-id",
+    "type": "string"
+   }
+  ],
   "TS02-C3.AQP-FVT|C_Control": [
    {
     "name": "patron",
@@ -8546,6 +8428,54 @@
    {
     "name": "new-can-change-owner",
     "type": "bool"
+   }
+  ],
+  "TS02-C3.AQP-FVT|C_InjectCurrent": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "reward-dptf-id",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C3.AQP-FVT|C_InjectStream": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "reward-dptf-id",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   },
+   {
+    "name": "duration",
+    "type": "integer"
    }
   ],
   "TS02-C3.AQP-FVT|C_Issue": [
@@ -8629,6 +8559,44 @@
    },
    {
     "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   }
+  ],
+  "TS02-C3.AQP-FVT|C_LatchFarmTemplate": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   }
+  ],
+  "TS02-C3.AQP-FVT|C_LatchStreamEligible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   }
+  ],
+  "TS02-C3.AQP-FVT|C_RecomputeMemberCounts": [
+   {
+    "name": "patron",
     "type": "string"
    },
    {
@@ -8852,6 +8820,20 @@
     "type": "bool"
    }
   ],
+  "TS02-C3.AQP-FVT|C_UnstaleMyScores": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-ids",
+    "type": "[string]"
+   }
+  ],
   "TS02-C3.AQP-FVT|C_WithdrawScoreEntity": [
    {
     "name": "patron",
@@ -8868,6 +8850,24 @@
    {
     "name": "score-entity-id",
     "type": "string"
+   }
+  ],
+  "TS02-C3.AQP-FVT|Cp_FvtFixSlice": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "reward-dptf-id",
+    "type": "string"
+   },
+   {
+    "name": "users",
+    "type": "[string]"
    }
   ],
   "TS02-C3.AQP-POOL|CC_FinalizeScoreRevoke": [
@@ -9356,92 +9356,6 @@
     "type": "[string]"
    }
   ],
-  "TS02-C3.AQP-POOL|CCp_BatchVacateCollectables": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "pool-id",
-    "type": "string"
-   },
-   {
-    "name": "collectable-id",
-    "type": "string"
-   },
-   {
-    "name": "son",
-    "type": "bool"
-   },
-   {
-    "name": "owner-ids",
-    "type": "[string]"
-   },
-   {
-    "name": "beneficiary-ids",
-    "type": "[string]"
-   },
-   {
-    "name": "nonces-array",
-    "type": "[[integer]]"
-   },
-   {
-    "name": "amounts-array",
-    "type": "[[integer]]"
-   }
-  ],
-  "TS02-C3.AQP-POOL|CCp_BatchVacateOrtoFungible": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "pool-id",
-    "type": "string"
-   },
-   {
-    "name": "dpof-id",
-    "type": "string"
-   },
-   {
-    "name": "owner-ids",
-    "type": "[string]"
-   },
-   {
-    "name": "beneficiary-ids",
-    "type": "[string]"
-   },
-   {
-    "name": "nonces-array",
-    "type": "[[integer]]"
-   }
-  ],
-  "TS02-C3.AQP-POOL|CCp_BatchVacateTrueFungible": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "pool-id",
-    "type": "string"
-   },
-   {
-    "name": "dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "owner-ids",
-    "type": "[string]"
-   },
-   {
-    "name": "beneficiary-ids",
-    "type": "[string]"
-   },
-   {
-    "name": "amounts",
-    "type": "[decimal]"
-   }
-  ],
   "TS02-C3.AQP-POOL|CCp_ReleaseSpecialCustodial": [
    {
     "name": "patron",
@@ -9620,6 +9534,92 @@
    {
     "name": "dptf-id",
     "type": "string"
+   }
+  ],
+  "TS02-C3.AQP-POOL|Cp_BatchVacateCollectables": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "collectable-id",
+    "type": "string"
+   },
+   {
+    "name": "son",
+    "type": "bool"
+   },
+   {
+    "name": "owner-ids",
+    "type": "[string]"
+   },
+   {
+    "name": "beneficiary-ids",
+    "type": "[string]"
+   },
+   {
+    "name": "nonces-array",
+    "type": "[[integer]]"
+   },
+   {
+    "name": "amounts-array",
+    "type": "[[integer]]"
+   }
+  ],
+  "TS02-C3.AQP-POOL|Cp_BatchVacateOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "dpof-id",
+    "type": "string"
+   },
+   {
+    "name": "owner-ids",
+    "type": "[string]"
+   },
+   {
+    "name": "beneficiary-ids",
+    "type": "[string]"
+   },
+   {
+    "name": "nonces-array",
+    "type": "[[integer]]"
+   }
+  ],
+  "TS02-C3.AQP-POOL|Cp_BatchVacateTrueFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "dptf-id",
+    "type": "string"
+   },
+   {
+    "name": "owner-ids",
+    "type": "[string]"
+   },
+   {
+    "name": "beneficiary-ids",
+    "type": "[string]"
+   },
+   {
+    "name": "amounts",
+    "type": "[decimal]"
    }
   ],
   "TS02-C3.AQP-POOL|Cp_DrainScoreSlice": [
@@ -20446,22 +20446,14 @@
   "TS02-C3.AQP-DSA|C_SetAgencySlots": "AQP-INFO.INFO_AQP-DSA|SetAgencySlots",
   "TS02-C3.AQP-DSA|C_SetOracleAuth": "AQP-INFO.INFO_AQP-DSA|SetOracleAuth",
   "TS02-C3.AQP-DSA|C_WithdrawRoyalty": "AQP-INFO.INFO_AQP-DSA|WithdrawRoyalty",
-  "TS02-C3.AQP-EVCT|CC_EvictSingleReward": "AQP-INFO.INFO_AQP-EVCT|EvictSingleReward",
   "TS02-C3.AQP-EVCT|CC_FullEvictRewards": "AQP-INFO.INFO_AQP-EVCT|FullEvictRewards",
-  "TS02-C3.AQP-EVCT|CCp_EvictMultiRewards": "AQP-INFO.INFO_AQP-EVCT|EvictMultiRewards",
+  "TS02-C3.AQP-EVCT|C_EvictSingleReward": "AQP-INFO.INFO_AQP-EVCT|EvictSingleReward",
+  "TS02-C3.AQP-EVCT|Cp_EvictMultiRewards": "AQP-INFO.INFO_AQP-EVCT|EvictMultiRewards",
   "TS02-C3.AQP-FVT|CC_ClearPoolSweep": "AQP-INFO.INFO_AQP-FVT|ClearPoolSweep",
-  "TS02-C3.AQP-FVT|CC_Collect": "AQP-INFO.INFO_AQP-FVT|Collect",
   "TS02-C3.AQP-FVT|CC_Inject": "AQP-INFO.INFO_AQP-FVT|Inject",
-  "TS02-C3.AQP-FVT|CC_InjectCurrent": "AQP-INFO.INFO_AQP-FVT|InjectCurrent",
   "TS02-C3.AQP-FVT|CC_InjectFinalize": "AQP-INFO.INFO_AQP-FVT|InjectFinalize",
-  "TS02-C3.AQP-FVT|CC_InjectStream": "AQP-INFO.INFO_AQP-FVT|InjectStream",
-  "TS02-C3.AQP-FVT|CC_LatchFarmTemplate": "AQP-INFO.INFO_AQP-FVT|LatchFarmTemplate",
-  "TS02-C3.AQP-FVT|CC_LatchStreamEligible": "AQP-INFO.INFO_AQP-FVT|LatchStreamEligible",
-  "TS02-C3.AQP-FVT|CC_RecomputeMemberCounts": "AQP-INFO.INFO_AQP-FVT|RecomputeMemberCounts",
   "TS02-C3.AQP-FVT|CC_SweepBegin": "AQP-INFO.INFO_AQP-FVT|SweepBegin",
   "TS02-C3.AQP-FVT|CC_SweepRevokeAnchor": "AQP-INFO.INFO_AQP-FVT|SweepRevokeAnchor",
-  "TS02-C3.AQP-FVT|CC_UnstaleMyScores": "AQP-INFO.INFO_AQP-FVT|UnstaleMyScores",
-  "TS02-C3.AQP-FVT|CCp_FvtFixSlice": "AQP-INFO.INFO_AQP-FVT|FvtFixSlice",
   "TS02-C3.AQP-FVT|CCp_InjectFixChunk": "AQP-INFO.INFO_AQP-FVT|InjectFixChunk",
   "TS02-C3.AQP-FVT|CCp_SweepRecomputeChunk": "AQP-INFO.INFO_AQP-FVT|SweepRecomputeChunk",
   "TS02-C3.AQP-FVT|CCp_UnstaleAll": "AQP-INFO.INFO_AQP-FVT|UnstaleAll",
@@ -20469,10 +20461,16 @@
   "TS02-C3.AQP-FVT|C_AddScoreEntity": "AQP-INFO.INFO_AQP-FVT|AddScoreEntity",
   "TS02-C3.AQP-FVT|C_AdmitScoreEntity": "AQP-INFO.INFO_AQP-FVT|AdmitScoreEntity",
   "TS02-C3.AQP-FVT|C_ClearFarmTemplate": "AQP-INFO.INFO_AQP-FVT|ClearFarmTemplate",
+  "TS02-C3.AQP-FVT|C_Collect": "AQP-INFO.INFO_AQP-FVT|Collect",
   "TS02-C3.AQP-FVT|C_Control": "AQP-INFO.INFO_AQP-FVT|Control",
+  "TS02-C3.AQP-FVT|C_InjectCurrent": "AQP-INFO.INFO_AQP-FVT|InjectCurrent",
+  "TS02-C3.AQP-FVT|C_InjectStream": "AQP-INFO.INFO_AQP-FVT|InjectStream",
   "TS02-C3.AQP-FVT|C_Issue": "AQP-INFO.INFO_AQP-FVT|Issue",
   "TS02-C3.AQP-FVT|C_IssueGenericEarningVault": "AQP-INFO.INFO_AQP-FVT|IssueGenericEarningVault",
   "TS02-C3.AQP-FVT|C_IssueMultipletFamily": "AQP-INFO.INFO_AQP-FVT|IssueMultipletFamily",
+  "TS02-C3.AQP-FVT|C_LatchFarmTemplate": "AQP-INFO.INFO_AQP-FVT|LatchFarmTemplate",
+  "TS02-C3.AQP-FVT|C_LatchStreamEligible": "AQP-INFO.INFO_AQP-FVT|LatchStreamEligible",
+  "TS02-C3.AQP-FVT|C_RecomputeMemberCounts": "AQP-INFO.INFO_AQP-FVT|RecomputeMemberCounts",
   "TS02-C3.AQP-FVT|C_RegisterScoreEntity": "AQP-INFO.INFO_AQP-FVT|RegisterScoreEntity",
   "TS02-C3.AQP-FVT|C_RejectScoreEntity": "AQP-INFO.INFO_AQP-FVT|RejectScoreEntity",
   "TS02-C3.AQP-FVT|C_RotateOwnership": "AQP-INFO.INFO_AQP-FVT|RotateOwnership",
@@ -20483,7 +20481,9 @@
   "TS02-C3.AQP-FVT|C_SetSplitMode": "AQP-INFO.INFO_AQP-FVT|SetSplitMode",
   "TS02-C3.AQP-FVT|C_ToggleRewardLink": "AQP-INFO.INFO_AQP-FVT|ToggleRewardLink",
   "TS02-C3.AQP-FVT|C_ToggleScoreEntityLink": "AQP-INFO.INFO_AQP-FVT|ToggleScoreEntityLink",
+  "TS02-C3.AQP-FVT|C_UnstaleMyScores": "AQP-INFO.INFO_AQP-FVT|UnstaleMyScores",
   "TS02-C3.AQP-FVT|C_WithdrawScoreEntity": "AQP-INFO.INFO_AQP-FVT|WithdrawScoreEntity",
+  "TS02-C3.AQP-FVT|Cp_FvtFixSlice": "AQP-INFO.INFO_AQP-FVT|FvtFixSlice",
   "TS02-C3.AQP-POOL|CC_FinalizeScoreRevoke": "AQP-INFO.INFO_AQP-POOL|FinalizeScoreRevoke",
   "TS02-C3.AQP-POOL|CC_FullVacate": "AQP-INFO.INFO_AQP-POOL|FullVacate",
   "TS02-C3.AQP-POOL|CC_ReassignCollectableStakeBeneficiary": "AQP-INFO.INFO_AQP-POOL|ReassignCollectableStakeBeneficiary",
@@ -20505,9 +20505,6 @@
   "TS02-C3.AQP-POOL|CC_VacateSemiFungible": "AQP-INFO.INFO_AQP-POOL|VacateSemiFungible",
   "TS02-C3.AQP-POOL|CC_VacateTrueFungible": "AQP-INFO.INFO_AQP-POOL|VacateTrueFungible",
   "TS02-C3.AQP-POOL|CCp_BackfillScoreSlice": "AQP-INFO.INFO_AQP-POOL|BackfillScoreSlice",
-  "TS02-C3.AQP-POOL|CCp_BatchVacateCollectables": "AQP-INFO.INFO_AQP-POOL|BatchVacateCollectables",
-  "TS02-C3.AQP-POOL|CCp_BatchVacateOrtoFungible": "AQP-INFO.INFO_AQP-POOL|BatchVacateOrtoFungible",
-  "TS02-C3.AQP-POOL|CCp_BatchVacateTrueFungible": "AQP-INFO.INFO_AQP-POOL|BatchVacateTrueFungible",
   "TS02-C3.AQP-POOL|CCp_ReleaseSpecialCustodial": "AQP-INFO.INFO_AQP-POOL|ReleaseSpecialCustodial",
   "TS02-C3.AQP-POOL|CCp_StakeSpecialCustodial": "AQP-INFO.INFO_AQP-POOL|StakeSpecialCustodial",
   "TS02-C3.AQP-POOL|C_AbortVacate": "AQP-INFO.INFO_AQP-POOL|AbortVacate",
@@ -20518,6 +20515,9 @@
   "TS02-C3.AQP-POOL|C_Issue": "AQP-INFO.INFO_AQP-POOL|Issue",
   "TS02-C3.AQP-POOL|C_RevokeScore": "AQP-INFO.INFO_AQP-POOL|RevokeScore",
   "TS02-C3.AQP-POOL|C_SyncTrueFungibleAnchors": "AQP-INFO.INFO_AQP-POOL|SyncTrueFungibleAnchors",
+  "TS02-C3.AQP-POOL|Cp_BatchVacateCollectables": "AQP-INFO.INFO_AQP-POOL|BatchVacateCollectables",
+  "TS02-C3.AQP-POOL|Cp_BatchVacateOrtoFungible": "AQP-INFO.INFO_AQP-POOL|BatchVacateOrtoFungible",
+  "TS02-C3.AQP-POOL|Cp_BatchVacateTrueFungible": "AQP-INFO.INFO_AQP-POOL|BatchVacateTrueFungible",
   "TS02-C3.AQP-POOL|Cp_DrainScoreSlice": "AQP-INFO.INFO_AQP-POOL|DrainScoreSlice",
   "TS02-C3.AQP-SCR|C_CombineTripletScoreModel": "AQP-INFO.INFO_AQP-SCR|CombineTripletScoreModel",
   "TS02-C3.AQP-SCR|C_ControlScore": "AQP-INFO.INFO_AQP-SCR|ControlScore",
@@ -20549,5 +20549,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "3209813e50444226"
+ "surfaceHash": "30bf4a71b6aab36b"
 }

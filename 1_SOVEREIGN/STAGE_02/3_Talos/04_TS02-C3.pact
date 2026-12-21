@@ -111,11 +111,11 @@
     (defun AQP-SCR|C_EnableDebBoost:string (patron:string executor:string score-id:string))
     (defun AQP-SCR|C_SetSingleShareWeight:string (patron:string executor:string score-id:string flag:bool))
     (defun AQP-SCR|C_LockScoreDrift:string (patron:string executor:string score-id:string))
-    (defun AQP-FVT|CC_LatchStreamEligible:string (patron:string executor:string fvt-id:string))
+    (defun AQP-FVT|C_LatchStreamEligible:string (patron:string executor:string fvt-id:string))
     ;;FARM TEMPLATES + foreign-score admission (class-0 farms only).
-    (defun AQP-FVT|CC_RecomputeMemberCounts:string (patron:string fvt-id:string))
+    (defun AQP-FVT|C_RecomputeMemberCounts:string (patron:string fvt-id:string))
     (defun AQP-FVT|C_IssueScoreFromLatchedTemplate:[string] (patron:string executor:string fvt-id:string))
-    (defun AQP-FVT|CC_LatchFarmTemplate:string (patron:string executor:string fvt-id:string))
+    (defun AQP-FVT|C_LatchFarmTemplate:string (patron:string executor:string fvt-id:string))
     (defun AQP-FVT|C_ClearFarmTemplate:string (patron:string executor:string fvt-id:string))
     (defun AQP-FVT|C_RegisterScoreEntity:string (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string))
     (defun AQP-FVT|C_AdmitScoreEntity:string (patron:string executor:string fvt-id:string score-entity-id:string))
@@ -243,17 +243,17 @@
     )
     (defun AQP-POOL|A_FinalizeVacate:string (pool-id:string))
     (defun AQP-POOL|CC_FullVacate:string (patron:string executor:string pool-id:string))
-    (defun AQP-POOL|CCp_BatchVacateTrueFungible:string
+    (defun AQP-POOL|Cp_BatchVacateTrueFungible:string
         (patron:string pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
-    (defun AQP-POOL|CCp_BatchVacateOrtoFungible:string
+    (defun AQP-POOL|Cp_BatchVacateOrtoFungible:string
         (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
-    (defun AQP-POOL|CCp_BatchVacateCollectables:string
+    (defun AQP-POOL|Cp_BatchVacateCollectables:string
         (patron:string pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
     (defun AQP-POOL|AAp_BatchDrainTrueFungible:string
         (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
-    (defun AQP-POOL|AAp_BatchDrainOrtoFungible:string
+    (defun AQP-POOL|Ap_BatchDrainOrtoFungible:string
         (pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
-    (defun AQP-POOL|AAp_BatchDrainCollectable:string
+    (defun AQP-POOL|Ap_BatchDrainCollectable:string
         (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
     ;;
     ;;  [AQP-FVT]
@@ -308,10 +308,10 @@
     (defun AQP-FVT|C_IssueGenericEarningVault:string
         (patron:string executor:string vault-name:string stake-dptf-id:string reward-dptf-id:string)
     )
-    (defun AQP-FVT|CC_InjectStream:string
+    (defun AQP-FVT|C_InjectStream:string
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
     )
-    (defun AQP-FVT|CC_InjectCurrent:string
+    (defun AQP-FVT|C_InjectCurrent:string
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
     )
     (defun AQP-FVT|CC_Inject:string
@@ -341,10 +341,10 @@
     (defun AQP-FVT|CCp_SweepRecomputeChunk:string
         (patron:string anchor-id:string chunk:integer)
     )
-    (defun AQP-FVT|CC_UnstaleMyScores:string
+    (defun AQP-FVT|C_UnstaleMyScores:string
         (patron:string executor:string fvt-ids:[string])
     )
-    (defun AQP-FVT|CC_Collect:string
+    (defun AQP-FVT|C_Collect:string
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
     )
     ;;
@@ -372,19 +372,19 @@
     ;;TWO WRAPPERS RATHER THAN ONE WITH A BOOL: IG|COMPONENTS and the price sheet are keyed by
     ;;wrapper name, so a single entrypoint whose price is sometimes 0 and sometimes N has no honest
     ;;row.
-    (defun AQP-EVCT|CCp_EvictMultiRewards:string
+    (defun AQP-EVCT|Cp_EvictMultiRewards:string
         (patron:string executor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
     )
-    (defun AQP-EVCT|AAp_EvictMultiRewards:string
+    (defun AQP-EVCT|Ap_EvictMultiRewards:string
         (executor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
     )
-    (defun AQP-EVCT|CC_EvictSingleReward:string
+    (defun AQP-EVCT|C_EvictSingleReward:string
         (patron:string executor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
     )
-    (defun AQP-EVCT|AA_EvictSingleReward:string
+    (defun AQP-EVCT|A_EvictSingleReward:string
         (executor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
     )
@@ -450,7 +450,7 @@
     ;; closes the gap between what the module DOES and what its interface SAYS it does.
     ;;<=========================================================================>
     (defun AQP-FVT|CC_ClearPoolSweep:string (patron:string pool-id:string))
-    (defun AQP-FVT|CCp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
+    (defun AQP-FVT|Cp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
     (defun AQP-POOL|CC_FinalizeScoreRevoke:string (patron:string executor:string pool-id:string score-id:string))
     (defun AQP-POOL|CC_ReassignCollectableStakeBeneficiary:string (
             patron:string
@@ -643,7 +643,7 @@
     )
     (defcap P|ADMINISTRATIVE-SUMMONER ()
         @doc "ADMIN-GATED Talos summoner — P|TS plus this module's deploy keyset. Added 2026-10-29 for \
-            \ the gasless reward-eviction pair (AQP-EVCT|AAp_EvictMultiRewards, AQP-EVCT|AA_FullEvictRewards), \
+            \ the gasless reward-eviction pair (AQP-EVCT|Ap_EvictMultiRewards, AQP-EVCT|AA_FullEvictRewards), \
             \ copying TS01-A's capability of the same name. \
             \ \
             \ WHY A SEPARATE GATE EXISTS AT ALL: every other admin path in Talos reaches an `A_` core \
@@ -2015,7 +2015,7 @@
         @doc "Permanently marks a score drift-proof — irreversible. Refused unless the score is \
             \ already provably drift-free (deb-boost off, no boost-class link), and from then on \
             \ the score accepts neither. This is the per-score half of what a streaming FVT \
-            \ requires; the FVT half is AQP-FVT|CC_LatchStreamEligible."
+            \ requires; the FVT half is AQP-FVT|C_LatchStreamEligible."
         (with-capability (P|TS)
             (let
                 (
@@ -2072,7 +2072,7 @@
             )
         )
     )
-    (defun AQP-FVT|CC_RecomputeMemberCounts:string (patron:string fvt-id:string)
+    (defun AQP-FVT|C_RecomputeMemberCounts:string (patron:string fvt-id:string)
         @doc "Recompute a farm's enabled/disabled member counters from its membership. HEAVY. \
             \ PERMISSIONLESS -- anyone may call it, because the counters gate admission and fail \
             \ CLOSED, so a farm whose counters drifted would otherwise be stuck until one \
@@ -2085,7 +2085,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 )
-                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::CC_RecomputeMemberCounts patron fvt-id))
+                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::C_RecomputeMemberCounts patron fvt-id))
                 (format "FVT {} member counters recomputed from its membership." [fvt-id])
             )
         )
@@ -2132,7 +2132,7 @@
             )
         )
     )
-    (defun AQP-FVT|CC_LatchFarmTemplate:string (patron:string executor:string fvt-id:string)
+    (defun AQP-FVT|C_LatchFarmTemplate:string (patron:string executor:string fvt-id:string)
         @doc "Pin a FARM's score template from its ONE enabled member. HEAVY. From here the farm \
             \ admits, and re-enables, only scores of that same shape -- precision, the \
             \ frozen/sleeping/hibernated multipliers, whether a boost class is carried, and \
@@ -2145,7 +2145,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 )
-                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::CC_LatchFarmTemplate patron executor fvt-id))
+                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::C_LatchFarmTemplate patron executor fvt-id))
                 (format "Farm {} is latched to the shape of its current member." [fvt-id])
             )
         )
@@ -2243,10 +2243,10 @@
             )
         )
     )
-    (defun AQP-FVT|CC_LatchStreamEligible:string (patron:string executor:string fvt-id:string)
+    (defun AQP-FVT|C_LatchStreamEligible:string (patron:string executor:string fvt-id:string)
         @doc "Permanently latches an FVT as eligible for TIME-STREAMED injects — irreversible, and \
             \ HEAVY: it scans every enabled member and requires each to be drift-locked. Afterwards \
-            \ the FVT admits and re-enables only drift-locked members. CC_InjectStream refuses \
+            \ the FVT admits and re-enables only drift-locked members. C_InjectStream refuses \
             \ until this has been done."
         (with-capability (P|TS)
             (let
@@ -2254,7 +2254,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 )
-                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::CC_LatchStreamEligible patron executor fvt-id))
+                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::C_LatchStreamEligible patron executor fvt-id))
                 (format "FVT {} is now stream-eligible; its membership is permanently drift-locked." [fvt-id])
             )
         )
@@ -3528,7 +3528,7 @@
             )
         )
     )
-    (defun AQP-POOL|CCp_BatchVacateTrueFungible:string
+    (defun AQP-POOL|Cp_BatchVacateTrueFungible:string
         (patron:string pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal])
         @doc "One TF batch of a UI-sliced vacate campaign. The first successful batch freezes the pool + its FVTs; \
             \ the batch that empties the pool auto-finalizes/unfreezes. Owner enforced in VCT; IGNIS on patron."
@@ -3539,7 +3539,7 @@
                     (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-VCT::CCp_BatchVacateTrueFungible pool-id dptf-id owner-ids beneficiary-ids amounts))
+                    (ref-VCT::Cp_BatchVacateTrueFungible pool-id dptf-id owner-ids beneficiary-ids amounts))
                 (format "Batch-vacated {} TF leg(s) on Pool {} (asset {})." [(length owner-ids) pool-id dptf-id])
             )
         )
@@ -3547,7 +3547,7 @@
     (defun AQP-POOL|AAp_BatchDrainTrueFungible:string
         (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal])
         @doc "Vacate-v2 FAST-DRAIN — one TF batch that returns assets + preserves rewards WITHOUT touching \
-            \ scores and WITHOUT finalizing (cheaper than CCp_BatchVacateTrueFungible for large pools). First \
+            \ scores and WITHOUT finalizing (cheaper than Cp_BatchVacateTrueFungible for large pools). First \
             \ batch freezes the pool + its FVTs; the pool stays frozen until AQP-POOL|A_FinalizeVacate nukes \
             \ the scores once empty. \
             \ \
@@ -3584,7 +3584,7 @@
             )
         )
     )
-    (defun AQP-POOL|AAp_BatchDrainOrtoFungible:string
+    (defun AQP-POOL|Ap_BatchDrainOrtoFungible:string
         (pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]])
         @doc "Vacate-v2 FAST-DRAIN — one OF batch that returns nonces + preserves rewards WITHOUT touching \
             \ scores and WITHOUT finalizing. First batch freezes the pool + its FVTs; it stays frozen until \
@@ -3617,13 +3617,13 @@
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
-                    (ref-VCT::CCp_BatchDrainOrtoFungible gasless pool-id dpof-id owner-ids beneficiary-ids nonces-array))
+                    (ref-VCT::Cp_BatchDrainOrtoFungible gasless pool-id dpof-id owner-ids beneficiary-ids nonces-array))
                 (format "Fast-drained {} OF leg(s) on Pool {} (asset {}) — scores untouched, awaiting finalize. [gasless admin]"
                     [(length owner-ids) pool-id dpof-id])
             )
         )
     )
-    (defun AQP-POOL|AAp_BatchDrainCollectable:string
+    (defun AQP-POOL|Ap_BatchDrainCollectable:string
         (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]])
         @doc "Vacate-v2 FAST-DRAIN — one collectable batch (DPSF son=true / DPNF son=false) that returns \
             \ nonces + preserves rewards WITHOUT touching scores and WITHOUT finalizing. First batch freezes \
@@ -3657,13 +3657,13 @@
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
-                    (ref-VCT::CCp_BatchDrainCollectable pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
+                    (ref-VCT::Cp_BatchDrainCollectable pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
                 (format "Fast-drained {} collectable leg(s) on Pool {} (asset {}) — scores untouched, awaiting finalize. [gasless admin]"
                     [(length owner-ids) pool-id collectable-id])
             )
         )
     )
-    (defun AQP-POOL|CCp_BatchVacateOrtoFungible:string
+    (defun AQP-POOL|Cp_BatchVacateOrtoFungible:string
         (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]])
         @doc "One OF batch of a UI-sliced vacate campaign (amounts resolved on-chain from the tracker). First batch \
             \ freezes; the emptying batch auto-finalizes/unfreezes. Owner enforced in VCT; IGNIS on patron."
@@ -3674,12 +3674,12 @@
                     (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-VCT::CCp_BatchVacateOrtoFungible patron pool-id dpof-id owner-ids beneficiary-ids nonces-array))
+                    (ref-VCT::Cp_BatchVacateOrtoFungible patron pool-id dpof-id owner-ids beneficiary-ids nonces-array))
                 (format "Batch-vacated {} OF leg(s) on Pool {} (asset {})." [(length owner-ids) pool-id dpof-id])
             )
         )
     )
-    (defun AQP-POOL|CCp_BatchVacateCollectables:string
+    (defun AQP-POOL|Cp_BatchVacateCollectables:string
         (patron:string pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]])
         @doc "One DPSF (son=true) / DPNF (son=false) batch of a UI-sliced vacate campaign. First batch freezes; the \
             \ emptying batch auto-finalizes/unfreezes. Owner enforced in VCT; IGNIS on patron."
@@ -3690,7 +3690,7 @@
                     (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-VCT::CCp_BatchVacateCollectables pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
+                    (ref-VCT::Cp_BatchVacateCollectables pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
                 (format "Batch-vacated {} collectable leg(s) on Pool {} (asset {}, son {})."
                     [(length owner-ids) pool-id collectable-id son])
             )
@@ -4238,7 +4238,7 @@
         )
     )
 
-    (defun AQP-FVT|CC_InjectStream:string
+    (defun AQP-FVT|C_InjectStream:string
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
         @doc "Injects reward DPTF as a TIME-STREAM (linear vesting over `duration` seconds, 1h..365d) into fvt-id \
             \ and collects IGNIS on patron. The DELAYED counterpart of AQP-FVT|CC_Inject (instant): the amount vests \
@@ -4252,14 +4252,14 @@
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-FVT::CC_InjectStream patron executor fvt-id reward-dptf-id amount duration)
+                    (ref-FVT::C_InjectStream patron executor fvt-id reward-dptf-id amount duration)
                 )
                 (ref-TS01-A::XB_DynamicFuelSTOA)
                 (format "Successfully streamed {} {} into FVT {} over {}s." [amount reward-dptf-id fvt-id duration])
             )
         )
     )
-    (defun AQP-FVT|CC_InjectCurrent:string
+    (defun AQP-FVT|C_InjectCurrent:string
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
         @doc "LIGHT inject on the CURRENT divisor -- the scan-free twin of AQP-FVT|CC_Inject, for \
             \ a caller that has ALREADY established freshness off-chain. \
@@ -4283,7 +4283,7 @@
             \ \
             \ The scan belongs off-chain. At /local the same read is charged against 100,000,000 \
             \ rather than 2,000,000, so a cronoton can run it for free, fan \
-            \ `AQP-FVT|CCp_FvtFixSlice` over any stale accounts it finds (fed-slice, scan-free, \
+            \ `AQP-FVT|Cp_FvtFixSlice` over any stale accounts it finds (fed-slice, scan-free, \
             \ parallel-safe), and then call THIS. Nothing on that path is O(users). \
             \ \
             \ THE TRADE, STATED. This distributes on the divisor as it stands and does not refuse \
@@ -4335,7 +4335,7 @@
             )
         )
     )
-    (defun AQP-FVT|CCp_FvtFixSlice:string
+    (defun AQP-FVT|Cp_FvtFixSlice:string
         (patron:string fvt-id:string reward-dptf-id:string users:[string])
         @doc "PARALLEL fed slice of the enforced-fresh inject's fix phase: refresh exactly the \
             \ LISTED stale stakers. Read `URH_FvtStalePresentUsers`, split it into DISJOINT slices, \
@@ -4361,7 +4361,7 @@
                 )
                 (let
                     (
-                        (r:string (ref-FVT::CCp_FvtFixSlice patron fvt-id reward-dptf-id users))
+                        (r:string (ref-FVT::Cp_FvtFixSlice patron fvt-id reward-dptf-id users))
                     )
                     (ref-TS01-A::XB_DynamicFuelSTOA)
                     r
@@ -4565,7 +4565,7 @@
             )
         )
     )
-    (defun AQP-FVT|CC_UnstaleMyScores:string
+    (defun AQP-FVT|C_UnstaleMyScores:string
         (patron:string executor:string fvt-ids:[string])
         @doc "User self-service deb-unstale: the caller refreshes THEIR OWN stale scores across the listed FVTs \
             \ (non-penalized — the cheap alternative to being force-fixed by an inject), then collects IGNIS on \
@@ -4579,20 +4579,20 @@
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-FVT::CC_UnstaleMyScores patron executor fvt-ids)
+                    (ref-FVT::C_UnstaleMyScores patron executor fvt-ids)
                 )
                 (ref-TS01-A::XB_DynamicFuelSTOA)
                 (format "Refreshed your stale scores across {} FVT(s)." [(length fvt-ids)])
             )
         )
     )
-    (defun AQP-FVT|CC_Collect:string
+    (defun AQP-FVT|C_Collect:string
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         @doc "Collects pending reward DPTF for the EXECUTOR on one score-entity from fvt-id; collects IGNIS on \
             \ patron. \
             \ \
             \ THE @doc SAID \"for patron\" UNTIL 2026-10-29 AND THE BALANCE DIFF BELOW BELIEVED IT. \
-            \ <FVT::CC_Collect> credits the EXECUTOR -- `XI_TransferRewardDptfFromVault`'s own doc calls it \
+            \ <FVT::C_Collect> credits the EXECUTOR -- `XI_TransferRewardDptfFromVault`'s own doc calls it \
             \ the REWARD SUBJECT and says `patron` \"only pays IGNIS and is deliberately unused here\". So a \
             \ sponsored collect measured the SPONSOR's balance across a transfer that moved nothing of theirs \
             \ and reported `0.0` for a collect that really paid out. Reading the executor is the fix; the \
@@ -4612,7 +4612,7 @@
                     (bal-before:decimal (ref-DPTF::UR_AccountSupply reward-dptf-id executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-FVT::CC_Collect patron executor fvt-id score-entity-type score-entity-id reward-dptf-id)
+                    (ref-FVT::C_Collect patron executor fvt-id score-entity-type score-entity-id reward-dptf-id)
                 )
                 (ref-TS01-A::XB_DynamicFuelSTOA)
                 (let
@@ -4631,12 +4631,12 @@
     ;;  [AQP-EVCT -- Reward Eviction]
     ;;
     ;;Protection: Class 3 — Custom: P|TS
-    (defun AQP-EVCT|CCp_EvictMultiRewards:string
+    (defun AQP-EVCT|Cp_EvictMultiRewards:string
         (patron:string executor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
         @doc "ONE EVICTION SLICE: the FVT owner collects on behalf of the listed stakers, so each one \
             \ receives exactly what a self-collect would have paid them -- AQP-FVT's eviction surface \
-            \ runs the SAME phase functions (XI_CollectDrip/XI_CollectPay) that CC_Collect runs. Owner \
+            \ runs the SAME phase functions (XI_CollectDrip/XI_CollectPay) that C_Collect runs. Owner \
             \ enforced in EVCT|C>EVICT-SLICE; IGNIS on patron. \
             \ \
             \ FED SLICE, SO PARALLEL-SAFE: the client dirty-reads AQP-EVCT::URHC_BuildEvictSlicePlan, \
@@ -4654,7 +4654,7 @@
                     (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-EVCT::CCp_EvictMultiRewards patron executor fvt-id beneficiaries
+                    (ref-EVCT::Cp_EvictMultiRewards patron executor fvt-id beneficiaries
                         score-entity-types score-entity-ids reward-dptf-ids))
                 (format "Evicted {} reward leg(s) on FVT {} to their beneficiaries."
                     [(length beneficiaries) fvt-id])
@@ -4662,10 +4662,10 @@
         )
     )
     ;;Protection: Class 3 — Custom: P|ADMINISTRATIVE-SUMMONER
-    (defun AQP-EVCT|AAp_EvictMultiRewards:string
+    (defun AQP-EVCT|Ap_EvictMultiRewards:string
         (executor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
-        @doc "GASLESS ADMIN eviction slice -- byte-for-byte AQP-EVCT|CCp_EvictMultiRewards with the Ouronet \
+        @doc "GASLESS ADMIN eviction slice -- byte-for-byte AQP-EVCT|Cp_EvictMultiRewards with the Ouronet \
             \ system account in the patron slot, so no IGNIS is charged for it. \
             \ \
             \ FOR THE DAILY AUTOMATON. Owner, 2026-10-29: daily evictions across the FVTs the Ouronet \
@@ -4693,7 +4693,7 @@
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
-                    (ref-EVCT::CCp_EvictMultiRewards gasless executor fvt-id beneficiaries
+                    (ref-EVCT::Cp_EvictMultiRewards gasless executor fvt-id beneficiaries
                         score-entity-types score-entity-ids reward-dptf-ids))
                 (format "Evicted {} reward leg(s) on FVT {} to their beneficiaries. [gasless admin]"
                     [(length beneficiaries) fvt-id])
@@ -4701,7 +4701,7 @@
         )
     )
     ;;Protection: Class 3 — Custom: P|TS
-    (defun AQP-EVCT|CC_EvictSingleReward:string
+    (defun AQP-EVCT|C_EvictSingleReward:string
         (patron:string executor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         @doc "ONE LEG, ONE TRANSACTION — the shape a large FVT is evicted with, and the one the UI \
@@ -4715,7 +4715,7 @@
             \ \
             \ SAFE BY CONSTRUCTION, not by measurement: one leg is one drip plus one pay, so no \
             \ single transaction in the campaign can approach the 2,000,000 ceiling. Contrast \
-            \ AQP-EVCT|CCp_EvictMultiRewards, which must be measured against it and re-measured when \
+            \ AQP-EVCT|Cp_EvictMultiRewards, which must be measured against it and re-measured when \
             \ the data moves. \
             \ \
             \ ORDER-INDEPENDENT EXCEPT FOR THE DUST: the last claimant on a lane sweeps the \
@@ -4729,23 +4729,23 @@
                     (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-EVCT::CC_EvictSingleReward patron executor fvt-id beneficiary
+                    (ref-EVCT::C_EvictSingleReward patron executor fvt-id beneficiary
                         score-entity-type score-entity-id reward-dptf-id))
                 (format "Evicted {} on FVT {} to {}." [reward-dptf-id fvt-id beneficiary])
             )
         )
     )
     ;;Protection: Class 3 — Custom: P|ADMINISTRATIVE-SUMMONER
-    (defun AQP-EVCT|AA_EvictSingleReward:string
+    (defun AQP-EVCT|A_EvictSingleReward:string
         (executor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
-        @doc "GASLESS ADMIN single-leg eviction — byte-for-byte AQP-EVCT|CC_EvictSingleReward with the \
+        @doc "GASLESS ADMIN single-leg eviction — byte-for-byte AQP-EVCT|C_EvictSingleReward with the \
             \ Ouronet system account in the patron slot, so no IGNIS is charged. \
             \ \
             \ THIS IS THE AUTOMATON'S WORKHORSE. A daily eviction across the administrator's FVTs is \
             \ a fan-out of these: the count is known from the plan before anything is sent, every \
             \ transaction is the same size, and none of them can be refused for gas. See \
-            \ AQP-EVCT|AAp_EvictMultiRewards for why the pair is admin-gated as well as owner-gated."
+            \ AQP-EVCT|Ap_EvictMultiRewards for why the pair is admin-gated as well as owner-gated."
         (with-capability (P|ADMINISTRATIVE-SUMMONER)
             (let
                 (
@@ -4755,7 +4755,7 @@
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
-                    (ref-EVCT::CC_EvictSingleReward gasless executor fvt-id beneficiary
+                    (ref-EVCT::C_EvictSingleReward gasless executor fvt-id beneficiary
                         score-entity-type score-entity-id reward-dptf-id))
                 (format "Evicted {} on FVT {} to {}. [gasless admin]"
                     [reward-dptf-id fvt-id beneficiary])
@@ -4766,10 +4766,10 @@
     (defun AQP-EVCT|CC_FullEvictRewards:string (patron:string executor:string fvt-id:string)
         @doc "WHOLE-FVT eviction in ONE transaction -- the convenience path for a small FVT, which scans \
             \ its own legs instead of being handed a slice. A large FVT must use \
-            \ AQP-EVCT|CCp_EvictMultiRewards: the node gas meter is the real ceiling and this scans before \
+            \ AQP-EVCT|Cp_EvictMultiRewards: the node gas meter is the real ceiling and this scans before \
             \ it pays. Owner enforced in EVCT|C>FULL-EVICT; IGNIS on patron. \
             \ \
-            \ Stands to AQP-EVCT|CCp_EvictMultiRewards exactly as AQP-POOL|CC_FullVacate stands to the \
+            \ Stands to AQP-EVCT|Cp_EvictMultiRewards exactly as AQP-POOL|CC_FullVacate stands to the \
             \ AQP-POOL|CCp_Batch* family."
         (with-capability (P|TS)
             (let
@@ -4785,7 +4785,7 @@
     )
     ;;Protection: Class 3 — Custom: P|ADMINISTRATIVE-SUMMONER
     (defun AQP-EVCT|AA_FullEvictRewards:string (executor:string fvt-id:string)
-        @doc "GASLESS ADMIN whole-FVT eviction. See AQP-EVCT|AAp_EvictMultiRewards for why the patron slot \
+        @doc "GASLESS ADMIN whole-FVT eviction. See AQP-EVCT|Ap_EvictMultiRewards for why the patron slot \
             \ carries the Ouronet system account, and why the executor is STILL owner-gated on top of \
             \ the admin keyset."
         (with-capability (P|ADMINISTRATIVE-SUMMONER)

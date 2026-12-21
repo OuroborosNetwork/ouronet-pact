@@ -667,7 +667,7 @@
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bronze-sid silver-sid gold-sid)))
             (let ((bal-before:decimal (ref-DPTF::UR_AccountSupply ouro anhd)))
-                (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 3 triplet-id ouro)
+                (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 3 triplet-id ouro)
                 (let ((payout:decimal (- (ref-DPTF::UR_AccountSupply ouro anhd) bal-before)))
                     (print (format "<(operator collect payout)> => {}" [payout]))
                     (map print

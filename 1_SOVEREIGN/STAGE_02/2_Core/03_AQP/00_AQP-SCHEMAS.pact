@@ -201,7 +201,7 @@
         ;; boost-class-link BAR. Those two are the only inputs to a weight that can move without
         ;; the holder restaking -- an Elite tier change moves deb, a booster promile moves the
         ;; boost -- so a score with neither is arithmetically frozen between stakes.
-        ;; WHY IT EXISTS: CC_InjectStream divides by the STORED total-deb mirror and pays each
+        ;; WHY IT EXISTS: C_InjectStream divides by the STORED total-deb mirror and pays each
         ;; member against their STORED deb for the stream's whole duration, with no fix loop and
         ;; no freshness enforce (memories/2026-10-23 §4). A mis-split there is not corrected
         ;; retroactively. Requiring every member of a streaming FVT to be latched makes that
@@ -963,7 +963,7 @@
             \ equal member-link-count, which XI_AddScoreEntity maintains independently. That is a \
             \ cross-check available as a point read, so the gate detects its own drift \
             \ (URC_FvtMemberCountsCoherent) and FAILS CLOSED on it. Drift is also detectable, \
-            \ non-silent and recoverable (CC_RecomputeMemberCounts is permissionless and derives) \
+            \ non-silent and recoverable (C_RecomputeMemberCounts is permissionless and derives) \
             \ -- three things the PureV37/V41/V42 mirrors were not. \
             \ \
             \ Maintained for every FVT class so the invariant is universal; only farms read it."
@@ -1072,7 +1072,7 @@
         ;; STREAMING LATCH. One-way to true, owner-gated, HEAVY to set: latching scans every
         ;; enabled ScoreEntityLink and requires each member score to be drift-locked. Once true,
         ;; C_AddScoreEntity / C_ToggleScoreEntityLink refuse any member that is not drift-locked,
-        ;; so the proof cannot be invalidated afterwards. CC_InjectStream refuses unless this is
+        ;; so the proof cannot be invalidated afterwards. C_InjectStream refuses unless this is
         ;; true. Defaults FALSE -- the fail-safe direction: an un-latched FVT simply cannot open
         ;; NEW streams, while streams already running keep dripping (XI_ReleaseStream is not gated
         ;; by the inject defcap, and halting a live vest would strand custodied tokens).

@@ -516,7 +516,7 @@ Measured rather than assumed, and it changes the shape of the work:
 
 What WAS missing is what the owner asked for: the fixer was a **cursor pager** (`take chunk` of a
 shared list), so two concurrent sends pick the same members and **charge the 2e forced-fix penalty
-twice**. `CCp_FvtFixSlice` is the fed-slice twin — explicit accounts, staleness re-checked
+twice**. `Cp_FvtFixSlice` is the fed-slice twin — explicit accounts, staleness re-checked
 in-transaction, so an overlapping or replayed slice skips rather than re-penalising.
 
 ## 11. NINE INFO PREVIEWS, and one dot-pin avoided
@@ -533,7 +533,7 @@ costs nothing.
 
 Assertions (`[6.5]`, all green): the four flat ops quote non-zero; the two fed slices are asserted
 as a **scaling law** (`3 accounts == 3 x 1 account`) rather than as non-zero, because the UI sizes
-slices by the quote and a flat figure would invite one oversized transaction; `CCp_FvtFixSlice`
+slices by the quote and a flat figure would invite one oversized transaction; `Cp_FvtFixSlice`
 quotes zero both currencies; and the custodial stake is asserted **EQUAL to the ordinary orto
 stake**, which is the claim its own `@doc` makes.
 

@@ -195,7 +195,7 @@
                 ;;EXPECTED, not a missing position.
                 ;;CORRECTED 2026-10-09. This said a true triplet's weight "comes from maintained
                 ;;LANE WEIGHTS rather than a deb product, so it is deb-independent, cannot go
-                ;;stale, and `CC_UnstaleMyScores` no-ops on it". All three clauses are now false:
+                ;;stale, and `C_UnstaleMyScores` no-ops on it". All three clauses are now false:
                 ;;`URC_ComputeTripletLanes` reads the legs' deb-scores, `URC_ScoreEntityUserWeight`
                 ;;reads that sum LIVE, and the true-triplet short-circuit was removed from
                 ;;`URC_FvtMemberDebNeedsFix` -- so a true triplet CAN go stale and IS repaired.

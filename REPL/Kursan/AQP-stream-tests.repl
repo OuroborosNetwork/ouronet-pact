@@ -5,7 +5,7 @@
 ;;                ANHD collects 180 (sole for h0-12 = 120, half of h12-24 = 60), EMMA collects 60. Proves late
 ;;                stakers capture only the post-join drip, and the drip-at-stake checkpoint is exact.
 ;; Legend: <(call)> invocation echo · <<T-STREAM-nn>> assertion tag.
-;; Source: 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact (CC_InjectStream / XI_ReleaseStream)
+;; Source: 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact (C_InjectStream / XI_ReleaseStream)
 ;;
 (print "")
 (print "================================================================")
@@ -106,13 +106,13 @@
     (ref-TS02-C3::AQP-FVT|C_Issue patron patron "StreamVault" 1 "|")
     (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [ouro-id] false (ref-U|CT::CT_BAR) false)
     (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id 1 score-id)
-    ;; 4. STREAM ELIGIBILITY — a prerequisite of CC_InjectStream, not a nicety. A stream vests
+    ;; 4. STREAM ELIGIBILITY — a prerequisite of C_InjectStream, not a nicety. A stream vests
     ;;over up to 365 days and neither fixes nor requires DEB freshness, so a member score whose
     ;;boost configuration can still drift would let the vesting schedule and the weights it pays
     ;;against diverge mid-stream. The score latch must come FIRST: the vault latch SCANS every
     ;;enabled member and refuses while any one of them is still unlocked.
     (ref-TS02-C3::AQP-SCR|C_LockScoreDrift patron (AQP-SCORE.UR_SCR|ScoreOwnerKonto score-id) score-id)
-    (ref-TS02-C3::AQP-FVT|CC_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id)
+    (ref-TS02-C3::AQP-FVT|C_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id)
     (map print
         [ (format "<(vault stake-ready)> => {}" [(ref-FVT::URC_PoolEmployedScoresFvtStakeReady pool-id)])
           (expect "<<T-STREAM-FIXTURE>> vault stake-ready" true (ref-FVT::URC_PoolEmployedScoresFvtStakeReady pool-id))
@@ -152,14 +152,14 @@
         (gs-key:string "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263")
     )
     ;;==== T-STREAM-01 · 01 · @T0: ANHD stakes 100, then streams 240 / 24h ====
-    (print "--- [T-STREAM-01 · 01 · @T0 ANHD stake 100 + CC_InjectStream 240/24h] ---")
+    (print "--- [T-STREAM-01 · 01 · @T0 ANHD stake 100 + C_InjectStream 240/24h] ---")
     (env-chain-data { "block-time": t0 })
     (env-sigs
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": gs-key, "caps":
             [] } ])
     (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible patron anhd anhd pool-id ouro-id 100.0)
-    (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)
+    (ref-TS02-C3::AQP-FVT|C_InjectStream patron patron fvt-id ouro-id 240.0 86400)
     ;;==== T-STREAM-01 · 02 · @T0+12h: fund EMMA + EMMA stakes 100 (drip credits ANHD the h0-12 slice = 120) ====
     (print "--- [T-STREAM-01 · 02 · @T0+12h EMMA stake 100] ---")
     (env-chain-data { "block-time": (add-time t0 43200) })
@@ -193,7 +193,7 @@
           (anhd-proj:decimal (RPS.URC_LiveClaimable anhd fvt-id pool-id 1 score-id ouro-id))
           (releasable-pre:decimal (RPS.URC_ReleasableToNow fvt-id ouro-id))
           (status-pre:object (AQP-RPSC.URC_StreamStatus fvt-id ouro-id)))
-        (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
+        (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 1 score-id ouro-id)
         (let ((anhd-payout:decimal (- (ref-DPTF::UR_AccountSupply ouro-id anhd) anhd-pre)))
             (map print
                 [ (format "<<T-STREAM-01>> ANHD payout @24h = {} (projected {})" [anhd-payout anhd-proj])
@@ -216,7 +216,7 @@
                       true (and (> (at "unreleased" status-pre) 119.99) (< (at "unreleased" status-pre) 120.01))) ])))
     (let ((emma-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id emma))
           (emma-proj:decimal (RPS.URC_LiveClaimable emma fvt-id pool-id 1 score-id ouro-id)))
-        (ref-TS02-C3::AQP-FVT|CC_Collect emma emma fvt-id 1 score-id ouro-id)
+        (ref-TS02-C3::AQP-FVT|C_Collect emma emma fvt-id 1 score-id ouro-id)
         (let ((emma-payout:decimal (- (ref-DPTF::UR_AccountSupply ouro-id emma) emma-pre)))
             (map print
                 [ (format "<<T-STREAM-01>> EMMA payout @24h = {} (projected {})" [emma-payout emma-proj])
@@ -279,7 +279,7 @@
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": gs-key, "caps":
             [] } ])
-    (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)
+    (ref-TS02-C3::AQP-FVT|C_InjectStream patron patron fvt-id ouro-id 240.0 86400)
     ;;==== T-STREAM-02 · 02 · @t2+12h: clear A's first half, then add stream B 240/24h (now 2 overlapping) ====
     (print "--- [T-STREAM-02 · 02 · @t2+12h clear + stream B 240/24h] ---")
     (env-chain-data { "block-time": (add-time t2 43200) })
@@ -288,16 +288,16 @@
           { "key": "PK_Emma", "caps": [] }
           { "key": gs-key, "caps":
             [] } ])
-    (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
-    (ref-TS02-C3::AQP-FVT|CC_Collect emma emma fvt-id 1 score-id ouro-id)
-    (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)
+    (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 1 score-id ouro-id)
+    (ref-TS02-C3::AQP-FVT|C_Collect emma emma fvt-id 1 score-id ouro-id)
+    (ref-TS02-C3::AQP-FVT|C_InjectStream patron patron fvt-id ouro-id 240.0 86400)
     (expect "<<T-STREAM-02>> 2 streams active after B" 2 (RPS.UR_FVT-RG|StreamCount fvt-id ouro-id))
     ;;==== T-STREAM-02 · 03 · @t2+18h: ANHD collect for [12h,18h] must be 60 (A 60 + B 60 at total 200) ====
     ;;   Superposition proof: a SINGLE stream would give ANHD 30; both streams paying gives 60.
     (print "--- [T-STREAM-02 · 03 · @t2+18h ANHD collect = 60 (both streams pay)] ---")
     (env-chain-data { "block-time": (add-time t2 64800) })
     (let ((anhd-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id anhd)))
-        (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
+        (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 1 score-id ouro-id)
         (let ((anhd-payout:decimal (- (ref-DPTF::UR_AccountSupply ouro-id anhd) anhd-pre)))
             (map print
                 [ (format "<<T-STREAM-02>> ANHD [12h,18h] payout = {} (one stream would be 30)" [anhd-payout])
@@ -343,10 +343,10 @@
           { "key": "PK_Emma", "caps": [] }
           { "key": gs-key, "caps":
             [] } ])
-    (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
-    (ref-TS02-C3::AQP-FVT|CC_Collect emma emma fvt-id 1 score-id ouro-id)
+    (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 1 score-id ouro-id)
+    (ref-TS02-C3::AQP-FVT|C_Collect emma emma fvt-id 1 score-id ouro-id)
     (expect "<<T-STREAM-03>> old streams drained (count 0)" 0 (RPS.UR_FVT-RG|StreamCount fvt-id ouro-id))
-    (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)
+    (ref-TS02-C3::AQP-FVT|C_InjectStream patron patron fvt-id ouro-id 240.0 86400)
     ;;==== T-STREAM-03 · 02 · @t3+6h: BOTH stakers fully unstake (drip credits C[0,6h] at total 200; weight → 0) ====
     (print "--- [T-STREAM-03 · 02 · @t3+6h both fully unstake] ---")
     (env-chain-data { "block-time": (add-time t3 21600) })
@@ -400,9 +400,9 @@
             [] } ])
     (map print
         [ (expect-failure "<<T-STREAM-04>> duration < 1h rejected" "FVT|Stream: duration must be 1h"
-            (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 1800))
+            (ref-TS02-C3::AQP-FVT|C_InjectStream patron patron fvt-id ouro-id 240.0 1800))
           (expect-failure "<<T-STREAM-04>> duration > 365d rejected" "FVT|Stream: duration must be 1h"
-            (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 40000000))
+            (ref-TS02-C3::AQP-FVT|C_InjectStream patron patron fvt-id ouro-id 240.0 40000000))
           ;; THE LANE FLOOR MUST BE LOWERED FOR THIS CASE TO BE REACHABLE AT ALL (2026-10-23).
           ;;
           ;; This assertion exercises the stream RATE guard (STREAM_MIN_UPS). It used to drive the
@@ -424,7 +424,7 @@
           (format "<(T-STREAM-04 owner drops the lane floor so the RATE guard is reachable)> => \"{}\""
             [(ref-TS02-C3::AQP-FVT|C_SetMinInjectAmount patron patron fvt-id ouro-id 0.000000000000000000000001)])
           (expect-failure "<<T-STREAM-04>> rate below min rejected" "FVT|Stream: duration must be 1h"
-            (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 0.00000000001 31536000))
+            (ref-TS02-C3::AQP-FVT|C_InjectStream patron patron fvt-id ouro-id 0.00000000001 31536000))
           ;; ...and the floor goes back, so nothing downstream inherits a dust-permitting lane.
           (format "<(T-STREAM-04 floor restored)> => \"{}\""
             [(ref-TS02-C3::AQP-FVT|C_SetMinInjectAmount patron patron fvt-id ouro-id 1.0)]) ])
@@ -484,10 +484,10 @@
         [ (expect "<<T-STREAM-05>> the baseline really has NO active stream"
             0 (RPS.UR_FVT-RG|StreamCount fvt-id ouro-id)) ])
     (env-gas 0)
-    (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
+    (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 1 score-id ouro-id)
     (let ((g-base:integer (env-gas)))
         ;;==== stream-active: inject a stream, advance 12h, collect (drip releases + distributes) ====
-        (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)
+        (ref-TS02-C3::AQP-FVT|C_InjectStream patron patron fvt-id ouro-id 240.0 86400)
         (env-chain-data { "block-time": (add-time t5 43200) })
         (env-sigs
             [ { "key": "PK_AncientHodler", "caps": [] }
@@ -495,7 +495,7 @@
                 [] } ])
         (print "--- [T-STREAM-05 · stream-active collect (drip)] ---")
         (env-gas 0)
-        (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
+        (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 1 score-id ouro-id)
         (let ((g-stream:integer (env-gas)))
             (map print
                 [ (format "<<T-STREAM-05>> baseline collect (no stream) gas = {}" [g-base])
@@ -559,11 +559,11 @@
         ;; stream eligibility, member-first — same prerequisite as the vault at <<T-STREAM-FIXTURE>>,
         ;;and it applies to a class-0 FARM identically: the gate is on the FVT, not on its class.
         (ref-TS02-C3::AQP-SCR|C_LockScoreDrift patron (AQP-SCORE.UR_SCR|ScoreOwnerKonto score-id) score-id)
-        (ref-TS02-C3::AQP-FVT|CC_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id)
+        (ref-TS02-C3::AQP-FVT|C_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id)
         (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible patron anhd anhd pool-id lp-id 1.0)
         ;;==== T-STREAM-06 · 02 · @t6: stream 240 OURO / 24h into the farm ====
-        (print "--- [T-STREAM-06 · 02 · CC_InjectStream 240/24h into farm] ---")
-        (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)
+        (print "--- [T-STREAM-06 · 02 · C_InjectStream 240/24h into farm] ---")
+        (ref-TS02-C3::AQP-FVT|C_InjectStream patron patron fvt-id ouro-id 240.0 86400)
         (expect "<<T-STREAM-06>> farm stream active (count 1)" 1 (RPS.UR_FVT-RG|StreamCount fvt-id ouro-id))
         ;;==== T-STREAM-06 · 03 · @t6+12h: sole staker ANHD collects ~120 (farm drip released half) ====
         (print "--- [T-STREAM-06 · 03 · @t6+12h farm collect ~120] ---")
@@ -573,7 +573,7 @@
               { "key": gs-key, "caps":
                 [] } ])
         (let ((anhd-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id anhd)))
-            (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
+            (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 1 score-id ouro-id)
             (let ((payout:decimal (- (ref-DPTF::UR_AccountSupply ouro-id anhd) anhd-pre)))
                 (map print
                     [ (format "<<T-STREAM-06>> farm ANHD payout @12h = {}" [payout])

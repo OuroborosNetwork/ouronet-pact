@@ -4,7 +4,7 @@
 ;;|| Legend:  <<FT-n>>  the FARM TEMPLATE lifecycle, end to end
 ;;||
 ;;|| Source:  1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact   UEV_FarmMembershipOk,
-;;||                                                           CC_LatchFarmTemplate,
+;;||                                                           C_LatchFarmTemplate,
 ;;||                                                           C_ClearFarmTemplate
 ;;||          1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact   FVT|T|FarmTemplate,
 ;;||                                                           FVT|T|MemberCounts,
@@ -77,7 +77,7 @@
 ;;did: every FVT here is BUILT by AQP-BOOT with the counter code already in place, so the
 ;;counters are maintained from the very first membership write. The uninitialised state is a
 ;;MAINNET-ONLY condition -- the window between the round landing and
-;;`AQP-FVT|CC_RecomputeMemberCounts` running on each live FVT.
+;;`AQP-FVT|C_RecomputeMemberCounts` running on each live FVT.
 ;;
 ;;So this block proves the POSITIVE half (they are maintained, and they cohere) and the
 ;;fail-closed half is attempted separately in TX-FT-FAILCLOSED at the end of this file.
@@ -118,7 +118,7 @@
     (
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
     )
-    (TS02-C3.AQP-FVT|CC_RecomputeMemberCounts KST.ANHD farm)
+    (TS02-C3.AQP-FVT|C_RecomputeMemberCounts KST.ANHD farm)
     (map print
       [ (expect "<<FT-3>> the repair derives 1 enabled / 0 disabled, and they cohere"
             [1 0 true]
@@ -252,7 +252,7 @@
         (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
         (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
     )
-    (ref-TS::AQP-FVT|CC_LatchFarmTemplate patron (AQP-FVT.UR_FVT|OwnerKonto farm) farm)
+    (ref-TS::AQP-FVT|C_LatchFarmTemplate patron (AQP-FVT.UR_FVT|OwnerKonto farm) farm)
     (map print
       [ (expect "<<FT-10>> the template is pinned FROM the one enabled member"
             [true mixed]
@@ -378,7 +378,7 @@
         ;;C_ClearFarmTemplate exists to make deliberate.
         (expect-failure "<<FT-13>> a latched farm cannot be re-latched"
             "already latched"
-            (ref-TS::AQP-FVT|CC_LatchFarmTemplate patron (AQP-FVT.UR_FVT|OwnerKonto farm) farm))
+            (ref-TS::AQP-FVT|C_LatchFarmTemplate patron (AQP-FVT.UR_FVT|OwnerKonto farm) farm))
         ;;CLEARING WHILE A MEMBER IS ENABLED IS REFUSED.
         (expect-failure "<<FT-14>> clearing is refused while a member is enabled"
             "Disable every member before clearing the template"
@@ -426,7 +426,7 @@
     ;;THE ORIGINAL MEMBER CAN NOW COME BACK -- unlatched, and it is the first again.
     (ref-TS::AQP-FVT|C_ToggleScoreEntityLink patron
         (AQP-FVT.UR_FVT|OwnerKonto farm) farm 1 sstoa true)
-    (ref-TS::AQP-FVT|CC_LatchFarmTemplate patron (AQP-FVT.UR_FVT|OwnerKonto farm) farm)
+    (ref-TS::AQP-FVT|C_LatchFarmTemplate patron (AQP-FVT.UR_FVT|OwnerKonto farm) farm)
     (map print
       [ (expect "<<FT-16>> re-enabled under no template, then latched on the NEW exemplar"
             [true sstoa 1]
@@ -457,7 +457,7 @@
 ;;cannot be proven. That branch is unreachable from a from-scratch fixture -- every FVT here is
 ;;built with the counter code already running, so they are never uninitialised (TX-FT-COUNTERS
 ;;says so and says why). It is a MAINNET-ONLY state: the window between the round landing and
-;;AQP-FVT|CC_RecomputeMemberCounts running on each live FVT.
+;;AQP-FVT|C_RecomputeMemberCounts running on each live FVT.
 ;;
 ;;THIS BLOCK ASKED WHETHER DRIFT COULD BE FORCED INSTEAD, and the answer is the useful part:
 ;;it CANNOT, and that bounds the risk far better than a simulated corruption would have.
@@ -567,7 +567,7 @@
         (ref-TS::AQP-FVT|C_ClearFarmTemplate patron owner farm)
         (ref-TS::AQP-FVT|C_ToggleScoreEntityLink patron owner farm 1
             (U|DALOS.UDC_Makeid "MixedLpPower") true)
-        (ref-TS::AQP-FVT|CC_LatchFarmTemplate patron owner farm)
+        (ref-TS::AQP-FVT|C_LatchFarmTemplate patron owner farm)
         (map print
           [ (expect "<<FT-21b>> a BOOSTED exemplar makes `boosted` part of the template"
                 [false true]
@@ -819,7 +819,7 @@
         ;;3] ADMIT IT AND LATCH ON IT. With nothing enabled it is "the first again", so the
         ;;unlatched-single rule admits it and the latch may then be taken.
         (ref-TS::AQP-FVT|C_AddScoreEntity patron owner farm 3 tid)
-        (ref-TS::AQP-FVT|CC_LatchFarmTemplate patron owner farm)
+        (ref-TS::AQP-FVT|C_LatchFarmTemplate patron owner farm)
         (map print
           [ (expect "<<FT-34>> the farm is latched on a TRIPLET, and the shape says THREE slots"
                 [true tid 3 3 1]

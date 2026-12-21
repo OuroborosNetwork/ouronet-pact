@@ -237,7 +237,7 @@ makes Option B's "every path must push synchronously" condition answerable with 
 than a survey.
 
 Because booster-driven changes (ANK promile recompute, e.g. KBunnies) and the existing staleness
-sweep (`CCp_FvtFixSlice` / backfill) **also** write through this same leaf, Unity inherits the exact
+sweep (`Cp_FvtFixSlice` / backfill) **also** write through this same leaf, Unity inherits the exact
 same bounded, self-correcting staleness that every ordinary AQP farm already has today — not a new,
 unaddressed risk. The correction automatically reaches `UVV` too, for free, because the chokepoint
 is universal.

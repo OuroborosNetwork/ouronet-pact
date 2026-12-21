@@ -46,8 +46,8 @@
         )
         (print (format "<(claimable-pre vault G)> => \"{}\"" [claimable]))
         (expect (format "<<TX-AQP-CL01>> claimable>0 got={}" [claimable]) true (> claimable 0.0))
-        (print (format "<(CC_Collect vault Wstoa)> => \"{}\"" [
-            (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id wstoa-id)
+        (print (format "<(C_Collect vault Wstoa)> => \"{}\"" [
+            (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id wstoa-id)
         ]))
         (let
             (
@@ -135,7 +135,7 @@
                     (expect-failure
                         "<<TX-AQP-CL01Z>> a collect with nothing claimable REFUSES rather than billing"
                         "Nothing to collect"
-                        (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id wstoa-id))
+                        (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id wstoa-id))
                 ]
             )
         )
@@ -206,8 +206,8 @@
                 )
                 (expect (format "<<TX-AQP-CL02>> G increased got={} pre={}" [g-post g-pre]) true (> g-post g-pre))
                 (print (format "<(claimable-pre treasury G)> => \"{}\"" [claimable]))
-                (print (format "<(CC_Collect treasury Auryn)> => \"{}\"" [
-                    (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id auryn-id)
+                (print (format "<(C_Collect treasury Auryn)> => \"{}\"" [
+                    (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id auryn-id)
                 ]))
                 (let
                     (
@@ -391,8 +391,8 @@
                         ;; (MemberDebRps) at inject, NOT a global G — so g-post is legitimately 0 for a farm. Assert
                         ;; the member index advanced (the real farm analog of the old "G>0").
                         (expect (format "<<TX-AQP-CL03>> farm L_i advanced (split-at-inject) got={} g-post={}" [li-pre g-post]) true (> li-pre 0.0))
-                        (print (format "<(CC_Collect farm triplet OURO)> => \"{}\"" [
-                            (ref-TS02-C3::AQP-FVT|CC_Collect owner owner farm-id 3 triplet-id ouro-id)
+                        (print (format "<(C_Collect farm triplet OURO)> => \"{}\"" [
+                            (ref-TS02-C3::AQP-FVT|C_Collect owner owner farm-id 3 triplet-id ouro-id)
                         ]))
                         (let
                             (

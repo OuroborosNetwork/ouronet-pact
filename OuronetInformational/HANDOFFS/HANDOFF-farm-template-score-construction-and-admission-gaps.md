@@ -56,7 +56,7 @@ exactly this).
 ## 1. Context — what a "farm template" is and why two scores need to "match"
 
 `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact` (module `AQP-FVT`) lets a farm (FVT, class 0)
-"latch" a template off its own single enabled exemplar member (`CC_LatchFarmTemplate`). Once
+"latch" a template off its own single enabled exemplar member (`C_LatchFarmTemplate`). Once
 latched, every OTHER score that wants to join the farm must match that template, or it is
 refused. The purpose is economic: a farm's reward-per-share math assumes every member earns on a
 comparable basis, so a wildly different score shape "busts the farm math" (owner's own words).
@@ -142,7 +142,7 @@ explicitly from the body of every admitting client function (`C_AddScoreEntity`
                         (ignore:bool true)
                     )
                     (enforce (ref-RPS::URC_FvtMemberCountsCoherent fvt-id)
-                        "Farm member counters disagree with the membership: call AQP-FVT|CC_RecomputeMemberCounts on this farm first")
+                        "Farm member counters disagree with the membership: call AQP-FVT|C_RecomputeMemberCounts on this farm first")
                     (enforce
                         (= (ref-RPS::URC_FvtEnabledMemberCount fvt-id) 0)
                         "Farm has an enabled member and no template: latch the template before adding a second score")
@@ -297,7 +297,7 @@ nested per-rung nested object), which means:
   that follows (see `CLAUDE.md`'s own interface-versioning section);
 - **ALREADY-LATCHED FARMS DO NOT AUTOMATICALLY GET THE NEW FIELDS.** `OuroLpFarm`'s own stored
   template row was written under the OLD anchor-only schema. Decide and implement: does the
-  farm need re-latching (`C_ClearFarmTemplate` + `CC_LatchFarmTemplate` again) after the fix
+  farm need re-latching (`C_ClearFarmTemplate` + `C_LatchFarmTemplate` again) after the fix
   ships, or does a migration/backfill populate the new per-rung fields from the still-live
   exemplar? Either way, **test this exact scenario** before touching production — a farm whose
   template silently reads as "0 for the fields it doesn't have" because of a missing

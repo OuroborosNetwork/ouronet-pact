@@ -1122,7 +1122,7 @@ call TREE ("at any depth, transitive"), so it needs reachability, not a per-memb
 ```
 
 **It reported 49 doubled-without-heavy on the first run. That was an artefact of my own parser:**
-member names carry their return type in the source (`CC_Collect:object{…OutputCumulator}`), so
+member names carry their return type in the source (`C_Collect:object{…OutputCumulator}`), so
 every bare call to a typed member failed to resolve and whole subtrees vanished. Normalising both
 sides took the edge count from 12,311 to 15,863 and the false hits from 49 to 13. Two runs, two
 different plausible numbers — which is the argument for never reporting the first one.

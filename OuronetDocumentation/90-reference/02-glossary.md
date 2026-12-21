@@ -14,12 +14,12 @@ Counts are of definitions in the tree, interface declarations included.
 | prefix | uses | what it promises |
 |---|---:|---|
 | `UR_` | 1,608 | reads one row or field by key |
-| `C_` | 1,537 | client entry — builds the bill; reachable only through Talos |
+| `C_` | 1,567 | client entry — builds the bill; reachable only through Talos |
 | `URC_` | 979 | reads and derives; no `enforce` |
 | `UEV_` | 729 | reads and `enforce`s; failure aborts the transaction |
 | `URCi_` | 704 | **cost reader** — the single source both billing and the preview call |
 | `INFO_` | 681 | operation preview returning a client-facing cost and description |
-| `A_` | 598 | admin-key mutation |
+| `A_` | 600 | admin-key mutation |
 | `UC_` | 597 | pure compute on arguments only — no table reads, no `enforce` |
 | `XI_` | 434 | internal write, this module only, under a capability |
 | `XE_` | 408 | entry point for other modules only |
@@ -27,34 +27,34 @@ Counts are of definitions in the tree, interface declarations included.
 | `CT_` | 282 | a constant, exposed as a function |
 | `URH_` | 215 | **scan** — walks a table. Off the execution path; cost grows with data |
 | `GOV|` | 167 | governance — keysets and protocol constants |
-| `CC_` | 156 | client entry that reaches a **scan** |
 | `P|` | 127 | policy — inter-module authorisation |
+| `CC_` | 126 | client entry that reaches a **scan** |
 | `WU_` | 88 | write — update |
 | `UCk_` | 72 | **key builder** — composes a table's composite row key. Pure; returns a string, not a table |
 | `XB_` | 64 | callable both internally and externally |
 | `SC_` | 54 | smart-contract account name — a constant, exposed as a function |
-| `CCp_` | 50 | client recipe that reaches a scan |
 | `URHC_` | 46 | scan and derive. Off the execution path |
 | `UCv_` | 44 | `UC_` whose `enforce` is intrinsic to its own computation |
 | `CAP_` | 44 | account-ownership enforcement |
 | `URCv_` | 42 | `URC_` with an intrinsic guard |
+| `Cp_` | 38 | client multi-transaction recipe, no scan |
 | `WW_` | 30 | write — upsert |
 | `URCx_` | 27 | `URC_` auxiliary |
-| `AA_` | 25 | admin mutation that reaches a **scan** |
+| `CCp_` | 26 | client recipe that reaches a scan |
 | `WI_` | 25 | write — insert |
+| `AA_` | 23 | admin mutation that reaches a **scan** |
 | `AU_` | 22 | admin utility |
 | `UCx_` | 15 | pure-compute auxiliary — a helper factored out of a `UC_` |
-| `Cp_` | 14 | client multi-transaction recipe, no scan |
 | `XIv_` | 13 | internal write with an intrinsic guard |
 | `XBv_` | 10 | `XB_` with an intrinsic guard |
 | `UDCx_` | 9 | constructor auxiliary |
 | `URv_` | 8 | `UR_` with an intrinsic guard |
-| `AAp_` | 8 | admin recipe that reaches a scan |
+| `Ap_` | 7 | admin multi-transaction recipe |
 | `REPL_` | 6 | **test fixture only.** Bootstrap helpers that exist for the harness. Present in the repository and, where a module has been redeployed since, absent from the chain — which is why the module pages compare the two |
 | `URU_` | 4 | version-upgrade read, admin only |
+| `AAp_` | 2 | admin recipe that reaches a scan |
 | `AUx_` | 1 | admin-utility auxiliary |
 | `URCix_` | 1 | cost-reader auxiliary |
-| `Ap_` | 1 | admin multi-transaction recipe |
 
 ## Used but not defined here
 

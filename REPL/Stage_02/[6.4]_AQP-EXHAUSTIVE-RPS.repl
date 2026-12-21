@@ -119,8 +119,8 @@
             (wstoa-pre-collect:decimal (ref-DPTF::UR_AccountSupply wstoa-id anhd))
             (g-post:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id wstoa-id))
         )
-        (print (format "<(CC_Collect ANHD Wstoa)> => \"{}\"" [
-            (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id wstoa-id)
+        (print (format "<(C_Collect ANHD Wstoa)> => \"{}\"" [
+            (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id wstoa-id)
         ]))
         (let
             (
@@ -197,8 +197,8 @@
             (claimable-pre:decimal (ouronet-ns.RPS.URC_UserTier1AvailableRewards lumy fvt-id score-id wstoa-id deb-lumy))
         )
         (print (format "<(claimable-pre LUMY)> => \"{}\"" [claimable-pre]))
-        (print (format "<(CC_Collect LUMY Wstoa)> => \"{}\"" [
-            (ref-TS02-C3::AQP-FVT|CC_Collect lumy lumy fvt-id 1 score-id wstoa-id)
+        (print (format "<(C_Collect LUMY Wstoa)> => \"{}\"" [
+            (ref-TS02-C3::AQP-FVT|C_Collect lumy lumy fvt-id 1 score-id wstoa-id)
         ]))
         (let
             (
@@ -278,8 +278,8 @@
                 (print (format "<(C_Inject Auryn {})> => \"{}\"" [inject-amt
                     (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id auryn-id inject-amt)
                 ]))
-                (print (format "<(CC_Collect ANHD Auryn snakes)> => \"{}\"" [
-                    (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 snakes-score auryn-id)
+                (print (format "<(C_Collect ANHD Auryn snakes)> => \"{}\"" [
+                    (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 snakes-score auryn-id)
                 ]))
                 (let
                     (

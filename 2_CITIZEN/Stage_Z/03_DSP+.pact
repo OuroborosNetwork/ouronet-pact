@@ -1440,7 +1440,7 @@
             \            member, fixes whatever is stale, then injects. Self-healing and \
             \            correct with no help from the caller -- and its cost is users x \
             \            members whether or not anything is stale. \
-            \   true  -> AQP-FVT|CC_InjectCurrent. No scan at all. Injects on the divisor as it \
+            \   true  -> AQP-FVT|C_InjectCurrent. No scan at all. Injects on the divisor as it \
             \            stands, so the CALLER must have established freshness already. \
             \ \
             \ WHY THE FLAG EXISTS. MEASURED on CustodiansVault-ps_bB-76OYCJ, 2026-12-14: 69 \
@@ -1453,7 +1453,7 @@
             \ PASS true ONLY FROM A CALLER THAT CHECKED. The intended driver is a cronoton: \
             \ read RPS.URH_FvtStalePresentUsers at /local (charged against 100,000,000, not \
             \ 2,000,000, so it is free and stays free at ten times the users), fan \
-            \ AQP-FVT|CCp_FvtFixSlice over any accounts it returns, then settle with true. \
+            \ AQP-FVT|Cp_FvtFixSlice over any accounts it returns, then settle with true. \
             \ Passing true WITHOUT that read is not an error the chain can catch: it will \
             \ inject on a stale divisor and mis-state that injection's reward SHARES -- never \
             \ the base, never anyone's principal -- and a mis-split is not corrected later. \
@@ -1488,7 +1488,7 @@
                             ((= kind "inject")
                                 ;;FRESH PICKS THE SCAN-FREE TWIN -- see this function's @doc.
                                 (if fresh
-                                    (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                                    (ref-TS02-C3::AQP-FVT|C_InjectCurrent
                                         GASLESS-PATRON dispenser target rt amount)
                                     (ref-TS02-C3::AQP-FVT|CC_Inject
                                         GASLESS-PATRON dispenser target rt amount)))
@@ -2066,7 +2066,7 @@
             \ not the correctness guarantee. \
             \ \
             \ `fresh` CHOOSES THE INJECT -- false = AQP-FVT|CC_Inject (scans and self-heals), \
-            \ true = AQP-FVT|CC_InjectCurrent (no scan, caller owns freshness). Full reasoning and the \
+            \ true = AQP-FVT|C_InjectCurrent (no scan, caller owns freshness). Full reasoning and the \
             \ measured numbers are on AA_OuroMinterStageTwoLeg. Pass true only from a caller \
             \ that has read RPS.URH_FvtStalePresentUsers off-chain and cleared it. \
             \ \
@@ -2109,7 +2109,7 @@
                                             )
                                             ;;FRESH PICKS THE SCAN-FREE TWIN -- see the @doc.
                                             (if fresh
-                                                (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                                                (ref-TS02-C3::AQP-FVT|C_InjectCurrent
                                                     GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount)
                                                 (ref-TS02-C3::AQP-FVT|CC_Inject
                                                     GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount))
@@ -2681,7 +2681,7 @@
             \ DALOS because that is where the compress left the OURO. \
             \ \
             \ `fresh` CHOOSES THE INJECT -- false = AQP-FVT|CC_Inject (scans and self-heals), \
-            \ true = AQP-FVT|CC_InjectCurrent (no scan, caller owns freshness). Full reasoning and the \
+            \ true = AQP-FVT|C_InjectCurrent (no scan, caller owns freshness). Full reasoning and the \
             \ measured numbers are on AA_OuroMinterStageTwoLeg. THIS LEG MATTERS MOST FOR IT: \
             \ the 70% share lands in CustodiansVault, the very vault whose scan crossed the \
             \ block-gas ceiling, so this settle is on the same path to failure as the Ouro one \
@@ -2719,7 +2719,7 @@
                             ((= kind "inject")
                                 ;;FRESH PICKS THE SCAN-FREE TWIN -- see the @doc.
                                 (if fresh
-                                    (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                                    (ref-TS02-C3::AQP-FVT|C_InjectCurrent
                                         GASLESS-PATRON dalos-sc target rt amount)
                                     (ref-TS02-C3::AQP-FVT|CC_Inject
                                         GASLESS-PATRON dalos-sc target rt amount)))
@@ -4041,7 +4041,7 @@
             \ (unlike IgnisDistributor's Autostake leg) no relay is ever needed here. \
             \ \
             \ `fresh` CHOOSES THE INJECT -- false = AQP-FVT|CC_Inject (scans and self-heals), \
-            \ true = AQP-FVT|CC_InjectCurrent (no scan, caller owns freshness). Full reasoning and the \
+            \ true = AQP-FVT|C_InjectCurrent (no scan, caller owns freshness). Full reasoning and the \
             \ measured numbers are on AA_OuroMinterStageTwoLeg. Pass true only from a caller \
             \ that has read RPS.URH_FvtStalePresentUsers off-chain and cleared it. \
             \ \
@@ -4068,7 +4068,7 @@
                         )
                         ;;FRESH PICKS THE SCAN-FREE TWIN -- see the @doc.
                         (if fresh
-                            (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                            (ref-TS02-C3::AQP-FVT|C_InjectCurrent
                                 GASLESS-PATRON DSP1|SC_NAME target rt amount)
                             (ref-TS02-C3::AQP-FVT|CC_Inject
                                 GASLESS-PATRON DSP1|SC_NAME target rt amount))

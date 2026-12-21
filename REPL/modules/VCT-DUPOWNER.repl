@@ -113,8 +113,8 @@
         )
         ;; THE STATELESS BATCH PATH — the arrays a UI sends, duplicate owner included.
         (let ((s0:object (at 0 (at "slices" (ref-VCT::URHC_BuildVacateSlicePlan pool-id ouro-id vacate-kind-tf 1)))))
-            (print (format "<(CCp_BatchVacateTrueFungible, duplicate owner)> => \"{}\"" [
-                (ref-TS02-C3::AQP-POOL|CCp_BatchVacateTrueFungible
+            (print (format "<(Cp_BatchVacateTrueFungible, duplicate owner)> => \"{}\"" [
+                (ref-TS02-C3::AQP-POOL|Cp_BatchVacateTrueFungible
                     patron pool-id ouro-id
                     (at "owner-ids" s0) (at "beneficiary-ids" s0) (at "amounts" s0))
             ]))
@@ -196,10 +196,10 @@
             )
         )
         (let ((s0:object (at 0 (at "slices" (ref-VCT::URHC_BuildVacateSlicePlan pool-id dpof-id vacate-kind-of 1)))))
-            (print (format "<(CCp_BatchVacateOrtoFungible, duplicate owner)> => \"{}\"" [
+            (print (format "<(Cp_BatchVacateOrtoFungible, duplicate owner)> => \"{}\"" [
                 ;; NO amounts-array ON THE OF FORM. An OF position is whole nonces, so the
                 ;; slice payload zeroes that column and the entrypoint does not take it.
-                (ref-TS02-C3::AQP-POOL|CCp_BatchVacateOrtoFungible
+                (ref-TS02-C3::AQP-POOL|Cp_BatchVacateOrtoFungible
                     patron pool-id dpof-id
                     (at "owner-ids" s0) (at "beneficiary-ids" s0) (at "nonces-array" s0))
             ]))
@@ -262,8 +262,8 @@
                         1 (length (ref-VCT::UC_VacateBulkDestinations (at "owner-ids" s0))))
             ]
         )
-        (print (format "<(CCp_BatchVacateCollectables, duplicate owner)> => \"{}\"" [
-            (ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables
+        (print (format "<(Cp_BatchVacateCollectables, duplicate owner)> => \"{}\"" [
+            (ref-TS02-C3::AQP-POOL|Cp_BatchVacateCollectables
                 patron pool-id dpsf-id true
                 (at "owner-ids" s0) (at "beneficiary-ids" s0)
                 (at "nonces-array" s0) (at "amounts-array" s0))

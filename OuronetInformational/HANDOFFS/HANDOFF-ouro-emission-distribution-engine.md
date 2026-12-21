@@ -173,11 +173,11 @@ Injects use **`CC_Inject`** — never `CC_InjectFinalize` (§0.7).
 One `mode:'planner'` `ouronet.aqp-unstall` step **before each inject leg**. Its params are
 static (`fvtId`, `patronAccount`, `rewardDptfId`) so nothing needs to be yielded.
 
-- It FANS OUT — `pure/split-plan.js` probes and packs `CCp_FvtFixSlice` into disjoint,
+- It FANS OUT — `pure/split-plan.js` probes and packs `Cp_FvtFixSlice` into disjoint,
   parallel-safe slices. This is the one thing Pact cannot do, and the only reason to use a
   built-in here.
 - It emits **zero legs when the vault is clean**, so the cost on a clean day is one plan read.
-- `CCp_FvtFixSlice` is used, never `CCp_InjectFixChunk`: the latter takes a chunk SIZE off a
+- `Cp_FvtFixSlice` is used, never `CCp_InjectFixChunk`: the latter takes a chunk SIZE off a
   shared list, so parallel sends hit the same users and record the forced-fix penalty twice.
 
 **The race is handled by `CC_Inject`, not by the unstall step.** A user going stale between

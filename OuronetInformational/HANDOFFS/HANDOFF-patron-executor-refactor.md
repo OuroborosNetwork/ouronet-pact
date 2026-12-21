@@ -101,8 +101,8 @@ would bless the removal of every check it cannot see.
     RPS   XE_XI_FvtAddStream            +injector   x2
     RPS   XI_TransferRewardDptfFromVault +collector payout transfer OUT   (:3422)
     RPS   XE_XI_TransferRewardDptfFromVault +collector x2
-    FVT   XB_FvtInject / CC_Inject / CC_InjectStream / CC_InjectFinalize  +injector
-    FVT   CC_Collect                                                     +collector
+    FVT   XB_FvtInject / CC_Inject / C_InjectStream / CC_InjectFinalize  +injector
+    FVT   C_Collect                                                     +collector
     TALOS 4 AQP-FVT| wrappers                                            pass-through
     CALL SITES  142 across REPL + 2_CITIZEN
 
@@ -117,8 +117,8 @@ changes a different number of definitions than expected.
 **Band 3 first — inject / collect.** The only band that is a BEHAVIOURAL defect rather than
 legibility: `XI_FvtInjectCore` does `C_Transfer token patron AQP|SC_NAME`, so the gas payer IS the
 injector, and collect pays rewards TO the patron. Nobody can sponsor anyone's stake or collect.
-~5 entrypoints (`CC_Inject`, `CC_InjectStream`, `CCp_InjectFixChunk`, `CC_InjectFinalize`,
-`CC_Collect`), ~27 definitions, ~40 REPL files. Unblocks `A_OuroMinterStageTwo` into its intended
+~5 entrypoints (`CC_Inject`, `C_InjectStream`, `CCp_InjectFixChunk`, `CC_InjectFinalize`,
+`C_Collect`), ~27 definitions, ~40 REPL files. Unblocks `A_OuroMinterStageTwo` into its intended
 shape — dispenser as executor, gasless patron paying.
 
 ### Band 1 batching order — smallest module first (measured 2026-09-20)
@@ -164,7 +164,7 @@ fixtures for this already exist -- collects run today under four distinct accoun
 (`anhd` 21 sites, `emma` 14, `lumy` 7), and `Kursan/dsa-fee-tests.repl` has two delegators
 collecting from one agency:
 
-    SPONSORED COLLECT   (AQP-FVT|CC_Collect  anhd emma  fvt ...)
+    SPONSORED COLLECT   (AQP-FVT|C_Collect  anhd emma  fvt ...)
         ANHD pays the IGNIS, EMMA receives the rewards. Must succeed, and EMMA's balance --
         not ANHD's -- must rise. Today this is impossible to express at all.
 
@@ -346,7 +346,7 @@ on the account parameter *being* the enforced ownership target. For 21 of 30 row
 |---|---|---|
 | `DPTF`/`DPMF`/`DPOF`/`ATS`/`SWPI` `C_Issue` | the core enforces nothing; **Talos does** (`AUTH-SURFACE` line 382 shows `TS01-C1::DPTF\|C_Issue` reaching `account`) | correct by architecture — Talos is the auth boundary |
 | `MTX-SWP` × 8 | delegates into the `MTX\|C_AddLiquidity` **defpact**; auth is in the steps | fine |
-| `FVT::CC_Inject` / `CC_Collect` family | ownership is enforced one layer **down**, in `ref-TFT::C_Transfer` → `CAP_EnforceAccountOwnership sender` | already done in Band 3 |
+| `FVT::CC_Inject` / `C_Collect` family | ownership is enforced one layer **down**, in `ref-TFT::C_Transfer` → `CAP_EnforceAccountOwnership sender` | already done in Band 3 |
 
 The walker follows capability chains, not defun bodies or defpact steps, so it cannot see any of
 the three. It now reports them as `??` instead of picking a band. **A classifier that cannot tell

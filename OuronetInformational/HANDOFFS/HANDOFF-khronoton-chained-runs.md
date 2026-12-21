@@ -25,7 +25,7 @@ advancing. Individual steps must be firable standalone for testing.
 | step | fallback | mode |
 |---|---|---|
 | **B** inject | `AQP-FVT\|CCp_InjectFixChunk` × n → `CC_InjectFinalize` | **SERIAL** — a cursor pager; it computes its own window from stored progress. Firing n at once corrupts the offset. |
-| **C** evict | `AQP-EVCT\|AAp_EvictMultiRewards` × n, from `URHC_BuildEvictSlicePlan` | **PARALLEL** — fed disjoint slices, order-independent. |
+| **C** evict | `AQP-EVCT\|Ap_EvictMultiRewards` × n, from `URHC_BuildEvictSlicePlan` | **PARALLEL** — fed disjoint slices, order-independent. |
 
 Build only the parallel mode and the inject fallback is silently wrong — wrong in the way that
 corrupts a cursor rather than erroring. (For `OuroMinterStageTwo` the four inject legs *are*
@@ -288,7 +288,7 @@ PORTED rather than re-derived:
 | SLICE — PACKED | *"measured, not guaranteed"*, **all-or-nothing** — one stale leg aborts the whole slice |
 
 CHAIN is the degenerate case of the fed-slice entrypoint with one leg per slice, so it uses the
-same `AAp_EvictMultiRewards` call. **Default to CHAIN.**
+same `Ap_EvictMultiRewards` call. **Default to CHAIN.**
 
 #### The gasless toggle — what it actually is
 
@@ -505,7 +505,7 @@ Verified live, 2026-11-18. Every leg is already reachable and no new Pact is req
 | wrap | `TS01-C2::LQD\|C_WrapStoa` | wired in Talos (`03_TS01-C2.pact:142`) |
 | inject | `TS02-C3::AQP-FVT\|CC_Inject` | live |
 | inject paging | `AQP-FVT\|CCp_InjectFixChunk` → `CC_InjectFinalize` | live |
-| evict | `AQP-EVCT\|AAp_EvictMultiRewards` | live |
+| evict | `AQP-EVCT\|Ap_EvictMultiRewards` | live |
 | evict planning | `AQP-EVCT::URHC_BuildEvictSlicePlan` / `URH_EvictInventory` / `URHC_EvictLegCount` | live |
 
 `LQD|C_WrapStoa` gates on `CAP_EnforceAccountOwnership` of the executor, which the DALOS

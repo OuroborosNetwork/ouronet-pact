@@ -1,7 +1,7 @@
 ;;
 ;; REPL/Stage_02/[6.3]_AQP-COMPREHENSIVE.repl — boot FVT wiring + RPS golden paths (Steps 8–10 entities)
 ;; Requires: AQP-BOOT Steps 0–10 ([6.2.9]), sovereign executor DHCD nonces, Stage 01 DPTF balances.
-;; Exercises Talos AQP-FVT|CC_Inject / CC_Collect (new shells) on production boot FVT ids.
+;; Exercises Talos AQP-FVT|CC_Inject / C_Collect (new shells) on production boot FVT ids.
 ;;
 (print "")
 (print "================================================================")
@@ -142,8 +142,8 @@
             (g-post:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id wstoa-id))
             (wstoa-after-inject:decimal (ref-DPTF::UR_AccountSupply wstoa-id beneficiary-id))
         )
-        (print (format "<(TS02-C3.AQP-FVT|CC_Collect Wstoa)> => \"{}\"" [
-            (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id wstoa-id)
+        (print (format "<(TS02-C3.AQP-FVT|C_Collect Wstoa)> => \"{}\"" [
+            (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id wstoa-id)
         ]))
         (let
             (
@@ -210,7 +210,7 @@
 ;; (carrying the sibling field over at its READ-SIDE DEFAULT of 0.0) rather than UPDATE it.
 ;; An earlier attempt sat in `XI_2|BankUserTier1Pending`, reasoned about as the single choke
 ;; point for Tier-1 accrual -- IT IS NOT ONE, and this test is what found that:
-;; `AQP-FVT.CC_Collect` reaches the row through `XE_RpsUser|*` DIRECTLY (phases 2 and 4).
+;; `AQP-FVT.C_Collect` reaches the row through `XE_RpsUser|*` DIRECTLY (phases 2 and 4).
 ;; The two field writers are the only `update` sites on this table, so fixing them covers
 ;; every caller by construction instead of by a list that was already wrong once.
 ;;
@@ -275,8 +275,8 @@
             ]
         )
         ;; THE COLLECT THAT USED TO ABORT.
-        (print (format "<(TS02-C3.AQP-FVT|CC_Collect late-lane)> => \"{}\"" [
-            (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id late-id)
+        (print (format "<(TS02-C3.AQP-FVT|C_Collect late-lane)> => \"{}\"" [
+            (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id late-id)
         ]))
         (let
             (
@@ -393,8 +393,8 @@
             (
                 (bal-pre:decimal (ref-DPTF::UR_AccountSupply late-id patron))
             )
-            (print (format "<(TS02-C3.AQP-FVT|CC_Collect late-lane)> => \"{}\"" [
-                (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id late-id)
+            (print (format "<(TS02-C3.AQP-FVT|C_Collect late-lane)> => \"{}\"" [
+                (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id late-id)
             ]))
             (map print
                 [
@@ -632,8 +632,8 @@
                         (ref-SCR::UR_U-SCR|UserScoreDebScore patron pool-id shares-score-id)
                     ))
                 )
-                (print (format "<(TS02-C3.AQP-FVT|CC_Collect Ouroboros)> => \"{}\"" [
-                    (ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 shares-score-id ouroboros-id)
+                (print (format "<(TS02-C3.AQP-FVT|C_Collect Ouroboros)> => \"{}\"" [
+                    (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 shares-score-id ouroboros-id)
                 ]))
                 (let
                     (

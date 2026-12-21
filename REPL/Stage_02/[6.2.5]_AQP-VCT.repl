@@ -229,13 +229,13 @@
 (print "=== END TX-VCT-CC02 ========================================================")
 (print "")
 ;;
-(begin-tx "TX-VCT-TF02 - CCp_BatchVacateTrueFungible single batch")
+(begin-tx "TX-VCT-TF02 - Cp_BatchVacateTrueFungible single batch")
 (print "")
 (print "=== TX-VCT-TF02 — TF batch vacate (1 batch drains all → auto-finalize) =====")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
-;;==== TX-VCT-TF02 - CCp_BatchVacateTrueFungible single batch · 01 · let / invocation ==== ========
-(print "--- [TX-VCT-TF02 - CCp_BatchVacateTrueFungible single batch · 01 · let / invocation] ---")
+;;==== TX-VCT-TF02 - Cp_BatchVacateTrueFungible single batch · 01 · let / invocation ==== ========
+(print "--- [TX-VCT-TF02 - Cp_BatchVacateTrueFungible single batch · 01 · let / invocation] ---")
 (let
     (
         (patron:string KST.ANHD)
@@ -268,8 +268,8 @@
             (plan:object (ref-VCT::URHC_BuildVacateSlicePlan pool-id ouro-id vacate-kind-tf 1))
             (slice0:object (at 0 (at "slices" plan)))
         )
-        (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateTrueFungible single-batch → auto-finalize)> => \"{}\"" [
-            (ref-TS02-C3::AQP-POOL|CCp_BatchVacateTrueFungible
+        (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateTrueFungible single-batch → auto-finalize)> => \"{}\"" [
+            (ref-TS02-C3::AQP-POOL|Cp_BatchVacateTrueFungible
                 patron pool-id ouro-id
                 (at "owner-ids" slice0)
                 (at "beneficiary-ids" slice0)
@@ -438,8 +438,8 @@
             (plan2:object (ref-VCT::URHC_BuildVacateSlicePlan pool-id dpsf-id vacate-kind-dpsf 2))
             (slice0:object (at 0 (at "slices" plan2)))
         )
-        (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateCollectables batch0 partial)> => \"{}\"" [
-            (ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables
+        (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateCollectables batch0 partial)> => \"{}\"" [
+            (ref-TS02-C3::AQP-POOL|Cp_BatchVacateCollectables
                 patron pool-id dpsf-id true
                 (at "owner-ids" slice0)
                 (at "beneficiary-ids" slice0)
@@ -466,8 +466,8 @@
                 (plan1:object (ref-VCT::URHC_BuildVacateSlicePlan pool-id dpsf-id vacate-kind-dpsf 1))
                 (slice0n:object (at 0 (at "slices" plan1)))
             )
-            (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateCollectables batch1 drains → auto-finalize)> => \"{}\"" [
-                (ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables
+            (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateCollectables batch1 drains → auto-finalize)> => \"{}\"" [
+                (ref-TS02-C3::AQP-POOL|Cp_BatchVacateCollectables
                     patron pool-id dpsf-id true
                     (at "owner-ids" slice0n)
                     (at "beneficiary-ids" slice0n)
@@ -618,8 +618,8 @@
         )
         (enforce (= 2 (at "slice-count" plan)) "TX-VCT-L03: expected 2 slices")
         ;; PARTIAL batch: drain slice0 only. VIP opens (freeze); auto-finalize does NOT fire (leftover leg).
-        (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateCollectables partial slice0)> => \"{}\"" [
-            (ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables
+        (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateCollectables partial slice0)> => \"{}\"" [
+            (ref-TS02-C3::AQP-POOL|Cp_BatchVacateCollectables
                 patron pool-id dpsf-id true
                 (at "owner-ids" slice0)
                 (at "beneficiary-ids" slice0)
@@ -992,8 +992,8 @@
                 (plan:object (ref-VCT::URHC_BuildVacateSlicePlan pool-id dpnf-id vacate-kind-dpnf 1))
                 (slice0:object (at 0 (at "slices" plan)))
             )
-            (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateCollectables DHN son=false → auto-finalize)> => \"{}\"" [
-                (ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables
+            (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateCollectables DHN son=false → auto-finalize)> => \"{}\"" [
+                (ref-TS02-C3::AQP-POOL|Cp_BatchVacateCollectables
                     patron pool-id dpnf-id false
                     (at "owner-ids" slice0)
                     (at "beneficiary-ids" slice0)
@@ -1181,8 +1181,8 @@
                 (plan:object (ref-VCT::URHC_BuildVacateSlicePlan pool-id dpnf-id vacate-kind-dpnf 1))
                 (slice0:object (at 0 (at "slices" plan)))
             )
-            (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateCollectables KBN son=false → auto-finalize)> => \"{}\"" [
-                (ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables
+            (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateCollectables KBN son=false → auto-finalize)> => \"{}\"" [
+                (ref-TS02-C3::AQP-POOL|Cp_BatchVacateCollectables
                     patron pool-id dpnf-id false
                     (at "owner-ids" slice0)
                     (at "beneficiary-ids" slice0)
@@ -1268,7 +1268,7 @@
             (expect-failure
                 (format "<<TX-VCT-N01 expect-failure>> an empty batch is refused by the CAP's own message, not an index fault" [])
                 "Invalid TF vacate cap input"
-                (ref-TS02-C3::AQP-POOL|CCp_BatchVacateTrueFungible
+                (ref-TS02-C3::AQP-POOL|Cp_BatchVacateTrueFungible
                     patron pool-id ouro-id [] [] []
                 )
             )
@@ -1335,7 +1335,7 @@
                 (expect-failure
                     (format "<<TX-VCT-N02 expect-failure>> batch amount mismatch vs tracker must fail" [])
                 "Invalid TF vacate cap input"
-                    (ref-TS02-C3::AQP-POOL|CCp_BatchVacateTrueFungible
+                    (ref-TS02-C3::AQP-POOL|Cp_BatchVacateTrueFungible
                         patron pool-id ouro-id [owner-id] [beneficiary-id] [1.0]
                     )
                 )
@@ -1475,8 +1475,8 @@
             (slice1:object (at 1 (at "slices" plan2)))
         )
         (enforce (= 2 (at "slice-count" plan2)) "TX-VCT-L05: expected 2 slices")
-        (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateTrueFungible batch0 partial)> => \"{}\"" [
-            (ref-TS02-C3::AQP-POOL|CCp_BatchVacateTrueFungible
+        (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateTrueFungible batch0 partial)> => \"{}\"" [
+            (ref-TS02-C3::AQP-POOL|Cp_BatchVacateTrueFungible
                 patron pool-id ouro-id
                 (at "owner-ids" slice0)
                 (at "beneficiary-ids" slice0)
@@ -1495,8 +1495,8 @@
                 ]
             )
         )
-        (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateTrueFungible batch1 drains → auto-finalize)> => \"{}\"" [
-            (ref-TS02-C3::AQP-POOL|CCp_BatchVacateTrueFungible
+        (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateTrueFungible batch1 drains → auto-finalize)> => \"{}\"" [
+            (ref-TS02-C3::AQP-POOL|Cp_BatchVacateTrueFungible
                 patron pool-id ouro-id
                 (at "owner-ids" slice1)
                 (at "beneficiary-ids" slice1)
@@ -1592,8 +1592,8 @@
         ;; Vacate ONLY the first slice — owner-b's leg stays staked. There is no finalize flag:
         ;; XI_MaybeFinalizeVacate auto-finalizes ONLY when URC_PoolFullyVacated (H3/#6). With leftover it
         ;; does NOT fire, so vacate STAYS in progress and stake STAYS disabled.
-        (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateTrueFungible partial slice0)> => \"{}\"" [
-            (ref-TS02-C3::AQP-POOL|CCp_BatchVacateTrueFungible
+        (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateTrueFungible partial slice0)> => \"{}\"" [
+            (ref-TS02-C3::AQP-POOL|Cp_BatchVacateTrueFungible
                 patron pool-id ouro-id
                 (at "owner-ids" slice0)
                 (at "beneficiary-ids" slice0)
@@ -1707,8 +1707,8 @@
             )
             (enforce (= 1 (length (at "owner-ids" slice0))) "TX-VCT-L06: slice0 owner-count")
             (enforce (= 1 (length (at "owner-ids" slice1))) "TX-VCT-L06: slice1 owner-count")
-            (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateOrtoFungible batch0 partial)> => \"{}\"" [
-                (ref-TS02-C3::AQP-POOL|CCp_BatchVacateOrtoFungible
+            (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateOrtoFungible batch0 partial)> => \"{}\"" [
+                (ref-TS02-C3::AQP-POOL|Cp_BatchVacateOrtoFungible
                     patron pool-id dpof-id
                     (at "owner-ids" slice0)
                     (at "beneficiary-ids" slice0)
@@ -1727,8 +1727,8 @@
                     ]
                 )
             )
-            (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateOrtoFungible batch1 drains → auto-finalize)> => \"{}\"" [
-                (ref-TS02-C3::AQP-POOL|CCp_BatchVacateOrtoFungible
+            (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateOrtoFungible batch1 drains → auto-finalize)> => \"{}\"" [
+                (ref-TS02-C3::AQP-POOL|Cp_BatchVacateOrtoFungible
                     patron pool-id dpof-id
                     (at "owner-ids" slice1)
                     (at "beneficiary-ids" slice1)
@@ -1832,7 +1832,7 @@
         )
         (enforce (= legs-staked 3) "TX-VCT-RESUME-A: expected exactly our 3 legs (dedicated pool)")
         (print "--- [TX-VCT-RESUME-A · 01 · ROUND 1 batch: drain leg (owner,ANHD) only] ---")
-        (ref-TS02-C3::AQP-POOL|CCp_BatchVacateTrueFungible patron pool-id ouro-id [owner-id] [ben-a] [amt])
+        (ref-TS02-C3::AQP-POOL|Cp_BatchVacateTrueFungible patron pool-id ouro-id [owner-id] [ben-a] [amt])
         (let
             (
                 (bal-a:decimal (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id ben-a))
@@ -1898,7 +1898,7 @@
         (enforce (= remaining-pre 2) "TX-VCT-RESUME-B: expected 2 legs left from the failed round")
         (print "--- [TX-VCT-RESUME-B · 01 · new-round batch continues the SAME frozen campaign] ---")
         ;; This batch's XI_EnsureVacateBegun sees vacate-in-progress already true → no-op (continue).
-        (ref-TS02-C3::AQP-POOL|CCp_BatchVacateTrueFungible patron pool-id ouro-id [owner-id] [ben-b] [amt])
+        (ref-TS02-C3::AQP-POOL|Cp_BatchVacateTrueFungible patron pool-id ouro-id [owner-id] [ben-b] [amt])
         (let
             (
                 (bal-b:decimal (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id ben-b))
@@ -1953,7 +1953,7 @@
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
     )
     (print "--- [TX-VCT-RESUME-C · 01 · final batch drains the last leg (LUMY)] ---")
-    (ref-TS02-C3::AQP-POOL|CCp_BatchVacateTrueFungible patron pool-id ouro-id [owner-id] [ben-c] [amt])
+    (ref-TS02-C3::AQP-POOL|Cp_BatchVacateTrueFungible patron pool-id ouro-id [owner-id] [ben-c] [amt])
     (let
         (
             (bal-c:decimal (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id ben-c))

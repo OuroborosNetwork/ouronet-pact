@@ -358,6 +358,32 @@ Three traps, each of which has already been fallen into:
 (owner ruling 2026-12-21) and carries the measured module headroom — **`AQP-FVT` has 14,443 bytes
 left, which is why a new module exists at all.**
 
+That canon now carries a SECOND ruling, and it is the more important one: **THE THREE EXECUTION
+SHAPES** — *direct-short* (an auxiliary table makes the answer a point read), *auxiliary-short*
+(the heavy read happens OFF CHAIN as a `/local` dirty read and its result is fed in as arguments),
+and *long* (the heavy read happens inside the transaction). Owner, 2026-12-21: **"`select` and
+`keys` were never meant to be used transactionally."** A `CC_`/`AA_` is justified by exactly one
+property — that it runs as ONE DIRECT TRANSACTION and can be pasted into Execute Code with nothing
+fetched first. That is a convenience of invocation, not a capability: **there is no question a
+long function can answer that the short pair cannot.** Fan-out is orthogonal to all three.
+
+**BEFORE V76 IS SENT, THE HUB AGENT MUST READ
+[`OuronetInformational/HANDOFFS/HANDOFF-v76-cronoton-impact.md`](OuronetInformational/HANDOFFS/HANDOFF-v76-cronoton-impact.md).**
+Short version: **ONE CRONOTON LEG IS RENAMED AND WILL BREAK.**
+`AQP-EVCT|AAp_EvictMultiRewards` becomes `AQP-EVCT|Ap_EvictMultiRewards` — the leg the nightly
+`evict-*` campaigns fire 753 times. It must be re-pointed in the deploy window; the rename and
+the deploy are the same instant, so there is no window in which both names resolve.
+
+That is one of **nineteen** entrypoints renamed DOWN from `CC_`/`AA_` to `C_`/`A_` because their
+trees no longer reach a table scan, plus **three** renamed UP (`C_` → `CC_`) because they always
+scanned and the prefix had been lying. **The prefix is the contract** (owner, 2026-12-21: *"we
+dont keep CC_ names or AA_ names for functions that are no longer long"*), so a cost change is a
+rename, and a rename cascades. The IGNIS price keys moved with the names.
+
+What else changes is the price: an evict leg drops from ~87,685 gas to 47,679 because a
+~40,000-gas `select` left the pay path — and that same scan was paid by every collect, inject,
+sweep and unstale too.
+
 **An in-flight round is checkpointed in
 [`OuronetInformational/HANDOFFS/HANDOFF-unity-deploy-round.md`](OuronetInformational/HANDOFFS/HANDOFF-unity-deploy-round.md)**
 — the UNITY work: what is built, what is not, the measured interface cascade (3 bumps → 12

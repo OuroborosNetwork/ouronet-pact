@@ -179,8 +179,8 @@
             (expect "<<TX-AQPP-002>> AQP-FVT|C_IssueMultipletFamily == deter(issue-multiplet) + components"
                 (ref-IGNIS::UC_IgnisPrice "AQP-FVT|C_IssueMultipletFamily" "issue-multiplet")
                 (at "ignis" (at 0 (at "cumulator-chain" (ref-FVT::URCi_IssueMultipletFamily KST.ANHD [])))))
-            (expect "<<TX-AQPP-002>> AQP-FVT|CC_UnstaleMyScores == deter(unstale) + components"
-                (ref-IGNIS::UC_IgnisPrice "AQP-FVT|CC_UnstaleMyScores" "unstale")
+            (expect "<<TX-AQPP-002>> AQP-FVT|C_UnstaleMyScores == deter(unstale) + components"
+                (ref-IGNIS::UC_IgnisPrice "AQP-FVT|C_UnstaleMyScores" "unstale")
                 (at "ignis" (at 0 (at "cumulator-chain" (ref-FVT::URCi_UnstaleMyScores KST.ANHD [])))))
             (expect "<<TX-AQPP-002>> AQP-FVT|C_SetCommonDenominator == deter(fvt-split-setup) + components"
                 (ref-IGNIS::UC_IgnisPrice "AQP-FVT|C_SetCommonDenominator" "fvt-split-setup")
@@ -206,8 +206,8 @@
             (expect "<<TX-AQPP-002>> AQP-FVT|C_ToggleRewardLink == deter(fvt-link-toggle) + components"
                 (ref-IGNIS::UC_IgnisPrice "AQP-FVT|C_ToggleRewardLink" "fvt-link-toggle")
                 (at "ignis" (at 0 (at "cumulator-chain" (AQP-RPSC.URCi_ToggleRewardLink fvt [])))))
-            (expect "<<TX-AQPP-002>> AQP-FVT|CC_Collect == deter(aqp-collect) + components"
-                (ref-IGNIS::UC_IgnisPrice "AQP-FVT|CC_Collect" "aqp-collect")
+            (expect "<<TX-AQPP-002>> AQP-FVT|C_Collect == deter(aqp-collect) + components"
+                (ref-IGNIS::UC_IgnisPrice "AQP-FVT|C_Collect" "aqp-collect")
                 (at "ignis" (at 0 (at "cumulator-chain" (AQP-RPSC.URCi_Collect fvt [])))))
             (expect "<<TX-AQPP-002>> AQP-ANK|C_IssueTrueFungibleAnchor == deter(anchor) + components"
                 (ref-IGNIS::UC_IgnisPrice "AQP-ANK|C_IssueTrueFungibleAnchor" "anchor")

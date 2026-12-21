@@ -230,7 +230,7 @@
                         (auryn-pre:decimal (ref-DPTF::UR_AccountSupply auryn-id owner))
                         (elite-pre:decimal (ref-DPTF::UR_AccountSupply elite-auryn-id owner))
                     )
-                    (ref-TS02-C3::AQP-FVT|CC_Collect owner owner farm-id 3 triplet-id ouro-id)
+                    (ref-TS02-C3::AQP-FVT|C_Collect owner owner farm-id 3 triplet-id ouro-id)
                     (let
                         (
                             (pay-ouro:decimal (- (ref-DPTF::UR_AccountSupply ouro-id owner) ouro-pre))
@@ -257,7 +257,7 @@
                         (auryn-pre:decimal (ref-DPTF::UR_AccountSupply auryn-id owner))
                         (elite-pre:decimal (ref-DPTF::UR_AccountSupply elite-auryn-id owner))
                     )
-                    (ref-TS02-C3::AQP-FVT|CC_Collect owner owner farm-id 3 triplet-id ouro-id)
+                    (ref-TS02-C3::AQP-FVT|C_Collect owner owner farm-id 3 triplet-id ouro-id)
                     (let
                         (
                             (pay-ouro:decimal (- (ref-DPTF::UR_AccountSupply ouro-id owner) ouro-pre))

@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 4 of 6
 ;; This is STEP 4 of 6 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-3 must have run first, including the init steps between deploys.
-;; 3 source file(s), 576,376 gas measured in the REPL gas model, 340,072 bytes
+;; 3 source file(s), 576,376 gas measured in the REPL gas model, 340,037 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact
@@ -42,7 +42,7 @@
         \ Declares readers for FVT config, member score-entity links, RPS (reward-per-share) \
         \ global/member/user/stream accumulators, and per-user presence/weight state; UC_ \
         \ key builders; and the CC_*StakeFlow, CC_Inject/InjectStream/InjectFinalize, \
-        \ CC_Collect, CC_SweepRevokeAnchor/SweepBegin, CC_UnstaleMyScores and FVT config C_ \
+        \ C_Collect, CC_SweepRevokeAnchor/SweepBegin, C_UnstaleMyScores and FVT config C_ \
         \ entrypoints returning IGNIS OutputCumulators."
     (defun GOV|Demiurgoi ())
     (defun UR_FVT|CanUpgrade:bool (fvt-id:string))
@@ -125,13 +125,13 @@
     (defun C_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
     )
-    (defun CC_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string))
+    (defun C_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string))
     (defun URC_FarmTemplateBuildable:bool (fvt-id:string))
     (defun URC_FarmTemplateBoostShape:object (fvt-id:string))
     (defun URC_ScoreEntityRungTemplateFields:[object] (score-entity-type:integer score-entity-id:string))
     (defun UC_NameFromScoreId:string (score-id:string))
     (defun C_IssueScoreFromLatchedTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
-    (defun CC_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
+    (defun C_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
     (defun C_ClearFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
     (defun C_RegisterScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string))
     (defun C_AdmitScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-id:string))
@@ -164,10 +164,10 @@
         (patron:string executor:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
     )
     (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string))
-    (defun CC_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string)
     )
-    (defun CC_InjectStream:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_InjectStream:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
     )
     (defun CC_Inject:object{IgnisCollectorV4.OutputCumulator}
@@ -185,8 +185,8 @@
     (defun CC_SweepRevokeAnchor (patron:string executor:string anchor-id:string))
     (defun CC_SweepBegin:integer (patron:string executor:string anchor-id:string))
     (defun CCp_SweepRecomputeChunk:string (patron:string anchor-id:string chunk:integer))
-    (defun CC_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-ids:[string]))
-    (defun CC_Collect:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-ids:[string]))
+    (defun C_Collect:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
     )
     (defun URC_CollectClaimableRewards:decimal (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
@@ -224,7 +224,7 @@
          current-beneficiary:string new-beneficiary:string))
     (defun CC_ReassignTrueFungibleStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
          current-beneficiary:string new-beneficiary:string))
-    (defun CCp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
+    (defun Cp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
     (defun CCp_ReleaseSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string executee:string dpof-id:string nonce:integer))
     (defun CCp_StakeSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dpof-id:string
          nonces:[integer] nonce-amounts:[decimal]))
@@ -760,7 +760,7 @@
                 (enforce (not (ref-RPS::URC_FvtIzLatched fvt-id))
                     "This farm is already latched -- clear the template first, which needs it empty")
                 (enforce (ref-RPS::URC_FvtMemberCountsCoherent fvt-id)
-                    "Farm member counters disagree with the membership: run AQP-FVT|CC_RecomputeMemberCounts first")
+                    "Farm member counters disagree with the membership: run AQP-FVT|C_RecomputeMemberCounts first")
                 (enforce (= (ref-RPS::URC_FvtEnabledMemberCount fvt-id) 1)
                     "Latching takes the template from the farm's ONE enabled member: add exactly one first")
             )
@@ -785,7 +785,7 @@
                 (enforce (ref-RPS::URC_FvtIzLatched fvt-id)
                     "This farm has no template to clear")
                 (enforce (ref-RPS::URC_FvtMemberCountsCoherent fvt-id)
-                    "Farm member counters disagree with the membership: run AQP-FVT|CC_RecomputeMemberCounts first")
+                    "Farm member counters disagree with the membership: run AQP-FVT|C_RecomputeMemberCounts first")
                 (enforce (= (ref-RPS::URC_FvtEnabledMemberCount fvt-id) 0)
                     "Disable every member before clearing the template")
             )
@@ -1032,7 +1032,7 @@
         (UEV_InjectContext patron fvt-id reward-dptf-id amount)
         (UEV_StreamParams reward-dptf-id amount duration)
         (enforce (UR_FVT|StreamEligible fvt-id)
-            "FVT is not stream-eligible: the owner must latch it (AQP-FVT|CC_LatchStreamEligible) after making every member drift-locked — use an instant inject instead, which fixes staleness inline")
+            "FVT is not stream-eligible: the owner must latch it (AQP-FVT|C_LatchStreamEligible) after making every member drift-locked — use an instant inject instead, which fixes staleness inline")
         (compose-capability (P|SECURE-CALLER))
         (compose-capability (P|FVT|REMOTE-GOV))
     )
@@ -1430,7 +1430,7 @@
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
             (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-FVT|CC_LatchStreamEligible" "setup")
+                (r::UC_IgnisPrice "AQP-FVT|C_LatchStreamEligible" "setup")
                 (ref-RPS::UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
         ))
     (defun URCi_IssueStoa:decimal ()
@@ -1455,7 +1455,7 @@
                 (r:module{IgnisCollectorV4} IGNIS)
             )
             (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-FVT|CC_UnstaleMyScores" "unstale")
+                (r::UC_IgnisPrice "AQP-FVT|C_UnstaleMyScores" "unstale")
                 patron (r::URC_IsVirtualGasZero) output)
         ))
     (defun UEV_ExecutorIzFvtOwner (executor:string fvt-id:string)
@@ -1555,7 +1555,7 @@
                             (ignore:bool true)
                         )
                         (enforce (ref-RPS::URC_FvtMemberCountsCoherent fvt-id)
-                            "Farm member counters disagree with the membership: call AQP-FVT|CC_RecomputeMemberCounts on this farm first")
+                            "Farm member counters disagree with the membership: call AQP-FVT|C_RecomputeMemberCounts on this farm first")
                         (enforce
                             (= (ref-RPS::URC_FvtEnabledMemberCount fvt-id) 0)
                             "Farm has an enabled member and no template: latch the template before adding a second score")
@@ -2222,7 +2222,7 @@
             (ref-RPS::XE_AddScoreEntity fvt-id score-entity-type score-entity-id swpair ghost-weight)
         )
     )
-    (defun CC_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator}
         (patron:string fvt-id:string)
         (let
             (
@@ -2359,7 +2359,7 @@
             )
         )
     )
-    (defun CC_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string)
         (let
             (
@@ -2691,7 +2691,7 @@
         )
     )
     )
-    (defun CC_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string)
         (P|UEV_IMC)
         (with-capability (FVT|C>LATCH-STREAM-ELIGIBLE executor fvt-id)
@@ -2699,7 +2699,7 @@
         )
         (URCi_LatchStreamEligible fvt-id [fvt-id])
     )
-    (defun CC_InjectStream:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_InjectStream:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
         (let
             (
@@ -2707,7 +2707,7 @@
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT-STREAM patron fvt-id reward-dptf-id amount duration)
-            (ref-RPS::XE_FvtAddStream "AQP-FVT|CC_InjectStream" patron executor fvt-id reward-dptf-id amount duration)
+            (ref-RPS::XE_FvtAddStream "AQP-FVT|C_InjectStream" patron executor fvt-id reward-dptf-id amount duration)
         )
     )
     )
@@ -2752,7 +2752,7 @@
         )
     )
     )
-    (defun CCp_FvtFixSlice:string
+    (defun Cp_FvtFixSlice:string
         (patron:string fvt-id:string reward-dptf-id:string users:[string])
         (let
             (
@@ -2780,7 +2780,7 @@
                                 (ref-RPS::XE_FixUserFvtDebPenalizedIn
                                     fvt-id reward-dptf-id u members reward-rows))
                             batch)
-                        (emit-event (FVT|C>UNSTALED "CCp_FvtFixSlice" fvt-id reward-dptf-id (length batch) true))
+                        (emit-event (FVT|C>UNSTALED "Cp_FvtFixSlice" fvt-id reward-dptf-id (length batch) true))
                         (format "Fix slice: refreshed {} of {} listed staker(s) ({} were already fresh). Complete when URH_FvtStalePresentUsers returns []."
                             [(length batch) (length users) (- (length users) (length batch))])
                     )
@@ -3234,7 +3234,7 @@
         )
     )
     )
-    (defun CC_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-ids:[string])
         (let
             (
@@ -3255,7 +3255,7 @@
                                     (filter (lambda (f:string) (ref-RPS::URC_FvtUserHasStaleMember f patron)) fvt-ids))
                             )
                             (map (lambda (fvt-id:string) (ref-RPS::XE_FixUserFvtDeb patron fvt-id)) fvt-ids)
-                            (emit-event (FVT|C>UNSTALED "CC_UnstaleMyScores" executor BAR (length stale-in) false))
+                            (emit-event (FVT|C>UNSTALED "C_UnstaleMyScores" executor BAR (length stale-in) false))
                             (UC_EmptyOc))
                         (URCi_UnstaleMyScores patron [(format "{}" [(length fvt-ids)])])
                     ]
@@ -3497,7 +3497,7 @@
             )
         )
     )
-    (defun CC_Collect:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_Collect:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         (let
             (
@@ -4417,17 +4417,17 @@
     (defun XB_VacateSemiFungible:object{IgnisCollectorV4.OutputCumulator} (executor:string pool-id:string dpsf-id:string))
     (defun XB_VacateNonFungible:object{IgnisCollectorV4.OutputCumulator} (executor:string pool-id:string dpnf-id:string))
     (defun CC_FullVacate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string))
-    (defun CCp_BatchVacateTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchVacateTrueFungible:object{IgnisCollectorV4.OutputCumulator}
         (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
-    (defun CCp_BatchVacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchVacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
         (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
-    (defun CCp_BatchVacateCollectables:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchVacateCollectables:object{IgnisCollectorV4.OutputCumulator}
         (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
     (defun CCp_BatchDrainTrueFungible:object{IgnisCollectorV4.OutputCumulator}
         (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
-    (defun CCp_BatchDrainOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchDrainOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
         (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
-    (defun CCp_BatchDrainCollectable:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchDrainCollectable:object{IgnisCollectorV4.OutputCumulator}
         (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
     (defun C_AbortVacate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string))
     (defun C_FinalizeVacate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string))
@@ -7171,7 +7171,7 @@
             )
         )
     )
-    (defun CCp_BatchVacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchVacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
         (patron:string 
             pool-id:string
             dpof-id:string
@@ -7205,7 +7205,7 @@
             )
         )
     )
-    (defun CCp_BatchVacateTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchVacateTrueFungible:object{IgnisCollectorV4.OutputCumulator}
         (
             pool-id:string
             dptf-id:string
@@ -7245,7 +7245,7 @@
                 (UC_TfLegsFromParallelArrays owner-ids beneficiary-ids amounts))
         )
     )
-    (defun CCp_BatchDrainOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchDrainOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
         (patron:string 
             pool-id:string
             dpof-id:string
@@ -7269,7 +7269,7 @@
             )
         )
     )
-    (defun CCp_BatchDrainCollectable:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchDrainCollectable:object{IgnisCollectorV4.OutputCumulator}
         (
             pool-id:string
             collectable-id:string
@@ -7289,7 +7289,7 @@
                 pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array)
         )
     )
-    (defun CCp_BatchVacateCollectables:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchVacateCollectables:object{IgnisCollectorV4.OutputCumulator}
         (
             pool-id:string
             collectable-id:string

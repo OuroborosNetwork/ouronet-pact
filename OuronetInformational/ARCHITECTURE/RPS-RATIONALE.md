@@ -112,7 +112,7 @@ Extracted 2026-12-01. 14 block(s), 11,640 bytes freed in the module.
 
 ```
             ;;UNREACHABLE FROM THE LIVE PATH SINCE 2026-10-28, and kept deliberately.
-            ;;<CC_Collect> -- the only caller -- now enforces a positive claimable AFTER the
+            ;;<C_Collect> -- the only caller -- now enforces a positive claimable AFTER the
             ;;stream drip, so a non-positive payout refuses there and never arrives here. This
             ;;branch is what ALLOWED the defect: it turned a correct zero into a SUCCESSFUL
             ;;transaction that emitted no transfer and still billed 57 IGNIS.
@@ -177,7 +177,7 @@ Extracted 2026-12-01. 14 block(s), 11,640 bytes freed in the module.
                     ;; and the let is the true arm of the needs-fix `if`, so it is this function's
                     ;; return. A bare `true` here typechecks at parse and dies at runtime --
                     ;; "argument is bool, but expected object{IgnisCollectorV4.OutputCumulator}",
-                    ;; five suites deep inside CC_Collect. XI_SyncTripletLaneWeights already ends
+                    ;; five suites deep inside C_Collect. XI_SyncTripletLaneWeights already ends
                     ;; on UC_EmptyOc, so the two arms agree.
 ```
 

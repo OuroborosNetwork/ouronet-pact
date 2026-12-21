@@ -104,7 +104,7 @@
             (u2:string (at 1 users))
             (pre-1:decimal (DPTF.UR_AccountSupply lane u1))
         )
-        (ref-TS02-C3::AQP-FVT|CC_Collect u1 u1 fvt-id 1 score-id lane)
+        (ref-TS02-C3::AQP-FVT|C_Collect u1 u1 fvt-id 1 score-id lane)
         (map print
             [
                 (expect (format "<<TX-S1-01>> a STAKED collector is retired — count 2 -> 1 got={}" [(ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane)])
@@ -127,7 +127,7 @@
                 (lane-pre:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id lane))
                 (pre-2:decimal (DPTF.UR_AccountSupply lane u2))
             )
-            (ref-TS02-C3::AQP-FVT|CC_Collect u2 u2 fvt-id 1 score-id lane)
+            (ref-TS02-C3::AQP-FVT|C_Collect u2 u2 fvt-id 1 score-id lane)
             (map print
                 [
                     (format "<(lane before/after)> => {} / {}" [lane-pre (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id lane)])
@@ -269,7 +269,7 @@
         )
         ;;==== TX-S1-03 · 02 · the staked leg collects — count 2 -> 1 ====
         (print "--- [TX-S1-03 · 02 · the staked leg collects — count 2 -> 1] ---")
-        (ref-TS02-C3::AQP-FVT|CC_Collect u2 u2 fvt-id 1 score-id lane)
+        (ref-TS02-C3::AQP-FVT|C_Collect u2 u2 fvt-id 1 score-id lane)
         (map print
             [
                 (expect (format "<<TX-S1-03>> the staked leg is retired — count 2 -> 1 got={}" [(ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane)])
@@ -287,7 +287,7 @@
             (
                 (lane-pre:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id lane))
             )
-            (ref-TS02-C3::AQP-FVT|CC_Collect u1 u1 fvt-id 1 score-id lane)
+            (ref-TS02-C3::AQP-FVT|C_Collect u1 u1 fvt-id 1 score-id lane)
             (map print
                 [
                     (format "<(lane before/after the dormant collect)> => {} / {}"

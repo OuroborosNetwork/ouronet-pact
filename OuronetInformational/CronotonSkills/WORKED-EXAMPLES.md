@@ -283,7 +283,7 @@ whole mechanism exists to prevent.
 ## `VaultRewardsEvictor`
 
 A SIXTH shape, and the first one that needed **zero new Pact**: `AQP-EVCT::CC_FullEvictRewards`/
-`CC_EvictSingleReward` and the `ouronet.aqp-evict` built-in planner already did everything the
+`C_EvictSingleReward` and the `ouronet.aqp-evict` built-in planner already did everything the
 spec asked for. The whole task was enumeration (which FVTs exist, which to exclude) plus JSON —
 no DSP/Talos code was written or needed.
 
@@ -358,7 +358,7 @@ across these two planners are NOT the same kind of value despite the name, and t
 interchangeable would have been the wrong caution applied to the wrong parameter.
 
 **A real, better-billed alternative exists and was deliberately NOT used.**
-`AQP-EVCT|AA_FullEvictRewards`/`AAp_EvictMultiRewards` (added 2026-10-29, same day as the eviction
+`AQP-EVCT|AA_FullEvictRewards`/`Ap_EvictMultiRewards` (added 2026-10-29, same day as the eviction
 module itself) hardcode `patron = GOV|DALOS|SC_NAME` internally, so calling them charges NO IGNIS
 to anyone — strictly cheaper than `CC_FullEvictRewards`'s patron-billed path this cronoton
 actually uses. They were passed over for one reason: they sit behind
@@ -375,7 +375,7 @@ optimisation — technically legal (no new capability beyond what the 13 steps n
 but wrong for THIS cronoton specifically, for the reason the owner gave directly: a vault's
 eviction surface is "lots of users, lots of scores, lots of tokens per score," and the
 `ouronet.aqp-evict` planner's whole REASON for existing is that a full eviction routinely does
-NOT fit in one block and must fan out to one `CC_EvictSingleReward` transaction per outstanding
+NOT fit in one block and must fan out to one `C_EvictSingleReward` transaction per outstanding
 (beneficiary, score-entity, reward-lane) leg — scaling with however many of those exist, which is
 unbounded from the cronoton author's side. A combined 13-vault singleTxFirst is thirteen chances
 for that to happen simultaneously, so `ENGINE.md`'s "try cheap first" mechanism would be

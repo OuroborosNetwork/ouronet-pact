@@ -184,8 +184,8 @@
                             (expect (format "<<TX-AQP-CL03>> farm G stays 0 (split-at-inject) got={}" [g-post]) 0.0 g-post)
                             (expect (format "<<TX-AQP-CL03>> member L_i advanced by inject got={}" [li-pre]) true (> li-pre 0.0))
                           ])
-                        (print (format "<(CC_Collect farm triplet OURO)> => \"{}\"" [
-                            (ref-TS02-C3::AQP-FVT|CC_Collect owner owner farm-id 3 triplet-id ouro-id)
+                        (print (format "<(C_Collect farm triplet OURO)> => \"{}\"" [
+                            (ref-TS02-C3::AQP-FVT|C_Collect owner owner farm-id 3 triplet-id ouro-id)
                         ]))
                         (let
                             (
@@ -383,11 +383,11 @@
                         (auryn-e0:decimal (ref-DPTF::UR_AccountSupply auryn-id emma))
                         (elite-e0:decimal (ref-DPTF::UR_AccountSupply elite-auryn-id emma))
                     )
-                    (print (format "<(CC_Collect ANHD)> => \"{}\"" [
-                        (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd farm-id 3 triplet-id ouro-id)
+                    (print (format "<(C_Collect ANHD)> => \"{}\"" [
+                        (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd farm-id 3 triplet-id ouro-id)
                     ]))
-                    (print (format "<(CC_Collect EMMA)> => \"{}\"" [
-                        (ref-TS02-C3::AQP-FVT|CC_Collect emma emma farm-id 3 triplet-id ouro-id)
+                    (print (format "<(C_Collect EMMA)> => \"{}\"" [
+                        (ref-TS02-C3::AQP-FVT|C_Collect emma emma farm-id 3 triplet-id ouro-id)
                     ]))
                     (let
                         (
@@ -513,7 +513,7 @@
                         ;;attacker could drive gc to 1 while honest stakers were still staked and then
                         ;;take the pool.
                         ;;
-                        ;;THE ATTACK NOW FAILS ONE STEP EARLIER, 2026-10-28. <CC_Collect> enforces a
+                        ;;THE ATTACK NOW FAILS ONE STEP EARLIER, 2026-10-28. <C_Collect> enforces a
                         ;;positive claimable, and this attacker's claimable is 0.0 -- asserted three
                         ;;lines above as "an exited account (deb=0) is offered NOTHING". So the three
                         ;;calls ABORT instead of running to completion and being caught by the counter.
@@ -528,21 +528,21 @@
                                 (expect-failure
                                     "<<TX-AQP-CL04>> the zero-weight attacker is REFUSED outright (attempt 1)"
                                     "Nothing to collect"
-                                    (ref-TS02-C3::AQP-FVT|CC_Collect emma emma farm-id 3 triplet-id ouro-id))
+                                    (ref-TS02-C3::AQP-FVT|C_Collect emma emma farm-id 3 triplet-id ouro-id))
                                 (expect-failure
                                     "<<TX-AQP-CL04>> ...and attempt 2 cannot make progress either"
                                     "Nothing to collect"
-                                    (ref-TS02-C3::AQP-FVT|CC_Collect emma emma farm-id 3 triplet-id ouro-id))
+                                    (ref-TS02-C3::AQP-FVT|C_Collect emma emma farm-id 3 triplet-id ouro-id))
                                 (expect-failure
                                     "<<TX-AQP-CL04>> ...nor attempt 3"
                                     "Nothing to collect"
-                                    (ref-TS02-C3::AQP-FVT|CC_Collect emma emma farm-id 3 triplet-id ouro-id))
+                                    (ref-TS02-C3::AQP-FVT|C_Collect emma emma farm-id 3 triplet-id ouro-id))
                                 (expect "<<TX-AQP-CL04>> a zero-weight account cannot walk the claimant counter"
                                     1 (ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount farm-id ouro-id))
                             ]
                         )
                         (let ((ab:decimal (ref-DPTF::UR_AccountSupply ouro-id anhd)))
-                            (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd farm-id 3 triplet-id ouro-id)
+                            (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd farm-id 3 triplet-id ouro-id)
                             (map print
                                 [
                                     ;;and the sweep still WORKS: the rightful claimant is paid the

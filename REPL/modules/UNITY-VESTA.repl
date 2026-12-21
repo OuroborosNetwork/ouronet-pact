@@ -634,7 +634,7 @@
         (map print
             [
                 (format "collect => {}"
-                    [(ref-TS02-C3::AQP-FVT|CC_Collect a b fvt-id 1 score-id ouro)])
+                    [(ref-TS02-C3::AQP-FVT|C_Collect a b fvt-id 1 score-id ouro)])
                 (expect "<<UV-25>> after a COLLECT the mirror is still exact"
                     [ (ref-SCR::UR_U-SCR|UserScoreDebScore a pool-id score-id)
                       (ref-SCR::UR_U-SCR|UserScoreDebScore b pool-id score-id)

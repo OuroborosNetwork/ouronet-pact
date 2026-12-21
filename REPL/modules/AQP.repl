@@ -4706,7 +4706,7 @@
 ;;FUNCTION COVERAGE (G6, Tier 1: RPS). `URCi_CollectFull` is the number a client is quoted before
 ;;signing a collect, and its @doc states the composition outright:
 ;;
-;;   "FULL reconstructed IGNIS ifp of CC_Collect = reward-payout leg (URC_CollectTransferLegIgnis)
+;;   "FULL reconstructed IGNIS ifp of C_Collect = reward-payout leg (URC_CollectTransferLegIgnis)
 ;;    + Phase-7 forced-fix penalty (URC_CollectForcedFixIgnis) + the URCi_Collect leg."
 ;;
 ;;None of the three had ever been called. Rebuilding the sum from its named parts tests all of them

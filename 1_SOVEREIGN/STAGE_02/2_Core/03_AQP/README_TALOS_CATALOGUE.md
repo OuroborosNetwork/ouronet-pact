@@ -115,7 +115,7 @@ Sovereign recipes live in **AQP-FVT** (`C_*StakeFlow`). Talos resolves amounts/n
 | `AQP-FVT\|C_Control` | … can-upgrade, can-change-owner | FVT control | Owner | — | D |
 | `AQP-FVT\|C_RotateOwnership` | … new-owner | Rotate FVT owner | `can-change-owner` | — | D |
 | `AQP-FVT\|C_Inject` | patron, fvt-id, reward-dptf-id, amount | Fund rewards | Reward link enabled; amount ≤ patron supply | Farm: advances G using S | E |
-| `AQP-FVT\|CC_Collect` | patron, fvt-id, score-entity-type, score-entity-id, reward-dptf-id | User claim | Pending rewards; type 1 or 3 | Does not unstake | E |
+| `AQP-FVT\|C_Collect` | patron, fvt-id, score-entity-type, score-entity-id, reward-dptf-id | User claim | Pending rewards; type 1 or 3 | Does not unstake | E |
 
 ---
 
@@ -128,9 +128,9 @@ Sovereign recipes live in **AQP-FVT** (`C_*StakeFlow`). Talos resolves amounts/n
 | `AQP-POOL\|XB_VacateOrtoFungible` | patron, pool-id, dpof-id | One-tx vacate of ONE OF asset | Pool owner | On-chain scan | F |
 | `AQP-POOL\|XB_VacateSemiFungible` | patron, pool-id, dpsf-id | One-tx vacate of the DPSF collection | Pool owner (class 3) | On-chain scan | F |
 | `AQP-POOL\|XB_VacateNonFungible` | patron, pool-id, dpnf-id | One-tx vacate of the DPNF collection | Pool owner (class 4) | On-chain scan | F |
-| `AQP-POOL\|CCp_BatchVacateTrueFungible` | patron, pool-id, dptf-id, owners, bens, amounts | One UI-sliced TF batch | Pool owner; disjoint gas-safe slice; per-leg amount == tracker | No finalize flag: first batch auto-begins (freezes), the batch that empties the pool auto-finalizes | F |
-| `AQP-POOL\|CCp_BatchVacateOrtoFungible` | patron, pool-id, dpof-id, owners, bens, nonces | One UI-sliced OF batch | Pool owner; amounts resolved on-chain from tracker | Same auto-begin / auto-finalize | F |
-| `AQP-POOL\|CCp_BatchVacateCollectables` | patron, pool-id, collectable-id, son, owners, bens, nonces, amounts | One UI-sliced DPSF (son=true) / DPNF (son=false) batch | Pool owner | Same auto-begin / auto-finalize | F |
+| `AQP-POOL\|Cp_BatchVacateTrueFungible` | patron, pool-id, dptf-id, owners, bens, amounts | One UI-sliced TF batch | Pool owner; disjoint gas-safe slice; per-leg amount == tracker | No finalize flag: first batch auto-begins (freezes), the batch that empties the pool auto-finalizes | F |
+| `AQP-POOL\|Cp_BatchVacateOrtoFungible` | patron, pool-id, dpof-id, owners, bens, nonces | One UI-sliced OF batch | Pool owner; amounts resolved on-chain from tracker | Same auto-begin / auto-finalize | F |
+| `AQP-POOL\|Cp_BatchVacateCollectables` | patron, pool-id, collectable-id, son, owners, bens, nonces, amounts | One UI-sliced DPSF (son=true) / DPNF (son=false) batch | Pool owner | Same auto-begin / auto-finalize | F |
 | `AQP-POOL\|C_AbortVacate` | patron, pool-id | Clear vacate-in-progress mid-campaign | Pool owner | **Stake stays disabled** (ops re-enable) | F |
 
 **UI offline helpers (not Talos):** `AQP-VCT.URD_Vacate*Inventory`, `URHC_BuildVacateSlicePlan`, `UC_ComputeMinSliceCount`.  
@@ -145,7 +145,7 @@ Full protocol: [README_VACATE_UI.md](README_VACATE_UI.md).
 | Create OURO LP earning line | See [README_HOWTO_FVT.md](README_HOWTO_FVT.md) § Farm LP |
 | Stake OURO | `CC_StakeTrueFungible` on class-1 pool |
 | Stake LP | `CC_StakeTrueFungible` (native LP) and/or `CC_StakeOrtoFungible` (Z\|) on class-0 |
-| Claim rewards | `AQP-FVT\|CC_Collect` |
+| Claim rewards | `AQP-FVT\|C_Collect` |
 | Fund rewards | `AQP-FVT\|C_Inject` |
 | Empty a pool as owner | `C_FullVacate*` or `C_Vacate*Legs` |
 | Pause deposits | `C_DisablePoolStake` |

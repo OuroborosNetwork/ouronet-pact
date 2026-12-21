@@ -72,7 +72,7 @@ from _authsurface import strip_code          # never re-implement comment stripp
 ```
 
 **2b. THERE IS A SECOND CASCADE, INDEPENDENT OF INTERFACES, AND IT HAS NOTHING TO DO WITH
-SHAPES — added 2026-11-25 after PureV42 took `AQP-FVT|CC_Collect` down on mainnet.**
+SHAPES — added 2026-11-25 after PureV42 took `AQP-FVT|C_Collect` down on mainnet.**
 
 Everything above selects modules by what they **declare**. A module can be broken by a round
 while declaring nothing at all.
@@ -98,7 +98,7 @@ silently — which is worse to find and is how the 2026-10-02 incident presented
 
 PureV42 shipped five modules and left behind AQP-RPSC (91 dot-call sites into RPS), AQP-VCT (72),
 AQP-DSA (31), MTX-AQP (13), AQP-INFO and AQP-BOOT. Every `URCi_` cost preview and every `INFO_`
-reader on the AQP surface aborted; `CC_Collect` reaches `AQP-RPSC::URCi_*` for its IGNIS
+reader on the AQP surface aborted; `C_Collect` reaches `AQP-RPSC::URCi_*` for its IGNIS
 cumulator, so the collect could not mine at all.
 
 **Why no step above finds it, and why `--diff` is actively reassuring.** The source of AQP-RPSC
@@ -543,7 +543,7 @@ also true and is why V13 did NOT need IGNIS: an op that bills through an EXISTIN
 
 **8. Is the round TIGHTENING an existing gate? Then it breaks existing fixtures, and `Z.repl`
 cannot see it.** A new precondition on a working entrypoint means no existing test can call it any
-more. V14 added a stream-eligibility gate to `CC_InjectStream`; **`Z.repl` stayed green at 1,068
+more. V14 added a stream-eligibility gate to `C_InjectStream`; **`Z.repl` stayed green at 1,068
 assertions** because it loads none of the three suites that stream. Only `_gate.py` runs them.
 
 **The failure signature is what matters, because it does not look like a failure:** the two broken

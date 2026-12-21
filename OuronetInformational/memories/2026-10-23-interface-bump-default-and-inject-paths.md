@@ -58,7 +58,7 @@ beyond `> 0.0` (confirmed — `UEV_InjectContext` line, and `DPTF::UEV_Amount` o
 and the fix loop never reads `amount`, so before this a stranger could force-bill every stale
 member in an FVT for one smallest unit. Now that costs the victims nothing.
 
-**NOT applied** to `CCp_FvtFixSlice` / `CCp_InjectFixChunk`: both are EXECUTORLESS BY DESIGN and
+**NOT applied** to `Cp_FvtFixSlice` / `CCp_InjectFixChunk`: both are EXECUTORLESS BY DESIGN and
 carry no caller identity to compare. Giving them one is an interface change — fold into the next
 cascade.
 
@@ -76,15 +76,15 @@ non-owner branch stopped fixing anybody, which is the worse bug.
 | fn | fixes stale? | parallel? | ceiling |
 |---|---|---|---|
 | `CC_Inject` | yes, ALL inline | n/a (one tx) | gas; ~307 users ≈ 1.79M (`INJECT-FIX-CHUNK-MAX`) |
-| `CC_InjectStream` | **no — and requires none** | n/a | `STREAM_MIN_DURATION` 1h … 365d, min rate `STREAM_MIN_UPS` |
-| `CCp_FvtFixSlice` | yes (fed slice) | **YES** — disjoint lists, re-filters in-tx | none; add slices |
+| `C_InjectStream` | **no — and requires none** | n/a | `STREAM_MIN_DURATION` 1h … 365d, min rate `STREAM_MIN_UPS` |
+| `Cp_FvtFixSlice` | yes (fed slice) | **YES** — disjoint lists, re-filters in-tx | none; add slices |
 | `CCp_InjectFixChunk` | yes (cursor pager) | **NO** — `take chunk` of a shared list | sequential only |
 | `CC_InjectFinalize` | no — *enforces* zero stale | n/a | — |
 | `CCp_UnstaleAll` | yes, owner-gated, no inject | paginated, sequential | — |
 | `MTX-AQP::MTX\|2\|C_Inject` | yes, 2 steps | **NO** — defpact | **2×N_FIX = 800** stale, hard |
-| `CC_UnstaleMyScores` | own scores only, non-penalized | per-FVT list | — |
+| `C_UnstaleMyScores` | own scores only, non-penalized | per-FVT list | — |
 
-**Scaling rule.** `URH_FvtStalePresentUsers fvt-id` → split DISJOINT → N × `CCp_FvtFixSlice` fired
+**Scaling rule.** `URH_FvtStalePresentUsers fvt-id` → split DISJOINT → N × `Cp_FvtFixSlice` fired
 in PARALLEL → one `CC_InjectFinalize`. This has no ceiling. The defpact caps at 800 and is strictly
 sequential; its only real advantage is that each step's opening scan IS its freshness proof, so it
 avoids `CC_InjectFinalize`'s one re-scan. That is a marginal gain against a hard ceiling.
@@ -93,7 +93,7 @@ avoids `CC_InjectFinalize`'s one re-scan. That is a marginal gain against a hard
 its steps (sweep-in-progress must persist between transactions), which parallel transactions cannot
 express. The inject defpact has no such cross-step state, which is exactly why it is the weaker one.
 
-## 4. OPEN — `CC_InjectStream` does not require freshness, and arguably should
+## 4. OPEN — `C_InjectStream` does not require freshness, and arguably should
 
 Measured: `FVT|C>INJECT-STREAM` validates `UEV_InjectContext` + `UEV_StreamParams` only. No stale
 scan, no stale enforce, no fix. So a stream can be opened over a stale membership, and the drip

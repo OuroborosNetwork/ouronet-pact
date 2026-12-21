@@ -17,7 +17,7 @@
 ;;       plus <<RP-12>>, the delta hazard: a Bunny moved in this window strands promile.
 ;;   2. AQP-POOL|CC_SyncNonFungibleAnchors (permissionless)
 ;;                                                     <<RP-4>>  aggregate drops EXACTLY 10x
-;;   3. AQP-FVT|CC_UnstaleMyScores (owner, non-penalized)
+;;   3. AQP-FVT|C_UnstaleMyScores (owner, non-penalized)
 ;;        <<RP-5>> the member reads STALE after step 2 (the 2026-10-09 widened predicate
 ;;                 sees a BOOSTER change, not just a DEB change -- without that widening
 ;;                 this whole path would silently no-op)
@@ -120,7 +120,7 @@
 ;; will automatically update and refresh the anchors, right?"
 ;;
 ;; It does not, and this transaction is the proof. The whole deb-fix family --
-;; CC_UnstaleMyScores, the inject forced fix, CC_Collect's refresh -- funnels into
+;; C_UnstaleMyScores, the inject forced fix, C_Collect's refresh -- funnels into
 ;; RPS::XI_FixUserMemberDebIn, which contains ZERO calls into ANK. It propagates
 ;; ANK -> SCORE; it never recomputes ANK. So with the definition changed and the
 ;; per-user rows untouched, the member is not even REPORTED stale: the stored
@@ -177,8 +177,8 @@
                 ]
             )
             ;; fire the whole deb-fix family at it anyway
-            (print (format "<(RP01b AQP-FVT|CC_UnstaleMyScores -- fired BEFORE any resync)> => \"{}\""
-                [(ref-TS02-C3::AQP-FVT|CC_UnstaleMyScores anhd anhd [farm-id])]))
+            (print (format "<(RP01b AQP-FVT|C_UnstaleMyScores -- fired BEFORE any resync)> => \"{}\""
+                [(ref-TS02-C3::AQP-FVT|C_UnstaleMyScores anhd anhd [farm-id])]))
             (map print
                 [
                     (expect "<<RP-9>> the per-user anchor row is UNCHANGED by the unstale"

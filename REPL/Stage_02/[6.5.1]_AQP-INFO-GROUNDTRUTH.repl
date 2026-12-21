@@ -432,8 +432,8 @@
             (print (format "<(INFO_BatchVacateTrueFungible)> predicted ignis-need = {} ; staked-bal = {} ; patron pre-gas = {}"
                 [predicted staked-bal pre-gas]))
             ;; 3) EXECUTE the real batch-vacate (bills the patron the exact flow cost).
-            (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateTrueFungible)> => \"{}\""
-                [(ref-TS02-C3::AQP-POOL|CCp_BatchVacateTrueFungible
+            (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateTrueFungible)> => \"{}\""
+                [(ref-TS02-C3::AQP-POOL|Cp_BatchVacateTrueFungible
                     patron pool-id ouro-id [owner-id] [beneficiary-id] [staked-bal])]))
             ;; 4) ASSERT predicted == actual GAS balance delta.
             (let ((post-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron)))
@@ -491,8 +491,8 @@
                 )
                 (print (format "<(INFO_BatchVacateOrtoFungible)> predicted ignis-need = {} ; legs = {} ; pre-gas = {}"
                     [predicted (length legs) pre-gas]))
-                (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateOrtoFungible)> => \"{}\""
-                    [(ref-TS02-C3::AQP-POOL|CCp_BatchVacateOrtoFungible
+                (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateOrtoFungible)> => \"{}\""
+                    [(ref-TS02-C3::AQP-POOL|Cp_BatchVacateOrtoFungible
                         patron pool-id dpof-id
                         (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
                         (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
@@ -552,8 +552,8 @@
                 )
                 (print (format "<(INFO_BatchVacateCollectables)> predicted ignis-need = {} ; legs = {} ; pre-gas = {}"
                     [predicted (length legs) pre-gas]))
-                (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateCollectables)> => \"{}\""
-                    [(ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables
+                (print (format "<(TS02-C3.AQP-POOL|Cp_BatchVacateCollectables)> => \"{}\""
+                    [(ref-TS02-C3::AQP-POOL|Cp_BatchVacateCollectables
                         patron pool-id dpsf-id son
                         (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
                         (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
@@ -814,8 +814,8 @@
                 )
                 (print (format "<(INFO_BatchDrainOrtoFungible)> predicted ignis-need = {} ; legs = {} ; pre-gas = {}"
                     [predicted (length legs) pre-gas]))
-                (print (format "<(CCp_BatchDrainOrtoFungible)> => \"{}\""
-                    [(ref-TS02-C3::AQP-POOL|AAp_BatchDrainOrtoFungible pool-id dpof-id
+                (print (format "<(Cp_BatchDrainOrtoFungible)> => \"{}\""
+                    [(ref-TS02-C3::AQP-POOL|Ap_BatchDrainOrtoFungible pool-id dpof-id
                         (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
                         (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
                         (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "nonces" l)) legs))]))
@@ -943,8 +943,8 @@
                 )
                 (print (format "<(INFO_BatchDrainCollectable)> predicted ignis-need = {} ; legs = {} ; pre-gas = {}"
                     [predicted (length legs) pre-gas]))
-                (print (format "<(CCp_BatchDrainCollectable)> => \"{}\""
-                    [(ref-TS02-C3::AQP-POOL|AAp_BatchDrainCollectable pool-id coll-id son
+                (print (format "<(Cp_BatchDrainCollectable)> => \"{}\""
+                    [(ref-TS02-C3::AQP-POOL|Ap_BatchDrainCollectable pool-id coll-id son
                         (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
                         (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
                         (map (lambda (l:object{AcquisitionSchemasV11.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
@@ -1700,7 +1700,7 @@
             (predicted:decimal (at "ignis-need" (at "ignis" (AQP-INFO.INFO_AQP-FVT|UnstaleMyScores patron ["CodingDivisionTreasury-98c486052a51"]))))
             (pre-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron))
         )
-        (print (format "<(AQP-FVT|CC_UnstaleMyScores)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|CC_UnstaleMyScores patron patron ["CodingDivisionTreasury-98c486052a51"])]))
+        (print (format "<(AQP-FVT|C_UnstaleMyScores)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|C_UnstaleMyScores patron patron ["CodingDivisionTreasury-98c486052a51"])]))
         (let
             (
                 (real:decimal (- pre-gas (ref-DPTF::UR_AccountSupply gas-id patron)))
@@ -1820,8 +1820,8 @@
                         (AQP-INFO.INFO_AQP-FVT|Collect patron patron fvt-id 1 score-id wstoa-id))))
                 (pre-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron))
             )
-            (print (format "<(TS02-C3.AQP-FVT|CC_Collect)> => \"{}\""
-                [(ref-TS02-C3::AQP-FVT|CC_Collect patron patron fvt-id 1 score-id wstoa-id)]))
+            (print (format "<(TS02-C3.AQP-FVT|C_Collect)> => \"{}\""
+                [(ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id wstoa-id)]))
             (let
                 (
                     (real:decimal (- pre-gas (ref-DPTF::UR_AccountSupply gas-id patron)))
@@ -1897,8 +1897,8 @@
 (begin-tx "TX-INFO-GT-STREAM-PRE — latch CodingDivisionTreasury stream-eligible")
 (env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
 (namespace "ouronet-ns")
-(print "--- [TX-INFO-GT-STREAM-PRE · 01 · the two latches CC_InjectStream now requires] ---")
-;;WHY THIS TRANSACTION EXISTS. `CC_InjectStream` is gated on `FVT|StreamEligible`, a one-way owner
+(print "--- [TX-INFO-GT-STREAM-PRE · 01 · the two latches C_InjectStream now requires] ---")
+;;WHY THIS TRANSACTION EXISTS. `C_InjectStream` is gated on `FVT|StreamEligible`, a one-way owner
 ;;latch that in turn requires every ENABLED member score to be `drift-locked`. The boot fixture
 ;;leaves both false, so the groundtruth block below cannot even reach its price comparison without
 ;;establishing them first. `C_Step9_AddFvtScoreEntities` gives this treasury exactly ONE member --
@@ -1912,9 +1912,9 @@
 ;;follow (`TX-INFO-GT-SCRBOOST` / `SCRDEB` / `SCRBCLINK`) all operate on a `fresh` score of their
 ;;own rather than on this one. Both halves of that have to stay true if this file ever moves.
 ;;
-;;THE COST STAYS OUT OF THE MEASUREMENT. Both latches bill IGNIS (`AQP-FVT|CC_LatchStreamEligible`
+;;THE COST STAYS OUT OF THE MEASUREMENT. Both latches bill IGNIS (`AQP-FVT|C_LatchStreamEligible`
 ;;23.0, `AQP-SCR|C_LockScoreDrift` 13.0), and the block below differences the patron's GAS balance
-;;across `CC_InjectStream` alone. Paying for them in a separate transaction is what keeps the
+;;across `C_InjectStream` alone. Paying for them in a separate transaction is what keeps the
 ;;quote-versus-charged comparison measuring the streamed inject and nothing else.
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 ;;FUNCTION COVERAGE (G6) — `INFO_AQP-SCR|LockScoreDrift` and `INFO_AQP-FVT|LatchStreamEligible`.
@@ -1968,8 +1968,8 @@
                 (AQP-INFO.INFO_AQP-FVT|LatchStreamEligible patron fvt-id))))
             (pre-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron))
         )
-        (print (format "<(AQP-FVT|CC_LatchStreamEligible)> => \"{}\""
-            [(ref-TS02-C3::AQP-FVT|CC_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id)]))
+        (print (format "<(AQP-FVT|C_LatchStreamEligible)> => \"{}\""
+            [(ref-TS02-C3::AQP-FVT|C_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id)]))
         (let ((real:decimal (- pre-gas (ref-DPTF::UR_AccountSupply gas-id patron))))
             (map print
                 [
@@ -2030,8 +2030,8 @@
                     (AQP-INFO.INFO_AQP-FVT|InjectStream patron fvt-id wstoa-id 24.0 86400))))
             (pre-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron))
         )
-        (print (format "<(TS02-C3.AQP-FVT|CC_InjectStream)> => \"{}\""
-            [(ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id wstoa-id 24.0 86400)]))
+        (print (format "<(TS02-C3.AQP-FVT|C_InjectStream)> => \"{}\""
+            [(ref-TS02-C3::AQP-FVT|C_InjectStream patron patron fvt-id wstoa-id 24.0 86400)]))
         (let
             (
                 (real:decimal (- pre-gas (ref-DPTF::UR_AccountSupply gas-id patron)))

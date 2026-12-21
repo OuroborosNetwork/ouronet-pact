@@ -53,7 +53,7 @@
         ;;inheriting it from another file, so the whole fixture is owned here and the capture
         ;;below is known to have been taken by THIS code path.
         (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
-        (TS02-C3.AQP-FVT|CC_LatchFarmTemplate KST.ANHD (RPS.UR_FVT|OwnerKonto farm) farm)
+        (TS02-C3.AQP-FVT|C_LatchFarmTemplate KST.ANHD (RPS.UR_FVT|OwnerKonto farm) farm)
         (map print
           [ ;;A FARM MUST BE BOTH LATCHED AND CAPTURED. Two different states: a farm latched
             ;;before the boost half existed is latched and UNBUILDABLE, and the probe reports

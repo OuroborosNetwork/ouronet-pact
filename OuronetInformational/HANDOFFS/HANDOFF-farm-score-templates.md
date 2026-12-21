@@ -101,7 +101,7 @@ So the naive fear — *"a score with a bigger multiplier steals the farm"* — i
 `00_AQP-SCHEMAS.pact:198` — `deb-boost:bool ;;[.t] Specifies if DEB boosting occurs.` A per-score
 boolean, fixed at define. And the comment beneath it already states the consequence:
 
-> *"`CC_InjectStream` divides by the STORED total-deb mirror and pays each member against their
+> *"`C_InjectStream` divides by the STORED total-deb mirror and pays each member against their
 > STORED deb for the stream's whole duration, **with no fix loop and no freshness enforce**. A
 > mis-split there is not corrected retroactively."*
 

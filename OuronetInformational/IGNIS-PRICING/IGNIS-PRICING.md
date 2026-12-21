@@ -318,17 +318,17 @@ bought would price the tidy-up at a fifth of the registration and bill it to the
 asked for the row. Precedent for a clearing op on `usage`: `AQP-POOL|C_FinalizeVacate`,
 `ATS|C_Cull`. The two are EQUAL to each other because they do identical work and differ only in
 which party is entitled — a cheaper exit would be the one callers reach for regardless.)*
-*(2026-11-25, farm templates: +5 — `AQP-FVT|CC_RecomputeMemberCounts`, `CC_LatchFarmTemplate`,
+*(2026-11-25, farm templates: +5 — `AQP-FVT|C_RecomputeMemberCounts`, `C_LatchFarmTemplate`,
 `C_ClearFarmTemplate`, `C_RegisterScoreEntity` and `C_AdmitScoreEntity`. The latch/clear pair
 bills `fvt-split-setup`, register/admit bill `add-score-entity` — the SAME deter as the
 owner's own `C_AddScoreEntity`, because they are the same outcome reached by a different
 party and pricing them apart would charge two rates for one admission. The recompute gets a
 new `recompute-counts` deter at 150, half its DSA twin `recompute-capture`, because it is one
 scan and two integers rather than a quintessence re-derivation across a triplet.)*
-*(2026-10-25, V14 round: +2 — `AQP-SCR|C_LockScoreDrift` and `AQP-FVT|CC_LatchStreamEligible`,
+*(2026-10-25, V14 round: +2 — `AQP-SCR|C_LockScoreDrift` and `AQP-FVT|C_LatchStreamEligible`,
 the drift-lock / stream-eligible latches.)*
 *(2026-10-30: +2 — the eviction surface became THREE shapes on an owner ruling, so the quartet
-below is now a sextet: `CC_/AA_EvictSingleReward` joined it, and `CCp_/AAp_EvictRewards` were
+below is now a sextet: `CC_/A_EvictSingleReward` joined it, and `CCp_/AAp_EvictRewards` were
 renamed `…EvictMultiRewards`. All three price through the same per-leg component.)*
 *(2026-10-29: +4 — the AQP-EVCT reward-eviction quartet. Two are floor-priced at the collect
 component they drive; the gasless `AA_`/`AAp_` twins are exempt by the `A_`-prefix rule, which is
@@ -349,10 +349,10 @@ that a price classification driven by prose will move when prose moves, so a flo
 fixed charge should be confirmed against the cumulator rather than trusted.)*
 
 ```
-227 exact  ·  197 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  17 unpriced
+232 exact  ·  192 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  17 unpriced
 ```
 
-**NEW OP, 2026-12-14: `AQP-FVT|CC_InjectCurrent`.** UNPRICED, taking the tally from 16 to 17, and it is
+**NEW OP, 2026-12-14: `AQP-FVT|C_InjectCurrent`.** UNPRICED, taking the tally from 16 to 17, and it is
 the SAME SHAPE as the four `AQP-POOL|C_Vacate*` rows below rather than a new kind of gap: the
 wrapper ends on `XE_CollectIgnis patron (ref-FVT::XB_FvtInject …)`, so the generator finds no
 core `C_`/`CC_` in the body to key a row on. **It is billed.** `XB_FvtInject` charges
@@ -366,7 +366,7 @@ cannot disagree.
 `(at op-key IG|COMPONENTS)` on a defconst and fails fast on an unknown op, so a key of its own
 means redeploying IGNIS — a root module, a far deeper round than the four-module one this op
 shipped in. The cost is that IGNIS history records `MTX-AQP|2|CC_Inject` for calls that went
-through `AQP-FVT|CC_InjectCurrent`. Fix it the next time IGNIS ships for its own reasons; do not ship
+through `AQP-FVT|C_InjectCurrent`. Fix it the next time IGNIS ships for its own reasons; do not ship
 IGNIS for this.
 
 **NEW OP, 2026-11-21: `AQP-SCR|A_MakeScoreCritical`.** UNPRICED, which takes the tally from 15
@@ -525,7 +525,7 @@ repricing 14, with **zero rows demoted**. The fixes, each a distinct blind spot:
 
 **Two rules the walk must keep.** Both were violated, caught by the invariant, and reverted:
 1. **Depth stays 3**, escalating to 5 then 7 *only for a row that resolved to nothing*. Raising
-   it globally crosses into SIBLING operations — `AQP-FVT|CC_Collect` absorbed `deter:aqp-inject`
+   it globally crosses into SIBLING operations — `AQP-FVT|C_Collect` absorbed `deter:aqp-inject`
    500 and `DPTF|C_Mint`, floor 557 -> 1150.
 2. **Same-module `C_*` is followed for ONE hop, from the op's own body.** Transitively it reaches
    neighbouring client ops — `DPDC-F|C_MergeFragments` absorbed `frag-enable` 100 and

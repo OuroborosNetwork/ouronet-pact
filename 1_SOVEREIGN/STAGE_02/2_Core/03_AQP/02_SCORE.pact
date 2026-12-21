@@ -6006,7 +6006,7 @@
             \ FVT-level streaming latch. \
             \ \
             \ A locked score's stored weights cannot move between stakes, which is what makes a \
-            \ time-streamed inject honest: CC_InjectStream divides by the stored total-deb mirror \
+            \ time-streamed inject honest: C_InjectStream divides by the stored total-deb mirror \
             \ and pays against stored per-member deb for the stream's whole duration, with no fix \
             \ loop and no freshness enforce. See SCR|C>LOCK-SCORE-DRIFT for why deb-boost and \
             \ boost-class-link are the exact two conditions. \

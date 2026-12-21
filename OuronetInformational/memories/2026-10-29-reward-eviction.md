@@ -20,7 +20,7 @@ And the distinguishing property:
 |---|---|---|
 | the staleness (forced-fix) penalty | **"EvictRewards should zero it"** — a staker evicted *for* never had the chance to collect | `XE_EvictPay` → `RPS::XE_WU_FvtForcedFixCount\|Zero` |
 | freeze | **not needed** — "it is simply a collet rewards triggered by the pool owner instaed of the beneficiary" | no freeze anywhere in AQP-EVCT |
-| a zero-reward leg | **"0 reward simply means there is nothing to collect"** | the claimable enforce in `CCp_EvictMultiRewards` |
+| a zero-reward leg | **"0 reward simply means there is nothing to collect"** | the claimable enforce in `Cp_EvictMultiRewards` |
 | scores | **"Eviction has nothing to do with score, its just sending the rewards"** — but stale scores are refreshed exactly as a collect refreshes them | `XE_EvictDrip`, which is the collect's own drip |
 | coil dust | royalty sink if the pair has one, else the last beneficiary; **"EvictRewards musnt leave any dust"** | proved: a whole-FVT eviction lands the lane on `0.000000` |
 | the ladder | **"Instead of coiling from the beneficiary, it should coil from the AQP\|SC_NAME. This way we would have a common core we could use."** | `ATSU::XB_Coil` + `URCi_CoilTo` |
@@ -38,7 +38,7 @@ And the distinguishing property:
   `URCi_CoilTo` as its cost mirror (needed because `URCi_Coil` names `coiler` on both legs and the
   transfer class depends on the *receiver*).
 - **AQP-FVT's collect core** — `URC_CollectPoolId`, `XI_CollectDrip`, `XI_CollectPay`,
-  `XI_CollectForcedFixPenalty`, all under `(require-capability (SECURE))`. `CC_Collect` and the
+  `XI_CollectForcedFixPenalty`, all under `(require-capability (SECURE))`. `C_Collect` and the
   eviction surface are now two callers of one implementation rather than two implementations.
 - **`REPL/Stage_02/[6.2.18]_AQP-EVICT.repl`** — the differential, described below.
 - **`TS02-C3::P|ADMINISTRATIVE-SUMMONER`** — copied from TS01-A's capability of the same name.
@@ -124,7 +124,7 @@ got — and the seventh-power size charge means there is no arguing with it.
 
 ## The registry partition blocks cannot be pre-authored — an orphan check refuses them
 
-Worth recording because the instinct is wrong in a useful way. `CCp_EvictMultiRewards` is a fed slice and
+Worth recording because the instinct is wrong in a useful way. `Cp_EvictMultiRewards` is a fed slice and
 `Deploy/OURONET-REGISTRY.authored.json` is where "may this be split, along which parameter" is
 written by hand — **absence means DO NOT SPLIT**. So the obvious move is to author the two blocks
 now, ahead of the deploy, and avoid shipping an entrypoint that reads as unsliceable.
@@ -133,8 +133,8 @@ now, ahead of the deploy, and avoid shipping an entrypoint that reads as unslice
 
 ```
 registry: 2 partition claim(s) do not hold
-    TS02-C3.AQP-EVCT|AAp_EvictMultiRewards: ORPHAN -- no such entrypoint (drop the entry or fix the key)
-    TS02-C3.AQP-EVCT|CCp_EvictMultiRewards: ORPHAN -- no such entrypoint (drop the entry or fix the key)
+    TS02-C3.AQP-EVCT|Ap_EvictMultiRewards: ORPHAN -- no such entrypoint (drop the entry or fix the key)
+    TS02-C3.AQP-EVCT|Cp_EvictMultiRewards: ORPHAN -- no such entrypoint (drop the entry or fix the key)
 ```
 
 I had read the UNMERGED check (which skips keys the artefact lacks) and concluded pre-authoring was
@@ -157,8 +157,8 @@ client would actually use it changed the shape of the module:
 | | legs per transaction | role |
 |---|---|---|
 | `CC_/AA_FullEvictRewards` | all of them | tried FIRST — "if it fits it is what would be executed" |
-| `CC_/AA_EvictSingleReward` | exactly one | the FALLBACK, and the owner's preferred client shape |
-| `CCp_/AAp_EvictMultiRewards` | as many as fit ~2M gas | "only for demonstration purposes", behind a toggle |
+| `CC_/A_EvictSingleReward` | exactly one | the FALLBACK, and the owner's preferred client shape |
+| `CCp_/Ap_EvictMultiRewards` | as many as fit ~2M gas | "only for demonstration purposes", behind a toggle |
 
 **The argument for Single is legibility and structural safety, and both are worth recording.**
 Verbatim: *"the single leg TX chain is interesting because you can see instantly if there are 120
@@ -205,7 +205,7 @@ duplicated call, pinned by the quote equality above, is the cheaper trade.
 
 - ~~The forced-fix zeroing is unproven by execution.~~ **CLOSED** the same day — see
   `[6.2.18b]_AQP-EVICT-PENALTY` above.
-- **`IG|COMPONENTS["AQP-FVT|CC_Collect"] = 57`** has not been recalibrated against the new 208,611
+- **`IG|COMPONENTS["AQP-FVT|C_Collect"] = 57`** has not been recalibrated against the new 208,611
   measurement. The price sheet did not move because the component is a declared constant, not a
   derived leg sum — so this is a pricing decision, not a drift.
 - ~~`Deploy/PureV17` is superseded~~ **RESOLVED 2026-10-30, by the owner: V17 WAS NEVER SENT.**

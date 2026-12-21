@@ -96,7 +96,7 @@ but deliberate-and-incomplete is still the gap the owner is asking to close.
 4. **Decide how the two ALREADY-LATCHED live farms migrate.** `OuroLpFarm`'s and
    `SilverStoaLpFarm`'s stored template rows were written under the OLD, anchor-only shape, before
    this fix exists. Pick one, explicitly, and write the decision into this file:
-   - re-latch both (`C_ClearFarmTemplate` + `CC_LatchFarmTemplate` again, run after the fix ships),
+   - re-latch both (`C_ClearFarmTemplate` + `C_LatchFarmTemplate` again, run after the fix ships),
      or
    - a migration/backfill transaction that reads the still-live exemplars and populates the new
      per-rung fields directly.

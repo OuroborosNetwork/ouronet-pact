@@ -1,6 +1,6 @@
 ;;
 ;; REPL/_scratch_gasdecomp.repl — BASELINE gas decomposition of the triplet MULTIPLET_BASE collect
-;;   Measures: CC_Collect (whole op) and the per-leg primitives it composes
+;;   Measures: C_Collect (whole op) and the per-leg primitives it composes
 ;;   (TFT transfer, ATSU C_Coil, ATSU C_Curl, second-hop C_Coil, URC_RewardBearingTokenAmounts).
 ;;   Legend: ">>> GAS <leg> = <n>" lines are the measurements; "ZZZ" lines are derived arithmetic.
 ;;
@@ -51,7 +51,7 @@
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 100000000)
 (print "")
-(print "=== TX-GD02 — BASELINE CC_Collect (triplet heterogeneous lane) =================")
+(print "=== TX-GD02 — BASELINE C_Collect (triplet heterogeneous lane) =================")
 (let
     (
         (owner:string KST.ANHD)
@@ -71,8 +71,8 @@
         (print (format "ZZZ claimable = {}"
             [(ref-FVT::URC_CollectClaimableRewards owner pool-id farm-id 3 triplet-id ouro-id)]))
         (env-gas 0)
-        (print (format "<(CC_Collect)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|CC_Collect owner owner farm-id 3 triplet-id ouro-id)]))
-        (print (format ">>> GAS  CC_Collect  (BASELINE)         = {}" [(env-gas)]))
+        (print (format "<(C_Collect)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|C_Collect owner owner farm-id 3 triplet-id ouro-id)]))
+        (print (format ">>> GAS  C_Collect  (BASELINE)         = {}" [(env-gas)]))
     )
 )
 (env-sigs [])

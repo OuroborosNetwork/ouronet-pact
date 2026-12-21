@@ -38,7 +38,7 @@ an unconfirmed fix-slice against the finalize).
 ### `ouronet.aqp-evict`
 
 Evicts all outstanding rewards for an FVT patron. Tries one `CC_FullEvictRewards` transaction
-first, fans out to one `CC_EvictSingleReward` leg per plan entry only when the single transaction
+first, fans out to one `C_EvictSingleReward` leg per plan entry only when the single transaction
 can't fit the block's gas ceiling.
 
 | param | type | required |
@@ -48,7 +48,7 @@ can't fit the block's gas ceiling.
 
 ### `ouronet.aqp-unstall`
 
-Repairs stale present users for an FVT via `CCp_FvtFixSlice`, fanning out one leg per gas-probed
+Repairs stale present users for an FVT via `Cp_FvtFixSlice`, fanning out one leg per gas-probed
 batch. **Repairs staleness only — never moves funds.** This is the step `OuroMinterStageTwoV2`
 runs immediately before every inject leg (see `WORKED-EXAMPLES.md`).
 

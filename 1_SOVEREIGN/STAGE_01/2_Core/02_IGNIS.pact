@@ -564,7 +564,7 @@
         ;;collects cost ~2,230 IGNIS just to be paid.
         ;;
         ;;ZERO IS THE DETERRENCE, NOT THE PRICE. `UC_IgnisPrice` is (deter + components), so
-        ;;both ops still pay their REAL computed work -- 57 for CC_Collect, and the inject's own
+        ;;both ops still pay their REAL computed work -- 57 for C_Collect, and the inject's own
         ;;component cost. What is removed is the arbitrary flat charge on top of it.
         ,"aqp-inject"        : 0.0
         ,"aqp-collect"       : 0.0
@@ -651,16 +651,16 @@
         ,"AQP-DSA|C_SetAgencyAdmin"                     : 5.0
         ,"AQP-DSA|C_SetOracleAuth"                      : 10.0
         ,"AQP-DSA|C_WithdrawRoyalty"                    : 5.0
-        ,"AQP-FVT|CC_Collect"                           : 57.0
+        ,"AQP-FVT|C_Collect"                           : 57.0
         ,"AQP-FVT|CC_Inject"                            : 21.0
         ,"AQP-FVT|CC_InjectFinalize"                    : 7.0
-        ,"AQP-FVT|CC_InjectStream"                      : 5.0
-        ,"AQP-FVT|CC_LatchStreamEligible"               : 23.0
+        ,"AQP-FVT|C_InjectStream"                      : 5.0
+        ,"AQP-FVT|C_LatchStreamEligible"               : 23.0
         ,"AQP-FVT|CC_SweepBegin"                        : 19.0
-        ,"AQP-FVT|CC_LatchFarmTemplate"                 : 23.0
-        ,"AQP-FVT|CC_RecomputeMemberCounts"             : 17.0
+        ,"AQP-FVT|C_LatchFarmTemplate"                 : 23.0
+        ,"AQP-FVT|C_RecomputeMemberCounts"             : 17.0
         ,"AQP-FVT|CC_SweepRevokeAnchor"                 : 29.0
-        ,"AQP-FVT|CC_UnstaleMyScores"                   : 11.0
+        ,"AQP-FVT|C_UnstaleMyScores"                   : 11.0
         ,"AQP-FVT|CCp_InjectFixChunk"                   : 13.0
         ,"AQP-FVT|CCp_SweepRecomputeChunk"              : 17.0
         ,"AQP-FVT|CCp_UnstaleAll"                       : 23.0
@@ -704,12 +704,12 @@
         ,"AQP-POOL|CC_UnstakeOrtoFungible"              : 27.0
         ,"AQP-POOL|CC_UnstakeSemiFungibleCollectable"   : 39.0
         ,"AQP-POOL|CC_UnstakeTrueFungible"              : 39.0
-        ,"AQP-POOL|CCp_BatchDrainCollectable"           : 41.0
-        ,"AQP-POOL|CCp_BatchDrainOrtoFungible"          : 37.0
+        ,"AQP-POOL|Cp_BatchDrainCollectable"           : 41.0
+        ,"AQP-POOL|Cp_BatchDrainOrtoFungible"          : 37.0
         ,"AQP-POOL|CCp_BatchDrainTrueFungible"          : 43.0
-        ,"AQP-POOL|CCp_BatchVacateCollectables"         : 63.0
-        ,"AQP-POOL|CCp_BatchVacateOrtoFungible"         : 59.0
-        ,"AQP-POOL|CCp_BatchVacateTrueFungible"         : 65.0
+        ,"AQP-POOL|Cp_BatchVacateCollectables"         : 63.0
+        ,"AQP-POOL|Cp_BatchVacateOrtoFungible"         : 59.0
+        ,"AQP-POOL|Cp_BatchVacateTrueFungible"         : 65.0
         ,"AQP-POOL|C_AbortVacate"                       : 13.0
         ,"AQP-POOL|C_AddScore"                          : 43.0
         ,"AQP-POOL|C_DisablePoolStake"                  : 6.0

@@ -68,17 +68,17 @@
     ;;{5.7}  User [A/C]
     ;; [C]   client
     (defun CC_FullVacate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string))
-    (defun CCp_BatchVacateTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchVacateTrueFungible:object{IgnisCollectorV4.OutputCumulator}
         (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
-    (defun CCp_BatchVacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchVacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
         (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
-    (defun CCp_BatchVacateCollectables:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchVacateCollectables:object{IgnisCollectorV4.OutputCumulator}
         (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
     (defun CCp_BatchDrainTrueFungible:object{IgnisCollectorV4.OutputCumulator}
         (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
-    (defun CCp_BatchDrainOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchDrainOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
         (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
-    (defun CCp_BatchDrainCollectable:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchDrainCollectable:object{IgnisCollectorV4.OutputCumulator}
         (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
     (defun C_AbortVacate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string))
     (defun C_FinalizeVacate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string))
@@ -1389,7 +1389,7 @@
         ))
     (defun URCi_BatchVacateTrueFungible:decimal
         (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateTfLeg}])
-        @doc "Variant-A shared cost estimator for CCp_BatchVacateTrueFungible. Mirrors \
+        @doc "Variant-A shared cost estimator for Cp_BatchVacateTrueFungible. Mirrors \
             \ XI_VacateTrueFungibleFromLegs byte-for-byte: per-leg tracker-zero (medium) + per-unique- \
             \ beneficiary unwind (rollup biggest + free RPS-prezero + anchor-refresh [ANK per-live + XB \
             \ biggest] + score-delta + book + checkpoint) + the one bulk DPTF multi-transfer."
@@ -1428,7 +1428,7 @@
         ))
     (defun URCi_BatchVacateOrtoFungible:decimal
         (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
-        @doc "Variant-A shared cost estimator for CCp_BatchVacateOrtoFungible. Mirrors \
+        @doc "Variant-A shared cost estimator for Cp_BatchVacateOrtoFungible. Mirrors \
             \ XI_VacateOrtoFungibleBatch: the one bulk DPOF whole-nonce transfer (URCi_MoveCumulator over \
             \ all nonces) + per-owner-row tracker (medium × total-nonce-count) + per-unique-beneficiary \
             \ score unwind = free RPS-prezero + ApplyOFDelta (class-matched {0,2}) + book + checkpoint. \
@@ -1466,7 +1466,7 @@
         ))
     (defun URCi_BatchVacateCollectables:decimal
         (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
-        @doc "Variant-A shared cost estimator for CCp_BatchVacateCollectables (son=DPSF/DPNF). Mirrors \
+        @doc "Variant-A shared cost estimator for Cp_BatchVacateCollectables (son=DPSF/DPNF). Mirrors \
             \ XI_VacateCollectableBatch: the one bulk DPDC-T transfer + per-owner-row (tracker medium× \
             \ |nonces| + rollup medium×|nonces|) + per-unique-beneficiary score unwind = free RPS-prezero \
             \ + FLAT anchor refresh (medium+biggest) + ApplyCollectableDelta (SF [3] / NF [4]) + book + \
@@ -1550,7 +1550,7 @@
         ))
     (defun URCi_BatchDrainOrtoFungible:decimal
         (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
-        @doc "Variant-A shared cost estimator for CCp_BatchDrainOrtoFungible. Mirrors \
+        @doc "Variant-A shared cost estimator for Cp_BatchDrainOrtoFungible. Mirrors \
             \ XI_DrainOrtoFungibleBatch (score-free): bulk DPOF transfer + per-owner-row tracker (medium × \
             \ total-nonces) + settle-on-last-drain (book + checkpoint, NO anchor for OF) only for \
             \ beneficiaries whose UserUnn hits 0 — OF decrements unn PER WHOLE NONCE, so simulate pre-unn \
@@ -1589,7 +1589,7 @@
         ))
     (defun URCi_BatchDrainCollectable:decimal
         (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
-        @doc "Variant-A shared cost estimator for CCp_BatchDrainCollectable. Mirrors \
+        @doc "Variant-A shared cost estimator for Cp_BatchDrainCollectable. Mirrors \
             \ XI_DrainCollectableBatch (score-free): bulk DPDC-T transfer + per-owner-row Phase A = tracker \
             \ (medium×|nonces|) + rollup (medium×|nonces|) + FLAT anchor-refresh (medium+biggest, per LEG \
             \ here — delta-based) + settle-on-last-drain (book + checkpoint, anchor already done in Phase A) \
@@ -3662,7 +3662,7 @@
     ;; only when URC_PoolFullyVacated, i.e. the genuinely-last batch, which then unfreezes). Serial block execution
     ;; makes this conflict-free; split beneficiaries drain incrementally.
     ;; ═══════════════════════════════════════════════════════════════════════════
-    (defun CCp_BatchVacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchVacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
         (patron:string 
             pool-id:string
             dpof-id:string
@@ -3700,7 +3700,7 @@
             )
         )
     )
-    (defun CCp_BatchVacateTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchVacateTrueFungible:object{IgnisCollectorV4.OutputCumulator}
         (
             pool-id:string
             dptf-id:string
@@ -3738,11 +3738,11 @@
         )
         @doc "Vacate-v2 FAST-DRAIN: one TF batch that returns assets to owners and preserves each fully-drained \
             \ beneficiary's rewards, but does NOT touch scores and does NOT finalize. Same validation + owner gate \
-            \ as CCp_BatchVacateTrueFungible (VCT|C>LEGS-TRUE-FUNGIBLE-VACATE, finalize=false), EnsureVacateBegun \
+            \ as Cp_BatchVacateTrueFungible (VCT|C>LEGS-TRUE-FUNGIBLE-VACATE, finalize=false), EnsureVacateBegun \
             \ (freeze if first), then XI_DrainTrueFungibleFromLegs (per-leg transfer+tracker-zero+rollup; \
             \ settle-once for beneficiaries whose last position drained). The pool stays FROZEN until \
             \ C_FinalizeVacate nukes the scores (generation bump + aggregate zero) once nns==0. Commit-forward: v1 \
-            \ CCp_BatchVacateTrueFungible remains the abortable/score-delta path."
+            \ Cp_BatchVacateTrueFungible remains the abortable/score-delta path."
         (P|UEV_IMC)
         (with-capability
             (VCT|C>LEGS-TRUE-FUNGIBLE-VACATE pool-id dptf-id owner-ids beneficiary-ids amounts false)
@@ -3751,7 +3751,7 @@
                 (UC_TfLegsFromParallelArrays owner-ids beneficiary-ids amounts))
         )
     )
-    (defun CCp_BatchDrainOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchDrainOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
         (patron:string 
             pool-id:string
             dpof-id:string
@@ -3761,10 +3761,10 @@
         )
         @doc "Vacate-v2 FAST-DRAIN OF batch: return each owner's DPOF nonces + preserve each fully-drained \
             \ beneficiary's rewards, but does NOT touch scores and does NOT finalize. Amounts resolved from the \
-            \ live tracker (whole-nonce). Same validation + owner gate as CCp_BatchVacateOrtoFungible \
+            \ live tracker (whole-nonce). Same validation + owner gate as Cp_BatchVacateOrtoFungible \
             \ (VCT|C>LEGS-ORTO-FUNGIBLE-VACATE, finalize=false), EnsureVacateBegun (freeze if first), then \
             \ XI_DrainOrtoFungibleBatch. Pool stays FROZEN until C_FinalizeVacate nukes scores once nns==0. \
-            \ Commit-forward; v1 CCp_BatchVacateOrtoFungible remains the abortable/score-delta path."
+            \ Commit-forward; v1 Cp_BatchVacateOrtoFungible remains the abortable/score-delta path."
         (P|UEV_IMC)
         (let
             (
@@ -3781,7 +3781,7 @@
             )
         )
     )
-    (defun CCp_BatchDrainCollectable:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchDrainCollectable:object{IgnisCollectorV4.OutputCumulator}
         (
             pool-id:string
             collectable-id:string
@@ -3793,9 +3793,9 @@
         )
         @doc "Vacate-v2 FAST-DRAIN collectable (SF son=true / NF son=false) batch: return each owner's nonces + \
             \ preserve each fully-drained beneficiary's rewards, but does NOT touch scores and does NOT finalize. \
-            \ Same validation + owner gate as CCp_BatchVacateCollectables (VCT|C>LEGS-COLLECTABLE-VACATE, \
+            \ Same validation + owner gate as Cp_BatchVacateCollectables (VCT|C>LEGS-COLLECTABLE-VACATE, \
             \ finalize=false), EnsureVacateBegun (freeze if first), then XI_DrainCollectableBatch. Pool stays \
-            \ FROZEN until C_FinalizeVacate nukes scores once nns==0. Commit-forward; v1 CCp_BatchVacateCollectables \
+            \ FROZEN until C_FinalizeVacate nukes scores once nns==0. Commit-forward; v1 Cp_BatchVacateCollectables \
             \ remains the abortable/score-delta path."
         (P|UEV_IMC)
         (with-capability
@@ -3807,7 +3807,7 @@
                 pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array)
         )
     )
-    (defun CCp_BatchVacateCollectables:object{IgnisCollectorV4.OutputCumulator}
+    (defun Cp_BatchVacateCollectables:object{IgnisCollectorV4.OutputCumulator}
         (
             pool-id:string
             collectable-id:string

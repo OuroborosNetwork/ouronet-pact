@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 9 of 17
 ;; This is STEP 9 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-8 must have run first, including the init steps between deploys.
-;; 4 source file(s), 340,232 gas measured in the REPL gas model, 232,201 bytes
+;; 4 source file(s), 340,232 gas measured in the REPL gas model, 232,200 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact
@@ -2712,7 +2712,7 @@
             \ equal member-link-count, which XI_AddScoreEntity maintains independently. That is a \
             \ cross-check available as a point read, so the gate detects its own drift \
             \ (URC_FvtMemberCountsCoherent) and FAILS CLOSED on it. Drift is also detectable, \
-            \ non-silent and recoverable (CC_RecomputeMemberCounts is permissionless and derives) \
+            \ non-silent and recoverable (C_RecomputeMemberCounts is permissionless and derives) \
             \ -- three things the PureV37/V41/V42 mirrors were not. \
             \ \
             \ Maintained for every FVT class so the invariant is universal; only farms read it."

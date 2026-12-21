@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 6 of 6
 ;; This is STEP 6 of 6 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-5 must have run first, including the init steps between deploys.
-;; 3 source file(s), 161,893 gas measured in the REPL gas model, 314,485 bytes
+;; 3 source file(s), 161,893 gas measured in the REPL gas model, 314,463 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact
@@ -820,7 +820,7 @@
                 )
                 (ref-I|OURONET::OI|UDC_ClientInfo
                     ["Operation: Batch-vacate one DPTF asset's owner-legs out of the pool."
-                     "Executes via TS02-C3.AQP-POOL|CCp_BatchVacateTrueFungible."]
+                     "Executes via TS02-C3.AQP-POOL|Cp_BatchVacateTrueFungible."]
                     [(format "Batch-vacated {} legs of {} from pool {}." [(length legs) dptf-id pool-id])]
                     (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
                         (ref-VCT::URCi_BatchVacateTrueFungible pool-id dptf-id legs))
@@ -837,7 +837,7 @@
                 )
                 (ref-I|OURONET::OI|UDC_ClientInfo
                     ["Operation: Batch-vacate one DPOF asset's owner nonce-legs out of the pool."
-                     "Executes via TS02-C3.AQP-POOL|CCp_BatchVacateOrtoFungible."]
+                     "Executes via TS02-C3.AQP-POOL|Cp_BatchVacateOrtoFungible."]
                     [(format "Batch-vacated {} nonce-legs of {} from pool {}." [(length legs) dpof-id pool-id])]
                     (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
                         (ref-VCT::URCi_BatchVacateOrtoFungible pool-id dpof-id legs))
@@ -854,7 +854,7 @@
                 )
                 (ref-I|OURONET::OI|UDC_ClientInfo
                     ["Operation: Batch-vacate one collectable collection's owner nonce-legs out of the pool."
-                     "Executes via TS02-C3.AQP-POOL|CCp_BatchVacateCollectables."]
+                     "Executes via TS02-C3.AQP-POOL|Cp_BatchVacateCollectables."]
                     [(format "Batch-vacated {} nonce-legs of {} (son={}) from pool {}." [(length legs) collectable-id son pool-id])]
                     (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
                         (ref-VCT::URCi_BatchVacateCollectables pool-id collectable-id son legs))
@@ -888,7 +888,7 @@
                 )
                 (ref-I|OURONET::OI|UDC_ClientInfo
                     ["Operation: Batch-drain one DPOF asset's owner nonce-legs out of the pool (score-free)."
-                     "Executes via TS02-C3.AQP-POOL|CCp_BatchDrainOrtoFungible."]
+                     "Executes via TS02-C3.AQP-POOL|Cp_BatchDrainOrtoFungible."]
                     [(format "Batch-drained {} nonce-legs of {} from pool {}." [(length legs) dpof-id pool-id])]
                     (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
                         (ref-VCT::URCi_BatchDrainOrtoFungible pool-id dpof-id legs))
@@ -905,7 +905,7 @@
                 )
                 (ref-I|OURONET::OI|UDC_ClientInfo
                     ["Operation: Batch-drain one collectable collection's owner nonce-legs out of the pool (score-free)."
-                     "Executes via TS02-C3.AQP-POOL|CCp_BatchDrainCollectable."]
+                     "Executes via TS02-C3.AQP-POOL|Cp_BatchDrainCollectable."]
                     [(format "Batch-drained {} nonce-legs of {} (son={}) from pool {}." [(length legs) collectable-id son pool-id])]
                     (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
                         (ref-VCT::URCi_BatchDrainCollectable pool-id collectable-id son legs))
@@ -1213,7 +1213,7 @@
                 )
                 (ref-I|OURONET::OI|UDC_ClientInfo
                     ["Operation: Recompute a farm's enabled/disabled member counters from its membership."
-                     "Executes via TS02-C3.AQP-FVT|CC_RecomputeMemberCounts. Permissionless."]
+                     "Executes via TS02-C3.AQP-FVT|C_RecomputeMemberCounts. Permissionless."]
                     [(format "FVT {} counters: {} enabled / {} disabled, {} links -- coherent: {}."
                         [fvt-id (ref-RPS::URC_FvtEnabledMemberCount fvt-id)
                          (at "disabled-count" (ref-RPS::UR_FVT-MC|Counts fvt-id))
@@ -1418,7 +1418,7 @@
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 )
                 (ref-I|OURONET::OI|UDC_ClientInfo
-                    ["Operation: Permanently latch an FVT as eligible for time-streamed injects (irreversible)." "Executes via TS02-C3.AQP-FVT|CC_LatchStreamEligible."]
+                    ["Operation: Permanently latch an FVT as eligible for time-streamed injects (irreversible)." "Executes via TS02-C3.AQP-FVT|C_LatchStreamEligible."]
                     [(format "FVT {} stream-eligible: {} -> true. Afterwards it admits only drift-locked members."
                         [fvt-id (ref-FVT::UR_FVT|StreamEligible fvt-id)])]
                     (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-FVT::URCi_LatchStreamEligible fvt-id [])))
@@ -1550,10 +1550,10 @@
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
                 ["Operation: Inject reward tokens as a linear time-stream over the given duration."
-                 "Executes via TS02-C3.AQP-FVT|CC_InjectStream."]
+                 "Executes via TS02-C3.AQP-FVT|C_InjectStream."]
                 [(format "Streaming {} of {} into FVT {} over {}s." [amount reward-dptf-id fvt-id duration])]
                 (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
-                    (ref-RPSC::URCi_InjectFull "AQP-FVT|CC_InjectStream" patron fvt-id reward-dptf-id amount))
+                    (ref-RPSC::URCi_InjectFull "AQP-FVT|C_InjectStream" patron fvt-id reward-dptf-id amount))
                 (ref-I|OURONET::OI|UDC_NoStoaCosts)
                 [amount])
         )
@@ -1585,8 +1585,8 @@
             (ref-I|OURONET::OI|UDC_ClientInfo
                 ["Operation: LIGHT inject on the CURRENT divisor -- no stale scan, no fix phase."
                  "The caller is responsible for freshness: read URH_FvtStalePresentUsers off-chain\
-                 \ and clear it with AQP-FVT|CCp_FvtFixSlice before calling."
-                 "Executes via TS02-C3.AQP-FVT|CC_InjectCurrent."]
+                 \ and clear it with AQP-FVT|Cp_FvtFixSlice before calling."
+                 "Executes via TS02-C3.AQP-FVT|C_InjectCurrent."]
                 [(format "Injected {} of {} into FVT {}." [amount reward-dptf-id fvt-id])]
                 (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
                     (ref-RPSC::URCi_InjectFull "MTX-AQP|2|CC_Inject" patron fvt-id reward-dptf-id amount))
@@ -1651,7 +1651,7 @@
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 )
                 (ref-I|OURONET::OI|UDC_ClientInfo
-                    ["Operation: Self-service deb-unstale of your own scores across FVTs." "Executes via TS02-C3.AQP-FVT|CC_UnstaleMyScores."]
+                    ["Operation: Self-service deb-unstale of your own scores across FVTs." "Executes via TS02-C3.AQP-FVT|C_UnstaleMyScores."]
                     [(format "Unstaled your scores across {} FVTs." [(length fvt-ids)])]
                     (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-FVT::URCi_UnstaleMyScores patron [])))
                     (ref-I|OURONET::OI|UDC_NoStoaCosts)
@@ -1668,7 +1668,7 @@
             (ref-I|OURONET::OI|UDC_ClientInfo
                 ["Operation: Collect your claimable reward from this FVT membership."
                  "Full IGNIS shown: payout transfer/ladder + any forced-fix penalty + gas (reconstructed byte-for-byte)."
-                 "Executes via TS02-C3.AQP-FVT|CC_Collect."]
+                 "Executes via TS02-C3.AQP-FVT|C_Collect."]
                 [(format "Collected reward token {} from score-entity {}." [reward-dptf-id score-entity-id])]
                 (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-RPSC::URCi_CollectFull patron collector fvt-id score-entity-type score-entity-id reward-dptf-id))
                 (ref-I|OURONET::OI|UDC_NoStoaCosts)
@@ -1750,7 +1750,7 @@
             (ref-I|OURONET::OI|UDC_ClientInfo
                 ["Operation: Fix one explicit slice of deb-stale FVT members (parallel-safe)."
                  "Gas-station subsidised — costs you nothing."
-                 "Executes via TS02-C3.AQP-FVT|CCp_FvtFixSlice."]
+                 "Executes via TS02-C3.AQP-FVT|Cp_FvtFixSlice."]
                 [(format "Fixed up to {} stale member(s) on FVT {}." [(length accounts) fvt-id])]
                 (ref-I|OURONET::OI|UDC_NoIgnisCosts)
                 (ref-I|OURONET::OI|UDC_NoStoaCosts)
@@ -2074,7 +2074,7 @@
             (ref-I|OURONET::OI|UDC_ClientInfo
                 ["Operation: Evict one slice of this FVT's outstanding rewards to their beneficiaries."
                  "You are paying the IGNIS for collects the beneficiaries would otherwise pay themselves."
-                 "Executes via TS02-C3.AQP-EVCT|CCp_EvictMultiRewards."]
+                 "Executes via TS02-C3.AQP-EVCT|Cp_EvictMultiRewards."]
                 [(format "Evicted {} reward leg(s) on FVT {}." [(length beneficiaries) fvt-id])]
                 (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
                     (ref-EVCT::URCi_EvictMultiRewards patron fvt-id beneficiaries
@@ -2094,7 +2094,7 @@
             (ref-I|OURONET::OI|UDC_ClientInfo
                 ["Operation: Evict ONE reward leg to its beneficiary."
                  "One leg per transaction — the transaction count is the leg count, and no single one can exceed the gas limit."
-                 "Executes via TS02-C3.AQP-EVCT|CC_EvictSingleReward."]
+                 "Executes via TS02-C3.AQP-EVCT|C_EvictSingleReward."]
                 [(format "Evicted {} on FVT {} to {}." [reward-dptf-id fvt-id beneficiary])]
                 (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
                     (ref-EVCT::URCi_EvictSingleReward patron fvt-id beneficiary
@@ -2112,7 +2112,7 @@
             (ref-I|OURONET::OI|UDC_ClientInfo
                 ["Operation: Evict ONE reward leg as the Ouronet administrator."
                  "Gasless admin path — costs you nothing. Requires the admin keyset AND FVT ownership."
-                 "Executes via TS02-C3.AQP-EVCT|AA_EvictSingleReward."]
+                 "Executes via TS02-C3.AQP-EVCT|A_EvictSingleReward."]
                 [(format "Evicted {} on FVT {} to {} (gasless)." [reward-dptf-id fvt-id beneficiary])]
                 (ref-I|OURONET::OI|UDC_NoIgnisCosts)
                 (ref-I|OURONET::OI|UDC_NoStoaCosts)
@@ -2146,7 +2146,7 @@
             (ref-I|OURONET::OI|UDC_ClientInfo
                 ["Operation: Evict one slice of this FVT's rewards as the Ouronet administrator."
                  "Gasless admin path — costs you nothing. Requires the admin keyset AND FVT ownership."
-                 "Executes via TS02-C3.AQP-EVCT|AAp_EvictMultiRewards."]
+                 "Executes via TS02-C3.AQP-EVCT|Ap_EvictMultiRewards."]
                 [(format "Evicted {} reward leg(s) on FVT {} (gasless)." [(length beneficiaries) fvt-id])]
                 (ref-I|OURONET::OI|UDC_NoIgnisCosts)
                 (ref-I|OURONET::OI|UDC_NoStoaCosts)
@@ -3813,7 +3813,7 @@
                         (cond
                             ((= kind "inject")
                                 (if fresh
-                                    (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                                    (ref-TS02-C3::AQP-FVT|C_InjectCurrent
                                         GASLESS-PATRON dispenser target rt amount)
                                     (ref-TS02-C3::AQP-FVT|CC_Inject
                                         GASLESS-PATRON dispenser target rt amount)))
@@ -4210,7 +4210,7 @@
                                                 (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
                                             )
                                             (if fresh
-                                                (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                                                (ref-TS02-C3::AQP-FVT|C_InjectCurrent
                                                     GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount)
                                                 (ref-TS02-C3::AQP-FVT|CC_Inject
                                                     GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount))
@@ -4589,7 +4589,7 @@
                         (cond
                             ((= kind "inject")
                                 (if fresh
-                                    (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                                    (ref-TS02-C3::AQP-FVT|C_InjectCurrent
                                         GASLESS-PATRON dalos-sc target rt amount)
                                     (ref-TS02-C3::AQP-FVT|CC_Inject
                                         GASLESS-PATRON dalos-sc target rt amount)))
@@ -5408,7 +5408,7 @@
                             (target:string (at "target" l))
                         )
                         (if fresh
-                            (ref-TS02-C3::AQP-FVT|CC_InjectCurrent
+                            (ref-TS02-C3::AQP-FVT|C_InjectCurrent
                                 GASLESS-PATRON DSP1|SC_NAME target rt amount)
                             (ref-TS02-C3::AQP-FVT|CC_Inject
                                 GASLESS-PATRON DSP1|SC_NAME target rt amount))

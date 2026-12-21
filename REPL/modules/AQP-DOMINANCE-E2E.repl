@@ -530,7 +530,7 @@
         (bel-0:decimal (DPTF.UR_AccountSupply below anhd))
         (abv-0:decimal (DPTF.UR_AccountSupply above anhd))
         (lane-supply-0:decimal (DPTF.UR_Supply ouro-id))
-        (_collect:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)]))
+        (_collect:string (format "{}" [(ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 1 score-id ouro-id)]))
         (bel-1:decimal (DPTF.UR_AccountSupply below anhd))
         (abv-1:decimal (DPTF.UR_AccountSupply above anhd))
         (lane-supply-1:decimal (DPTF.UR_Supply ouro-id))
@@ -684,7 +684,7 @@
             (pay-pre:decimal (RPS.URC_CollectClaimableRewards emma pool-id fvt-id 1 score-id lane-id))
             (avail-pre:decimal (RPS.UR_FVT-RG|AvailableRewards fvt-id lane-id))
             (_collect:string
-                (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Collect emma emma fvt-id 1 score-id lane-id)]))
+                (format "{}" [(ref-TS02-C3::AQP-FVT|C_Collect emma emma fvt-id 1 score-id lane-id)]))
             (bel-1:decimal (DPTF.UR_AccountSupply below emma))
             (abv-1:decimal (DPTF.UR_AccountSupply above emma))
             (lane-1:decimal (DPTF.UR_Supply lane-id))
@@ -784,7 +784,7 @@
         ;;2] inject 10 over 161 -- repeating, so the per-user floors under-distribute
         (_i:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id lane-id 10.0)]))
         ;;3] EMMA collects, dropping the global unclaimed count to 1 and leaving ANHD LAST
-        (_c:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Collect emma emma fvt-id 1 score-id lane-id)]))
+        (_c:string (format "{}" [(ref-TS02-C3::AQP-FVT|C_Collect emma emma fvt-id 1 score-id lane-id)]))
     )
     ;;==== TX-DE2E-06 · 02 · ANHD collects as the last claimant ====
     (print "--- [TX-DE2E-06 · 02 · ANHD collects as the last claimant] ---")
@@ -804,7 +804,7 @@
             (base-pre:decimal (AQP-DOM.UR_MintBasePaid lane-id))
             (bonus-pre:decimal (AQP-DOM.UR_MintBonusMinted lane-id))
             (_collect:string
-                (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id lane-id)]))
+                (format "{}" [(ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 1 score-id lane-id)]))
             (bel-d:decimal (- (DPTF.UR_AccountSupply below anhd) bel-0))
             (abv-d:decimal (- (DPTF.UR_AccountSupply above anhd) abv-0))
             (sup-d:decimal (- sup-0 (DPTF.UR_Supply lane-id)))
@@ -1128,7 +1128,7 @@
             0.0 (RPS.UR_FVT-RU|BelowShare anhd fvt-id score-id lane-id))
         (expect-failure "<<DE2E-RG3>> and the collect is REFUSED rather than paying 100% Condensed"
             "cannot pay the ABOVE token alone"
-            (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id lane-id))
+            (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 1 score-id lane-id))
         ])
     ""
 )

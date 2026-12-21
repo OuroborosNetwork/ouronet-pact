@@ -469,7 +469,7 @@
 (print "--- [RT-D-005 · 01 · the shadowing checks, satisfied on purpose] ---")
 ;;<<RT-D-005>> FAMILY: D | STATUS: REFUSED
 ;;HYPOTHESIS: `VCT|C>TRUE-FUNGIBLE-VACATE` gates the TF batch-vacate recipe
-;;            (`CCp_BatchVacateTrueFungible` / `CCp_BatchDrainTrueFungible`) on
+;;            (`Cp_BatchVacateTrueFungible` / `CCp_BatchDrainTrueFungible`) on
 ;;            `CAP_VctVacatePoolOwner`. That call sits AFTER a four-conjunct business `enforce`
 ;;            ("Invalid TF vacate cap input"), and no test has ever reached past it: every negative
 ;;            in the suite trips the business rule, and a business-rule refusal is byte-identical
@@ -570,7 +570,7 @@
             (expect-failure
                 "<<RT-D-005c>> ATTACK REFUSED: a staker with a perfectly valid batch is not the pool owner"
                 (format "Smart DALOS Account {} Ownership could not be verified!" [owner-konto])
-                (ref-TS02-C3::AQP-POOL|CCp_BatchVacateTrueFungible
+                (ref-TS02-C3::AQP-POOL|Cp_BatchVacateTrueFungible
                     attacker pool-id ouro-id [attacker] [attacker] [40.0]))
             ;;THE TWIN NO LONGER WITNESSES THE OWNER GATE, AND SAYING SO IS THE POINT.
             ;;
@@ -632,7 +632,7 @@
                 (expect
                     "<<RT-D-005g>> NON-VACUITY: the identical batch succeeds once the owner signs"
                     "Batch-vacated 1 TF leg(s) on Pool TfStakePool-98c486052a51 (asset OURO-98c486052a51)."
-                    (ref-TS02-C3::AQP-POOL|CCp_BatchVacateTrueFungible
+                    (ref-TS02-C3::AQP-POOL|Cp_BatchVacateTrueFungible
                         KST.EMMA pool-id "OURO-98c486052a51" [KST.EMMA] [KST.EMMA] [40.0]))
             ])
         ""
@@ -654,8 +654,8 @@
 (print "--- [RT-D-006 · 01 · the shadowing checks, satisfied on purpose] ---")
 ;;<<RT-D-006>> FAMILY: D | STATUS: REFUSED
 ;;HYPOTHESIS: same shape, different family and different code.
-;;            `VCT|C>ORTO-FUNGIBLE-VACATE-BATCH` guards `CCp_BatchVacateOrtoFungible` /
-;;            `CCp_BatchDrainOrtoFungible` and puts `CAP_VctVacatePoolOwner` after a FOUR-conjunct
+;;            `VCT|C>ORTO-FUNGIBLE-VACATE-BATCH` guards `Cp_BatchVacateOrtoFungible` /
+;;            `Cp_BatchDrainOrtoFungible` and puts `CAP_VctVacatePoolOwner` after a FOUR-conjunct
 ;;            `enforce` ("Invalid OF vacate batch"). Nothing in the suite has ever driven it with a
 ;;            non-owner, so deleting the ownership line would turn no assertion red while being the
 ;;            only thing between a stranger and every staker's position in an OF pool.
@@ -714,7 +714,7 @@
             (expect-failure
                 "<<RT-D-006c>> ATTACK REFUSED: a staker may not vacate even her OWN leg -- the pool is not hers"
                 "Keyset failure (keys-all): [PK_Ancie...]"
-                (ref-TS02-C3::AQP-POOL|CCp_BatchVacateOrtoFungible
+                (ref-TS02-C3::AQP-POOL|Cp_BatchVacateOrtoFungible
                     attacker pool-id mvst-id [attacker] [attacker] nonces))
             ;;ADMIN-ONLY SINCE V18 -- see the long note at <<RT-D-005d>>. The refusal names the
             ;;MASTER keyset (keys-any, two keys), not the pool owner's single key, and that is
@@ -723,7 +723,7 @@
             (expect-failure
                 "<<RT-D-006d>> ...and the fast-drain twin is ADMIN-ONLY since V18: she never reaches the owner gate"
                 "Keyset failure (keys-any): [PK_Ancie..., PK_Flore...]"
-                (ref-TS02-C3::AQP-POOL|AAp_BatchDrainOrtoFungible
+                (ref-TS02-C3::AQP-POOL|Ap_BatchDrainOrtoFungible
                     pool-id mvst-id [attacker] [attacker] nonces))
             (expect-failure
                 "<<RT-D-006e>> ...and the gate ALONE produces that exact refusal, so the refusal is its"
@@ -752,7 +752,7 @@
                 (expect
                     "<<RT-D-006g>> NON-VACUITY: the identical batch succeeds once the owner signs"
                     "Batch-vacated 1 OF leg(s) on Pool OfStakePool-98c486052a51 (asset MVST-98c486052a51)."
-                    (ref-TS02-C3::AQP-POOL|CCp_BatchVacateOrtoFungible
+                    (ref-TS02-C3::AQP-POOL|Cp_BatchVacateOrtoFungible
                         KST.EMMA pool-id "MVST-98c486052a51" [KST.EMMA] [KST.EMMA] [[2]]))
             ])
         ""
@@ -772,8 +772,8 @@
 (print "--- [RT-D-007 · 01 · the shadowing checks, satisfied on purpose] ---")
 ;;<<RT-D-007>> FAMILY: D | STATUS: REFUSED
 ;;HYPOTHESIS: the third of the three, and the one with the longest shadow.
-;;            `VCT|C>COLLECTABLE-VACATE-BATCH` guards `CCp_BatchVacateCollectables` /
-;;            `CCp_BatchDrainCollectable` for BOTH collectable branches (son=true DPSF, son=false
+;;            `VCT|C>COLLECTABLE-VACATE-BATCH` guards `Cp_BatchVacateCollectables` /
+;;            `Cp_BatchDrainCollectable` for BOTH collectable branches (son=true DPSF, son=false
 ;;            DPNF) and puts `CAP_VctVacatePoolOwner` after a FIVE-conjunct `enforce` ("Invalid
 ;;            collectable vacate batch"). Five business conjuncts is five different ways for an
 ;;            attack to be turned away before the gate is reached, and none of the suite's
@@ -832,7 +832,7 @@
             (expect-failure
                 "<<RT-D-007c>> ATTACK REFUSED: the Demiurgoi master key does not override pool ownership"
                 "Keyset failure (keys-all): [PK_Lumy...]"
-                (ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables
+                (ref-TS02-C3::AQP-POOL|Cp_BatchVacateCollectables
                     attacker pool-id dhb-id false [attacker] [attacker] nonces amounts))
             ;;THE ONE DRAIN FIXTURE THAT STILL REACHES THE OWNER GATE. ANHD signs, which satisfies
             ;;the V18 admin keyset (`dh_master-keyset`, keys-any), so `P|ADMINISTRATIVE-SUMMONER`
@@ -842,7 +842,7 @@
             (expect-failure
                 "<<RT-D-007d>> ...and the fast-drain twin, admin gate satisfied, refuses on ownership alone"
                 "Keyset failure (keys-all): [PK_Lumy...]"
-                (ref-TS02-C3::AQP-POOL|AAp_BatchDrainCollectable
+                (ref-TS02-C3::AQP-POOL|Ap_BatchDrainCollectable
                     pool-id dhb-id false [attacker] [attacker] nonces amounts))
             (expect-failure
                 "<<RT-D-007e>> ...and the gate ALONE produces that exact refusal, so the refusal is its"
@@ -885,7 +885,7 @@
             (expect-failure
                 "<<RT-D-007g>> the SAME defcap names a DIFFERENT victim on a DIFFERENTLY-OWNED pool"
                 "Keyset failure (keys-all): [PK_Ancie...]"
-                (ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables
+                (ref-TS02-C3::AQP-POOL|Cp_BatchVacateCollectables
                     attacker pool-id dhcd-id true [KST.ANHD] [KST.ANHD] nonces amounts))
         ])
     ""
@@ -912,7 +912,7 @@
                 (expect
                     "<<RT-D-007i>> NON-VACUITY: the identical batch succeeds once the owner signs"
                     "Batch-vacated 1 collectable leg(s) on Pool NfSyncPool-98c486052a51 (asset DHB-98c486052a51, son false)."
-                    (ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables
+                    (ref-TS02-C3::AQP-POOL|Cp_BatchVacateCollectables
                         KST.ANHD pool-id "DHB-98c486052a51" false [KST.ANHD] [KST.ANHD] [[1]] [[1]]))
             ])
         ""

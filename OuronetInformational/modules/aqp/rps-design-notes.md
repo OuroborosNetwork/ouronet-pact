@@ -227,7 +227,7 @@ remains so that this collect can retire them. So:
   deb == 0 AND pending == 0  -> already retired at unstake, or never counted   (no-op)
 Reader and writer now agree on who is counted, the same correction GS-07 made to P|UR_IMP.
 
-ORDERING: CC_Collect calls this in PHASE 3, which used to run AFTER the PHASE 2 pending
+ORDERING: C_Collect calls this in PHASE 3, which used to run AFTER the PHASE 2 pending
 reset -- by which point `pending` is 0 for everyone and the two cases above are
 indistinguishable. PHASE 3 is now sequenced BEFORE PHASE 2; the two touch disjoint state
 (counters vs pending-rewards) so the swap is observationally inert for every other caller.

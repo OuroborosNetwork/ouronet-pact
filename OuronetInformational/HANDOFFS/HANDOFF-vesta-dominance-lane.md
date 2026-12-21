@@ -697,7 +697,7 @@ C_AddScoreEntity        56 -> 48      CC_ReassignTrueFungibleStakeBeneficiary  5
 C_ToggleScoreEntityLink 75 -> 67      CC_ReassignCollectableStakeBeneficiary   52 -> 46
 C_AdmitScoreEntity      44 -> 36      CC_ReassignOrtoStakeBeneficiary          36 -> 32
 C_RegisterScoreEntity   58 -> 50      CC_OrtoFungibleStakeFlow                 30 -> 28
-CC_UnstaleMyScores     113 -> 111     CCp_StakeSpecialCustodial                30 -> 28
+C_UnstaleMyScores     113 -> 111     CCp_StakeSpecialCustodial                30 -> 28
 CC_SweepBegin           20 -> 18      CC_TrueFungibleStakeFlow                  6 -> 4
 ```
 
@@ -729,7 +729,7 @@ after cut D it emits 371,835 of 376,000 — 4,165 bytes, enough for the collect-
 32 KB we do not need, at the cost of touching the two largest AQP modules, is the wrong trade.
 
 Reverted from backup; `_dotpin` clean at 491 sites / 49 pairs; the only surviving non-exempt
-price change against HEAD is **`CC_Collect` 60 -> 64**, which is this feature's own added call at
+price change against HEAD is **`C_Collect` 60 -> 64**, which is this feature's own added call at
 collect — real work, correctly priced.
 
 
@@ -1394,7 +1394,7 @@ full post-deploy sequence are in its own `README.md`; this section records what 
 
 **The dot-pin result needed checking precisely because it was going to be boring.** A broad round
 refreshes every pin as a side effect — that is what hid the rule until PureV42 shipped five
-modules and left six behind, taking `CC_Collect` down. This round ships the whole AQP cluster, so
+modules and left six behind, taking `C_Collect` down. This round ships the whole AQP cluster, so
 the closure is empty; *that is a measurement, not a reason to skip it.*
 
 **The documented tooling for this step does not exist.** `HOW-DEPLOY-ROUNDS-WORK.md` prescribes
@@ -1509,7 +1509,7 @@ _dotpin.py: error: unrecognized arguments: --closure RPS,AQP-FVT
 ```
 
 The document calls `--cover` *"the one to run, and it is the step that was missing"* — for the
-step **PureV42 died on**, taking `AQP-FVT|CC_Collect` down on mainnet. So an agent following the
+step **PureV42 died on**, taking `AQP-FVT|C_Collect` down on mainnet. So an agent following the
 procedure literally gets an argparse error at precisely the point where the alternative is to
 hand-reason the cascade, which is what happened. **A documented tool that does not exist is worse
 than an undocumented gap**: the gap invites a question, the phantom invites a shrug.
