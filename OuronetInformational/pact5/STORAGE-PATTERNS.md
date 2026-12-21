@@ -355,3 +355,77 @@ because every organic fixture FVT holds exactly one lane and the sabotage was gu
 3. a **revoked** element and a **disabled** one, so the `enabled` filters are exercised against a
    population where they can actually drop something. Without them, a backfill that omitted the
    filter entirely passed every other assertion.
+
+---
+
+# THE THREE EXECUTION SHAPES — owner ruling, 2026-12-21
+
+> *"`select` and `keys` were never meant to be used transactionally."*
+
+Everything above is about where data LIVES. This is about where the heavy read HAPPENS, and it is
+the more important half. **A client function has three possible shapes, and only the first two are
+acceptable by default.**
+
+| | shape | the heavy read | usable from Execute Code alone? |
+|---|---|---|---|
+| **1** | **direct-short** | **does not happen** — an auxiliary table makes the answer a point read | **yes** |
+| **2** | **auxiliary-short** | happens OFF CHAIN, as a `/local` dirty read; its result is fed in as arguments | **no** — needs the read first |
+| **3** | **long** | happens INSIDE the transaction | yes, and that is its ONLY justification |
+
+**Fan-out is orthogonal to all three.** Any of the shapes may fan into N transactions, and a
+fanned call should still be short — **constructing a fan already requires an off-chain read**, so
+the data needed to make the legs cheap has by definition already been fetched.
+
+## Why `long` exists at all, and why that is its whole case
+
+A `CC_`/`AA_` is justified by exactly one property: **it runs as ONE DIRECT TRANSACTION.** It can
+be pasted into Execute Code and sent, with nothing fetched first. The auxiliary-short combination
+— dirty read, then a `C_` fed with the result — cannot, because the first half is not a
+transaction.
+
+That is the entire argument for the long form. It is a *convenience of invocation*, not a
+capability: **there is no question a long function can answer that the short pair cannot.**
+So the long form is kept where the one-transaction property is worth paying ~40,000 gas per scan
+for, and nowhere else.
+
+## The target, in order of preference
+
+1. **direct-short** — add the auxiliary table, maintain it in the `W_`/`XI_` layer, backfill it in
+   the deploy round. Costs storage and a ceiling; buys a function that needs no help.
+2. **auxiliary-short** — lift the heavy read to a parameter and let the caller supply it from a
+   `/local`. **Costs nothing but a signature**, and needs no table, no ceiling and no backfill.
+3. **long** — only where (1) and (2) are both genuinely unavailable, which in practice means
+   never, because any heavy read can be hoisted to a parameter.
+
+**AND BOTH MAY COEXIST.** Keeping the `CC_` beside its `C_` costs one function and preserves the
+Execute-Code path; the DUAL doctrine above already describes how to keep the pair honest. What is
+NOT acceptable is a client surface where the long form is the ONLY form.
+
+## The precedent
+
+**The smart-swap is auxiliary-short** and has been since it was built: the path search runs off
+chain, and the execution is fed the route. Nobody would consider putting a path search inside the
+swap transaction — and a `select` over a reward table is the same mistake with a smaller name.
+
+**V76's `XE_*WithBundle(s)` doors are the auxiliary-short primitive**, and `AQP-STAKE`'s eleven
+`C_` twins are direct-short built on top of them: the door takes the bundle as a parameter
+(auxiliary), and the twin fills it from `FVT|T|RPS|Lanes` (direct). One mechanism serves both
+shapes, which is why the door takes the bundle rather than a flag.
+
+## What it is worth
+
+Measured on the live OuroLpFarm eviction, 2026-12-21:
+
+```
+one table scan                    ~40,000 gas, FLAT   (mainnet and the REPL agree: 40,006)
+753 legs x one scan each          ~30,000,000 gas
+the same answer as a point read   ~7 gas + 0.15/byte
+```
+
+**The cost is not the data, it is OPENING THE TABLE** — a `select` returning four rows costs the
+same as one returning forty thousand, and one returning NOTHING costs slightly more. That is why
+the shape matters more than the size, and why a per-leg scan in a fanned campaign is the single
+most expensive mistake available in this codebase.
+
+Cheaper legs also mean **more legs per block**: StoaChain mines ~1.84M gas per 30-second block, so
+halving a leg halves the wall-clock of the whole campaign.
