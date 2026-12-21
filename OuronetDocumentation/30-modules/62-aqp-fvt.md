@@ -54,7 +54,7 @@ _To be written._
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
-> - **functions** in the repository only: `REPL_BootstrapLane`, `REPL_BootstrapTreasury`, `REPL_BootstrapVault`, `XE_ReassignCollectableBeneficiaryWithBundles`, `XE_ReassignOrtoBeneficiaryWithBundles`, `XE_ReassignTrueFungibleBeneficiaryWithBundles`
+> - **functions** in the repository only: `REPL_BootstrapLane`, `REPL_BootstrapTreasury`, `REPL_BootstrapVault`, `XE_CollectableStakeFlowWithBundle`, `XE_OrtoFungibleStakeFlowWithBundle`, `XE_ReassignCollectableBeneficiaryWithBundles`, `XE_ReassignOrtoBeneficiaryWithBundles`, `XE_ReassignTrueFungibleBeneficiaryWithBundles`
 
 **Capabilities** -- 48
 

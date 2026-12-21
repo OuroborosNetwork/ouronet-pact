@@ -780,3 +780,97 @@
 (commit-tx)
 (print "=== END TX-FVT-OF-DRAIN =====================================================")
 (print "")
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-FVT-OF-SHORT - AQP-STAKE|C_{Stake,Unstake}OrtoFungible round-trip")
+(print "")
+(print "=== TX-FVT-OF-SHORT — the SHORT OF stake/unstake twins, through Talos ================")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;====  TX-FVT-OF-SHORT · 01 · env-sigs (caps)  ====
+(print "--- [TX-FVT-OF-SHORT · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;====  TX-FVT-OF-SHORT · 02 · stake SHORT, unstake SHORT, assert the tree is unchanged  ====
+(print "--- [TX-FVT-OF-SHORT · 02 · stake SHORT, unstake SHORT] ---")
+;;
+;;WHY THIS EXISTS, AND IT IS A COVERAGE GAP THAT ALMOST SHIPPED. The eight SHORT stake/unstake
+;;twins were added with ONE runtime test -- `[6.2.4]` `<<TX-FVT-11d>>`, which exercises the
+;;TrueFungible pair only. The other six LOADED fine and were never EXECUTED.
+;;
+;;`_callarity.py` caught a genuine defect in exactly that blind spot: the OF unstake twin passed
+;;five arguments to a four-argument `UC_FormatUnstakeOrtoFungibleResult`. Its own warning is the
+;;lesson -- *"a short same-module call is a PARTIAL APPLICATION: legal at load, fatal at runtime,
+;;and only if a test reaches it."* A second, worse one it could NOT catch was a signature
+;;mismatch against the LONG sibling: `AQP-POOL|CC_StakeNonFungibleCollectable` takes NONCES ONLY
+;;and polls the supplies itself, while the twin had been written to take `nonce-amounts` -- so a
+;;client swapping `CC_` for `C_` would have had to change its argument list, which is the one
+;;thing a twin must never require.
+;;
+;;SO EVERY TWIN GETS A ROUND TRIP. It is cheap: OF moves the WHOLE nonce, so a stake and an
+;;unstake of the same nonce is a full 0<->occupied transition and the pool counters return to
+;;where they started. Net zero by construction, like every other fixture in this family.
+;;
+;;THE POOL IS REOPENED FIRST, for the reason `<<TX-FVT-OF-NNS>>` above records: since 2026-10-30
+;;a vacate leaves the pool SHUT, and a fixture that re-stakes without reopening is asserting the
+;;old auto-reopen behaviour rather than the current contract.
+(let
+    (
+        (patron:string KST.ANHD)
+        (owner-id:string KST.ANHD)
+        (beneficiary-id:string KST.ANHD)
+        (dpof-id:string "MVST-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (pool-id:string (ref-U|DALOS::UDC_Makeid "OfStakePool"))
+        (owned:[integer] (ref-DPOF::URH_AccountNonces KST.ANHD dpof-id))
+    )
+    (if (= (length owned) 0)
+        (print "SKIP TX-FVT-OF-SHORT: owner holds no MVST nonce at this point")
+        (let
+            (
+                (nonce:integer (at 0 owned))
+                (reopen:string (ref-TS02-C3::AQP-POOL|C_EnablePoolStake patron owner-id pool-id))
+                (nns0:integer (ref-AQP::UR_AQP|PoolNns pool-id))
+                (sup0:decimal (ref-DPOF::UR_AccountSupply dpof-id owner-id))
+                ;;THE SHORT STAKE, through Talos exactly as a client would reach it.
+                (x:string (ref-TS02-C3::AQP-STAKE|C_StakeOrtoFungible
+                              patron owner-id beneficiary-id pool-id dpof-id [nonce]))
+            )
+            (let
+                (
+                    (nns1:integer (ref-AQP::UR_AQP|PoolNns pool-id))
+                    (sup1:decimal (ref-DPOF::UR_AccountSupply dpof-id owner-id))
+                    ;;AND THE SHORT UNSTAKE, which puts the nonce back.
+                    (y:string (ref-TS02-C3::AQP-STAKE|C_UnstakeOrtoFungible
+                                  patron owner-id beneficiary-id pool-id dpof-id [nonce]))
+                )
+                (let
+                    (
+                        (nns2:integer (ref-AQP::UR_AQP|PoolNns pool-id))
+                        (sup2:decimal (ref-DPOF::UR_AccountSupply dpof-id owner-id))
+                    )
+                    (map print
+                        [
+                            (expect (format "<<TX-FVT-OF-SHORT>> the SHORT OF stake took the nonce in -- nns +1 got={}" [nns1])
+                                (+ nns0 1) nns1)
+                            ;;THE ASSET REALLY MOVED. A reassign would not touch supply; a stake must.
+                            (expect "<<TX-FVT-OF-SHORT>> ...and the nonce left the wallet"
+                                true (< sup1 sup0))
+                            (expect (format "<<TX-FVT-OF-SHORT>> the SHORT OF unstake put it back -- nns back to {} got={}" [nns0 nns2])
+                                nns0 nns2)
+                            (expect "<<TX-FVT-OF-SHORT>> ...and the wallet supply with it, to the byte"
+                                sup0 sup2)
+                        ]
+                    )
+                )
+            )
+        )
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "=== END TX-FVT-OF-SHORT =====================================================")
+(print "")

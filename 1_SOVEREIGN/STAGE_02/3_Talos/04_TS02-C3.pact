@@ -490,6 +490,32 @@
             current-beneficiary:string
             new-beneficiary:string
         ))
+    ;;THE EIGHT SHORT STAKE / UNSTAKE WRAPPERS. Each mirrors its `AQP-POOL|CC_` sibling exactly;
+    ;;only the settle-bundle source differs. See the banner in the module body.
+    (defun AQP-STAKE|C_StakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal))
+    (defun AQP-STAKE|C_UnstakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal))
+    (defun AQP-STAKE|C_StakeOrtoFungible:string
+        (patron:string executor:string executee:string pool-id:string dpof-id:string nonces:[integer]))
+    (defun AQP-STAKE|C_UnstakeOrtoFungible:string
+        (patron:string executor:string executee:string pool-id:string dpof-id:string nonces:[integer]))
+    (defun AQP-STAKE|C_StakeSemiFungibleCollectable:string
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
+    (defun AQP-STAKE|C_UnstakeSemiFungibleCollectable:string
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
+    ;;NONCES ONLY, mirroring `AQP-POOL|CC_StakeNonFungibleCollectable`. It is the ONE asymmetry
+    ;;in the collectable surface -- the NF STAKE polls `DPDC::UR_AccountNoncesSupplies` itself
+    ;;while its three siblings take the amounts -- and the twin has to reproduce it, or a client
+    ;;that swaps `CC_` for `C_` has to change its argument list too.
+    (defun AQP-STAKE|C_StakeNonFungibleCollectable:string
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer]))
+    (defun AQP-STAKE|C_UnstakeNonFungibleCollectable:string
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
     (defun AQP-POOL|CC_ReassignOrtoStakeBeneficiary:string (
             patron:string
             owner:string
@@ -2770,6 +2796,316 @@
                 (format "Nonce {} of {} in pool {} now earns for {} instead of {}; owner {} keeps the position. (SHORT path.)"
                     [nonce collectable-id pool-id (UC_ShortAccount new-beneficiary)
                      (UC_ShortAccount current-beneficiary) (UC_ShortAccount owner)]
+                )
+            )
+        )
+    )
+    ;;==========================================================================================
+    ;;THE EIGHT SHORT STAKE / UNSTAKE WRAPPERS, 2026-12-21
+    ;;==========================================================================================
+    ;;Each is its `AQP-POOL|CC_` sibling with ONE substitution: `AQP-FVT::CC_*StakeFlow` becomes
+    ;;`AQP-STAKE::C_*`, which builds its settle bundle from the reward-lane INDEX instead of
+    ;;scanning every lane in the system. Same capability, same arguments, same IGNIS price, same
+    ;;`UEV_PoolAdmission` post-check on the stake half, same result string.
+    ;;
+    ;;THE GAS STATION PAYS THE DIFFERENCE, NOT THE USER. IGNIS is a protocol price for an
+    ;;OPERATION and the operation is identical, so both variants quote the same figure through
+    ;;the same `URCi_`. What changes is what Ouronet spends to execute it -- and at Elite
+    ;;Dispersal arity that is the WALL CLOCK, not a line item: StoaChain mines ~1.84M gas per
+    ;;30-second block, so a cheaper leg means more legs per block.
+    ;;
+    ;;WHICH TO CALL: simulate both and submit the cheaper. The crossover is near 200 DISTINCT
+    ;;FARMS in one transaction; every live pool today reaches 1.
+    ;;==========================================================================================
+    (defun AQP-STAKE|C_StakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal)
+        @doc "SHORT variant of `AQP-POOL|CC_StakeTrueFungible` -- see the banner above. \
+            \ Talos shell -> AQP-STAKE::C_StakeTrueFungible -> \
+            \ AQP-FVT::XE_TrueFungibleStakeFlowWithBundle, which is the SAME door the LONG twin \
+            \ ends at. The money-handling code is not duplicated."
+        (with-capability (AQP|C>STAKE-TRUE-FUNGIBLE patron pool-id executor executee dptf-id amount)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-STAKE::C_StakeTrueFungible patron executor executee pool-id dptf-id amount)
+                )
+                    ;;THE AGENCY ADMISSION CAP, asserted AFTER the stake and inside the same
+                    ;;transaction, exactly as on the `CC_` sibling. A no-op on an ordinary pool.
+                    ;;It cannot be checked BEFORE, because what a stake adds depends on the
+                    ;;asset, the nonces and the score model. Pact is atomic, so failing here
+                    ;;refuses the whole stake exactly as a pre-check would.
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                (UC_FormatStakeTrueFungibleResult pool-id executor executee dptf-id amount)
+            )
+        )
+    )
+    (defun AQP-STAKE|C_UnstakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal)
+        @doc "SHORT variant of `AQP-POOL|CC_UnstakeTrueFungible` -- see the banner above. \
+            \ No `UEV_PoolAdmission`: an unstake cannot push a pool past an agency cap, and its \
+            \ LONG sibling does not assert it either."
+        (with-capability (AQP|C>UNSTAKE-TRUE-FUNGIBLE patron pool-id executor executee dptf-id amount)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-STAKE::C_UnstakeTrueFungible patron executor executee pool-id dptf-id amount)
+                )
+                (UC_FormatUnstakeTrueFungibleResult pool-id executor executee dptf-id amount)
+            )
+        )
+    )
+    (defun AQP-STAKE|C_StakeOrtoFungible:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
+        )
+        @doc "SHORT variant of `AQP-POOL|CC_StakeOrtoFungible` -- see the banner above. \
+            \ Takes NONCES only and resolves their supplies here, exactly as the LONG twin \
+            \ does: the flow capability is built from the resolved legs, so a caller-supplied \
+            \ amount would be a second source for a fact the chain already owns."
+        (let
+            (
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+                ;;
+                (nonce-count:integer (length nonces))
+                (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
+            )
+            (with-capability (AQP|C>STAKE-ORTO-FUNGIBLE patron pool-id executor executee dpof-id nonces nonce-amounts)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_StakeOrtoFungible
+                            patron executor executee pool-id dpof-id nonces nonce-amounts
+                        )
+                    )
+                    ;;THE AGENCY ADMISSION CAP, asserted AFTER the stake and inside the same
+                    ;;transaction, exactly as on the `CC_` sibling. A no-op on an ordinary pool.
+                    ;;It cannot be checked BEFORE, because what a stake adds depends on the
+                    ;;asset, the nonces and the score model. Pact is atomic, so failing here
+                    ;;refuses the whole stake exactly as a pre-check would.
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                    (UC_FormatStakeOrtoFungibleResult pool-id executor executee dpof-id nonce-count)
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_UnstakeOrtoFungible:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
+        )
+        @doc "SHORT variant of `AQP-POOL|CC_UnstakeOrtoFungible` -- see the banner above."
+        (let
+            (
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+                ;;
+                (nonce-count:integer (length nonces))
+                (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
+            )
+            (with-capability (AQP|C>UNSTAKE-ORTO-FUNGIBLE patron pool-id executor executee dpof-id nonces nonce-amounts)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_UnstakeOrtoFungible
+                            patron executor executee pool-id dpof-id nonces nonce-amounts
+                        )
+                    )
+                    (UC_FormatUnstakeOrtoFungibleResult pool-id executor dpof-id nonce-count)
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_StakeSemiFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+        @doc "SHORT variant of `AQP-POOL|CC_StakeSemiFungibleCollectable` -- see the banner above. \
+            \ `son` is true here."
+        (let
+            (
+                (nonce-count:integer (length nonces))
+            )
+            (with-capability
+                (AQP|C>STAKE-SEMI-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_StakeSemiFungibleCollectable
+                            patron executor executee pool-id collectable-id nonces nonce-amounts
+                        )
+                    )
+                    ;;THE AGENCY ADMISSION CAP, asserted AFTER the stake and inside the same
+                    ;;transaction, exactly as on the `CC_` sibling. A no-op on an ordinary pool.
+                    ;;It cannot be checked BEFORE, because what a stake adds depends on the
+                    ;;asset, the nonces and the score model. Pact is atomic, so failing here
+                    ;;refuses the whole stake exactly as a pre-check would.
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                    (UC_FormatStakeCollectableResult
+                        pool-id executor executee collectable-id true nonce-count
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_UnstakeSemiFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+        @doc "SHORT variant of `AQP-POOL|CC_UnstakeSemiFungibleCollectable` -- see the banner above. \
+            \ `son` is true here."
+        (let
+            (
+                (nonce-count:integer (length nonces))
+            )
+            (with-capability
+                (AQP|C>UNSTAKE-SEMI-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_UnstakeSemiFungibleCollectable
+                            patron executor executee pool-id collectable-id nonces nonce-amounts
+                        )
+                    )
+                    (UC_FormatUnstakeCollectableResult
+                        pool-id executor collectable-id true nonce-count
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_StakeNonFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+        )
+        @doc "SHORT variant of `AQP-POOL|CC_StakeNonFungibleCollectable` -- see the banner above. \
+            \ `son` is false here. \
+            \ \
+            \ NONCES ONLY, AND THAT ASYMMETRY IS DELIBERATE. Its three collectable siblings take \
+            \ `nonce-amounts`; the NF STAKE polls `DPDC::UR_AccountNoncesSupplies` itself, \
+            \ exactly as `AQP-POOL|CC_StakeNonFungibleCollectable` does. The twin reproduces the \
+            \ sibling's argument list rather than tidying it, because a client swapping `CC_` \
+            \ for `C_` must not have to change what it passes. (Caught by `_callarity.py` on \
+            \ the FORMAT call next door, not by the load -- a short same-module call is legal \
+            \ at load and fatal only when a test reaches it.)"
+        (let
+            (
+                (ref-DPDC:module{DpdcV4} DPDC)
+                ;;
+                (nonce-count:integer (length nonces))
+                (nonce-amounts:[integer]
+                    (ref-DPDC::UR_AccountNoncesSupplies executor collectable-id false nonces))
+            )
+            (with-capability
+                (AQP|C>STAKE-NON-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_StakeNonFungibleCollectable
+                            patron executor executee pool-id collectable-id nonces nonce-amounts
+                        )
+                    )
+                    ;;THE AGENCY ADMISSION CAP, asserted AFTER the stake and inside the same
+                    ;;transaction, exactly as on the `CC_` sibling. A no-op on an ordinary pool.
+                    ;;It cannot be checked BEFORE, because what a stake adds depends on the
+                    ;;asset, the nonces and the score model. Pact is atomic, so failing here
+                    ;;refuses the whole stake exactly as a pre-check would.
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                    (UC_FormatStakeCollectableResult
+                        pool-id executor executee collectable-id false nonce-count
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_UnstakeNonFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+        @doc "SHORT variant of `AQP-POOL|CC_UnstakeNonFungibleCollectable` -- see the banner above. \
+            \ `son` is false here."
+        (let
+            (
+                (nonce-count:integer (length nonces))
+            )
+            (with-capability
+                (AQP|C>UNSTAKE-NON-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_UnstakeNonFungibleCollectable
+                            patron executor executee pool-id collectable-id nonces nonce-amounts
+                        )
+                    )
+                    (UC_FormatUnstakeCollectableResult
+                        pool-id executor collectable-id false nonce-count
+                    )
                 )
             )
         )

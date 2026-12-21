@@ -791,3 +791,81 @@
 ;; - CCp_BatchVacateTrueFungible + CCp_BatchVacateOrtoFungible on class-0 LP pool
 ;; - Bloodshed DPNF full-collection vacate gas limit (tune VACATE-GAS-MAX-*)
 (print "")
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-FVT-DC-SHORT - AQP-STAKE|C_{Stake,Unstake}SemiFungibleCollectable round-trip")
+(print "")
+(print "=== TX-FVT-DC-SHORT — the SHORT DPSF stake/unstake twins, through Talos ==============")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;====  TX-FVT-DC-SHORT · 01 · env-sigs (caps)  ====
+(print "--- [TX-FVT-DC-SHORT · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;====  TX-FVT-DC-SHORT · 02 · stake SHORT, unstake SHORT, assert the tree is unchanged  ====
+(print "--- [TX-FVT-DC-SHORT · 02 · stake SHORT, unstake SHORT] ---")
+;;
+;;WHY THIS EXISTS: the eight SHORT stake/unstake twins arrived with ONE runtime test, which
+;;covered the TrueFungible pair only -- see `[6.2.4]_AQP-FVT-OF.repl` `<<TX-FVT-OF-SHORT>>` for
+;;the defect that blind spot produced and why every twin now gets a round trip.
+;;
+;;`son` IS TRUE ON THIS PATH. DPSF and DPNF are the SAME recipe behind one door with the flag
+;;flipped, so this transaction and its DPNF sibling in `-NF.repl` are what prove the flag is
+;;wired the right way round in each of the four collectable entrypoints. Getting it backwards
+;;would not abort -- it would stake against the wrong asset class.
+;;
+;;NET ZERO: a stake of N units of one nonce and an unstake of the same N.
+(let
+    (
+        (patron:string KST.ANHD)
+        (owner-id:string KST.ANHD)
+        (beneficiary-id:string KST.ANHD)
+        (dpsf-id:string "DHCD-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (pool-id:string (ref-U|DALOS::UDC_Makeid "SfStakePool"))
+        (nonce:integer 1)
+        (held:integer (ref-DPDC::UR_AccountNonceSupply KST.ANHD dpsf-id true 1))
+    )
+    (if (= held 0)
+        (print "SKIP TX-FVT-DC-SHORT: owner holds no DHCD nonce-1 units at this point")
+        (let
+            (
+                (move:integer 1)
+                (reopen:string (ref-TS02-C3::AQP-POOL|C_EnablePoolStake patron owner-id pool-id))
+                (bal0:decimal (ref-AQP::UR_AQP|DPSFTrackerBalance pool-id dpsf-id owner-id beneficiary-id nonce))
+                ;;THE SHORT STAKE, son=true.
+                (x:string (ref-TS02-C3::AQP-STAKE|C_StakeSemiFungibleCollectable
+                              patron owner-id beneficiary-id pool-id dpsf-id [nonce] [move]))
+            )
+            (let
+                (
+                    (bal1:decimal (ref-AQP::UR_AQP|DPSFTrackerBalance pool-id dpsf-id owner-id beneficiary-id nonce))
+                    (sup1:integer (ref-DPDC::UR_AccountNonceSupply owner-id dpsf-id true nonce))
+                    ;;AND THE SHORT UNSTAKE.
+                    (y:string (ref-TS02-C3::AQP-STAKE|C_UnstakeSemiFungibleCollectable
+                                  patron owner-id beneficiary-id pool-id dpsf-id [nonce] [move]))
+                )
+                (map print
+                    [
+                        (expect (format "<<TX-FVT-DC-SHORT>> the SHORT DPSF stake added exactly {} to the tracker" [move])
+                            (+ bal0 1.0) bal1)
+                        (expect (format "<<TX-FVT-DC-SHORT>> ...and took {} unit(s) out of the wallet" [move])
+                            (- held move) sup1)
+                        (expect "<<TX-FVT-DC-SHORT>> the SHORT DPSF unstake returned the tracker to the byte"
+                            bal0
+                            (ref-AQP::UR_AQP|DPSFTrackerBalance pool-id dpsf-id owner-id beneficiary-id nonce))
+                        (expect "<<TX-FVT-DC-SHORT>> ...and the wallet with it"
+                            held (ref-DPDC::UR_AccountNonceSupply owner-id dpsf-id true nonce))
+                    ]
+                )
+            )
+        )
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "=== END TX-FVT-DC-SHORT =====================================================")
+(print "")

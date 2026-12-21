@@ -14,15 +14,15 @@ Counts are of definitions in the tree, interface declarations included.
 | prefix | uses | what it promises |
 |---|---:|---|
 | `UR_` | 1,608 | reads one row or field by key |
-| `C_` | 1,511 | client entry — builds the bill; reachable only through Talos |
+| `C_` | 1,543 | client entry — builds the bill; reachable only through Talos |
 | `URC_` | 979 | reads and derives; no `enforce` |
 | `UEV_` | 729 | reads and `enforce`s; failure aborts the transaction |
 | `URCi_` | 704 | **cost reader** — the single source both billing and the preview call |
 | `INFO_` | 681 | operation preview returning a client-facing cost and description |
 | `A_` | 598 | admin-key mutation |
 | `UC_` | 597 | pure compute on arguments only — no table reads, no `enforce` |
-| `XI_` | 431 | internal write, this module only, under a capability |
-| `XE_` | 402 | entry point for other modules only |
+| `XI_` | 434 | internal write, this module only, under a capability |
+| `XE_` | 408 | entry point for other modules only |
 | `UDC_` | 359 | data construction — a named constructor for an object |
 | `CT_` | 282 | a constant, exposed as a function |
 | `URH_` | 215 | **scan** — walks a table. Off the execution path; cost grows with data |

@@ -10164,6 +10164,226 @@
     "type": "string"
    }
   ],
+  "TS02-C3.AQP-STAKE|C_StakeNonFungibleCollectable": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "collectable-id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   }
+  ],
+  "TS02-C3.AQP-STAKE|C_StakeOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "dpof-id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   }
+  ],
+  "TS02-C3.AQP-STAKE|C_StakeSemiFungibleCollectable": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "collectable-id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   },
+   {
+    "name": "nonce-amounts",
+    "type": "[integer]"
+   }
+  ],
+  "TS02-C3.AQP-STAKE|C_StakeTrueFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "dptf-id",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C3.AQP-STAKE|C_UnstakeNonFungibleCollectable": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "collectable-id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   },
+   {
+    "name": "nonce-amounts",
+    "type": "[integer]"
+   }
+  ],
+  "TS02-C3.AQP-STAKE|C_UnstakeOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "dpof-id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   }
+  ],
+  "TS02-C3.AQP-STAKE|C_UnstakeSemiFungibleCollectable": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "collectable-id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   },
+   {
+    "name": "nonce-amounts",
+    "type": "[integer]"
+   }
+  ],
+  "TS02-C3.AQP-STAKE|C_UnstakeTrueFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "dptf-id",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
   "TS02-C3.MTX-AQP|2|CC_Inject": [
    {
     "name": "patron",
@@ -20329,5 +20549,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "04e0e55d37a96777"
+ "surfaceHash": "67852f681303c202"
 }

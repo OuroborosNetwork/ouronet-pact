@@ -74,6 +74,34 @@
     (defun C_ReassignCollectableStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator}
         (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
          current-beneficiary:string new-beneficiary:string))
+    ;;THE EIGHT STAKE / UNSTAKE TWINS. Spelled out rather than collapsed into three
+    ;;`direction`-carrying functions, because the CLIENT surface is what a wallet reads and a
+    ;;caller should not have to know that `direction: false` means unstake. Internally they are
+    ;;three recipes -- see the {F3} banner in the module.
+    (defun C_StakeTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal))
+    (defun C_UnstakeTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal))
+    (defun C_StakeOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal]))
+    (defun C_UnstakeOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal]))
+    (defun C_StakeSemiFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
+    (defun C_UnstakeSemiFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
+    (defun C_StakeNonFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
+    (defun C_UnstakeNonFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
     (defun URCi_ReassignOrtoStakeBeneficiary:decimal
         (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
          dpof-id:string nonce:integer))
@@ -358,6 +386,257 @@
                     (ref-RPS::URC_BuildStakeSettleBundleShort pool-id current-beneficiary)
                     (ref-RPS::URC_BuildStakeSettleBundleShort pool-id new-beneficiary))
             )
+        )
+    )
+    ;;==========================================================================================
+    ;;{F3}  THE EIGHT STAKE / UNSTAKE TWINS, 2026-12-21
+    ;;==========================================================================================
+    ;;WHY THEY EXIST: Elite Dispersal. A single dispersal fans one amount out across EVERY
+    ;;standard Ouronet account holding >= 1.0 total Elite Auryn -- measured on mainnet
+    ;;2026-12-21, that is 220 accounts of 237 -- so it is 220 transactions, not one. At that
+    ;;arity the per-leg price stops being a line item and becomes the WALL CLOCK: StoaChain mines
+    ;;~1.84M gas per 30-second block, so what fits in a block decides how long a dispersal takes.
+    ;;A reassign measured 133,224 LONG against 53,164 SHORT -- about 13 legs per block against
+    ;;34, i.e. ~8.5 minutes against ~3.5 for 220 of them. Staking had no SHORT variant at all,
+    ;;so the stake half of the feature could not be made cheap. These eight close that.
+    ;;
+    ;;WHY IT WAS `CC_` IN THE FIRST PLACE, AND IT IS ONE READER FOR ALL ELEVEN. Measured across
+    ;;the whole static call graph, every stake-family entrypoint -- four stakes, four unstakes,
+    ;;three reassigns -- reaches EXACTLY ONE heavy reader, and it is the same one:
+    ;;
+    ;;    TS02-C3.AQP-POOL|CC_StakeTrueFungible                   1   URHC_BuildStakeSettleBundle
+    ;;    TS02-C3.AQP-POOL|CC_UnstakeTrueFungible                 1   URHC_BuildStakeSettleBundle
+    ;;    TS02-C3.AQP-POOL|CC_StakeOrtoFungible                   1   URHC_BuildStakeSettleBundle
+    ;;    TS02-C3.AQP-POOL|CC_UnstakeOrtoFungible                 1   URHC_BuildStakeSettleBundle
+    ;;    TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable        1   URHC_BuildStakeSettleBundle
+    ;;    TS02-C3.AQP-POOL|CC_UnstakeSemiFungibleCollectable      1   URHC_BuildStakeSettleBundle
+    ;;    TS02-C3.AQP-POOL|CC_StakeNonFungibleCollectable         1   URHC_BuildStakeSettleBundle
+    ;;    TS02-C3.AQP-POOL|CC_UnstakeNonFungibleCollectable       1   URHC_BuildStakeSettleBundle
+    ;;
+    ;;Nothing else in any of those trees scans. That is why the doubled prefix was honest and why
+    ;;removing it is cheap: `XI_*StakePhases` already reaches ZERO heavy readers after the
+    ;;score-entity index landed, so the bundle is the LAST scan on the path. Lift that one call
+    ;;to the caller and the whole family becomes single-prefixed.
+    ;;
+    ;;THE CANON THIS APPLIES IS `pact5/STORAGE-PATTERNS.md` -- the DUAL doctrine, unchanged:
+    ;;  1] both halves maintained by the same writes          -- `WW_RpsLanes` / `WW_FvtScoreEntities`
+    ;;  2] an equivalence oracle in the gate                  -- <<AQP-BD-001..006>>, builders compared field by field
+    ;;  3] a ceiling that is a number, not a comment          -- CT_MAX_REWARD_LANES = 49
+    ;;  4] the SHORT tree heavy-free TRANSITIVELY             -- `_heavy.py --check`, single-reaches-heavy 0
+    ;;And the rider that matters most here: THE TWIN DOES NOT DUPLICATE THE OPERATION. Each of
+    ;;the eight calls the same `XE_*StakeFlowWithBundle` door its `CC_` sibling's flow ends at, so
+    ;;there is ONE authorisation path and ONE copy of the money code. Only the BUNDLE differs.
+    ;;
+    ;;EIGHT ENTRYPOINTS, THREE DOORS. Stake and unstake are the same recipe with `direction`
+    ;;flipped; DPSF and DPNF are the same recipe with `son` flipped. The eight are spelled out
+    ;;rather than collapsed because the CLIENT surface is what a wallet reads, and a caller
+    ;;should not have to know that `direction: false` means unstake.
+    ;;
+    ;;WHICH TO CALL: simulate both and submit the cheaper. The crossover is near 200 DISTINCT
+    ;;FARMS in one transaction -- below it these win, above it the `CC_` twins do. Every live
+    ;;pool today reaches 1.
+    ;;==========================================================================================
+    (defun C_StakeTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal)
+        @doc "SHORT variant of `AQP-POOL|CC_StakeTrueFungible`. Identical in effect, \
+            \ authorisation and IGNIS price; it differs only in building its settle bundle from \
+            \ the reward-lane INDEX instead of scanning every lane in the system. \
+            \ See the {F3} banner above for the measurement and the crossover. \
+            \ \
+            \ EXECUTOR: proven INDIRECTLY, and the route is named here because the static \
+            \ trace cannot follow it across the door. `executor` is forwarded to AQP-FVT|s \
+            \ `XE_*StakeFlowWithBundle`, which passes it to `XI_*StakePhases` as its \
+            \ `transfer-sender`; that hands it to AQP-POOL|s `XE_*Transfer`, whose \
+            \ `AQP|XE>*-POOL-CUSTODY` reaches `CAP_StakeOwner` on it. It is the SAME route the \
+            \ LONG sibling documents, because it is the same door. (canon 2.2.)"
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|TrueFungibleStakeFlow patron executor executee pool-id dptf-id amount true)
+        )
+    )
+    (defun C_UnstakeTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal)
+        @doc "SHORT variant of `AQP-POOL|CC_UnstakeTrueFungible`. Same recipe as the stake \
+            \ twin above with `direction` false -- see the {F3} banner. \
+            \ \
+            \ EXECUTOR: proven INDIRECTLY, and the route is named here because the static \
+            \ trace cannot follow it across the door. `executor` is forwarded to AQP-FVT|s \
+            \ `XE_*StakeFlowWithBundle`, which passes it to `XI_*StakePhases` as its \
+            \ `transfer-sender`; that hands it to AQP-POOL|s `XE_*Transfer`, whose \
+            \ `AQP|XE>*-POOL-CUSTODY` reaches `CAP_StakeOwner` on it. It is the SAME route the \
+            \ LONG sibling documents, because it is the same door. (canon 2.2.)"
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|TrueFungibleStakeFlow patron executor executee pool-id dptf-id amount false)
+        )
+    )
+    (defun C_StakeOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal])
+        @doc "SHORT variant of `AQP-POOL|CC_StakeOrtoFungible`. See the {F3} banner. \
+            \ \
+            \ EXECUTOR: proven INDIRECTLY, and the route is named here because the static \
+            \ trace cannot follow it across the door. `executor` is forwarded to AQP-FVT|s \
+            \ `XE_*StakeFlowWithBundle`, which passes it to `XI_*StakePhases` as its \
+            \ `transfer-sender`; that hands it to AQP-POOL|s `XE_*Transfer`, whose \
+            \ `AQP|XE>*-POOL-CUSTODY` reaches `CAP_StakeOwner` on it. It is the SAME route the \
+            \ LONG sibling documents, because it is the same door. (canon 2.2.)"
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|OrtoFungibleStakeFlow
+                patron executor executee pool-id dpof-id nonces nonce-amounts true)
+        )
+    )
+    (defun C_UnstakeOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal])
+        @doc "SHORT variant of `AQP-POOL|CC_UnstakeOrtoFungible`. See the {F3} banner. \
+            \ \
+            \ EXECUTOR: proven INDIRECTLY, and the route is named here because the static \
+            \ trace cannot follow it across the door. `executor` is forwarded to AQP-FVT|s \
+            \ `XE_*StakeFlowWithBundle`, which passes it to `XI_*StakePhases` as its \
+            \ `transfer-sender`; that hands it to AQP-POOL|s `XE_*Transfer`, whose \
+            \ `AQP|XE>*-POOL-CUSTODY` reaches `CAP_StakeOwner` on it. It is the SAME route the \
+            \ LONG sibling documents, because it is the same door. (canon 2.2.)"
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|OrtoFungibleStakeFlow
+                patron executor executee pool-id dpof-id nonces nonce-amounts false)
+        )
+    )
+    (defun C_StakeSemiFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer])
+        @doc "SHORT variant of `AQP-POOL|CC_StakeSemiFungibleCollectable`. `son` is TRUE here \
+            \ -- DPSF. See the {F3} banner. \
+            \ \
+            \ EXECUTOR: proven INDIRECTLY, and the route is named here because the static \
+            \ trace cannot follow it across the door. `executor` is forwarded to AQP-FVT|s \
+            \ `XE_*StakeFlowWithBundle`, which passes it to `XI_*StakePhases` as its \
+            \ `transfer-sender`; that hands it to AQP-POOL|s `XE_*Transfer`, whose \
+            \ `AQP|XE>*-POOL-CUSTODY` reaches `CAP_StakeOwner` on it. It is the SAME route the \
+            \ LONG sibling documents, because it is the same door. (canon 2.2.)"
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|CollectableStakeFlow
+                patron executor executee pool-id collectable-id true nonces nonce-amounts true)
+        )
+    )
+    (defun C_UnstakeSemiFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer])
+        @doc "SHORT variant of `AQP-POOL|CC_UnstakeSemiFungibleCollectable`. See the {F3} banner. \
+            \ \
+            \ EXECUTOR: proven INDIRECTLY, and the route is named here because the static \
+            \ trace cannot follow it across the door. `executor` is forwarded to AQP-FVT|s \
+            \ `XE_*StakeFlowWithBundle`, which passes it to `XI_*StakePhases` as its \
+            \ `transfer-sender`; that hands it to AQP-POOL|s `XE_*Transfer`, whose \
+            \ `AQP|XE>*-POOL-CUSTODY` reaches `CAP_StakeOwner` on it. It is the SAME route the \
+            \ LONG sibling documents, because it is the same door. (canon 2.2.)"
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|CollectableStakeFlow
+                patron executor executee pool-id collectable-id true nonces nonce-amounts false)
+        )
+    )
+    (defun C_StakeNonFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer])
+        @doc "SHORT variant of `AQP-POOL|CC_StakeNonFungibleCollectable`. `son` is FALSE here \
+            \ -- DPNF. See the {F3} banner. \
+            \ \
+            \ EXECUTOR: proven INDIRECTLY, and the route is named here because the static \
+            \ trace cannot follow it across the door. `executor` is forwarded to AQP-FVT|s \
+            \ `XE_*StakeFlowWithBundle`, which passes it to `XI_*StakePhases` as its \
+            \ `transfer-sender`; that hands it to AQP-POOL|s `XE_*Transfer`, whose \
+            \ `AQP|XE>*-POOL-CUSTODY` reaches `CAP_StakeOwner` on it. It is the SAME route the \
+            \ LONG sibling documents, because it is the same door. (canon 2.2.)"
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|CollectableStakeFlow
+                patron executor executee pool-id collectable-id false nonces nonce-amounts true)
+        )
+    )
+    (defun C_UnstakeNonFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer])
+        @doc "SHORT variant of `AQP-POOL|CC_UnstakeNonFungibleCollectable`. See the {F3} banner. \
+            \ \
+            \ EXECUTOR: proven INDIRECTLY, and the route is named here because the static \
+            \ trace cannot follow it across the door. `executor` is forwarded to AQP-FVT|s \
+            \ `XE_*StakeFlowWithBundle`, which passes it to `XI_*StakePhases` as its \
+            \ `transfer-sender`; that hands it to AQP-POOL|s `XE_*Transfer`, whose \
+            \ `AQP|XE>*-POOL-CUSTODY` reaches `CAP_StakeOwner` on it. It is the SAME route the \
+            \ LONG sibling documents, because it is the same door. (canon 2.2.)"
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|CollectableStakeFlow
+                patron executor executee pool-id collectable-id false nonces nonce-amounts false)
+        )
+    )
+    ;;==========================================================================================
+    ;;THE THREE RECIPES THE EIGHT ABOVE SHARE.
+    ;;
+    ;;`XI_` AND NOT `UC_`/`URC_`, because each ends on a WRITE through AQP-FVT's door -- they are
+    ;;the persistence step of an operation, not a computation. They are internal-only: nothing
+    ;;outside this module may reach them, which is what keeps the eight client entrypoints the
+    ;;only surface and keeps the IGNIS cumulator flowing out through exactly one path per op.
+    ;;
+    ;;SINGLE-PREFIXED `XI_1|`, deliberately: `URC_BuildStakeSettleBundleShort` is a point-read
+    ;;builder and the door's tree reaches no scan, so nothing here is heavy. If a future edit
+    ;;puts a scan back under either, `_heavy.py --check` goes red on all eight at once -- which is
+    ;;the point of routing them through three shared recipes rather than eight copies.
+    ;;==========================================================================================
+    ;;Protection: Class 2 — SECURE
+    (defun XI_1|TrueFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal direction:bool)
+        @doc "The TrueFungible stake/unstake recipe, SHORT: build the settle bundle from the \
+            \ reward-lane index, then hand it to the one AQP-FVT door both variants end at."
+        (require-capability (P|SECURE-CALLER))
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+            )
+            (ref-FVT::XE_TrueFungibleStakeFlowWithBundle
+                patron executor executee pool-id dptf-id amount direction
+                (ref-RPS::URC_BuildStakeSettleBundleShort pool-id executee))
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_1|OrtoFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal] direction:bool)
+        @doc "The OrtoFungible stake/unstake recipe, SHORT -- see the TrueFungible sibling."
+        (require-capability (P|SECURE-CALLER))
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+            )
+            (ref-FVT::XE_OrtoFungibleStakeFlowWithBundle
+                patron executor executee pool-id dpof-id nonces nonce-amounts direction
+                (ref-RPS::URC_BuildStakeSettleBundleShort pool-id executee))
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_1|CollectableStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         son:bool nonces:[integer] nonce-amounts:[integer] direction:bool)
+        @doc "The DPDC collectable stake/unstake recipe, SHORT -- see the TrueFungible sibling. \
+            \ `son` selects DPSF from DPNF; `direction` selects stake from unstake."
+        (require-capability (P|SECURE-CALLER))
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+            )
+            (ref-FVT::XE_CollectableStakeFlowWithBundle
+                patron executor executee pool-id collectable-id son nonces nonce-amounts direction
+                (ref-RPS::URC_BuildStakeSettleBundleShort pool-id executee))
         )
     )
 )

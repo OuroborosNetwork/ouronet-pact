@@ -188,6 +188,14 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 | `C_ReassignCollectableStakeBeneficiary` | `C_ReassignCollectableStakeBeneficiary` | USAGE | **18** | — | $0.18 | biggestx2 10 + biggest 5 + medium 3 |
 | `C_ReassignOrtoStakeBeneficiary` | `C_ReassignOrtoStakeBeneficiary` | USAGE | **21** | — | $0.21 | biggestx2 10 + small 2 + smallest 1 + biggest 5 + medium 3 |
 | `C_ReassignTrueFungibleStakeBeneficiary` | `C_ReassignTrueFungibleStakeBeneficiary` | USAGE | **20** | — | $0.20 | biggestx2 10 + small 2 + biggest 5 + medium 3 |
+| `C_StakeNonFungibleCollectable` | `C_StakeNonFungibleCollectable` | USAGE | **21** | — | $0.21 | biggestx2 10 + biggest 5 + medium 3 + smallest 1 + small 2 |
+| `C_StakeOrtoFungible` | `C_StakeOrtoFungible` | USAGE | **21** | — | $0.21 | biggestx2 10 + small 2 + smallest 1 + biggest 5 + medium 3 |
+| `C_StakeSemiFungibleCollectable` | `C_StakeSemiFungibleCollectable` | USAGE | **21** | — | $0.21 | biggestx2 10 + biggest 5 + medium 3 + smallest 1 + small 2 |
+| `C_StakeTrueFungible` | `C_StakeTrueFungible` | USAGE | **21** | — | $0.21 | biggestx2 10 + small 2 + biggest 5 + medium 3 + smallest 1 |
+| `C_UnstakeNonFungibleCollectable` | `C_UnstakeNonFungibleCollectable` | USAGE | **21** | — | $0.21 | biggestx2 10 + biggest 5 + medium 3 + smallest 1 + small 2 |
+| `C_UnstakeOrtoFungible` | `C_UnstakeOrtoFungible` | USAGE | **21** | — | $0.21 | biggestx2 10 + small 2 + smallest 1 + biggest 5 + medium 3 |
+| `C_UnstakeSemiFungibleCollectable` | `C_UnstakeSemiFungibleCollectable` | USAGE | **21** | — | $0.21 | biggestx2 10 + biggest 5 + medium 3 + smallest 1 + small 2 |
+| `C_UnstakeTrueFungible` | `C_UnstakeTrueFungible` | USAGE | **21** | — | $0.21 | biggestx2 10 + small 2 + biggest 5 + medium 3 + smallest 1 |
 
 ## ATS
 
@@ -702,7 +710,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | P\|A_SetIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 
 ---
-219 simple (exact price) · 197 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 17 unpriced · 484 Talos client functions
+227 simple (exact price) · 197 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 17 unpriced · 492 Talos client functions
 
 `×N` on a core op = the wrapper drives N priced core ops in a FIXED composition (still exactly knowable).
 

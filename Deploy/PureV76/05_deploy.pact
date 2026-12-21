@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 5 of 6
 ;; This is STEP 5 of 6 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-4 must have run first, including the init steps between deploys.
-;; 4 source file(s), 473,562 gas measured in the REPL gas model, 265,758 bytes
+;; 4 source file(s), 473,562 gas measured in the REPL gas model, 276,622 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact
@@ -2776,6 +2776,26 @@
             current-beneficiary:string
             new-beneficiary:string
         ))
+    (defun AQP-STAKE|C_StakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal))
+    (defun AQP-STAKE|C_UnstakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal))
+    (defun AQP-STAKE|C_StakeOrtoFungible:string
+        (patron:string executor:string executee:string pool-id:string dpof-id:string nonces:[integer]))
+    (defun AQP-STAKE|C_UnstakeOrtoFungible:string
+        (patron:string executor:string executee:string pool-id:string dpof-id:string nonces:[integer]))
+    (defun AQP-STAKE|C_StakeSemiFungibleCollectable:string
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
+    (defun AQP-STAKE|C_UnstakeSemiFungibleCollectable:string
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
+    (defun AQP-STAKE|C_StakeNonFungibleCollectable:string
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer]))
+    (defun AQP-STAKE|C_UnstakeNonFungibleCollectable:string
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
     (defun AQP-POOL|CC_ReassignOrtoStakeBeneficiary:string (
             patron:string
             owner:string
@@ -4386,6 +4406,248 @@
                 (format "Nonce {} of {} in pool {} now earns for {} instead of {}; owner {} keeps the position. (SHORT path.)"
                     [nonce collectable-id pool-id (UC_ShortAccount new-beneficiary)
                      (UC_ShortAccount current-beneficiary) (UC_ShortAccount owner)]
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_StakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal)
+        (with-capability (AQP|C>STAKE-TRUE-FUNGIBLE patron pool-id executor executee dptf-id amount)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-STAKE::C_StakeTrueFungible patron executor executee pool-id dptf-id amount)
+                )
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                (UC_FormatStakeTrueFungibleResult pool-id executor executee dptf-id amount)
+            )
+        )
+    )
+    (defun AQP-STAKE|C_UnstakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal)
+        (with-capability (AQP|C>UNSTAKE-TRUE-FUNGIBLE patron pool-id executor executee dptf-id amount)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-STAKE::C_UnstakeTrueFungible patron executor executee pool-id dptf-id amount)
+                )
+                (UC_FormatUnstakeTrueFungibleResult pool-id executor executee dptf-id amount)
+            )
+        )
+    )
+    (defun AQP-STAKE|C_StakeOrtoFungible:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
+        )
+        (let
+            (
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+                (nonce-count:integer (length nonces))
+                (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
+            )
+            (with-capability (AQP|C>STAKE-ORTO-FUNGIBLE patron pool-id executor executee dpof-id nonces nonce-amounts)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_StakeOrtoFungible
+                            patron executor executee pool-id dpof-id nonces nonce-amounts
+                        )
+                    )
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                    (UC_FormatStakeOrtoFungibleResult pool-id executor executee dpof-id nonce-count)
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_UnstakeOrtoFungible:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
+        )
+        (let
+            (
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+                (nonce-count:integer (length nonces))
+                (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
+            )
+            (with-capability (AQP|C>UNSTAKE-ORTO-FUNGIBLE patron pool-id executor executee dpof-id nonces nonce-amounts)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_UnstakeOrtoFungible
+                            patron executor executee pool-id dpof-id nonces nonce-amounts
+                        )
+                    )
+                    (UC_FormatUnstakeOrtoFungibleResult pool-id executor dpof-id nonce-count)
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_StakeSemiFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+        (let
+            (
+                (nonce-count:integer (length nonces))
+            )
+            (with-capability
+                (AQP|C>STAKE-SEMI-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_StakeSemiFungibleCollectable
+                            patron executor executee pool-id collectable-id nonces nonce-amounts
+                        )
+                    )
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                    (UC_FormatStakeCollectableResult
+                        pool-id executor executee collectable-id true nonce-count
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_UnstakeSemiFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+        (let
+            (
+                (nonce-count:integer (length nonces))
+            )
+            (with-capability
+                (AQP|C>UNSTAKE-SEMI-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_UnstakeSemiFungibleCollectable
+                            patron executor executee pool-id collectable-id nonces nonce-amounts
+                        )
+                    )
+                    (UC_FormatUnstakeCollectableResult
+                        pool-id executor collectable-id true nonce-count
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_StakeNonFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+        )
+        (let
+            (
+                (ref-DPDC:module{DpdcV4} DPDC)
+                (nonce-count:integer (length nonces))
+                (nonce-amounts:[integer]
+                    (ref-DPDC::UR_AccountNoncesSupplies executor collectable-id false nonces))
+            )
+            (with-capability
+                (AQP|C>STAKE-NON-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_StakeNonFungibleCollectable
+                            patron executor executee pool-id collectable-id nonces nonce-amounts
+                        )
+                    )
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                    (UC_FormatStakeCollectableResult
+                        pool-id executor executee collectable-id false nonce-count
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_UnstakeNonFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+        (let
+            (
+                (nonce-count:integer (length nonces))
+            )
+            (with-capability
+                (AQP|C>UNSTAKE-NON-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_UnstakeNonFungibleCollectable
+                            patron executor executee pool-id collectable-id nonces nonce-amounts
+                        )
+                    )
+                    (UC_FormatUnstakeCollectableResult
+                        pool-id executor collectable-id false nonce-count
+                    )
                 )
             )
         )

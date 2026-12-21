@@ -269,6 +269,27 @@ INDIRECT = {
     # duplicate it. `executor` crosses as `owner-id`, reaches AQP::XE_TrueFungibleTransfer and
     # is proven by CAP_StakeOwner inside AQP|XE>TRUE-FUNGIBLE-POOL-CUSTODY.
     "05_FVT.pact::CC_TrueFungibleStakeFlow": "CAP_StakeOwner",
+    # THE EIGHT SHORT STAKE/UNSTAKE TWINS ON AQP-STAKE, 2026-12-21. Surfaced the moment they
+    # existed: the tool reported each "used 1x, never proven".
+    #
+    # THE ROUTE IS THE SAME ONE ITS LONG SIBLING ALREADY REGISTERS, because it is the same door.
+    # `C_*` forwards `executor` to AQP-FVT's `XE_*StakeFlowWithBundle`, which passes it to
+    # `XI_*StakePhases` as `transfer-sender`; that hands it to AQP-POOL's `XE_*Transfer`, whose
+    # `AQP|XE>*-POOL-CUSTODY` reaches `CAP_StakeOwner` on it. The LONG and SHORT variants differ only
+    # in where the settle bundle comes from -- the asset movement, and therefore the ownership
+    # proof, is literally the same code.
+    #
+    # WHY THE TRACE CANNOT SEE IT: the executor crosses a module boundary into a parameter named
+    # `transfer-sender`, which is the identical reason `CC_TrueFungibleStakeFlow` above needed an
+    # entry. A rename at a helper boundary loses the name, not the enforcement.
+    "05b_STAKE.pact::C_StakeTrueFungible": "CAP_StakeOwner",
+    "05b_STAKE.pact::C_UnstakeTrueFungible": "CAP_StakeOwner",
+    "05b_STAKE.pact::C_StakeOrtoFungible": "CAP_StakeOwner",
+    "05b_STAKE.pact::C_UnstakeOrtoFungible": "CAP_StakeOwner",
+    "05b_STAKE.pact::C_StakeSemiFungibleCollectable": "CAP_StakeOwner",
+    "05b_STAKE.pact::C_UnstakeSemiFungibleCollectable": "CAP_StakeOwner",
+    "05b_STAKE.pact::C_StakeNonFungibleCollectable": "CAP_StakeOwner",
+    "05b_STAKE.pact::C_UnstakeNonFungibleCollectable": "CAP_StakeOwner",
     "05_FVT.pact::CC_InjectStream":    "XE_FvtAddStream",
     "05_FVT.pact::CC_Inject":          "XE_FvtInjectCore",
     "05_FVT.pact::CC_InjectFinalize":  "XE_FvtInjectCore",

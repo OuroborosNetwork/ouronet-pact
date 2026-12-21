@@ -1541,6 +1541,142 @@
 (env-sigs [])
 (commit-tx)
 
+
+;;|| NEXT >
+;;|| TX-FVT-11d — THE SHORT STAKE/UNSTAKE TWINS: AQP-STAKE|C_{Stake,Unstake}TrueFungible move
+;;||              the SAME money as their CC_ siblings, through the SAME AQP-FVT door.
+(begin-tx "TX-FVT-11d - AQP-STAKE|C_Stake/UnstakeTrueFungible (SHORT) move the same money")
+(print "")
+(print "=== TX-FVT-11d — the SHORT stake/unstake twins, end to end through Talos ============")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;====  TX-FVT-11d · 01 · env-sigs (caps)  ====
+(print "--- [TX-FVT-11d · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;====  TX-FVT-11d · 02 · stake SHORT, then unstake SHORT  ====
+(print "--- [TX-FVT-11d · 02 · stake SHORT, then unstake SHORT] ---")
+;;
+;;WHAT THIS PROVES. `<<AQP-BD-001..006>>` assert the two settle-bundle BUILDERS agree; this
+;;asserts that driving the real CLIENT path with the SHORT builder moves exactly the asset the
+;;LONG one moves, in BOTH directions, through the same tracker row.
+;;
+;;THE SHAPE IS NET ZERO BY CONSTRUCTION, and that is deliberate rather than tidy. A stake
+;;followed by its own unstake tests both new entrypoints AND returns the shared fixture tree to
+;;where it was found -- which is the lesson `<<TX-FVT-11b>>` above was rewritten for after an
+;;earlier version staked 60 OURO into `TfStakePool` and broke money assertions in [6.2.5] and
+;;[6.2.18], suites it has nothing to do with.
+;;
+;;BOTH DIRECTIONS GO THROUGH ONE DOOR. `XE_TrueFungibleStakeFlowWithBundle` carries `direction`,
+;;so `C_StakeTrueFungible` and `C_UnstakeTrueFungible` are the same recipe with the flag flipped
+;;-- which is why testing the pair together is testing the door, not two separate paths.
+(let
+    (
+        (patron:string KST.ANHD)
+        (owner-id:string KST.ANHD)
+        (ouro-id:string "OURO-98c486052a51")
+        (move:decimal 10.0)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+    )
+    (let
+        (
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "TfStakePool"))
+        )
+        (let
+            (
+                (self-pre:decimal   (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id owner-id))
+                (supply-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id owner-id))
+            )
+            ;;THE SHORT STAKE, through Talos exactly as a client would reach it.
+            (ref-TS02-C3::AQP-STAKE|C_StakeTrueFungible
+                patron owner-id owner-id pool-id ouro-id move)
+            (let
+                (
+                    (self-mid:decimal   (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id owner-id))
+                    (supply-mid:decimal (ref-DPTF::UR_AccountSupply ouro-id owner-id))
+                )
+                (map print
+                    [
+                        (expect (format "<<TX-FVT-11d>> the SHORT stake added exactly {} to the tracker row" [move])
+                            (+ self-pre move) self-mid)
+                        ;;THE ASSET REALLY MOVED, unlike a reassign. This is the property that
+                        ;;separates a stake from a beneficiary change, and it is what a wrong
+                        ;;`direction` flag on the shared door would invert.
+                        (expect (format "<<TX-FVT-11d>> ...and left the wallet, exactly {}" [move])
+                            (- supply-pre move) supply-mid)
+                    ]
+                )
+                ;;====  TX-FVT-11d · 03 · the SHORT unstake puts it back  ====
+                (print "--- [TX-FVT-11d · 03 · the SHORT unstake puts it back] ---")
+                (ref-TS02-C3::AQP-STAKE|C_UnstakeTrueFungible
+                    patron owner-id owner-id pool-id ouro-id move)
+                (map print
+                    [
+                        (expect "<<TX-FVT-11d>> the SHORT unstake returned the tracker row to the byte"
+                            self-pre
+                            (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id owner-id))
+                        (expect "<<TX-FVT-11d>> ...and the wallet supply with it"
+                            supply-pre
+                            (ref-DPTF::UR_AccountSupply ouro-id owner-id))
+                    ]
+                )
+                ;;====  TX-FVT-11d · 04 · the SHORT stake is actually cheaper  ====
+                (print "--- [TX-FVT-11d · 04 · the SHORT stake is actually cheaper] ---")
+                ;;
+                ;;THE REGRESSION PIN FOR THE STAKE HALF. A STRICT INEQUALITY, not a figure: a
+                ;;pinned number goes stale on the first unrelated gas-model change and teaches
+                ;;whoever sees it to re-pin rather than read. "The index path costs less than the
+                ;;scan path" is the property, and it is the one that breaks if someone puts a scan
+                ;;back under the SHORT builder.
+                ;;
+                ;;NET ZERO AGAIN: a SHORT stake and a LONG stake of the same size, then one
+                ;;unstake of their sum.
+                (let*
+                    (
+                        (g0:integer (env-gas))
+                        (_short:string (ref-TS02-C3::AQP-STAKE|C_StakeTrueFungible
+                                           patron owner-id owner-id pool-id ouro-id 5.0))
+                        (g1:integer (env-gas))
+                        (_long:string  (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible
+                                           patron owner-id owner-id pool-id ouro-id 5.0))
+                        (g2:integer (env-gas))
+                        (short-cost:integer (- g1 g0))
+                        (long-cost:integer  (- g2 g1))
+                    )
+                    (map print
+                        [
+                        (expect (format "<<TX-FVT-11d-GAS>> the SHORT stake costs LESS than the LONG one (short={} long={} saved={})"
+                                [short-cost long-cost (- long-cost short-cost)])
+                            true (< short-cost long-cost))
+                        (expect "<<TX-FVT-11d-GAS>> ...and both variants really executed"
+                            true (and (> short-cost 0) (> long-cost 0)))
+                        ]
+                    )
+                )
+                ;;====  TX-FVT-11d · 05 · unwind the two gas probes  ====
+                (print "--- [TX-FVT-11d · 05 · unwind the two gas probes] ---")
+                (ref-TS02-C3::AQP-STAKE|C_UnstakeTrueFungible
+                    patron owner-id owner-id pool-id ouro-id 10.0)
+                (map print
+                    [
+                        (expect "<<TX-FVT-11d>> the tree is EXACTLY as this transaction found it -- tracker"
+                            self-pre
+                            (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id ouro-id owner-id owner-id))
+                        (expect "<<TX-FVT-11d>> ...and supply"
+                            supply-pre
+                            (ref-DPTF::UR_AccountSupply ouro-id owner-id))
+                    ]
+                )
+            )
+        )
+    )
+    ""
+)
+(env-sigs [])
+(commit-tx)
+
 (print "=== END TX-FVT-11 ==========================================================")
 (print "")
 ;;<====================================================================>

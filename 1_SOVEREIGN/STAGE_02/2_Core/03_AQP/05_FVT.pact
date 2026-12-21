@@ -255,6 +255,12 @@
          current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
     (defun XE_ReassignCollectableBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
          current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+    (defun XE_TrueFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal direction:bool settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+    (defun XE_OrtoFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal] direction:bool settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+    (defun XE_CollectableStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string collectable-id:string
+         son:bool nonces:[integer] nonce-amounts:[integer] direction:bool settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
     (defun CC_ReassignOrtoStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dpof-id:string nonce:integer
          current-beneficiary:string new-beneficiary:string))
     (defun CC_ReassignTrueFungibleStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
@@ -5996,6 +6002,102 @@
                 )
             )
         )
+        )
+    )
+    ;;==========================================================================================
+    ;;THE THREE STAKE/UNSTAKE DOORS, 2026-12-21 -- the same shape as the three reassign doors
+    ;;above, and for the same reason.
+    ;;
+    ;;MEASURED FIRST: every one of the ELEVEN stake-family entrypoints -- four stakes, four
+    ;;unstakes and three reassigns -- statically reaches EXACTLY ONE heavy reader, and it is the
+    ;;same one: `URHC_BuildStakeSettleBundle`. Nothing else in the tree of any of them scans.
+    ;;So the whole family becomes `C_`-able by lifting that ONE call to the caller, which is what
+    ;;these doors do.
+    ;;
+    ;;THREE DOORS, EIGHT ENTRYPOINTS. Stake and unstake are the SAME flow with `direction`
+    ;;flipped, and the two collectable kinds are the same flow with `son` flipped, so the eight
+    ;;Talos wrappers map onto three recipes:
+    ;;    CC_TrueFungibleStakeFlow   <- Stake/UnstakeTrueFungible
+    ;;    CC_OrtoFungibleStakeFlow   <- Stake/UnstakeOrtoFungible
+    ;;    CC_CollectableStakeFlow    <- Stake/Unstake{Semi,Non}FungibleCollectable
+    ;;
+    ;;ONE BUNDLE, NOT TWO. A reassign settles two beneficiaries and needs a bundle each; a stake
+    ;;or unstake settles only `executee`, so these take one. That is the whole difference between
+    ;;this block and the one above it.
+    ;;
+    ;;THE AUTHORISATION IS UNCHANGED AND STAYS HERE. Each door acquires the SAME
+    ;;`FVT|C>*-STAKE-FLOW` capability its `CC_` sibling acquires, with the same arguments, and
+    ;;reaches it through `P|UEV_IMC` -- so a caller must hold a registered inter-module guard.
+    ;;The LONG `CC_` flows are untouched: this is the DUAL doctrine, not a replacement.
+    ;;==========================================================================================
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          FVT|C>TRUE-FUNGIBLE-STAKE-FLOW
+    (defun XE_TrueFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal direction:bool
+         settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        @doc "The TrueFungible stake/unstake recipe with its settle bundle SUPPLIED by the \
+            \ caller instead of built here. Identical in every other respect to \
+            \ `CC_TrueFungibleStakeFlow`, which stays and still builds its own. \
+            \ \
+            \ `direction` carries both operations: true stakes, false unstakes -- exactly as on \
+            \ the `CC_` sibling, so one door serves `AQP-STAKE|C_StakeTrueFungible` and \
+            \ `AQP-STAKE|C_UnstakeTrueFungible` both. \
+            \ \
+            \ WHY THE BUNDLE IS A PARAMETER: it is the only part of this operation where a \
+            \ LONG/SHORT choice is left. One `select` over every reward lane in the system \
+            \ covers N farms at ~40,000 gas FLAT; N point reads cost about 200 each, so the \
+            \ scan wins only above ~200 DISTINCT FARMS IN ONE TRANSACTION and the index wins \
+            \ below it. Lifting the choice to the caller is what lets ONE authorisation path \
+            \ serve both variants, with the money-handling code below being the SAME CODE \
+            \ either way rather than a second copy that can drift."
+        (P|UEV_IMC)
+        (with-capability
+            (FVT|C>TRUE-FUNGIBLE-STAKE-FLOW pool-id executor executee dptf-id amount direction)
+            (XI_TrueFungibleStakePhases
+                patron pool-id executor executee dptf-id amount
+                direction true executee settle-bundle)
+        )
+    )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          FVT|C>ORTO-FUNGIBLE-STAKE-FLOW
+    (defun XE_OrtoFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal] direction:bool
+         settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        @doc "The OrtoFungible stake/unstake recipe with its settle bundle SUPPLIED by the \
+            \ caller -- see `XE_TrueFungibleStakeFlowWithBundle` for why the bundle is a \
+            \ parameter and why the authorisation stays here. `direction` carries stake and \
+            \ unstake both."
+        (P|UEV_IMC)
+        (with-capability
+            (FVT|C>ORTO-FUNGIBLE-STAKE-FLOW
+                pool-id executor executor executee dpof-id nonces nonce-amounts direction)
+            (XI_OrtoStakePhases
+                patron pool-id executor executor executee dpof-id nonces nonce-amounts
+                direction true executee settle-bundle)
+        )
+    )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          FVT|C>COLLECTABLE-STAKE-FLOW
+    (defun XE_CollectableStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         son:bool nonces:[integer] nonce-amounts:[integer] direction:bool
+         settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        @doc "The DPDC collectable stake/unstake recipe with its settle bundle SUPPLIED by the \
+            \ caller -- see `XE_TrueFungibleStakeFlowWithBundle` for why the bundle is a \
+            \ parameter and why the authorisation stays here. \
+            \ \
+            \ TWO FLAGS, FOUR ENTRYPOINTS: `son=true` is DPSF and `son=false` is DPNF, and \
+            \ `direction` is stake versus unstake -- so this one door serves all four of \
+            \ `AQP-STAKE|C_{Stake,Unstake}{Semi,Non}FungibleCollectable`."
+        (P|UEV_IMC)
+        (with-capability
+            (FVT|C>COLLECTABLE-STAKE-FLOW
+                pool-id executor executee collectable-id son nonces nonce-amounts direction)
+            (XI_CollectableStakePhases
+                patron pool-id executor executor executee collectable-id son nonces
+                nonce-amounts direction true executee settle-bundle)
         )
     )
     ;;Protection: Class 2 — SECURE

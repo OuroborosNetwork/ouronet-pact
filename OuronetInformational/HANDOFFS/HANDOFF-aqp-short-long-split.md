@@ -439,6 +439,49 @@ OuronetUI AppReads modules are in the same class and are carried by the hand-wri
 
 ---
 
+## 5d. FOLDED IN 2026-12-21 — the EIGHT stake/unstake twins
+
+**The first cut shipped SHORT variants for the three REASSIGNS only.** That left the other half of
+the Elite Dispersal feature — staking — with no cheap path at all, which was not noticed until the
+UI work asked *"which is the cheap stake entrypoint?"* and the answer was *there isn't one*.
+
+**Folded into V76 rather than deferred to a V77**, because `AcquisitionStakeV1`,
+`AcquisitionFarmsVaultsTreasuriesV16` and `TalosStageTwo_ClientThreeV21` are all **NOT LIVE** — so
+per the versioning policy (*"new/active work stays on V1 until first mainnet deployment"*) they
+are edited in place and the 9-interface cascade is paid **once** instead of twice.
+
+**ONE READER EXPLAINED ALL ELEVEN.** Every stake-family entrypoint reaches exactly one heavy
+reader and it is the same one, `URHC_BuildStakeSettleBundle` — because `XI_*StakePhases` already
+reached zero after the score-entity index landed. So the doubled prefix was honest and removing it
+is a one-call lift. **Count the DISTINCT readers before sizing a twin programme**: the first
+estimate for the reassigns was fourteen and the measured answer was one.
+
+| added | where |
+|---|---|
+| 3 × `XE_*StakeFlowWithBundle` | `AQP-FVT` — TrueFungible / OrtoFungible / Collectable |
+| 8 × `C_{Stake,Unstake}*` | `AQP-STAKE`, over 3 shared `XI_1\|` recipes |
+| 8 × `AQP-STAKE\|C_*` | `TS02-C3` |
+
+A stake takes **one** bundle where a reassign takes two — the only structural difference. Eight
+entrypoints over three recipes is deliberate: a scan reintroduced under any recipe turns
+`_heavy.py --check` red on all eight at once.
+
+```
+[6.2.4] <<TX-FVT-11d-GAS>>   SHORT stake 54,642   LONG 94,598   saved 39,956   (42%)
+```
+
+Half the reassign's 80,060, exactly as predicted: one beneficiary settled means one scan removed.
+
+**WHY THE PER-LEG PRICE IS THE POINT — Elite Dispersal.** Measured on mainnet 2026-12-21, **220 of
+237** accounts hold ≥ 1.0 total Elite Auryn, so one dispersal is **220 transactions**. StoaChain
+mines ~1.84M gas per 30-second block, so the leg price is the **wall clock**: ~13 LONG reassigns
+per block against ~34 SHORT (≈8.5 min against ≈3.5 for 220 legs), and ~19 LONG stakes against ~33.
+
+**`AQP-POOL|CC_*` stays untouched** — DUAL, not replacement — and nothing is reachable from the
+client until the registry carries it: `buildCall` resolves argument order from
+`@ouronet/talos-registry`, generated from `Deploy/OURONET-REGISTRY.json`, generated from the
+CHAIN. `AQP-STAKE` appears in neither today.
+
 ## 6. ANSWERED — the four questions this document opened with
 
 1. **Module name `AQP-STAKE`** — confirmed by the owner before a line was written, because it is

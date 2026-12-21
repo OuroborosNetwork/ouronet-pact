@@ -828,5 +828,88 @@
 (commit-tx)
 (print "=== END TX-NF-BENCH-M1 ======================================================")
 (print "")
+(begin-tx "TX-FVT-NF-SHORT - AQP-STAKE|C_{Stake,Unstake}NonFungibleCollectable round-trip")
+(print "")
+(print "=== TX-FVT-NF-SHORT — the SHORT DPNF stake/unstake twins, through Talos ==============")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;====  TX-FVT-NF-SHORT · 01 · env-sigs (caps)  ====
+(print "--- [TX-FVT-NF-SHORT · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;====  TX-FVT-NF-SHORT · 02 · stake SHORT, unstake SHORT, assert the tree is unchanged  ====
+(print "--- [TX-FVT-NF-SHORT · 02 · stake SHORT, unstake SHORT] ---")
+;;
+;;THE LAST OF THE EIGHT, AND THE ONE THAT CARRIES THE ASYMMETRY.
+;;`AQP-STAKE|C_StakeNonFungibleCollectable` takes NONCES ONLY and polls
+;;`DPDC::UR_AccountNoncesSupplies` itself, while its three collectable siblings take
+;;`nonce-amounts` -- because `AQP-POOL|CC_StakeNonFungibleCollectable` does exactly that, and a
+;;twin a client can substitute must take the same arguments as the function it substitutes for.
+;;
+;;THAT MISMATCH WAS REAL AND NO STATIC CHECK COULD SEE IT. The twin was first written taking
+;;`nonce-amounts` -- it loaded, it type-checked, `_callarity.py` was satisfied because the
+;;declaration and the implementation agreed with EACH OTHER. What it disagreed with was the
+;;sibling, and the only thing that can catch that is calling it the way a client would. This
+;;transaction is that call.
+;;
+;;`son` IS FALSE HERE, the mirror of `<<TX-FVT-DC-SHORT>>`. Both exist because the two kinds
+;;share one door and differ only by that flag, and reversing it would not abort -- it would act
+;;on the wrong asset class.
+(let
+    (
+        (patron:string KST.ANHD)
+        (owner-id:string KST.ANHD)
+        (beneficiary-id:string KST.ANHD)
+        (dpnf-id:string "DHB-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DPDC:module{DpdcV4} DPDC)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (pool-id:string (ref-U|DALOS::UDC_Makeid "NfSyncPool"))
+        (owned:[integer] (ref-DPDC::URH_AccountNonces KST.ANHD dpnf-id false))
+    )
+    (if (= (length owned) 0)
+        (print "SKIP TX-FVT-NF-SHORT: owner holds no DHB nonce at this point")
+        (let
+            (
+                (nonce:integer (at 0 owned))
+                ;;NO REOPEN HERE, unlike the OF and DPSF siblings. `NfSyncPool` is NOT owned by
+                ;;ANHD -- `C_EnablePoolStake` runs `CAP_PoolOwner` and refuses -- and it does not
+                ;;need one: this pool was never vacated, so it is still open, which is exactly
+                ;;why `<<TX-FVT-NF-05>>` above stakes into it without reopening either.
+                (bal0:decimal (ref-AQP::UR_AQP|DPNFTrackerBalance pool-id dpnf-id owner-id beneficiary-id nonce))
+                (sup0:integer (ref-DPDC::UR_AccountNonceSupply owner-id dpnf-id false nonce))
+                ;;THE SHORT STAKE -- NONCES ONLY, exactly as its LONG sibling takes them.
+                (x:string (ref-TS02-C3::AQP-STAKE|C_StakeNonFungibleCollectable
+                              patron owner-id beneficiary-id pool-id dpnf-id [nonce]))
+            )
+            (let
+                (
+                    (bal1:decimal (ref-AQP::UR_AQP|DPNFTrackerBalance pool-id dpnf-id owner-id beneficiary-id nonce))
+                    (sup1:integer (ref-DPDC::UR_AccountNonceSupply owner-id dpnf-id false nonce))
+                    ;;AND THE SHORT UNSTAKE -- which DOES take the amounts, like its sibling.
+                    (y:string (ref-TS02-C3::AQP-STAKE|C_UnstakeNonFungibleCollectable
+                                  patron owner-id beneficiary-id pool-id dpnf-id [nonce] [1]))
+                )
+                (map print
+                    [
+                        (expect "<<TX-FVT-NF-SHORT>> the SHORT DPNF stake added the nonce to the tracker"
+                            (+ bal0 1.0) bal1)
+                        (expect "<<TX-FVT-NF-SHORT>> ...and took it out of the wallet"
+                            (- sup0 1) sup1)
+                        (expect "<<TX-FVT-NF-SHORT>> the SHORT DPNF unstake returned the tracker to the byte"
+                            bal0
+                            (ref-AQP::UR_AQP|DPNFTrackerBalance pool-id dpnf-id owner-id beneficiary-id nonce))
+                        (expect "<<TX-FVT-NF-SHORT>> ...and the wallet with it"
+                            sup0 (ref-DPDC::UR_AccountNonceSupply owner-id dpnf-id false nonce))
+                    ]
+                )
+            )
+        )
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "=== END TX-FVT-NF-SHORT =====================================================")
+(print "")
 (print "=== END FILE [6.2.4]_AQP-FVT-NF.repl ========================================")
 (print "")

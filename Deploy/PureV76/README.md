@@ -1,7 +1,8 @@
 # PureV76 — the scan that cost 40,000 gas to answer a question about four rows
 
 **9 transactions. 16 modules, 1 of them NEW. 9 interface bumps, 1 of them NEW. 2 new tables,
-both backfilled in the transaction that creates them.**
+both backfilled in the transaction that creates them. And ELEVEN cheap client twins — the whole
+stake family, not just the reassigns.**
 
 > **SEND IN THIS ORDER.** Six of the nine are generated (`01`–`06`); three are hand-written and
 > interleaved (`03b`, `05b`, `06b`). **`03b` must land between `03` and `04`** — nothing fails at
@@ -80,16 +81,87 @@ last real scan reachable from `XI_*StakePhases`.
 Within **26 gas** of the 80,062 predicted from the two scans. A **60% cut** on the reassign, and
 it lands on every stake and unstake in the system.
 
+## 2b — The whole stake family got a cheap twin, not just the reassigns
+
+**The first cut of this round delivered SHORT variants for the three REASSIGNS only** — which
+left the other half of Elite Dispersal, *staking*, with no cheap path at all. Folded in on
+2026-12-21 rather than deferred to a V77, because none of the three interfaces involved
+(`AcquisitionStakeV1`, `AcquisitionFarmsVaultsTreasuriesV16`, `TalosStageTwo_ClientThreeV21`) is
+live yet — so they are edited in place and the cascade is paid **once**.
+
+**One reader explained all eleven, and that is why it was small.** Measured across the whole
+static call graph:
+
+```
+TS02-C3.AQP-POOL|CC_StakeTrueFungible                 1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_UnstakeTrueFungible               1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_StakeOrtoFungible                 1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_UnstakeOrtoFungible               1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable      1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_UnstakeSemiFungibleCollectable    1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_StakeNonFungibleCollectable       1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_UnstakeNonFungibleCollectable     1   URHC_BuildStakeSettleBundle
+```
+
+**Every stake-family entrypoint reaches exactly ONE heavy reader, and it is the same one.**
+Nothing else in any of those trees scans, because `XI_*StakePhases` already reaches zero after the
+score-entity index landed. So the doubled prefix was honest, and removing it is a one-call lift
+rather than a rewrite.
+
+**Three doors, eight entrypoints.** Stake and unstake are the same recipe with `direction`
+flipped; DPSF and DPNF the same recipe with `son` flipped:
+
+| AQP-FVT door | serves |
+|---|---|
+| `XE_TrueFungibleStakeFlowWithBundle` | `C_{Stake,Unstake}TrueFungible` |
+| `XE_OrtoFungibleStakeFlowWithBundle` | `C_{Stake,Unstake}OrtoFungible` |
+| `XE_CollectableStakeFlowWithBundle` | `C_{Stake,Unstake}{Semi,Non}FungibleCollectable` |
+
+A stake takes **one** bundle where a reassign takes two — the only structural difference from the
+reassign doors. Routing eight entrypoints through three shared `XI_1|` recipes is deliberate: a
+future edit that puts a scan back under any of them turns `_heavy.py --check` red on **all eight
+at once**.
+
+```
+[6.2.4]_AQP-FVT.repl  <<TX-FVT-11d-GAS>>   SHORT 54,642   LONG 94,598   saved 39,956
+```
+
+**42% off a stake.** Half the reassign's 80,060, and exactly as predicted: a stake settles one
+beneficiary and removes one scan; a reassign settles two and removes two.
+
+`_heavy.py --check` reports `single-reaches-heavy 0` with all 22 new entrypoints in the graph, and
+`<<TX-FVT-11d>>` drives the real client path in **both directions** and asserts the fixture tree
+is restored to the byte — the stake, the unstake and both gas probes net to zero by construction.
+
+## Why the per-leg price is the whole point
+
+Elite Dispersal fans one amount across every standard Ouronet account holding ≥ 1.0 **total**
+Elite Auryn. Measured on mainnet 2026-12-21:
+
+```
+accounts total 237 · standard 224 · holding Elite Auryn > 0  221 · holding >= 1.0  220
+```
+
+So **one dispersal is 220 transactions.** StoaChain mines ~1.84M gas per 30-second block, so the
+leg price is not a line item — it is the **wall clock**:
+
+| | per leg | legs per block | 220 legs |
+|---|---:|---:|---:|
+| reassign LONG | 133,224 | ~13 | ~8.5 min |
+| reassign SHORT | 53,164 | ~34 | ~3.5 min |
+| stake LONG | 94,598 | ~19 | ~5.8 min |
+| stake SHORT | 54,642 | ~33 | ~3.4 min |
+
 ## 3 — `AQP-STAKE`, and why a new module
 
 Arithmetic, not preference. `AQP-FVT` had **14,443 bytes** of headroom at a measured 312,597 exec
 gas against a ~395 KB per-transaction ceiling, and the seventh-power size charge means its next
 30 KB would have cost it roughly **900,000 gas**.
 
-The new module carries **only** the three SHORT `C_Reassign*` twins. **The money code is not
-duplicated** — both variants converge on the same three `XE_Reassign*WithBundles` doors on
-AQP-FVT, which take the already-built bundles, so the authorisation stays where it belongs and
-only the *bundle choice* moves.
+The new module carries **only** the eleven SHORT `C_` twins — three reassigns and eight
+stake/unstakes. **The money code is not duplicated** — every variant converges on the same six
+`XE_*WithBundle(s)` doors on AQP-FVT, which take the already-built bundles, so the authorisation
+stays where it belongs and only the *bundle choice* moves.
 
 `_heavy.py --check` reports `single-reaches-heavy 0` for all three, so the `C_` prefix is honest
 rather than aspirational. Deploy cost: **17,611 gas.**
@@ -213,7 +285,7 @@ active in `04`.
 
 ## 8 — What is pinned, and what the pins cost to make trustworthy
 
-**22 new assertions**, and three of them exist because an earlier version of the same test was
+**30 new assertions**, and three of them exist because an earlier version of the same test was
 worthless.
 
 | group | what it proves |
@@ -222,7 +294,8 @@ worthless.
 | `<<AQP-ML-001..007>>` | a **three-lane** farm whose index is written **backwards**, plus a **revoked** lane and a **disabled** member |
 | `<<AQP-BD-001..006>>` | the two settle-bundle **builders** are interchangeable, field by field |
 | `<<AQP-BF-001..006>>` | `03b`'s grouping expressions, **character for character**, against the same tree |
-| `<<TX-FVT-11b>>`, `<<TX-FVT-11b-GAS>>` | the real client path end to end, and that it is cheaper |
+| `<<TX-FVT-11b>>`, `<<TX-FVT-11b-GAS>>` | the real reassign client path end to end, and that it is cheaper |
+| `<<TX-FVT-11d>>`, `<<TX-FVT-11d-GAS>>` | the real stake AND unstake client path, net zero by construction |
 
 **The first oracle passed against a deliberately broken reader.** Every organic fixture FVT holds
 exactly one lane, and the sabotage was guarded on `length > 1`, so nothing fired. It was replaced

@@ -192,6 +192,33 @@ does gives **8**, and the 8 then decompose:
 was not: **do not scope this from a hand-rolled grep.** Use the gate's own tool, and read the
 callees before believing a count — `URH_` is applied to things that do not scan.
 
+### Before pricing the twin, COUNT THE DISTINCT READERS — they are usually one
+
+**MEASURED 2026-12-21 across the whole AQP stake family — eleven entrypoints, four stakes, four
+unstakes, three reassigns — EVERY ONE reaches exactly ONE heavy reader, and it is the SAME one.**
+
+```
+TS02-C3.AQP-POOL|CC_StakeTrueFungible                 1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_UnstakeTrueFungible               1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_StakeOrtoFungible                 1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_UnstakeOrtoFungible               1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable      1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_UnstakeSemiFungibleCollectable    1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_StakeNonFungibleCollectable       1   URHC_BuildStakeSettleBundle
+TS02-C3.AQP-POOL|CC_UnstakeNonFungibleCollectable     1   URHC_BuildStakeSettleBundle
+```
+
+So the whole family became single-prefixed by lifting **one call** to the caller. That is the
+general shape and it is worth expecting: a family of entrypoints that share a recipe shares its
+scans too, so the cost of de-heavying the family is the cost of de-heavying the recipe — **not**
+the cost per entrypoint. Count the DISTINCT readers before quoting a programme size; the first
+estimate for the reassigns was fourteen and the measured answer was one.
+
+**THE CORRECT WAY TO COUNT, because getting it wrong is what produced the fourteen.** Blank `;;`
+comments AND string literals before matching, exactly as `_heavy.py` does — a module that
+documents its readers in prose will otherwise report every mentioned name as an edge. Then walk
+the static graph transitively; do not grep a single body.
+
 ### And the twin does NOT duplicate the operation
 
 The cheapest way to satisfy obligation 4 is to make the LONG/SHORT choice the **only** thing that

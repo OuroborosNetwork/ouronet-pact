@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 4 of 6
 ;; This is STEP 4 of 6 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-3 must have run first, including the init steps between deploys.
-;; 3 source file(s), 576,376 gas measured in the REPL gas model, 330,100 bytes
+;; 3 source file(s), 576,376 gas measured in the REPL gas model, 340,072 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact
@@ -214,6 +214,12 @@
          current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
     (defun XE_ReassignCollectableBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
          current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+    (defun XE_TrueFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal direction:bool settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+    (defun XE_OrtoFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal] direction:bool settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+    (defun XE_CollectableStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string collectable-id:string
+         son:bool nonces:[integer] nonce-amounts:[integer] direction:bool settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
     (defun CC_ReassignOrtoStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dpof-id:string nonce:integer
          current-beneficiary:string new-beneficiary:string))
     (defun CC_ReassignTrueFungibleStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
@@ -3738,6 +3744,44 @@
         )
         )
     )
+    (defun XE_TrueFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal direction:bool
+         settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        (P|UEV_IMC)
+        (with-capability
+            (FVT|C>TRUE-FUNGIBLE-STAKE-FLOW pool-id executor executee dptf-id amount direction)
+            (XI_TrueFungibleStakePhases
+                patron pool-id executor executee dptf-id amount
+                direction true executee settle-bundle)
+        )
+    )
+    (defun XE_OrtoFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal] direction:bool
+         settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        (P|UEV_IMC)
+        (with-capability
+            (FVT|C>ORTO-FUNGIBLE-STAKE-FLOW
+                pool-id executor executor executee dpof-id nonces nonce-amounts direction)
+            (XI_OrtoStakePhases
+                patron pool-id executor executor executee dpof-id nonces nonce-amounts
+                direction true executee settle-bundle)
+        )
+    )
+    (defun XE_CollectableStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         son:bool nonces:[integer] nonce-amounts:[integer] direction:bool
+         settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        (P|UEV_IMC)
+        (with-capability
+            (FVT|C>COLLECTABLE-STAKE-FLOW
+                pool-id executor executee collectable-id son nonces nonce-amounts direction)
+            (XI_CollectableStakePhases
+                patron pool-id executor executor executee collectable-id son nonces
+                nonce-amounts direction true executee settle-bundle)
+        )
+    )
     (defun XI_OrtoStakePhases:object{IgnisCollectorV4.OutputCumulator}
         (
             patron:string
@@ -3998,6 +4042,30 @@
     (defun C_ReassignCollectableStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator}
         (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
          current-beneficiary:string new-beneficiary:string))
+    (defun C_StakeTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal))
+    (defun C_UnstakeTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal))
+    (defun C_StakeOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal]))
+    (defun C_UnstakeOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal]))
+    (defun C_StakeSemiFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
+    (defun C_UnstakeSemiFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
+    (defun C_StakeNonFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
+    (defun C_UnstakeNonFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
     (defun URCi_ReassignOrtoStakeBeneficiary:decimal
         (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
          dpof-id:string nonce:integer))
@@ -4200,6 +4268,118 @@
                     (ref-RPS::URC_BuildStakeSettleBundleShort pool-id current-beneficiary)
                     (ref-RPS::URC_BuildStakeSettleBundleShort pool-id new-beneficiary))
             )
+        )
+    )
+    (defun C_StakeTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal)
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|TrueFungibleStakeFlow patron executor executee pool-id dptf-id amount true)
+        )
+    )
+    (defun C_UnstakeTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal)
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|TrueFungibleStakeFlow patron executor executee pool-id dptf-id amount false)
+        )
+    )
+    (defun C_StakeOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal])
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|OrtoFungibleStakeFlow
+                patron executor executee pool-id dpof-id nonces nonce-amounts true)
+        )
+    )
+    (defun C_UnstakeOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal])
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|OrtoFungibleStakeFlow
+                patron executor executee pool-id dpof-id nonces nonce-amounts false)
+        )
+    )
+    (defun C_StakeSemiFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer])
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|CollectableStakeFlow
+                patron executor executee pool-id collectable-id true nonces nonce-amounts true)
+        )
+    )
+    (defun C_UnstakeSemiFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer])
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|CollectableStakeFlow
+                patron executor executee pool-id collectable-id true nonces nonce-amounts false)
+        )
+    )
+    (defun C_StakeNonFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer])
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|CollectableStakeFlow
+                patron executor executee pool-id collectable-id false nonces nonce-amounts true)
+        )
+    )
+    (defun C_UnstakeNonFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer])
+        (P|UEV_IMC)
+        (with-capability (P|SECURE-CALLER)
+            (XI_1|CollectableStakeFlow
+                patron executor executee pool-id collectable-id false nonces nonce-amounts false)
+        )
+    )
+    (defun XI_1|TrueFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string
+         amount:decimal direction:bool)
+        (require-capability (P|SECURE-CALLER))
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+            )
+            (ref-FVT::XE_TrueFungibleStakeFlowWithBundle
+                patron executor executee pool-id dptf-id amount direction
+                (ref-RPS::URC_BuildStakeSettleBundleShort pool-id executee))
+        )
+    )
+    (defun XI_1|OrtoFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal] direction:bool)
+        (require-capability (P|SECURE-CALLER))
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+            )
+            (ref-FVT::XE_OrtoFungibleStakeFlowWithBundle
+                patron executor executee pool-id dpof-id nonces nonce-amounts direction
+                (ref-RPS::URC_BuildStakeSettleBundleShort pool-id executee))
+        )
+    )
+    (defun XI_1|CollectableStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         son:bool nonces:[integer] nonce-amounts:[integer] direction:bool)
+        (require-capability (P|SECURE-CALLER))
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+            )
+            (ref-FVT::XE_CollectableStakeFlowWithBundle
+                patron executor executee pool-id collectable-id son nonces nonce-amounts direction
+                (ref-RPS::URC_BuildStakeSettleBundleShort pool-id executee))
         )
     )
 )
