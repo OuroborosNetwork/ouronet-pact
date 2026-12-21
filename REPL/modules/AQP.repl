@@ -544,7 +544,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (tf:string (ref-U|DALOS::UDC_Makeid "TfStakePool"))
         (of:string (ref-U|DALOS::UDC_Makeid "OfStakePool"))
@@ -645,7 +645,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (pool:string (ref-U|DALOS::UDC_Makeid "ResumeVacPool"))
     )
     (map print
@@ -706,7 +706,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (of:string (ref-U|DALOS::UDC_Makeid "OfStakePool"))
     )
     (map print
@@ -738,7 +738,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (of:string (ref-U|DALOS::UDC_Makeid "OfStakePool"))
     )
     (ref-TS02-C3::AQP-POOL|C_EnablePoolStake KST.ANHD (AQP-POOL.URC_AqpOwnerKonto of) of)
@@ -793,7 +793,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (sf:string (ref-U|DALOS::UDC_Makeid "SfStakePool"))
     )
     (map print
@@ -825,7 +825,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (sf:string (ref-U|DALOS::UDC_Makeid "SfStakePool"))
     )
     (ref-TS02-C3::AQP-POOL|C_EnablePoolStake KST.ANHD (AQP-POOL.URC_AqpOwnerKonto sf) sf)
@@ -889,7 +889,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
         (pool:string (ref-U|DALOS::UDC_Makeid "ResumeVacPool"))
     )
@@ -977,7 +977,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
         (pool:string (ref-U|DALOS::UDC_Makeid "OfStakePool"))
     )
@@ -1065,7 +1065,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
         (pool:string (ref-U|DALOS::UDC_Makeid "SfStakePool"))
     )
@@ -1356,7 +1356,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (pool:string (ref-U|DALOS::UDC_Makeid "ResumeVacPool"))
         (score:string (ref-U|DALOS::UDC_Makeid "SfStakeScore"))
     )
@@ -2047,7 +2047,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (drain:string (ref-U|DALOS::UDC_Makeid "DrainVacPool"))
         (tfp:string (ref-U|DALOS::UDC_Makeid "TfStakePool"))
@@ -3206,7 +3206,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (sf:string (ref-U|DALOS::UDC_Makeid "SfStakePool"))
     )
     (map print
@@ -3264,7 +3264,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (pool:string (ref-U|DALOS::UDC_Makeid "ResumeVacPool"))
         (ouro:string "OURO-98c486052a51")
@@ -3377,7 +3377,7 @@
 (print "--- [AQP-G44 — the vacate class backstop, driven on a FORCED corrupt pool row · 02 · let / invocation] ---")
 (let
     (
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (junk:string "JunkClassPool-98c486052a51")
@@ -3459,7 +3459,7 @@
 (let
     (
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ouro:string "OURO-98c486052a51")
     )
     (map print
@@ -3817,7 +3817,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
@@ -4278,7 +4278,7 @@
 (print "--- [AQP-F4 — AQP: the M5 cross-pool stake scans, owner side against beneficiary side · 02 · let / invocation] ---")
 (let
     (
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
     )
     (let
         (
@@ -4328,7 +4328,7 @@
 ;;and the empty ones still prove the two scans do not disagree about ABSENCE.
 (let
     (
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
     )
     (map print
         [
@@ -4552,7 +4552,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ouro:string "OURO-98c486052a51")
         (dhcd:string "DHCD-98c486052a51")
     )
@@ -4808,13 +4808,13 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (probe:string "SLOT-PROBE-SCORE")
     )
     (let
         (
             ;;untyped: AQP|Schema is a MODULE schema, not an interface member, so
-            ;;`object{AcquisitionPoolsV6.AQP|Schema}` does not resolve through a modref.
+            ;;`object{AcquisitionPoolsV7.AQP|Schema}` does not resolve through a modref.
             (pool-row (ref-AQP::UR_AQP|Pool (ref-U|DALOS::UDC_Makeid "TfStakePool")))
         )
         (let
@@ -4872,7 +4872,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (mvst:string "MVST-98c486052a51")
     )
     (let
@@ -4922,7 +4922,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (mvst:string "MVST-98c486052a51")
         (dhb:string "DHB-98c486052a51")
     )
@@ -5341,7 +5341,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ouro:string "OURO-98c486052a51")
     )
     (let
@@ -5500,7 +5500,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (dhcd:string "DHCD-98c486052a51")
     )
     (let
@@ -5645,7 +5645,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
         (ouro:string "OURO-98c486052a51")
     )
@@ -5683,7 +5683,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
         (ouro:string "OURO-98c486052a51")
     )
@@ -5719,7 +5719,7 @@
 ;;is driven on a real id and a bad one, so the delegation is shown to actually reach the validator.
 (let
     (
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-DPDC:module{DpdcV4} DPDC)
         (mvst:string "MVST-98c486052a51")
         (dhcd:string "DHCD-98c486052a51")
@@ -5849,7 +5849,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (dhcd:string "DHCD-98c486052a51")
     )

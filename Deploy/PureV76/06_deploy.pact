@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 6 of 6
 ;; This is STEP 6 of 6 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-5 must have run first, including the init steps between deploys.
-;; 3 source file(s), 161,893 gas measured in the REPL gas model, 314,483 bytes
+;; 3 source file(s), 161,893 gas measured in the REPL gas model, 314,485 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact
@@ -453,7 +453,7 @@
         ))
     (defun INFO_AQP-POOL|Issue:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-name:string asset-id:string aqp-class:integer)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -468,7 +468,7 @@
         ))
     (defun INFO_AQP-POOL|AddScore:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string score-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -483,7 +483,7 @@
         ))
     (defun INFO_AQP-POOL|RevokeScore:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string score-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -498,7 +498,7 @@
         ))
     (defun INFO_AQP-POOL|EnablePoolStake:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -513,7 +513,7 @@
         ))
     (defun INFO_AQP-POOL|DisablePoolStake:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -528,7 +528,7 @@
         ))
     (defun INFO_AQP-POOL|SyncTrueFungibleAnchors:object{OuronetInfoV4.ClientInfo}
         (patron:string beneficiary-id:string dptf-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -545,7 +545,7 @@
         ))
     (defun INFO_AQP-POOL|SyncSemiFungibleAnchors:object{OuronetInfoV4.ClientInfo}
         (patron:string beneficiary-id:string dpsf-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -553,7 +553,7 @@
                 (ref-I|OURONET::OI|UDC_ClientInfo
                     ["Operation: Repair a beneficiary's Semi-Fungible anchor slots after a stake."
                      "Full IGNIS shown: gas + per-anchor repair + sync-count stamp (reconstructed byte-for-byte)."
-                     "Executes via TS02-C3.AQP-POOL|C_SyncSemiFungibleAnchors."]
+                     "Executes via TS02-C3.AQP-POOL|CC_SyncSemiFungibleAnchors."]
                     [(format "SF anchors synced for {} on DPSF {}." [(ref-I|OURONET::OI|UC_ShortAccount beneficiary-id) dpsf-id])]
                     (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-AQP::URCi_SyncCollectableAnchorsFull beneficiary-id dpsf-id))
                     (ref-I|OURONET::OI|UDC_NoStoaCosts)
@@ -562,7 +562,7 @@
         ))
     (defun INFO_AQP-POOL|SyncNonFungibleAnchors:object{OuronetInfoV4.ClientInfo}
         (patron:string beneficiary-id:string dpnf-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -570,7 +570,7 @@
                 (ref-I|OURONET::OI|UDC_ClientInfo
                     ["Operation: Repair a beneficiary's Non-Fungible anchor slots after a stake."
                      "Full IGNIS shown: gas + per-anchor repair + sync-count stamp (reconstructed byte-for-byte)."
-                     "Executes via TS02-C3.AQP-POOL|C_SyncNonFungibleAnchors."]
+                     "Executes via TS02-C3.AQP-POOL|CC_SyncNonFungibleAnchors."]
                     [(format "NF anchors synced for {} on DPNF {}." [(ref-I|OURONET::OI|UC_ShortAccount beneficiary-id) dpnf-id])]
                     (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-AQP::URCi_SyncCollectableAnchorsFull beneficiary-id dpnf-id))
                     (ref-I|OURONET::OI|UDC_NoStoaCosts)
@@ -1037,7 +1037,7 @@
     )
     (defun INFO_AQP-POOL|UpdateScoreMultipliers:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string mx-frozen:decimal mx-sleeping:decimal mx-hibernated:decimal)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1056,7 +1056,7 @@
         ))
     (defun INFO_AQP-POOL|BackfillScoreSlice:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string score-id:string beneficiaries:[string])
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1075,7 +1075,7 @@
         ))
     (defun INFO_AQP-POOL|BeginScoreRevoke:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string score-id:string slot-index:integer)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1093,7 +1093,7 @@
         ))
     (defun INFO_AQP-POOL|DrainScoreSlice:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string score-id:string accounts:[string])
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1112,7 +1112,7 @@
         ))
     (defun INFO_AQP-POOL|FinalizeScoreRevoke:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string score-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -2260,7 +2260,7 @@
     )
     (defun C_Step0_WireImcAndGovernor:string
         (patron:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -2496,7 +2496,7 @@
     )
     (defun C_Step7_CreatePoolsAndScores:string
         (patron:string dh-asset-ids:[string] ouro-lp-asset-id:string dh-score-ids:[string] ouro-triplet-score-ids:[string])
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                     (enforce (= (length dh-asset-ids) 6) "Step 7 expects dh-asset-ids=[coding bloodshed company wondercoach nosferatu bunnies].")
                     (enforce (= (length dh-score-ids) 11) "Step 7 expects dh-score-ids=[coding sub-coding bloodshed sub-bloodshed company-share company-snakes sub-wondercoach sub-nosferatu sub-bunnies core-wondercoach core-nosferatu].")
@@ -2579,7 +2579,7 @@
         ))
     (defun C_Step7b_CreateStoicismPool:string
         (patron:string stoicism-dptf-id:string stoic-power-score-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -2943,7 +2943,7 @@
     )
     (defun C_Step15_CreateVestaPoolAndScores:string
         (patron:string owner-konto:string vesta-id:string vesta-boost-class-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -3012,7 +3012,7 @@
         ))
     (defun C_Step17_CreateUnityVault:string
         (patron:string owner-konto:string unity-dptf-id:string unity-boost-class-id:string vesta-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
                 (with-capability (GOV|AQP_BOOT_ADMIN)
                     (let
@@ -3055,7 +3055,7 @@
         ))
     (defun C_Step18_CreateSilverStoaLpFarm:string
         (patron:string owner-konto:string sstoa-lp-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
                 (with-capability (GOV|AQP_BOOT_ADMIN)
                     (let

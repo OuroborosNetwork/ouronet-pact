@@ -1673,7 +1673,7 @@
             )
             (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 ;;
                 (pool-class-ok:bool (ref-AQP::URC_StakeTrueFungiblePoolClassOk pool-id))
                 (stake-admission-ok:bool (if direction (ref-AQP::URC_PoolStakeAdmissionOk pool-id) (ref-AQP::URC_PoolUnstakeAdmissionOk pool-id)))
@@ -1737,7 +1737,7 @@
             )
             (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 ;;
                 ;;THE TWO HALVES OF THE CUSTODY RULE -- HISTORICAL; custody is retired, see 4.
@@ -1835,7 +1835,7 @@
             )
             (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 ;;
                 (stake-admission-ok:bool (if direction (ref-AQP::URC_PoolStakeAdmissionOk pool-id) (ref-AQP::URC_PoolUnstakeAdmissionOk pool-id)))
                 (fvt-ready:bool (if direction (ref-RPS::URC_PoolEmployedScoresFvtStakeReady pool-id) true))
@@ -2086,7 +2086,7 @@
         @doc "Farm class-0: SWP pair from native LP (score) or silver-score pool (triplet); vault/treasury |."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-SWP:module{SwapperV5} SWP)
                 (sentinel:string "|")
@@ -2791,7 +2791,7 @@
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (reward-kind:string (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
                 ;; the score's employing pool (triplet ⇒ silver leg's pool — mirrors CC_Collect's resolution)
                 (pool-id:string
@@ -2995,7 +2995,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 ;;
@@ -3030,7 +3030,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
             )
@@ -3073,7 +3073,7 @@
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (score-ids:[string]
                         (ref-ANK::UR_BC|ScoreLinks (ref-ANK::UR_ANK|BoostClassId anchor-id)))
                 )
@@ -3097,7 +3097,7 @@
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (score-ids:[string]
                         (ref-ANK::UR_BC|ScoreLinks (ref-ANK::UR_ANK|BoostClassId anchor-id)))
                 )
@@ -4529,7 +4529,7 @@
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     ;;
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
                     (score-ids:[string] (ref-ANK::UR_BC|ScoreLinks boost-class-id))
@@ -4584,7 +4584,7 @@
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     ;;
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
                 )
@@ -4718,7 +4718,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (P|UEV_IMC)
         (let
@@ -4801,7 +4801,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (P|UEV_IMC)
         (let
@@ -4866,7 +4866,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (P|UEV_IMC)
         (let
@@ -4950,7 +4950,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (P|UEV_IMC)
         (let
@@ -5009,7 +5009,7 @@
         (with-capability (FVT|C>CLEAR-POOL-SWEEP patron pool-id)
             (let
                 (
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-AQP::XE_SetSweepInProgress pool-id false)
             )
@@ -5035,7 +5035,7 @@
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     ;;
                     (cursor:object{AcquisitionSchemasV11.FVT|SweepProgress} (UR_FVT|SweepProgress anchor-id))
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
@@ -5759,7 +5759,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
@@ -5882,7 +5882,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
         (let
             (
@@ -5927,7 +5927,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
         (let
             (
@@ -5972,7 +5972,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
         (let
             (
@@ -6135,7 +6135,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
@@ -6257,7 +6257,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
@@ -6371,7 +6371,7 @@
             \ with \"Operation disallowed in read-only or sys-only mode\"."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (let
                 (

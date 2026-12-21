@@ -132,8 +132,6 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 | `C_EnablePoolStake` | `C_EnablePoolStake` | USAGE | **56** | — | $0.56 | deter:pool-stake-toggle 50 + components:AQP-POOL|C_EnablePoolStake 6 |
 | `C_Issue` | `C_Issue` | ISSUE | **1020** | 100 | $10.20 | deter:issue-pool 1000 + components:AQP-POOL|C_Issue 20 | STOA: stoa:issue-pool 100 |
 | `C_RevokeScore` | `C_RevokeScore` | SETUP | **298** | — | $2.98 | deter:revoke-score 250 + components:AQP-POOL|C_RevokeScore 48 |
-| `C_SyncNonFungibleAnchors` | `C_SyncCollectableAnchors` | USAGE | **≥ 88** | — | COMPLEX | charge multiplies by an item count; legs: deter:sync-anchors 50 + components:AQP-POOL|C_SyncSemiFungibleAnchors 36 + small 2 |
-| `C_SyncSemiFungibleAnchors` | `C_SyncCollectableAnchors` | USAGE | **≥ 88** | — | COMPLEX | charge multiplies by an item count; legs: deter:sync-anchors 50 + components:AQP-POOL|C_SyncSemiFungibleAnchors 36 + small 2 |
 | `C_SyncTrueFungibleAnchors` | `C_SyncTrueFungibleAnchors` | SETUP | **≥ 68** | — | COMPLEX | charge multiplies by an item count; legs: deter:sync-anchors 50 + components:AQP-POOL|C_SyncTrueFungibleAnchors 16 + small 2 |
 | `CC_FinalizeScoreRevoke` | `CC_FinalizeScoreRevoke` | SETUP | **≥ 18** | — | COMPLEX | heavy / parallel-slice op; legs: deter:setup 5 + components:AQP-POOL|CC_FinalizeScoreRevoke 13 |
 | `CC_FullVacate` | `CC_FullVacate` | USAGE | **≥ 6** | — | COMPLEX | heavy / parallel-slice op; legs: small 2 + smallest 1 + medium 3 |
@@ -144,6 +142,8 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 | `CC_StakeOrtoFungible` | `CC_OrtoFungibleStakeFlow` | USAGE | **≥ 21** | — | COMPLEX | heavy / parallel-slice op; legs: biggestx2 10 + small 2 + smallest 1 + biggest 5 + medium 3 |
 | `CC_StakeSemiFungibleCollectable` | `CC_CollectableStakeFlow` | USAGE | **≥ 21** | — | COMPLEX | heavy / parallel-slice op; legs: biggestx2 10 + biggest 5 + medium 3 + smallest 1 + small 2 |
 | `CC_StakeTrueFungible` | `CC_TrueFungibleStakeFlow` | USAGE | **≥ 21** | — | COMPLEX | heavy / parallel-slice op; legs: biggestx2 10 + small 2 + biggest 5 + medium 3 + smallest 1 |
+| `CC_SyncNonFungibleAnchors` | `CC_SyncCollectableAnchors` | USAGE | **≥ 88** | — | COMPLEX | heavy / parallel-slice op; legs: deter:sync-anchors 50 + components:AQP-POOL|CC_SyncSemiFungibleAnchors 36 + small 2 |
+| `CC_SyncSemiFungibleAnchors` | `CC_SyncCollectableAnchors` | USAGE | **≥ 88** | — | COMPLEX | heavy / parallel-slice op; legs: deter:sync-anchors 50 + components:AQP-POOL|CC_SyncSemiFungibleAnchors 36 + small 2 |
 | `CC_UnstakeNonFungibleCollectable` | `CC_CollectableStakeFlow` | USAGE | **≥ 21** | — | COMPLEX | heavy / parallel-slice op; legs: biggestx2 10 + biggest 5 + medium 3 + smallest 1 + small 2 |
 | `CC_UnstakeOrtoFungible` | `CC_OrtoFungibleStakeFlow` | USAGE | **≥ 21** | — | COMPLEX | heavy / parallel-slice op; legs: biggestx2 10 + small 2 + smallest 1 + biggest 5 + medium 3 |
 | `CC_UnstakeSemiFungibleCollectable` | `CC_CollectableStakeFlow` | USAGE | **≥ 21** | — | COMPLEX | heavy / parallel-slice op; legs: biggestx2 10 + biggest 5 + medium 3 + smallest 1 + small 2 |

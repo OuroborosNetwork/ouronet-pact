@@ -154,7 +154,7 @@
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpAnchor"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpPool"))
@@ -210,7 +210,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpFvt"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpScore"))
@@ -289,7 +289,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpAnchor"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpPool"))
@@ -341,7 +341,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpAnchor"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpPool"))
@@ -393,7 +393,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpAnchor"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpPool"))
@@ -445,7 +445,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpAnchor"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpPool"))
@@ -488,7 +488,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpAnchor"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpPool"))
         (boost-id:string (ref-U|DALOS::UDC_Makeid "ScaleSwpBoost"))

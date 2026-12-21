@@ -285,7 +285,7 @@
             \ here would mean scanning every vault again to learn which triplets exist."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (map
                 (lambda (r:object)

@@ -232,10 +232,10 @@
     (defun AQP-POOL|C_SyncTrueFungibleAnchors:string
         (patron:string executee:string dptf-id:string)
     )
-    (defun AQP-POOL|C_SyncSemiFungibleAnchors:string
+    (defun AQP-POOL|CC_SyncSemiFungibleAnchors:string
         (patron:string executee:string dpsf-id:string)
     )
-    (defun AQP-POOL|C_SyncNonFungibleAnchors:string
+    (defun AQP-POOL|CC_SyncNonFungibleAnchors:string
         (patron:string executee:string dpnf-id:string)
     )
     (defun AQP-POOL|C_AbortVacate:string
@@ -1327,7 +1327,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 ;;
                 (score-name:string (concat [vault-name "Score"]))
@@ -2340,7 +2340,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
                 ;;employed by a pool, the collection being defined must be the one that pool
@@ -2364,7 +2364,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
                 ;;employed by a pool, the collection being defined must be the one that pool
@@ -2388,7 +2388,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
                 ;;employed by a pool, the collection being defined must be the one that pool
@@ -2412,7 +2412,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-AQP::C_Issue patron executor pool-name asset-id aqp-class)
                     )
@@ -2433,7 +2433,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_AddScore patron executor pool-id score-id)
@@ -2451,7 +2451,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_RevokeScore patron executor pool-id score-id)
@@ -2469,7 +2469,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_DisablePoolStake patron executor pool-id)
@@ -2487,7 +2487,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_EnablePoolStake patron executor pool-id)
@@ -3713,7 +3713,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::CC_UpdateScoreMultipliers patron executor score-id mx-frozen mx-sleeping mx-hibernated)
@@ -3740,7 +3740,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (with-capability (AQP|C>BEGIN-SCORE-REVOKE patron executor pool-id score-id
                                 (ref-AQP::URC_ScoreSlotIndexForScore pool-id score-id))
@@ -3766,7 +3766,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::Cp_DrainScoreSlice patron pool-id score-id accounts)
@@ -3787,7 +3787,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::CC_FinalizeScoreRevoke patron executor pool-id score-id)
@@ -3826,7 +3826,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::CCp_BackfillScoreSlice patron pool-id score-id beneficiaries)
@@ -3844,7 +3844,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_SyncTrueFungibleAnchors patron executee dptf-id)
@@ -3855,17 +3855,17 @@
             )
         )
     )
-    (defun AQP-POOL|C_SyncSemiFungibleAnchors:string
+    (defun AQP-POOL|CC_SyncSemiFungibleAnchors:string
         (patron:string executee:string dpsf-id:string)
-        @doc "Pool-agnostic DPSF anchor repair. Talos shell → AQP-POOL::C_SyncCollectableAnchors son=true."
+        @doc "Pool-agnostic DPSF anchor repair. Talos shell → AQP-POOL::CC_SyncCollectableAnchors son=true."
         (with-capability (AQP|C>SYNC-SEMI-FUNGIBLE-ANCHORS patron executee dpsf-id)
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-AQP::C_SyncCollectableAnchors patron executee dpsf-id true)
+                    (ref-AQP::CC_SyncCollectableAnchors patron executee dpsf-id true)
                 )
                 (format "Successfully synced SemiFungible anchors for beneficiary {} on {}."
                     [(UC_ShortAccount executee) dpsf-id]
@@ -3873,17 +3873,17 @@
             )
         )
     )
-    (defun AQP-POOL|C_SyncNonFungibleAnchors:string
+    (defun AQP-POOL|CC_SyncNonFungibleAnchors:string
         (patron:string executee:string dpnf-id:string)
-        @doc "Pool-agnostic DPNF anchor repair. Talos shell → AQP-POOL::C_SyncCollectableAnchors son=false."
+        @doc "Pool-agnostic DPNF anchor repair. Talos shell → AQP-POOL::CC_SyncCollectableAnchors son=false."
         (with-capability (AQP|C>SYNC-NON-FUNGIBLE-ANCHORS patron executee dpnf-id)
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-AQP::C_SyncCollectableAnchors patron executee dpnf-id false)
+                    (ref-AQP::CC_SyncCollectableAnchors patron executee dpnf-id false)
                 )
                 (format "Successfully synced NonFungible anchors for beneficiary {} on {}."
                     [(UC_ShortAccount executee) dpnf-id]
@@ -4190,7 +4190,7 @@
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                     ;;
                     (score-name:string (concat [vault-name "Score"]))
@@ -4921,7 +4921,7 @@
                     ;;one pool would credit both operators' rungs from one delegation.
                     (pool-name:string (+ agency-name "Pool"))
                     (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 ;;ONE AGENCY PER OPERATOR PER VAULT — refused here as well as in C_AdmitAgency, so
                 ;;the message names the remedy before five legs of work have been done and thrown
@@ -5014,7 +5014,7 @@
                     ;;dead-modref-binding rule caught both of these the moment the derivation left.
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                     (ref-DSA:module{DsaV10} AQP-DSA)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (pool-id:string (ref-DSA::UR_DSA-OPA|PoolId fvt-id executor))
                     (collectable-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
                 )

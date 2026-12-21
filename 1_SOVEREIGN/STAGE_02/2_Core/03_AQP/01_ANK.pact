@@ -1349,7 +1349,7 @@
     )
     (defun URC_SemiFungibleAnchorPromileAbsolute:decimal
         (anchor-id:string nonces:[integer] nonce-amounts:[integer])
-        @doc "Absolute SF promile from full cross-pool nonce inventory (C_SyncCollectableAnchors resync)."
+        @doc "Absolute SF promile from full cross-pool nonce inventory (CC_SyncCollectableAnchors resync)."
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
@@ -1371,7 +1371,7 @@
     )
     (defun URC_NonFungibleAnchorPromileAbsolute:decimal
         (anchor-id:string nonces:[integer])
-        @doc "Absolute NF promile from full cross-pool nonce inventory (C_SyncCollectableAnchors resync)."
+        @doc "Absolute NF promile from full cross-pool nonce inventory (CC_SyncCollectableAnchors resync)."
         (let
             (
                 (ank-asset:string (UR_ANK|AnchoredAsset anchor-id))
@@ -2485,11 +2485,11 @@
         )
     )
     ;;
-    ;; --- Block D′ · SF resync (C_SyncCollectableAnchors · son=true) ---
+    ;; --- Block D′ · SF resync (CC_SyncCollectableAnchors · son=true) ---
     ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_ResyncSemiFungibleUserAnchorValues:object{IgnisCollectorV4.OutputCumulator}
         (account:string dpsf-id:string nonces:[integer] nonce-amounts:[integer])
-        @doc "Backward (AQP::C_SyncCollectableAnchors): rewrite SF promile from full rollup inventory; IGNIS per live anchor."
+        @doc "Backward (AQP::CC_SyncCollectableAnchors): rewrite SF promile from full rollup inventory; IGNIS per live anchor."
         (P|UEV_IMC)
         (let
             (
@@ -2514,11 +2514,11 @@
         )
     )
     ;;
-    ;; --- Block E′ · NF resync (C_SyncCollectableAnchors · son=false) ---
+    ;; --- Block E′ · NF resync (CC_SyncCollectableAnchors · son=false) ---
     ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_ResyncNonFungibleUserAnchorValues:object{IgnisCollectorV4.OutputCumulator}
         (account:string dpnf-id:string nonces:[integer])
-        @doc "Backward (AQP::C_SyncCollectableAnchors): rewrite NF promile from full rollup inventory; IGNIS per live anchor."
+        @doc "Backward (AQP::CC_SyncCollectableAnchors): rewrite NF promile from full rollup inventory; IGNIS per live anchor."
         (P|UEV_IMC)
         (let
             (

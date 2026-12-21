@@ -533,7 +533,7 @@
         ;; INPUT
         ;;   patron — gas payer konto (REPL: KST.ANHD)
         ;; REPL: (AQP-BOOT.C_Step0_WireImcAndGovernor KST.ANHD)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -1003,7 +1003,7 @@
         ;;    (U|DALOS.UDC_Makeid "WonderCoach") (U|DALOS.UDC_Makeid "Nosferatu")]
         ;;   [(U|DALOS.UDC_Makeid "SilverSnakePower") (U|DALOS.UDC_Makeid "BronzeSnakePower") (U|DALOS.UDC_Makeid "GoldenSnakePower")]
         ;; )
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 ;;FIXED 2026-09-12: all FOUR length checks are enforced HERE, above the binding group.
                 ;;They used to sit BELOW a `let` that indexes every one of these lists -- (at 0 dh-score-ids)
@@ -1169,7 +1169,7 @@
         ;;   would stand up a second, empty `StoicismScore` beside it and leave StoicPower exactly
         ;;   as orphaned as it is now. The generic function remains the right tool for a vault
         ;;   that has no score yet; this is the variant for one that does.
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -1926,7 +1926,7 @@
             \ stakers. \
             \ \
             \ !! MAINNET: PASTE <vesta-boost-class-id> FROM STEP 3's OUTPUT."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -2033,7 +2033,7 @@
             \ boost belongs where the reward it multiplies is actually paid. \
             \ \
             \ !! MAINNET: PASTE <unity-boost-class-id> FROM STEP 3's OUTPUT."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
                 (with-capability (GOV|AQP_BOOT_ADMIN)
                     (let
@@ -2138,7 +2138,7 @@
             \ the fixture: one pair carries 7,920 of STOA value, while a seven-token euro \
             \ basket with MORE LP supply (10,000,000 against 9,900,000) carries 0.0 and is \
             \ refused. So \"it has liquidity\" is not the test."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
                 (with-capability (GOV|AQP_BOOT_ADMIN)
                     (let

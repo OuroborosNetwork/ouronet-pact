@@ -717,8 +717,8 @@
         ,"AQP-POOL|C_FinalizeVacate"                    : 17.0
         ,"AQP-POOL|C_Issue"                             : 20.0
         ,"AQP-POOL|C_RevokeScore"                       : 48.0
-        ,"AQP-POOL|C_SyncNonFungibleAnchors"            : 36.0
-        ,"AQP-POOL|C_SyncSemiFungibleAnchors"           : 36.0
+        ,"AQP-POOL|CC_SyncNonFungibleAnchors"            : 36.0
+        ,"AQP-POOL|CC_SyncSemiFungibleAnchors"           : 36.0
         ,"AQP-POOL|C_SyncTrueFungibleAnchors"           : 16.0
         ,"AQP-POOL|CC_UpdateScoreMultipliers"            : 13.0
         ,"AQP-POOL|CCp_BackfillScoreSlice"              : 9.0

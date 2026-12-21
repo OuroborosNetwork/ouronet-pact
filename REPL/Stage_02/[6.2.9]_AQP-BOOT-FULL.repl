@@ -378,7 +378,7 @@
         (patron:string KST.ANHD)
         (owner-konto:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (pool-ouro-lp:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
         (farm-skip:string
             (if (try false (!= (ref-AQP::UR_AQP|PoolAqpClass pool-ouro-lp) -1))

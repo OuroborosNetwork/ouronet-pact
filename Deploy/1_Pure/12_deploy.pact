@@ -1115,7 +1115,7 @@
             )
             (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (pool-class-ok:bool (ref-AQP::URC_StakeTrueFungiblePoolClassOk pool-id))
                 (stake-admission-ok:bool (if direction (ref-AQP::URC_PoolStakeAdmissionOk pool-id) (ref-AQP::URC_PoolUnstakeAdmissionOk pool-id)))
                 (dptf-pool-ok:bool (ref-AQP::URC_StakeTrueFungibleDptfMatchesPool pool-id dptf-id))
@@ -1143,7 +1143,7 @@
             )
             (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (mx-earning:bool
                     (and (ref-SCR::URC_OrtoDpofIsSpecialLeg dpof-id)
@@ -1200,7 +1200,7 @@
             )
             (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (stake-admission-ok:bool (if direction (ref-AQP::URC_PoolStakeAdmissionOk pool-id) (ref-AQP::URC_PoolUnstakeAdmissionOk pool-id)))
                 (fvt-ready:bool (if direction (ref-RPS::URC_PoolEmployedScoresFvtStakeReady pool-id) true))
                 (class-ok:bool (ref-AQP::URC_StakeCollectablePoolClassOk pool-id son))
@@ -1359,7 +1359,7 @@
         (score-entity-type:integer score-entity-id:string fvt-class:integer)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-SWP:module{SwapperV5} SWP)
                 (sentinel:string "|")
@@ -1793,7 +1793,7 @@
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (reward-kind:string (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
                 (pool-id:string
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
@@ -1926,7 +1926,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (total-dptf-amount:decimal (ref-AQP::UR_AQP|BenDptfTotalBalance beneficiary-id dptf-id))
@@ -1952,7 +1952,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
             )
@@ -1980,7 +1980,7 @@
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (score-ids:[string]
                         (ref-ANK::UR_BC|ScoreLinks (ref-ANK::UR_ANK|BoostClassId anchor-id)))
                 )
@@ -1997,7 +1997,7 @@
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (score-ids:[string]
                         (ref-ANK::UR_BC|ScoreLinks (ref-ANK::UR_ANK|BoostClassId anchor-id)))
                 )
@@ -2886,7 +2886,7 @@
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
                     (score-ids:[string] (ref-ANK::UR_BC|ScoreLinks boost-class-id))
                 )
@@ -2919,7 +2919,7 @@
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
                 )
                 (let
@@ -2984,7 +2984,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (P|UEV_IMC)
         (let
@@ -3032,7 +3032,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (P|UEV_IMC)
         (let
@@ -3083,7 +3083,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (P|UEV_IMC)
         (let
@@ -3137,7 +3137,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (P|UEV_IMC)
         (let
@@ -3179,7 +3179,7 @@
         (with-capability (FVT|C>CLEAR-POOL-SWEEP patron pool-id)
             (let
                 (
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-AQP::XE_SetSweepInProgress pool-id false)
             )
@@ -3199,7 +3199,7 @@
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (cursor:object{AcquisitionSchemasV11.FVT|SweepProgress} (UR_FVT|SweepProgress anchor-id))
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
                 )
@@ -3574,7 +3574,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
@@ -3635,7 +3635,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
         (let
             (
@@ -3672,7 +3672,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
         (let
             (
@@ -3712,7 +3712,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
         (let
             (
@@ -3801,7 +3801,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
@@ -3883,7 +3883,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
@@ -3944,7 +3944,7 @@
     (defun UEV_FVT|PoolReleasable (pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (let
                 (
@@ -4638,7 +4638,7 @@
         )
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (class-ok:bool (ref-AQP::URC_StakeTrueFungiblePoolClassOk pool-id))
                 (asset-ok:bool (ref-AQP::URC_StakeTrueFungibleDptfMatchesPool pool-id dptf-id))
                 (gas-ok:bool (URC_TfOwnerArraysGasOk owner-ids beneficiary-ids amounts))
@@ -4663,7 +4663,7 @@
         )
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (asset-ok:bool (ref-AQP::URC_StakeOrtoFungibleDpofMatchesPool pool-id dpof-id))
                 (gas-ok:bool (URC_BatchOwnerArraysGasOk owner-ids beneficiary-ids nonces-array VACATE-GAS-MAX-OF))
                 (legs-ok:bool
@@ -4686,7 +4686,7 @@
         )
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (class-ok:bool (ref-AQP::URC_StakeCollectablePoolClassOk pool-id son))
                 (asset-ok:bool (ref-AQP::URC_StakeCollectableMatchesPool pool-id collectable-id))
                 (gas-max:integer
@@ -4766,7 +4766,7 @@
         (UEV_ExecutorIzVacatePoolOwner executor pool-id)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (enforce (ref-AQP::UR_AQP|PoolVacateInProgress pool-id) "Finalize: no vacate in progress on this pool")
             (enforce (URC_PoolFullyVacated pool-id) "Finalize: pool not fully drained (nns != 0)")
@@ -4779,7 +4779,7 @@
         (UEV_ExecutorIzVacatePoolOwner executor pool-id)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (enforce (contains (ref-AQP::UR_AQP|PoolAqpClass pool-id) [0 1 2 3 4])
                 "VCT|C>VACATE: unknown aqp-class")
@@ -5486,7 +5486,7 @@
     (defun URCi_BatchDrainTrueFungible:decimal
         (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateTfLeg}])
         (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
+            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -5519,7 +5519,7 @@
     (defun URCi_BatchDrainOrtoFungible:decimal
         (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
         (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL) (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -5552,7 +5552,7 @@
     (defun URCi_BatchDrainCollectable:decimal
         (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
         (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL) (ref-DPDC-T:module{DpdcTransferV3} DPDC-T) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-DPDC-T:module{DpdcTransferV3} DPDC-T) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -5668,7 +5668,7 @@
         (pool-id:string asset-id:string vacate-kind:integer)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (if (= vacate-kind VACATE-KIND-TF)
                 (fold
@@ -5721,7 +5721,7 @@
     (defun URC_VacatePoolTfIds:[string] (pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (asset-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
             )
@@ -5737,7 +5737,7 @@
     (defun URC_VacatePoolOfIds:[string] (pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                 (c:integer (ref-AQP::UR_AQP|PoolAqpClass pool-id))
                 (asset-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
@@ -5757,7 +5757,7 @@
     (defun URC_VacatePoolCollectableIds:[string] (pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             [(ref-AQP::UR_AQP|PoolAssetId pool-id)]
         )
@@ -5772,7 +5772,7 @@
         )
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (if (= (length owner-ids) 0)
                 []
@@ -5799,7 +5799,7 @@
         (pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (ref-AQP::UR_AQP|PoolVacateSession pool-id)
         )
@@ -5808,7 +5808,7 @@
         (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonces:[integer])
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -5835,7 +5835,7 @@
         (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonces:[integer] nonce-amounts:[decimal])
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -5863,7 +5863,7 @@
         (pool-id:string dptf-id:string owner-id:string beneficiary-id:string amount:decimal)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (staked-bal:decimal (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id dptf-id owner-id beneficiary-id))
                 (rollup-bal:decimal (ref-AQP::UR_AQP|BenDptfTotalBalance beneficiary-id dptf-id))
             )
@@ -5874,7 +5874,7 @@
         (pool-id:string collectable-id:string son:bool owner-id:string beneficiary-id:string nonces:[integer])
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -5904,7 +5904,7 @@
         (pool-id:string collectable-id:string son:bool owner-id:string beneficiary-id:string nonces:[integer] nonce-amounts:[integer])
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -5935,7 +5935,7 @@
         (pool-id:string collectable-id:string son:bool owner-id:string beneficiary-id:string nonces:[integer] nonce-amounts:[integer])
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -6051,7 +6051,7 @@
     (defun URC_PoolFullyVacated:bool (pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (nns:integer (ref-AQP::UR_AQP|PoolNns pool-id))
             )
@@ -6095,7 +6095,7 @@
         (let*
             (
                 (son:bool (UC_VacateKindSon vacate-kind))
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (operator:string (ref-AQP::UR_AQP|PoolDelegationOperator pool-id))
                 (rows:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}]
                     (if (= vacate-kind VACATE-KIND-OF)
@@ -6210,7 +6210,7 @@
     (defun URH_VacateTfInventory:object (pool-id:string dptf-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (UDC_VacateTfInventory
                 (map
@@ -6225,7 +6225,7 @@
     (defun URH_VacateOfNonceRows:[object{AcquisitionSchemasV11.VCT|VacateNonceRow}] (pool-id:string dpof-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (map
                 (lambda (row:object)
@@ -6250,7 +6250,7 @@
         (pool-id:string collectable-id:string son:bool)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (map
                 (lambda (row:object)
@@ -6278,7 +6278,7 @@
     (defun UEV_ExecutorIzVacatePoolOwner (executor:string pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (enforce (= executor (ref-AQP::URC_AqpOwnerKonto pool-id))
                 (format "Executor {} is not the owner of pool {} (owner is {})"
@@ -6288,7 +6288,7 @@
     (defun CAP_VctVacatePoolOwner (pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-AQP::URC_AqpOwnerKonto pool-id))
@@ -6300,7 +6300,7 @@
     (defun XI_SetPoolFvtsVacateFrozen:string (pool-id:string frozen:bool)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 (fvt-ids:[string]
@@ -6327,7 +6327,7 @@
     (defun XI_EnsureVacateBegun:string (pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (if (UR_VacateInProgress pool-id)
                 "already-begun"
@@ -6346,7 +6346,7 @@
     (defun XI_ClearVacateInProgress:string (pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (ref-AQP::XE_SetVacateJobState pool-id false)
             (XI_SetPoolFvtsVacateFrozen pool-id false)
@@ -6362,7 +6362,7 @@
         (if (and finalize (URC_PoolFullyVacated pool-id))
             (let
                 (
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-AQP::XE_SetVacateJobState pool-id false)
                 (XI_SetPoolFvtsVacateFrozen pool-id false)
@@ -6418,7 +6418,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (settle-bundle:object
@@ -6449,7 +6449,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
                 (tracker-ocs:[object{IgnisCollectorV4.OutputCumulator}]
                     (map
@@ -6513,7 +6513,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
             )
@@ -6681,7 +6681,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (settle-bundle:object
                         (ref-RPS::URHC_BuildStakeSettleBundle pool-id beneficiary-id)
@@ -6714,7 +6714,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                     (settle-bundle:object
@@ -6748,7 +6748,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
                 (tracker-ocs:[object{IgnisCollectorV4.OutputCumulator}]
@@ -6807,7 +6807,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
                 (tracker-ocs:[object{IgnisCollectorV4.OutputCumulator}]
@@ -6949,7 +6949,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
             )
@@ -7027,7 +7027,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
@@ -7147,7 +7147,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (c:integer (ref-AQP::UR_AQP|PoolAqpClass pool-id))
                 (son:bool (= c 3))
             )
@@ -7332,7 +7332,7 @@
         (with-capability (VCT|C>FINALIZE-VACATE executor pool-id)
             (let
                 (
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
                 )
                 (map

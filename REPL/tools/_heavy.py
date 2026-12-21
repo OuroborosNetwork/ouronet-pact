@@ -82,13 +82,25 @@ SCAN_BUDGET = 4
 # reported STALE and fails, so a repair cannot leave a permanent exemption behind. That is the
 # `_patronslots.py` lesson, where five registered entries outlived their sites unnoticed.
 KNOWN_SINGLE_REACHES_HEAVY = {
-    "AQP-POOL.C_SyncCollectableAnchors":
-        "ANK repair; scans Ben* active-nonce rollup, which has no ceiling. Decide: rename to "
-        "CC_ (51 sites, touches IGNIS price keys) or bound + index the rollup.",
-    "TS02-C3.AQP-POOL|C_SyncNonFungibleAnchors":
-        "Talos shell over AQP-POOL.C_SyncCollectableAnchors -- same decision.",
-    "TS02-C3.AQP-POOL|C_SyncSemiFungibleAnchors":
-        "Talos shell over AQP-POOL.C_SyncCollectableAnchors -- same decision.",
+    # EMPTIED 2026-12-21, HOURS AFTER IT WAS FILLED, AND BY THIS FILE'S OWN STALENESS REPORT
+    # rather than by anyone remembering -- which is the whole argument for the expiry.
+    #
+    # The three entries were `AQP-POOL.C_SyncCollectableAnchors` and its two Talos shells. They
+    # scan `URH_AQP|BenDp{sf,nf}ActiveNonceSupplies` -- the unbounded every-nonce-of-a-beneficiary
+    # shape -- and had carried a single `C_` since they were written. Nothing caught it because
+    # `is_heavy()` was matching only the post-pipe tail of a name; the function's own @doc had
+    # said "select illegal in defcap" the whole time.
+    #
+    # THE OWNER RULED: RENAME, DO NOT WAIVE (2026-12-21). *"we need to rename it to make it
+    # honest, into CC_ and refactor everything and update the affected modules and interfaces."*
+    # So they are now `CC_SyncCollectableAnchors`, `AQP-POOL|CC_SyncSemiFungibleAnchors` and
+    # `AQP-POOL|CC_SyncNonFungibleAnchors` -- 53 sites across 11 files, including BOTH IGNIS price
+    # keys and the `UC_IgnisPrice` lookup that reads them, which had to move in the same commit or
+    # the cost preview aborts on an unknown op-key.
+    #
+    # KEEP THIS DICT EMPTY. An entry here is a client entrypoint whose name promises bounded cost
+    # against a tree that does not deliver it, and the canon's position (owner, same day) is that
+    # the LONG form of a client function is an affliction to be cured, not a label to be filed.
 }
 
 def local(n): return n.split('|')[-1].split(':')[0]

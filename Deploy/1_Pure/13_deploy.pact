@@ -1175,7 +1175,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (ref-IGNIS::UDC_ConcatenateOutputCumulators
                 [ (ref-SCR::URCi_IssueScoreModel "AQP-SCR|C_IssueScoreFromModel" patron [])
@@ -1292,7 +1292,7 @@
     (defun UEV_DelegationPoolStamped:bool (pool-id:string fvt-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (enforce
                 (= (ref-AQP::UR_AQP|PoolDelegationFvt pool-id) fvt-id)
@@ -1305,7 +1305,7 @@
     (defun UEV_PoolAdmission:bool (pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (fvt-id:string (ref-AQP::UR_AQP|PoolDelegationFvt pool-id))
             )
             (if (= fvt-id BAR)
@@ -1411,7 +1411,7 @@
         (let
             (
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (model-id:string (UR_DSA-TMP|ModelId fvt-id))
             )
             (let*
@@ -1685,7 +1685,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                         (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                         (pool-id:string (UR_DSA-OPA|PoolId fvt-id executor))
                     )
@@ -1704,7 +1704,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                         (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                         (pool-id:string (UR_DSA-OPA|PoolId fvt-id executor))
                         (lock:decimal (URC_DsaOpenGate fvt-id))
@@ -3607,7 +3607,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-EQUITY:module{EquityV7} EQUITY)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-AQP::UEV_AQP|NoLiveStakeOfAsset id)
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -3623,7 +3623,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-EQUITY:module{EquityV7} EQUITY)
-                    (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-AQP::UEV_AQP|NoLiveStakeOfAsset id)
                 (ref-IGNIS::XE_CollectIgnis patron

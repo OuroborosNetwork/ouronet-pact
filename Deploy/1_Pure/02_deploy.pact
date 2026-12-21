@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 2 of 17
 ;; This is STEP 2 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 5 source file(s), 469,462 gas measured in the REPL gas model, 321,884 bytes
+;; 5 source file(s), 469,462 gas measured in the REPL gas model, 321,886 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
@@ -360,8 +360,8 @@
         ,"AQP-POOL|C_FinalizeVacate"                    : 17.0
         ,"AQP-POOL|C_Issue"                             : 20.0
         ,"AQP-POOL|C_RevokeScore"                       : 48.0
-        ,"AQP-POOL|C_SyncNonFungibleAnchors"            : 36.0
-        ,"AQP-POOL|C_SyncSemiFungibleAnchors"           : 36.0
+        ,"AQP-POOL|CC_SyncNonFungibleAnchors"            : 36.0
+        ,"AQP-POOL|CC_SyncSemiFungibleAnchors"           : 36.0
         ,"AQP-POOL|C_SyncTrueFungibleAnchors"           : 16.0
         ,"AQP-POOL|CC_UpdateScoreMultipliers"            : 13.0
         ,"AQP-POOL|CCp_BackfillScoreSlice"              : 9.0

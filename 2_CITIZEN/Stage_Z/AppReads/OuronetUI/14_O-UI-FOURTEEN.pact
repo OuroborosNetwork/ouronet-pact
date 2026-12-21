@@ -147,7 +147,7 @@
         (let
             (
                 (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
             )
@@ -398,7 +398,7 @@
             \ real staker's LP to the wrong farm on 2026-11-22."
         (let*
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (hit:[string]
                     (filter (lambda (p:string) (= (ref-AQP::UR_AQP|PoolAssetId p) asset-id))
@@ -433,7 +433,7 @@
             \ without an asset index, which `AQP-POOL` does not own."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (filter (lambda (p:string) (= (ref-AQP::UR_AQP|PoolAssetId p) asset-id))
                     (ref-AQP::URH_AQP|AllPoolIds))
@@ -475,7 +475,7 @@
             \ resolve for the user."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
@@ -609,7 +609,7 @@
             \ that pool exactly once."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (distinct
                 (map (lambda (r:object) (at "pool-id" r))
@@ -633,7 +633,7 @@
             \ `URH_13|MyAnchorableAssets` measured above 150,000 and this reaches further."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             ;;ZERO ROWS ARE DROPPED. An account that has unstaked keeps a row at 0 until it is
             ;;swept, and a list of scores you do not hold is noise on the one screen whose whole

@@ -1270,7 +1270,7 @@
     (
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (patron:string KST.ANHD)
         (pool-id:string "InfoGtOfDrPool-98c486052a51")
         (gas-id:string "GAS-98c486052a51")
@@ -2179,8 +2179,8 @@
                         (AQP-INFO.INFO_AQP-POOL|SyncSemiFungibleAnchors patron patron dpsf-id))))
                 (pre-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron))
             )
-            (print (format "<(TS02-C3.AQP-POOL|C_SyncSemiFungibleAnchors)> => \"{}\""
-                [(ref-TS02-C3::AQP-POOL|C_SyncSemiFungibleAnchors patron patron dpsf-id)]))
+            (print (format "<(TS02-C3.AQP-POOL|CC_SyncSemiFungibleAnchors)> => \"{}\""
+                [(ref-TS02-C3::AQP-POOL|CC_SyncSemiFungibleAnchors patron patron dpsf-id)]))
             (let
                 (
                     (real:decimal (- pre-gas (ref-DPTF::UR_AccountSupply gas-id patron)))
@@ -3232,7 +3232,7 @@
                         (at "ignis-need" (at "ignis" (AQP-INFO.INFO_AQP-POOL|SyncNonFungibleAnchors patron patron dpnf-id))))
                     (pre-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron))
                 )
-                (print (format "<(TS02-C3.AQP-POOL|C_SyncNonFungibleAnchors)> => \"{}\"" [(ref-TS02-C3::AQP-POOL|C_SyncNonFungibleAnchors patron patron dpnf-id)]))
+                (print (format "<(TS02-C3.AQP-POOL|CC_SyncNonFungibleAnchors)> => \"{}\"" [(ref-TS02-C3::AQP-POOL|CC_SyncNonFungibleAnchors patron patron dpnf-id)]))
                 (let
                     (
                         (real:decimal (- pre-gas (ref-DPTF::UR_AccountSupply gas-id patron)))

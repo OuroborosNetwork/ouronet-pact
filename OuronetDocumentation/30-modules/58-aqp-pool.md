@@ -54,7 +54,10 @@ _To be written._
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 138 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `CT_EmptyCumulator`, `GOV|AQP|GUARD`, `GOV|Demiurgoi`, `UC_AQP|BackfillNoncePairsForBeneficiary` …+132 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **functions** on chain only: `C_SyncCollectableAnchors`
+> - **functions** in the repository only: `CC_SyncCollectableAnchors`
 
 **Capabilities** -- 24
 

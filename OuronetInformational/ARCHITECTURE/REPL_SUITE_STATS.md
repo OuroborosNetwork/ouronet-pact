@@ -41,8 +41,8 @@ Two different questions, two different numbers — quoting the wrong one oversta
 | | |
 |---|---:|
 | **distinct assertions written** | **8,666** |
-| assertions **executed** per full gate run | **45,792** |
-| &nbsp;&nbsp;positive (`expect`) | 38,389 |
+| assertions **executed** per full gate run | **45,805** |
+| &nbsp;&nbsp;positive (`expect`) | 38,402 |
 | &nbsp;&nbsp;negative (`expect-failure`) | 7,403 |
 | gate entrypoints | 118 |
 | per-function rows | 6,269 |
@@ -94,7 +94,7 @@ Two denominators, and mixing them is how this gets misreported. **All defined fu
 | prefix | called / defined | call sites |
 |---|---:|---:|
 | `UR_` | 575 / 872 | 8,402 |
-| `C_` | 461 / 777 | 3,876 |
+| `C_` | 459 / 774 | 3,867 |
 | `URC_` | 304 / 553 | 1,870 |
 | `A_` | 184 / 489 | 602 |
 | `INFO_` | 434 / 479 | 587 |
@@ -108,7 +108,7 @@ Two denominators, and mixing them is how this gets misreported. **All defined fu
 | `CT_` | 12 / 199 | 107 |
 | `URH_` | 76 / 112 | 448 |
 | `WU_` | 0 / 86 | 0 |
-| `CC_` | 49 / 75 | 632 |
+| `CC_` | 51 / 78 | 641 |
 | `SC_` | 22 / 39 | 152 |
 | `UCk_` | 4 / 36 | 9 |
 | `XB_` | 1 / 32 | 2 |
@@ -941,8 +941,8 @@ The **live worklist** is the figure to size remaining work by. It is NOT `_cheap
 | 5 | DIRECT | `04_TS02-C3.pact` | `TS02-C3` | `AQP-FVT|REPL_BootstrapLane` |
 | 5 | DIRECT | `04_TS02-C3.pact` | `TS02-C3` | `AQP-POOL|AAp_BatchDrainCollectable` |
 | 5 | DIRECT | `04_TS02-C3.pact` | `TS02-C3` | `AQP-POOL|CC_ReassignOrtoStakeBeneficiary` |
+| 5 | DIRECT | `04_TS02-C3.pact` | `TS02-C3` | `AQP-POOL|CC_SyncSemiFungibleAnchors` |
 | 5 | DIRECT | `04_TS02-C3.pact` | `TS02-C3` | `AQP-POOL|C_DisablePoolStake` |
-| 5 | DIRECT | `04_TS02-C3.pact` | `TS02-C3` | `AQP-POOL|C_SyncSemiFungibleAnchors` |
 | 5 | DIRECT | `04_TS02-C3.pact` | `TS02-C3` | `AQP-POOL|C_SyncTrueFungibleAnchors` |
 | 5 | DIRECT | `99_TS02-CPAD.pact` | `TS02-CPAD` | `SPARK|C_BuySparks` |
 | 5 | DIRECT | `05_TS02-DPAD.pact` | `TS02-DPAD` | `A_DefinePrice` |
@@ -1122,7 +1122,7 @@ The **live worklist** is the figure to size remaining work by. It is NOT `_cheap
 | 4 | DIRECT | `04_TS02-C3.pact` | `TS02-C3` | `AQP-DSA|C_BurnRoyalty` |
 | 4 | DIRECT | `04_TS02-C3.pact` | `TS02-C3` | `AQP-DSA|C_WithdrawRoyalty` |
 | 4 | DIRECT | `04_TS02-C3.pact` | `TS02-C3` | `AQP-FVT|C_RegisterScoreEntity` |
-| 4 | DIRECT | `04_TS02-C3.pact` | `TS02-C3` | `AQP-POOL|C_SyncNonFungibleAnchors` |
+| 4 | DIRECT | `04_TS02-C3.pact` | `TS02-C3` | `AQP-POOL|CC_SyncNonFungibleAnchors` |
 | 4 | DIRECT | `05_TS02-DPAD.pact` | `TS02-DPAD` | `DEMIPAD|C_FuelSemiFungible` |
 | 4 | DIRECT | `09_U_ATS.pact` | `U|ATS` | `UEV_CRF|FeeArray` |
 | 4 | DIRECT | `09_U_ATS.pact` | `U|ATS` | `UEV_CRF|Positions` |
@@ -3343,6 +3343,7 @@ The **live worklist** is the figure to size remaining work by. It is NOT `_cheap
 | 0 | - | `09_AQP-INFO.pact` | `AQP-INFO` | `INFO_AQP-POOL|VacateTrueFungible` |
 | 0 | - | `09_AQP-INFO.pact` | `AQP-INFO` | `INFO_AQP-SCR|SetSingleShareWeight` |
 | 0 | VIA | `03_AQP.pact` | `AQP-POOL` | `CC_FinalizeScoreRevoke` |
+| 0 | VIA | `03_AQP.pact` | `AQP-POOL` | `CC_SyncCollectableAnchors` |
 | 0 | VIA | `03_AQP.pact` | `AQP-POOL` | `CC_UpdateScoreMultipliers` |
 | 0 | VIA | `03_AQP.pact` | `AQP-POOL` | `CCp_BackfillScoreSlice` |
 | 0 | - | `03_AQP.pact` | `AQP-POOL` | `CT_AqpScName` |
@@ -3351,7 +3352,6 @@ The **live worklist** is the figure to size remaining work by. It is NOT `_cheap
 | 0 | VIA | `03_AQP.pact` | `AQP-POOL` | `C_BeginScoreRevoke` |
 | 0 | VIA | `03_AQP.pact` | `AQP-POOL` | `C_EnablePoolStake` |
 | 0 | VIA | `03_AQP.pact` | `AQP-POOL` | `C_RevokeScore` |
-| 0 | VIA | `03_AQP.pact` | `AQP-POOL` | `C_SyncCollectableAnchors` |
 | 0 | VIA | `03_AQP.pact` | `AQP-POOL` | `C_SyncTrueFungibleAnchors` |
 | 0 | VIA | `03_AQP.pact` | `AQP-POOL` | `Cp_DrainScoreSlice` |
 | 0 | VIA | `03_AQP.pact` | `AQP-POOL` | `GOV|AQP|GUARD` |

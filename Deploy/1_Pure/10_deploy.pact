@@ -2,13 +2,13 @@
 ;; OURONET DEPLOY -- file 10 of 17
 ;; This is STEP 10 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-9 must have run first, including the init steps between deploys.
-;; 2 source file(s), 556,682 gas measured in the REPL gas model, 341,402 bytes
+;; 2 source file(s), 556,682 gas measured in the REPL gas model, 341,405 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact
 ;;
-;; TOTAL: 1 interface(s), 2 module(s), 26 table(s)
+;; TOTAL: 2 interface(s), 2 module(s), 26 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact
 ;;      interface  AcquisitionScoresV17
@@ -27,6 +27,7 @@
 ;;      table      SCR|T|Triplet
 ;;      table      SCR|T|ScoreEntityModel
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact
+;;      interface  AcquisitionPoolsV7
 ;;      module     AQP-POOL
 ;;      table      P|T
 ;;      table      P|MT
@@ -4072,11 +4073,266 @@
 ;; (create-table SCR|T|ScoreEntityModel)
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact ==============
-;; AcquisitionPoolsV6: already deployed and unchanged -- see LIVE_INTERFACES
-
+(interface AcquisitionPoolsV7
+    @doc "Interface for AQP acquisition pools and staking. Declares tracker key builders and \
+        \ readers for pool config, per-(pool,asset,owner,beneficiary) stake trackers \
+        \ (DPTF/DPOF/DPSF/DPNF), and per-beneficiary rollups/anchor-sync state; URC_ \
+        \ stake/unstake admission checks; URH_ heavy stake enumerations; XE_/XB_ transfer, \
+        \ pool-tracker, rollup, vacate-state and sync building blocks; and \
+        \ C_Issue/C_AddScore/C_*PoolStake/C_Sync client entrypoints."
+    (defun GOV|Demiurgoi ())
+    (defun UCk_DPTFTracker:string (pool-id:string dptf-id:string owner-id:string beneficiary-id:string))
+    (defun UCk_DPOFTracker:string (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UCk_DPSFTracker:string (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UCk_DPNFTracker:string (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UCk_BenDptfTotal:string (beneficiary-id:string dptf-id:string))
+    (defun UCk_BenDpsfNonceTotal:string (beneficiary-id:string dpsf-id:string nonce:integer))
+    (defun UCk_BenDpnfNonceTotal:string (beneficiary-id:string dpnf-id:string nonce:integer))
+    (defun UCk_BenDpsfAnkMeta:string (beneficiary-id:string dpsf-id:string))
+    (defun UCk_BenDpnfAnkMeta:string (beneficiary-id:string dpnf-id:string))
+    (defun UCk_UserOccupancy:string (pool-id:string beneficiary-id:string))
+    (defun UR_AQP|PoolAqpClass:integer (pool-id:string))
+    (defun UR_AQP|PoolAssetId:string (pool-id:string))
+    (defun UR_AQP|PoolScorePrimary:string (pool-id:string))
+    (defun UR_AQP|PoolScoreSecondary:string (pool-id:string))
+    (defun UR_AQP|PoolScoreTertiary:string (pool-id:string))
+    (defun UR_AQP|PoolScoreQuaternary:string (pool-id:string))
+    (defun UR_AQP|PoolScoreQuinary:string (pool-id:string))
+    (defun UR_AQP|PoolScoreSenary:string (pool-id:string))
+    (defun UR_AQP|PoolScoreSeptenary:string (pool-id:string))
+    (defun UR_AQP|PoolAqpId:string (pool-id:string))
+    (defun UR_AQP|PoolStakeEnabled:bool (pool-id:string))
+    (defun UR_AQP|PoolNns:integer (pool-id:string))
+    (defun UR_AQP|UserUnn:integer (pool-id:string beneficiary-id:string))
+    (defun UR_AQP|PoolSweepInProgress:bool (pool-id:string))
+    (defun UR_AQP|PoolDelegationFvt:string (pool-id:string))
+    (defun UR_AQP|PoolDelegationOperator:string (pool-id:string))
+    (defun UR_AQP|PoolDelegationFloor:decimal (pool-id:string))
+    (defun UEV_DelegationFloorOk (pool-id:string owner-id:string collectable-id:string nonces:[integer] nonce-amounts:[integer]))
+    (defun XE_IssueDelegationPool:string (operator:string pool-id:string asset-id:string aqp-class:integer fvt-id:string lock:decimal))
+    (defun XE_SetDelegationFloor:string (pool-id:string lock:decimal))
+    (defun XE_ClearDelegationFloor:string (pool-id:string))
+    (defun UR_AQP|PoolVacateSession:object (pool-id:string))
+    (defun UR_AQP|DPTFTrackerBalance:decimal (pool-id:string dptf-id:string owner-id:string beneficiary-id:string))
+    (defun UR_AQP|DPTFTrackerPoolId:string (pool-id:string dptf-id:string owner-id:string beneficiary-id:string))
+    (defun UR_AQP|DPTFTrackerDptfId:string (pool-id:string dptf-id:string owner-id:string beneficiary-id:string))
+    (defun UR_AQP|DPTFTrackerOwnerId:string (pool-id:string dptf-id:string owner-id:string beneficiary-id:string))
+    (defun UR_AQP|DPTFTrackerBeneficiaryId:string (pool-id:string dptf-id:string owner-id:string beneficiary-id:string))
+    (defun UR_AQP|BenDptfTotalBalance:decimal (beneficiary-id:string dptf-id:string))
+    (defun UR_AQP|BenDptfLastAnkSyncCount:integer (beneficiary-id:string dptf-id:string))
+    (defun URC_BenDptfAnchorsNeedSync:bool (beneficiary-id:string dptf-id:string))
+    (defun UR_AQP|BenDpsfNonceAmount:integer (beneficiary-id:string dpsf-id:string nonce:integer))
+    (defun UR_AQP|BenDpsfLastAnkSyncCount:integer (beneficiary-id:string dpsf-id:string))
+    (defun UR_AQP|BenDpsfActiveNonceCount:integer (beneficiary-id:string dpsf-id:string))
+    (defun URC_BenDpsfHasStake:bool (beneficiary-id:string dpsf-id:string))
+    (defun URC_BenDpsfAnchorsNeedSync:bool (beneficiary-id:string dpsf-id:string))
+    (defun UR_AQP|BenDpnfNonceAmount:integer (beneficiary-id:string dpnf-id:string nonce:integer))
+    (defun UR_AQP|BenDpnfLastAnkSyncCount:integer (beneficiary-id:string dpnf-id:string))
+    (defun UR_AQP|BenDpnfActiveNonceCount:integer (beneficiary-id:string dpnf-id:string))
+    (defun URC_BenDpnfHasStake:bool (beneficiary-id:string dpnf-id:string))
+    (defun URC_BenDpnfAnchorsNeedSync:bool (beneficiary-id:string dpnf-id:string))
+    (defun UR_AQP|DPOFTrackerBalance:decimal (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPOFTrackerPoolId:string (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPOFTrackerDpofId:string (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPOFTrackerOwnerId:string (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPOFTrackerBeneficiaryId:string (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPOFTrackerNonce:integer (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPSFTrackerBalance:decimal (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPSFTrackerPoolId:string (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPSFTrackerDpsfId:string (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPSFTrackerOwnerId:string (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPSFTrackerBeneficiaryId:string (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPSFTrackerNonce:integer (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPNFTrackerBalance:decimal (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPNFTrackerPoolId:string (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPNFTrackerDpnfId:string (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPNFTrackerOwnerId:string (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPNFTrackerBeneficiaryId:string (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun UR_AQP|DPNFTrackerNonce:integer (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer))
+    (defun URC_DptfStakeIsNativeLeg:bool (dptf-id:string))
+    (defun URC_PoolActiveScoreIds:[string] (pool-id:string))
+    (defun URC_PoolHasEmployedScores:bool (pool-id:string))
+    (defun URC_PoolStakeAdmissionOk:bool (pool-id:string))
+    (defun URC_PoolUnstakeAdmissionOk:bool (pool-id:string))
+    (defun URC_StakeTrueFungiblePoolClassOk:bool (pool-id:string))
+    (defun URC_StakeTrueFungibleDptfMatchesPool:bool (pool-id:string dptf-id:string))
+    (defun URC_StakeOrtoFungiblePoolClassOk:bool (pool-id:string))
+    (defun URC_StakeOrtoFungibleDpofMatchesPool:bool (pool-id:string dpof-id:string))
+    (defun URC_OrtoUnstakeNoncesSufficient:bool
+        (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonces:[integer] nonce-amounts:[decimal])
+    )
+    (defun URC_StakeCollectablePoolClassOk:bool (pool-id:string son:bool))
+    (defun URC_StakeCollectableMatchesPool:bool (pool-id:string collectable-id:string))
+    (defun UEV_ScoreDefinitionTargetMatchesPool (score-id:string asset-id:string))
+    (defun URC_CollectableUnstakeNoncesSufficient:bool
+        (pool-id:string collectable-id:string son:bool owner-id:string beneficiary-id:string nonces:[integer] nonce-amounts:[integer])
+    )
+    (defun URH_AQP|AllPoolIds:[string] ())
+    (defun URH_AQP|ActiveDptfTrackerRows:[object] (pool-id:string dptf-id:string))
+    (defun URH_AQP|ActiveDpofTrackerRows:[object] (pool-id:string dpof-id:string))
+    (defun URH_AQP|ActiveDpsfTrackerRows:[object] (pool-id:string dpsf-id:string))
+    (defun URH_AQP|ActiveDpnfTrackerRows:[object] (pool-id:string dpnf-id:string))
+    (defun URH_AQP|DptfStakesByOwner:[object] (owner-id:string))
+    (defun URH_AQP|DptfStakesByBeneficiary:[object] (beneficiary-id:string))
+    (defun URH_AQP|DpofStakesByOwner:[object] (owner-id:string))
+    (defun URH_AQP|DpofStakesByBeneficiary:[object] (beneficiary-id:string))
+    (defun URH_AQP|DpsfStakesByOwner:[object] (owner-id:string))
+    (defun URH_AQP|DpsfStakesByBeneficiary:[object] (beneficiary-id:string))
+    (defun URH_AQP|DpnfStakesByOwner:[object] (owner-id:string))
+    (defun URH_AQP|DpnfStakesByBeneficiary:[object] (beneficiary-id:string))
+    (defun URH_AQP|BenDpsfActiveNonceSupplies:[object] (beneficiary-id:string dpsf-id:string))
+    (defun URH_AQP|BenDpnfActiveNonceSupplies:[object] (beneficiary-id:string dpnf-id:string))
+    (defun URCi_Issue:object{IgnisCollectorV4.OutputCumulator} (output:[string]))
+    (defun URCi_IssueStoa:decimal ())
+    (defun URCi_AddScore:object{IgnisCollectorV4.OutputCumulator} (output:[string]))
+    (defun URCi_RevokeScore:object{IgnisCollectorV4.OutputCumulator} (output:[string]))
+    (defun URCi_SetPoolStake:object{IgnisCollectorV4.OutputCumulator} (output:[string]))
+    (defun URCi_SyncTrueFungibleAnchors:object{IgnisCollectorV4.OutputCumulator} (output:[string]))
+    (defun URCi_SyncCollectableAnchors:object{IgnisCollectorV4.OutputCumulator} (output:[string]))
+    (defun XE_ZeroDptfTrackerSlot:object{IgnisCollectorV4.OutputCumulator}
+        (pool-id:string owner-id:string beneficiary-id:string dptf-id:string)
+    )
+    (defun XE_SetVacateJobState:string
+        (pool-id:string vacate-in-progress:bool)
+    )
+    (defun XE_SetSweepInProgress:string
+        (pool-id:string flag:bool)
+    )
+    (defun XE_TrueFungibleTransfer:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool)
+    )
+    (defun XE_TrueFungiblePoolTracker:object{IgnisCollectorV4.OutputCumulator}
+        (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool)
+    )
+    (defun XE_TrueFungibleBeneficiaryRollup:object{IgnisCollectorV4.OutputCumulator}
+        (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool)
+    )
+    (defun XE_OrtoFungibleTransfer:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer] nonce-amounts:[decimal] direction:bool)
+    )
+    (defun XE_OrtoFungiblePoolTracker:object{IgnisCollectorV4.OutputCumulator}
+        (pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer] nonce-amounts:[decimal] direction:bool)
+    )
+    (defun XE_CollectableTransfer:object{IgnisCollectorV4.OutputCumulator}
+        (
+            patron:string
+            pool-id:string
+            owner-id:string
+            beneficiary-id:string
+            collectable-id:string
+            son:bool
+            nonces:[integer]
+            nonce-amounts:[integer]
+            direction:bool
+        )
+    )
+    (defun XE_CollectablePoolTracker:object{IgnisCollectorV4.OutputCumulator}
+        (
+            pool-id:string
+            owner-id:string
+            beneficiary-id:string
+            collectable-id:string
+            son:bool
+            nonces:[integer]
+            nonce-amounts:[integer]
+            direction:bool
+        )
+    )
+    (defun XE_CollectableBeneficiaryRollup:object{IgnisCollectorV4.OutputCumulator}
+        (
+            pool-id:string
+            owner-id:string
+            beneficiary-id:string
+            collectable-id:string
+            son:bool
+            nonces:[integer]
+            nonce-amounts:[integer]
+            direction:bool
+        )
+    )
+    (defun XB_SetPoolStakeEnabled:string (pool-id:string enabled:bool))
+    (defun XB_SetBenDptfAnkSyncCount:object{IgnisCollectorV4.OutputCumulator}
+        (beneficiary-id:string dptf-id:string)
+    )
+    (defun XB_SetBenCollectableAnkSyncCount:object{IgnisCollectorV4.OutputCumulator}
+        (beneficiary-id:string collectable-id:string son:bool)
+    )
+    (defun C_Issue:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string pool-name:string asset-id:string aqp-class:integer)
+    )
+    (defun C_AddScore:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string pool-id:string score-id:string)
+    )
+    (defun C_RevokeScore:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string pool-id:string score-id:string)
+    )
+    (defun C_DisablePoolStake:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string pool-id:string)
+    )
+    (defun C_EnablePoolStake:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string pool-id:string)
+    )
+    (defun C_SyncTrueFungibleAnchors:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executee:string dptf-id:string)
+    )
+    (defun CC_SyncCollectableAnchors:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executee:string collectable-id:string son:bool)
+    )
+    (defun CC_FinalizeScoreRevoke:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string score-id:string))
+    (defun CC_UpdateScoreMultipliers:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string score-id:string
+         mx-frozen:decimal mx-sleeping:decimal mx-hibernated:decimal))
+    (defun CCp_BackfillScoreSlice:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string score-id:string beneficiaries:[string]))
+    (defun C_BeginScoreRevoke:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string score-id:string))
+    (defun Cp_DrainScoreSlice:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string score-id:string accounts:[string]))
+    (defun CAP_AqpAssetOwner (aqp-class:integer asset-id:string))
+    (defun CAP_PoolOwner (pool-id:string))
+    (defun CAP_StakeOwner (owner-id:string))
+    (defun UC_AQP|BackfillRowsForBeneficiary:[object] (beneficiary-id:string rows:[object]))
+    (defun UC_AQP|BackfillSumForBeneficiary:decimal (beneficiary-id:string rows:[object]))
+    (defun UC_AQP|BackfillUniqueBeneficiaries:[string] (rows:[object]))
+    (defun UC_PoolScoreSlotPatch:object (slot-index:integer score-id:string))
+    (defun UEV_AQP|ScoreDrainComplete (pool-id:string score-id:string))
+    (defun UEV_AQP|ScoreMxChangeSafe (score-id:string))
+    (defun UEV_AddScorePoolAndScore (pool-id:string score-id:string slot-index:integer))
+    (defun UEV_BeginScoreRevoke (pool-id:string score-id:string slot-index:integer))
+    (defun UEV_ExecutorIzAqpAssetOwner (executor:string aqp-class:integer asset-id:string))
+    (defun UEV_ExecutorIzPoolOwner (executor:string pool-id:string))
+    (defun UEV_IssuePoolClassAndAsset (aqp-class:integer asset-id:string))
+    (defun UEV_RevokeScorePoolAndScore (pool-id:string score-id:string slot-index:integer))
+    (defun UEV_StakeBeneficiaryAccount (beneficiary-id:string))
+    (defun UEV_StakeCollectableLeg (collectable-id:string son:bool))
+    (defun UEV_StakeOrtoFungibleDpofLeg (dpof-id:string))
+    (defun UEV_StakeTrueFungibleDptfLeg (dptf-id:string))
+    (defun URHC_AQP|PoolOrphanedScores:[string] (pool-id:string))
+    (defun URHC_AQP|PoolSweepClear:bool (pool-id:string))
+    (defun URHC_AQP|ScoreBackfillCandidates:[string] (pool-id:string score-id:string leg-rows:object))
+    (defun URHC_AQP|ScoreBackfillNeeded:bool (pool-id:string score-id:string))
+    (defun URHC_AQP|ScoreBackfillOutstanding:[object] (pool-id:string score-id:string))
+    (defun URHC_AQP|ScoreDrainOutstanding:[string] (pool-id:string score-id:string))
+    (defun URH_AQP|ScoreBackfillLegRows:object (pool-id:string))
+    (defun URH_AQP|ScoreTargetBaseForBeneficiary:decimal (pool-id:string score-id:string beneficiary-id:string
+         nat-rows:[object] frz-rows:[object] slp-rows:[object]))
+    (defun UR_AQP|PoolVacateInProgress:bool (pool-id:string))
+    (defun GOV|AQP|GUARD:guard ())
+    (defun UC_AQP|BackfillNoncePairsForBeneficiary:object (beneficiary-id:string rows:[object]))
+    (defun UEV_AQP|NoLiveStakeOfAsset (dpsf-id:string))
+    (defun URC_AqpOwnerKontoFromClassAndAsset:string (aqp-class:integer asset-id:string))
+    (defun URCi_BackfillScoreSlice:object{IgnisCollectorV4.OutputCumulator} (beneficiaries:[string] output:[string]))
+    (defun URCi_BeginScoreRevoke:object{IgnisCollectorV4.OutputCumulator} (output:[string]))
+    (defun URCi_DrainScoreSlice:object{IgnisCollectorV4.OutputCumulator} (accounts:[string] output:[string]))
+    (defun URCi_FinalizeScoreRevoke:object{IgnisCollectorV4.OutputCumulator} (output:[string]))
+    (defun URCi_SyncCollectableAnchorsFull:decimal (beneficiary-id:string collectable-id:string))
+    (defun URCi_SyncTrueFungibleAnchorsFull:decimal (beneficiary-id:string dptf-id:string))
+    (defun URCi_UpdateScoreMultipliers:object{IgnisCollectorV4.OutputCumulator} (output:[string]))
+    (defun URH_AQP|DpsfStakedPools:[string] (dpsf-id:string))
+    (defun URH_AQP|ScoreTargetBaseForBeneficiaryLp:decimal (pool-id:string score-id:string beneficiary-id:string
+         nat-rows:[object] frz-rows:[object] slp-rows:[object]))
+    (defun URH_AQP|ScoreTargetBaseForBeneficiaryNf:decimal (pool-id:string score-id:string beneficiary-id:string nat-rows:[object]))
+    (defun URH_AQP|ScoreTargetBaseForBeneficiarySf:decimal (pool-id:string score-id:string beneficiary-id:string nat-rows:[object]))
+)
 (module AQP-POOL GOV
     (implements OuronetPolicyV2)
-    (implements AcquisitionPoolsV6)
+    (implements AcquisitionPoolsV7)
     (defconst GOV|MD_AQP                                (keyset-ref-guard (GOV|Demiurgoi)))
     (defcap GOV ()                                      (compose-capability (GOV|AQP_ADMIN)))
     (defcap GOV|AQP_ADMIN ()                            (enforce-guard GOV|MD_AQP))
@@ -6033,7 +6289,7 @@
                 (r:module{IgnisCollectorV4} IGNIS)
             )
             (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-POOL|C_SyncSemiFungibleAnchors" "sync-anchors")
+                (r::UC_IgnisPrice "AQP-POOL|CC_SyncSemiFungibleAnchors" "sync-anchors")
                 AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
         ))
     (defun URCi_SyncTrueFungibleAnchorsFull:decimal (beneficiary-id:string dptf-id:string)
@@ -7259,7 +7515,7 @@
             )
         )
     )
-    (defun C_SyncCollectableAnchors:object{IgnisCollectorV4.OutputCumulator}
+    (defun CC_SyncCollectableAnchors:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executee:string collectable-id:string son:bool)
         (P|UEV_IMC)
         (let

@@ -20,7 +20,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (sub-treasury-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (coding-treasury-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
@@ -80,7 +80,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))

@@ -121,7 +121,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
     )
     (let
@@ -687,7 +687,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
     )
     (let

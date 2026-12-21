@@ -1,5 +1,5 @@
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AcquisitionPoolsV6
+(interface AcquisitionPoolsV7
     @doc "Interface for AQP acquisition pools and staking. Declares tracker key builders and \
         \ readers for pool config, per-(pool,asset,owner,beneficiary) stake trackers \
         \ (DPTF/DPOF/DPSF/DPNF), and per-beneficiary rollups/anchor-sync state; URC_ \
@@ -265,7 +265,7 @@
     (defun C_SyncTrueFungibleAnchors:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executee:string dptf-id:string)
     )
-    (defun C_SyncCollectableAnchors:object{IgnisCollectorV4.OutputCumulator}
+    (defun CC_SyncCollectableAnchors:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executee:string collectable-id:string son:bool)
     )
 
@@ -346,7 +346,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements AcquisitionPoolsV6)
+    (implements AcquisitionPoolsV7)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -973,7 +973,7 @@
     )
     (defcap AQP|XE>SET-BEN-COLLECTABLE-ANK-SYNC
         (beneficiary-id:string collectable-id:string son:bool)
-        @doc "Backward (FVT stake phase 3 / C_SyncCollectableAnchors): stamp BenDpsfAnkMeta or BenDpnfAnkMeta."
+        @doc "Backward (FVT stake phase 3 / CC_SyncCollectableAnchors): stamp BenDpsfAnkMeta or BenDpnfAnkMeta."
         (UEV_StakeBeneficiaryAccount beneficiary-id)
         (UEV_StakeCollectableLeg collectable-id son)
         (compose-capability (SECURE))
@@ -3217,13 +3217,13 @@
     (defun URCi_SyncCollectableAnchors:object{IgnisCollectorV4.OutputCumulator} (output:[string])
         @doc "Gas leg for the SF+NF anchor sync; exec concats it with the anchor-repair + \
             \ meta legs (state-dependent). One component key is exact because \
-            \ AQP-POOL|C_SyncSemiFungibleAnchors and C_SyncNonFungibleAnchors are both 36.0."
+            \ AQP-POOL|CC_SyncSemiFungibleAnchors and CC_SyncNonFungibleAnchors are both 36.0."
         (let
             (
                 (r:module{IgnisCollectorV4} IGNIS)
             )
             (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-POOL|C_SyncSemiFungibleAnchors" "sync-anchors")
+                (r::UC_IgnisPrice "AQP-POOL|CC_SyncSemiFungibleAnchors" "sync-anchors")
                 AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
         ))
     (defun URCi_SyncTrueFungibleAnchorsFull:decimal (beneficiary-id:string dptf-id:string)
@@ -3251,7 +3251,7 @@
                 ])
         ))
     (defun URCi_SyncCollectableAnchorsFull:decimal (beneficiary-id:string collectable-id:string)
-        @doc "FULL reconstructed IGNIS ifp of C_SyncCollectableAnchors (SF son=true / NF son=false — cost is \
+        @doc "FULL reconstructed IGNIS ifp of CC_SyncCollectableAnchors (SF son=true / NF son=false — cost is \
             \ son-independent). Read-only mirror of the exec's UDC_ConcatenateOutputCumulators [ico-ank ico-meta ico-gas]. \
             \ ico-ank = ANK anchor-refresh (ignis|small x n-live, n-live = live anchors on collectable-id) reproducing \
             \ XE_Resync{Semi,Non}FungibleUserAnchorValues (both use URC_TrueFungibleStakeAnchorRefreshIgnis); ico-meta = \
@@ -4654,7 +4654,7 @@
     ;;Protection:          AQP|XE>SET-BEN-COLLECTABLE-ANK-SYNC
     (defun XB_SetBenCollectableAnkSyncCount:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string collectable-id:string son:bool)
-        @doc "Backward (FVT collectable stake phase 3 / C_SyncCollectableAnchors): stamp last-ank-sync-count \
+        @doc "Backward (FVT collectable stake phase 3 / CC_SyncCollectableAnchors): stamp last-ank-sync-count \
             \ on BenDpsfAnkMeta or BenDpnfAnkMeta. P|UEV_IMC + AQP|XE>SET-BEN-COLLECTABLE-ANK-SYNC."
         (P|UEV_IMC)
         (with-capability (AQP|XE>SET-BEN-COLLECTABLE-ANK-SYNC beneficiary-id collectable-id son)
@@ -5081,7 +5081,7 @@
             )
         )
     )
-    (defun C_SyncCollectableAnchors:object{IgnisCollectorV4.OutputCumulator}
+    (defun CC_SyncCollectableAnchors:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executee:string collectable-id:string son:bool)
         @doc "Pool-agnostic ANK repair for DPSF (son=true) or DPNF (son=false). Reads Ben* nonce rollup, \
             \ absolute resync via AQP-ANK::XE_Resync*, stamps Ben*AnkMeta. Talos splits SF/NF shells. \

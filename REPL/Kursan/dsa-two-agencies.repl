@@ -389,7 +389,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-DSA:module{DsaV10} AQP-DSA)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
@@ -481,7 +481,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-DSA:module{DsaV10} AQP-DSA)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
@@ -581,7 +581,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-DSA:module{DsaV10} AQP-DSA)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
     )
     (let
         (
@@ -695,7 +695,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-DSA:module{DsaV10} AQP-DSA)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
     (let

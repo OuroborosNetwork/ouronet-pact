@@ -659,7 +659,7 @@
             \ employed scores whose SCORE.UR_SCR|ScoreClass ∈ classes — mirrors XE_Apply{OrtoFungible, \
             \ Collectable}StakeDelta, which emit 0.0 for non-matching classes (OF: {0,2}; SF: {3}; NF: {4})."
         (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
-            (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL) (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+            (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
                 (fold (+) 0.0
                     (map (lambda (sid:string) (ref-SCR::URC_StakeScoreDeltaIgnisUnit sid))
                          (filter (lambda (sid:string) (contains (ref-SCR::UR_SCR|ScoreClass sid) classes))

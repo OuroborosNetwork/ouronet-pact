@@ -534,7 +534,7 @@
     (defun INFO_AQP-POOL|Issue:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-name:string asset-id:string aqp-class:integer)
         @doc "Cost preview for AQP-POOL|C_Issue. IGNIS GAS|ISSUE-POOL + STOA 'smart'."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -551,7 +551,7 @@
     (defun INFO_AQP-POOL|AddScore:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string score-id:string)
         @doc "Cost preview for AQP-POOL|C_AddScore. IGNIS GAS|ADD-SCORE; no STOA."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -568,7 +568,7 @@
     (defun INFO_AQP-POOL|RevokeScore:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string score-id:string)
         @doc "Cost preview for AQP-POOL|C_RevokeScore. IGNIS GAS|REVOKE-SCORE; no STOA."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -585,7 +585,7 @@
     (defun INFO_AQP-POOL|EnablePoolStake:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string)
         @doc "Cost preview for AQP-POOL|C_EnablePoolStake. IGNIS GAS|SET-POOL-STAKE; no STOA."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -602,7 +602,7 @@
     (defun INFO_AQP-POOL|DisablePoolStake:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string)
         @doc "Cost preview for AQP-POOL|C_DisablePoolStake. IGNIS GAS|SET-POOL-STAKE; no STOA."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -620,7 +620,7 @@
         (patron:string beneficiary-id:string dptf-id:string)
         @doc "Cost preview for AQP-POOL|C_SyncTrueFungibleAnchors. FULL IGNIS: GAS|SYNC-TF-ANCHORS gas leg + \
             \ state-dependent ANK anchor-repair (ignis|small x live TF anchors) + biggest-tier sync-count stamp; no STOA."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -638,9 +638,9 @@
         ))
     (defun INFO_AQP-POOL|SyncSemiFungibleAnchors:object{OuronetInfoV4.ClientInfo}
         (patron:string beneficiary-id:string dpsf-id:string)
-        @doc "Cost preview for AQP-POOL|C_SyncSemiFungibleAnchors. FULL IGNIS: GAS|SYNC-COLLECTABLE-ANCHORS gas leg + \
+        @doc "Cost preview for AQP-POOL|CC_SyncSemiFungibleAnchors. FULL IGNIS: GAS|SYNC-COLLECTABLE-ANCHORS gas leg + \
             \ state-dependent ANK anchor-repair (ignis|small x live SF anchors) + biggest-tier sync-count stamp; no STOA."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -648,7 +648,7 @@
                 (ref-I|OURONET::OI|UDC_ClientInfo
                     ["Operation: Repair a beneficiary's Semi-Fungible anchor slots after a stake."
                      "Full IGNIS shown: gas + per-anchor repair + sync-count stamp (reconstructed byte-for-byte)."
-                     "Executes via TS02-C3.AQP-POOL|C_SyncSemiFungibleAnchors."]
+                     "Executes via TS02-C3.AQP-POOL|CC_SyncSemiFungibleAnchors."]
                     [(format "SF anchors synced for {} on DPSF {}." [(ref-I|OURONET::OI|UC_ShortAccount beneficiary-id) dpsf-id])]
                     (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-AQP::URCi_SyncCollectableAnchorsFull beneficiary-id dpsf-id))
                     (ref-I|OURONET::OI|UDC_NoStoaCosts)
@@ -658,9 +658,9 @@
         ))
     (defun INFO_AQP-POOL|SyncNonFungibleAnchors:object{OuronetInfoV4.ClientInfo}
         (patron:string beneficiary-id:string dpnf-id:string)
-        @doc "Cost preview for AQP-POOL|C_SyncNonFungibleAnchors. FULL IGNIS: GAS|SYNC-COLLECTABLE-ANCHORS gas leg + \
+        @doc "Cost preview for AQP-POOL|CC_SyncNonFungibleAnchors. FULL IGNIS: GAS|SYNC-COLLECTABLE-ANCHORS gas leg + \
             \ state-dependent ANK anchor-repair (ignis|small x live NF anchors) + biggest-tier sync-count stamp; no STOA."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -668,7 +668,7 @@
                 (ref-I|OURONET::OI|UDC_ClientInfo
                     ["Operation: Repair a beneficiary's Non-Fungible anchor slots after a stake."
                      "Full IGNIS shown: gas + per-anchor repair + sync-count stamp (reconstructed byte-for-byte)."
-                     "Executes via TS02-C3.AQP-POOL|C_SyncNonFungibleAnchors."]
+                     "Executes via TS02-C3.AQP-POOL|CC_SyncNonFungibleAnchors."]
                     [(format "NF anchors synced for {} on DPNF {}." [(ref-I|OURONET::OI|UC_ShortAccount beneficiary-id) dpnf-id])]
                     (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-AQP::URCi_SyncCollectableAnchorsFull beneficiary-id dpnf-id))
                     (ref-I|OURONET::OI|UDC_NoStoaCosts)
@@ -1249,7 +1249,7 @@
             \ this quote does not try to predict that: a preview prices the transaction, and the \
             \ emptiness gate is a condition the caller discovers by reading the pool. Quoting \
             \ zero for a call that will abort would be worse than quoting its real price."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1274,7 +1274,7 @@
             \ one target and writes one delta per account. So the quote SCALES with the slice the \
             \ caller intends to send, which is what makes it usable for sizing -- a flat price \
             \ would make a 1-account slice cost what a 40-account slice costs. No STOA."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1296,7 +1296,7 @@
         (patron:string pool-id:string score-id:string slot-index:integer)
         @doc "Cost preview for AQP-POOL|C_BeginScoreRevoke — phase 1 of 3. Flat 'setup' component: \
             \ vacate the score's pool slot and freeze the pool. No STOA."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1318,7 +1318,7 @@
         @doc "Cost preview for AQP-POOL|Cp_DrainScoreSlice — phase 2 of 3, one fed slice. \
             \ PRICED PER HOLDER for the same reason as the re-rate slice: one read and one delta \
             \ write each, so the quote tracks the slice the caller means to send. No STOA."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1341,7 +1341,7 @@
         @doc "Cost preview for AQP-POOL|CC_FinalizeScoreRevoke — phase 3 of 3. Flat 'setup' \
             \ component: cut the aqpool-link once the drain has reached zero. Refused while any \
             \ holder still carries a base for the score. No STOA."
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)

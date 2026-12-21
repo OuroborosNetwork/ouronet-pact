@@ -55,7 +55,7 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         ;;
         (patron:string KST.ANHD)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))

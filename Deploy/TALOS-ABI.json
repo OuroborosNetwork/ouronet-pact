@@ -9104,6 +9104,34 @@
     "type": "decimal"
    }
   ],
+  "TS02-C3.AQP-POOL|CC_SyncNonFungibleAnchors": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "dpnf-id",
+    "type": "string"
+   }
+  ],
+  "TS02-C3.AQP-POOL|CC_SyncSemiFungibleAnchors": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "dpsf-id",
+    "type": "string"
+   }
+  ],
   "TS02-C3.AQP-POOL|CC_UnstakeNonFungibleCollectable": [
    {
     "name": "patron",
@@ -9577,34 +9605,6 @@
    },
    {
     "name": "score-id",
-    "type": "string"
-   }
-  ],
-  "TS02-C3.AQP-POOL|C_SyncNonFungibleAnchors": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executee",
-    "type": "string"
-   },
-   {
-    "name": "dpnf-id",
-    "type": "string"
-   }
-  ],
-  "TS02-C3.AQP-POOL|C_SyncSemiFungibleAnchors": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executee",
-    "type": "string"
-   },
-   {
-    "name": "dpsf-id",
     "type": "string"
    }
   ],
@@ -20493,6 +20493,8 @@
   "TS02-C3.AQP-POOL|CC_StakeOrtoFungible": "AQP-INFO.INFO_AQP-POOL|StakeOrtoFungible",
   "TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable": "AQP-INFO.INFO_AQP-POOL|StakeSemiFungibleCollectable",
   "TS02-C3.AQP-POOL|CC_StakeTrueFungible": "AQP-INFO.INFO_AQP-POOL|StakeTrueFungible",
+  "TS02-C3.AQP-POOL|CC_SyncNonFungibleAnchors": "AQP-INFO.INFO_AQP-POOL|SyncNonFungibleAnchors",
+  "TS02-C3.AQP-POOL|CC_SyncSemiFungibleAnchors": "AQP-INFO.INFO_AQP-POOL|SyncSemiFungibleAnchors",
   "TS02-C3.AQP-POOL|CC_UnstakeNonFungibleCollectable": "AQP-INFO.INFO_AQP-POOL|UnstakeNonFungibleCollectable",
   "TS02-C3.AQP-POOL|CC_UnstakeOrtoFungible": "AQP-INFO.INFO_AQP-POOL|UnstakeOrtoFungible",
   "TS02-C3.AQP-POOL|CC_UnstakeSemiFungibleCollectable": "AQP-INFO.INFO_AQP-POOL|UnstakeSemiFungibleCollectable",
@@ -20515,8 +20517,6 @@
   "TS02-C3.AQP-POOL|C_EnablePoolStake": "AQP-INFO.INFO_AQP-POOL|EnablePoolStake",
   "TS02-C3.AQP-POOL|C_Issue": "AQP-INFO.INFO_AQP-POOL|Issue",
   "TS02-C3.AQP-POOL|C_RevokeScore": "AQP-INFO.INFO_AQP-POOL|RevokeScore",
-  "TS02-C3.AQP-POOL|C_SyncNonFungibleAnchors": "AQP-INFO.INFO_AQP-POOL|SyncNonFungibleAnchors",
-  "TS02-C3.AQP-POOL|C_SyncSemiFungibleAnchors": "AQP-INFO.INFO_AQP-POOL|SyncSemiFungibleAnchors",
   "TS02-C3.AQP-POOL|C_SyncTrueFungibleAnchors": "AQP-INFO.INFO_AQP-POOL|SyncTrueFungibleAnchors",
   "TS02-C3.AQP-POOL|Cp_DrainScoreSlice": "AQP-INFO.INFO_AQP-POOL|DrainScoreSlice",
   "TS02-C3.AQP-SCR|C_CombineTripletScoreModel": "AQP-INFO.INFO_AQP-SCR|CombineTripletScoreModel",
@@ -20549,5 +20549,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "67852f681303c202"
+ "surfaceHash": "3209813e50444226"
 }

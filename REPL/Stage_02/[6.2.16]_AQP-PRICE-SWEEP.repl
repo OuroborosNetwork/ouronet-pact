@@ -132,7 +132,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
         (score:string "TheCodingDivision-98c486052a51")
@@ -155,8 +155,8 @@
             (expect "<<TX-AQPP-002>> AQP-POOL|C_SyncTrueFungibleAnchors == deter(sync-anchors) + components"
                 (ref-IGNIS::UC_IgnisPrice "AQP-POOL|C_SyncTrueFungibleAnchors" "sync-anchors")
                 (at "ignis" (at 0 (at "cumulator-chain" (ref-AQP::URCi_SyncTrueFungibleAnchors [])))))
-            (expect "<<TX-AQPP-002>> AQP-POOL|C_SyncSemiFungibleAnchors == deter(sync-anchors) + components"
-                (ref-IGNIS::UC_IgnisPrice "AQP-POOL|C_SyncSemiFungibleAnchors" "sync-anchors")
+            (expect "<<TX-AQPP-002>> AQP-POOL|CC_SyncSemiFungibleAnchors == deter(sync-anchors) + components"
+                (ref-IGNIS::UC_IgnisPrice "AQP-POOL|CC_SyncSemiFungibleAnchors" "sync-anchors")
                 (at "ignis" (at 0 (at "cumulator-chain" (ref-AQP::URCi_SyncCollectableAnchors [])))))
             (expect "<<TX-AQPP-002>> AQP-SCR|C_IssueTrueFungibleScore == deter(issue-score) + components"
                 (ref-IGNIS::UC_IgnisPrice "AQP-SCR|C_IssueTrueFungibleScore" "issue-score")

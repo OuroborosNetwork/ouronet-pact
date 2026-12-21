@@ -1712,7 +1712,7 @@
     (defun URC_PoolEmployedScoresFvtStakeReady:bool (pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (employed-ids:[string] (ref-AQP::URC_PoolActiveScoreIds pool-id))
             )
             (if (= (length employed-ids) 0)
@@ -2269,7 +2269,7 @@
             \ index rather than scanned. Equivalence is pinned in the REPL suite, not assumed."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (employed-ids:[string] (ref-AQP::URC_PoolActiveScoreIds pool-id))
                 (settle-scores:[string] (URC_SettleEligibleEmployedScores employed-ids))
                 (distinct-fvts:[string] (URC_SettleDistinctFvtLinks settle-scores))
@@ -2300,7 +2300,7 @@
         (pool-id:string beneficiary-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (employed-ids:[string] (ref-AQP::URC_PoolActiveScoreIds pool-id))
                 (settle-scores:[string] (URC_SettleEligibleEmployedScores employed-ids))
                 (distinct-fvts:[string] (URC_SettleDistinctFvtLinks settle-scores))
@@ -2344,7 +2344,7 @@
         ))
     (defun URC_StakeScoreDeltaSum:decimal (pool-id:string)
         (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
-            (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+            (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
                 (fold (+) 0.0
                     (map (lambda (sid:string) (ref-SCR::URC_StakeScoreDeltaIgnisUnit sid))
                          (ref-AQP::URC_PoolActiveScoreIds pool-id)))

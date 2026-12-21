@@ -31,15 +31,9 @@
    "live_bytes": 7375,
    "repo_bytes": 7375
   },
-  "AcquisitionPoolsV6": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact",
-   "identical": false,
-   "signatures_match": true,
-   "live_sig_hash": "6b2b994334778fd8",
-   "live_sig_count": 174,
-   "live_bytes": 18167,
-   "repo_bytes": 20820
+  "AcquisitionPoolsV7": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact"
   },
   "AcquisitionRewardCostsV5": {
    "live": true,

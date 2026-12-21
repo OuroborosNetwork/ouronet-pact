@@ -15,7 +15,7 @@
 ;;         definition change is invisible to it. This is why step 2 is NOT optional.)
 ;;   1b. AND an inject/unstale fired HERE is a NO-OP -- <<RP-8>>..<<RP-11>> --
 ;;       plus <<RP-12>>, the delta hazard: a Bunny moved in this window strands promile.
-;;   2. AQP-POOL|C_SyncNonFungibleAnchors (permissionless)
+;;   2. AQP-POOL|CC_SyncNonFungibleAnchors (permissionless)
 ;;                                                     <<RP-4>>  aggregate drops EXACTLY 10x
 ;;   3. AQP-FVT|CC_UnstaleMyScores (owner, non-penalized)
 ;;        <<RP-5>> the member reads STALE after step 2 (the 2026-10-09 widened predicate
@@ -147,7 +147,7 @@
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (kbn-id:string "KBN-98c486052a51")
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "AurynRain"))
         (silver-class:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
@@ -194,7 +194,7 @@
             ;;  current-promile +/- (conform-nonces * ank-promile)
             ;;`current-promile` was accumulated at the OLD promile; the delta now applies the NEW
             ;;one. So a Bunny MOVED in this window strands the difference, permanently, and only
-            ;;the ABSOLUTE resync (C_SyncCollectableAnchors) can repair it.
+            ;;the ABSOLUTE resync (CC_SyncCollectableAnchors) can repair it.
             ;;
             ;;THE NONCE LIST MUST BE THE HOLDER`S REAL INVENTORY. An earlier version of this
             ;;block passed a hand-made [1], which conforms to NO AurynRain trait -- so
@@ -261,8 +261,8 @@
             (agg-pre:decimal (ref-ANK::UR_UB|AggregatePromile anhd silver-class))
         )
         ;; ===== STEP 2 — permissionless, patron pays, one call covers EVERY anchor on the asset =====
-        (print (format "<(RP02 AQP-POOL|C_SyncNonFungibleAnchors)> => \"{}\""
-            [(ref-TS02-C3::AQP-POOL|C_SyncNonFungibleAnchors anhd anhd kbn-id)]))
+        (print (format "<(RP02 AQP-POOL|CC_SyncNonFungibleAnchors)> => \"{}\""
+            [(ref-TS02-C3::AQP-POOL|CC_SyncNonFungibleAnchors anhd anhd kbn-id)]))
         (let
             (
                 (agg-post:decimal (ref-ANK::UR_UB|AggregatePromile anhd silver-class))

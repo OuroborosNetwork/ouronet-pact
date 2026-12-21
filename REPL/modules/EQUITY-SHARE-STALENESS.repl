@@ -63,7 +63,7 @@
         (anhd:string KST.ANHD)
         (edh-id:string "E|DH-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
     )
     (let
@@ -181,7 +181,7 @@
         (anhd:string KST.ANHD)
         (edh-id:string "E|DH-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-EQUITY:module{EquityV7} EQUITY)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
@@ -280,7 +280,7 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
@@ -576,7 +576,7 @@
 (let
     (
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         ;;
         (pool:string "DHBunnies-98c486052a51")
         (score:string "SubsidiaryBunnies-98c486052a51")

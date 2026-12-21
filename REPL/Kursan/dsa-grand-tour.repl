@@ -582,7 +582,7 @@
         ;;nothing and nothing else flags it.
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (byta:string KST.BYTA)
         (dhoc:string "DHOC-98c486052a51")
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
     )
     (map print
@@ -595,11 +595,11 @@
             ;;THE ITEM
             (expect-failure "<<GT-04b>> syncing a beneficiary with no collectable stake is refused"
                 "No cross-pool collectable stake to sync"
-                (ref-TS02-C3::AQP-POOL|C_SyncSemiFungibleAnchors anhd byta dhoc))
+                (ref-TS02-C3::AQP-POOL|CC_SyncSemiFungibleAnchors anhd byta dhoc))
             ;;CONTRAST — same call, staked beneficiary
             (expect "<<GT-04b>> ...while a staked one is admitted"
                 true (!= "" (format "{}"
-                    [(ref-TS02-C3::AQP-POOL|C_SyncSemiFungibleAnchors anhd emma dhoc)])))
+                    [(ref-TS02-C3::AQP-POOL|CC_SyncSemiFungibleAnchors anhd emma dhoc)])))
         ]
     )
     ""

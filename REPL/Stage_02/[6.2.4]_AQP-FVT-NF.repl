@@ -1,5 +1,5 @@
 ;;
-;; REPL/Stage_02/[6.2.4]_AQP-FVT-NF.repl — DPNF stake + C_SyncNonFungibleAnchors (AQP-FAST, no Populate*)
+;; REPL/Stage_02/[6.2.4]_AQP-FVT-NF.repl — DPNF stake + CC_SyncNonFungibleAnchors (AQP-FAST, no Populate*)
 ;; Mirrors TX-FVT-DC-02b / TX-FVT-06: mint 1 DHB via DPNF|C_Create, stake, late NF anchor → sync.
 ;; Loaded by REPL/Stage_02/[6.2]_AQP.repl after FVT-DC.
 ;;
@@ -75,7 +75,7 @@
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
@@ -167,13 +167,13 @@
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 (print "")
 ;;
-(begin-tx "TX-FVT-NF-02 - late NF anchor + C_SyncNonFungibleAnchors")
+(begin-tx "TX-FVT-NF-02 - late NF anchor + CC_SyncNonFungibleAnchors")
 (print "")
-(print "=== TX-FVT-NF-02 — C_SyncNonFungibleAnchors after late NF anchor ============")
+(print "=== TX-FVT-NF-02 — CC_SyncNonFungibleAnchors after late NF anchor ============")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
-;;==== TX-FVT-NF-02 - late NF anchor + C_SyncNonFungibleAnchors · 01 · let / invocation ==== ======
-(print "--- [TX-FVT-NF-02 - late NF anchor + C_SyncNonFungibleAnchors · 01 · let / invocation] ---")
+;;==== TX-FVT-NF-02 - late NF anchor + CC_SyncNonFungibleAnchors · 01 · let / invocation ==== ======
+(print "--- [TX-FVT-NF-02 - late NF anchor + CC_SyncNonFungibleAnchors · 01 · let / invocation] ---")
 (let
     (
         (patron:string KST.ANHD)
@@ -184,7 +184,7 @@
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "NfSyncAnchor"))
         (aa-pre:integer (ref-ANK::UR_AA|AnchorsActive dpnf-id))
@@ -224,7 +224,7 @@
                 (expect (format "<<TX-FVT-NF-02>> need-sync true got={}" [need-mid]) true need-mid)
             ]
         )
-        (print "--- [TX-FVT-NF-02 · 02 · C_SyncNonFungibleAnchors + FULL-cost ground truth] ---")
+        (print "--- [TX-FVT-NF-02 · 02 · CC_SyncNonFungibleAnchors + FULL-cost ground truth] ---")
         (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
         ;; GROUND TRUTH: FULL reconstructed reader (URCi_SyncCollectableAnchorsFull) through OI|UDC_DynamicIgnisCost
         ;; == the REAL IGNIS the patron pays for the Talos exec (concatenated exec cumulator). Proves reader == exec.
@@ -239,8 +239,8 @@
                 (pre-gas:decimal (ref-DPTF2::UR_AccountSupply "GAS-98c486052a51" patron))
             )
             (print (format "<(URCi_SyncCollectableAnchorsFull NF→ignis-need)> = {} ; patron pre-gas = {}" [predicted pre-gas]))
-            (print (format "<(AQP-POOL|C_SyncNonFungibleAnchors)> => \"{}\"" [
-                (ref-TS02-C3::AQP-POOL|C_SyncNonFungibleAnchors patron beneficiary-id dpnf-id)
+            (print (format "<(AQP-POOL|CC_SyncNonFungibleAnchors)> => \"{}\"" [
+                (ref-TS02-C3::AQP-POOL|CC_SyncNonFungibleAnchors patron beneficiary-id dpnf-id)
             ]))
             (let ((post-gas:decimal (ref-DPTF2::UR_AccountSupply "GAS-98c486052a51" patron)))
                 (map print
@@ -297,7 +297,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
         (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
@@ -432,7 +432,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
         ;; ANHD holds the DHB nonce (returned by NF-03) — stake it FOR the foreign beneficiary EMMA.
         (owned:[integer] (ref-DPDC::URH_AccountNonces owner-id dpnf-id false))
@@ -517,7 +517,7 @@
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
         (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
@@ -863,7 +863,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-AQP:module{AcquisitionPoolsV6} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "NfSyncPool"))
         (owned:[integer] (ref-DPDC::URH_AccountNonces KST.ANHD dpnf-id false))
     )

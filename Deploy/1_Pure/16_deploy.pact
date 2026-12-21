@@ -106,7 +106,7 @@
     )
     (defun C_Step0_WireImcAndGovernor:string
         (patron:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -342,7 +342,7 @@
     )
     (defun C_Step7_CreatePoolsAndScores:string
         (patron:string dh-asset-ids:[string] ouro-lp-asset-id:string dh-score-ids:[string] ouro-triplet-score-ids:[string])
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                     (enforce (= (length dh-asset-ids) 6) "Step 7 expects dh-asset-ids=[coding bloodshed company wondercoach nosferatu bunnies].")
                     (enforce (= (length dh-score-ids) 11) "Step 7 expects dh-score-ids=[coding sub-coding bloodshed sub-bloodshed company-share company-snakes sub-wondercoach sub-nosferatu sub-bunnies core-wondercoach core-nosferatu].")
@@ -425,7 +425,7 @@
         ))
     (defun C_Step7b_CreateStoicismPool:string
         (patron:string stoicism-dptf-id:string stoic-power-score-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -789,7 +789,7 @@
     )
     (defun C_Step15_CreateVestaPoolAndScores:string
         (patron:string owner-konto:string vesta-id:string vesta-boost-class-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -858,7 +858,7 @@
         ))
     (defun C_Step17_CreateUnityVault:string
         (patron:string owner-konto:string unity-dptf-id:string unity-boost-class-id:string vesta-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
                 (with-capability (GOV|AQP_BOOT_ADMIN)
                     (let
@@ -901,7 +901,7 @@
         ))
     (defun C_Step18_CreateSilverStoaLpFarm:string
         (patron:string owner-konto:string sstoa-lp-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string)
-        (let ((ref-AQP:module{AcquisitionPoolsV6} AQP-POOL))
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
             (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
                 (with-capability (GOV|AQP_BOOT_ADMIN)
                     (let
