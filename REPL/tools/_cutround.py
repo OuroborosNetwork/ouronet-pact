@@ -327,8 +327,40 @@ PENDING = [
     # that can tell you afterwards whether `03b` actually ran, and the failure it guards is
     # SILENT (`with-default-read` returns `[]`, which reads as "this farm employs nobody").
     #
-    # KEEP THIS ENTRY UNTIL IT LANDS, then `--seal` and drop it.
-    ("2026-12-v76-aqp-short-long", "Deploy/PureV76"),
+    # 2026-12-v76-aqp-short-long / Deploy/PureV76 DROPPED 2026-12-22: SENT and SEALED.
+    # `_liveinterfaces.py --seal PureV76` confirmed 10 interfaces live and 18 modules on chain
+    # carrying every declared name, first attempt -- unusual for this round shape; V67, V68 and
+    # V71 all had to be re-probed first because the cached module probe predated the deploy.
+    #
+    # VERIFIED BEYOND THE SEAL, because the seal only proves the NAMES landed. The round's own
+    # `00_VERIFY_short-indexes.pact` compares both new indexes to the tables they mirror, and on
+    # mainnet it returns 14 fvts-with-lanes / 30 lanes-enabled / 14 fvts-with-members /
+    # 27 members-enabled and ZERO disagreements on both halves. That is the evidence the
+    # create-and-backfill transaction ran AND wrote the right rows -- a table that exists but is
+    # empty reads as "this farm employs nobody" and would have been invisible to the seal.
+    #
+    # ONE DEFECT IN THE VERIFY FILE, found by running it: it opens with
+    # `(acquire-module-admin ouronet-ns.RPS)`, which an UNSIGNED /local cannot do -- it returns
+    # `Keyset failure (keys-any)`. The acquisition is unnecessary: a cross-module `keys` and
+    # `read` both succeed unsigned (that is `_livetables.py`'s whole basis). Fixed in place, since
+    # the file is a read and was never part of what was sent.
+    #
+    # Re-cutting a sealed round would rewrite what was actually sent, so the entry goes.
+    #
+    # PureV77 IS HAND-ASSEMBLED AND DELIBERATELY NOT LISTED HERE, 2026-12-22. It ships ONE module,
+    # `09_AQP-INFO.pact`, and that module is in NO DEPLOY CHAIN -- the planner never globs it, so
+    # `also` produces an empty plan and `extra` needs an anchor module that is in the same round,
+    # of which there is none. Both were tried; the second fails with
+    # `cannot place 09_AQP-INFO.pact -- anchor 04_TS02-C3.pact is not in this round`.
+    #
+    # Listing it anyway would make `--check-pending` red forever against a plan the generator
+    # cannot produce, which is the shape of a routine failure that stops being read. V76's
+    # `06b_APPREADS_OuronetUI.pact` is the precedent: a module in no deploy chain is carried by a
+    # hand-written transaction, and the round folder is assembled rather than cut.
+    #
+    # `_liveinterfaces.active_round()` is the highest-numbered `Deploy/PureV<n>/` regardless of
+    # how it got there, so PureV77 is still the ACTIVE round and `_registry.py` still grants it
+    # the pending-round tolerance for the eleven previews it owes.
 ]
 
 SEAL = "SHIPPED.json"

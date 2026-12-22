@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 14 of 17
 ;; This is STEP 14 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-13 must have run first, including the init steps between deploys.
-;; 3 source file(s), 300,666 gas measured in the REPL gas model, 302,132 bytes
+;; 3 source file(s), 300,666 gas measured in the REPL gas model, 314,984 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
@@ -4721,6 +4721,203 @@
                         (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-AQP::URCi_FinalizeScoreRevoke [])))
                     (ref-I|OURONET::OI|UDC_NoStoaCosts)
                     [])
+            )
+        ))
+    (defun INFO_AQP-STAKE|StakeTrueFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Stake a True-Fungible amount into the pool for a beneficiary."
+                 "Executes via TS02-C3.AQP-STAKE|C_StakeTrueFungible."]
+                [(format "Staked {} of {} into pool {} for {}." [amount dptf-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_TrueFungibleStakeFlow pool-id owner-id beneficiary-id dptf-id amount true))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [amount])
+        )
+    )
+    (defun INFO_AQP-STAKE|UnstakeTrueFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Unstake a True-Fungible amount from the pool."
+                 "Executes via TS02-C3.AQP-STAKE|C_UnstakeTrueFungible."]
+                [(format "Unstaked {} of {} from pool {} for {}." [amount dptf-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_TrueFungibleStakeFlow pool-id owner-id beneficiary-id dptf-id amount false))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [amount])
+        )
+    )
+    (defun INFO_AQP-STAKE|StakeOrtoFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Stake whole Orto-Fungible nonces into the pool for a beneficiary."
+                 "Executes via TS02-C3.AQP-STAKE|C_StakeOrtoFungible."]
+                [(format "Staked {} nonces of {} into pool {} for {}." [(length nonces) dpof-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_OrtoFungibleStakeFlow pool-id owner-id beneficiary-id dpof-id nonces true))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length nonces)])
+        )
+    )
+    (defun INFO_AQP-STAKE|UnstakeOrtoFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Unstake whole Orto-Fungible nonces from the pool."
+                 "Executes via TS02-C3.AQP-STAKE|C_UnstakeOrtoFungible."]
+                [(format "Unstaked {} nonces of {} from pool {} for {}." [(length nonces) dpof-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_OrtoFungibleStakeFlow pool-id owner-id beneficiary-id dpof-id nonces false))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length nonces)])
+        )
+    )
+    (defun INFO_AQP-STAKE|StakeSemiFungibleCollectable:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer])
+        (let ((ref-DPDC:module{DpdcV4} DPDC))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Stake Semi-Fungible collectable nonces (DPSF) into the pool for a beneficiary."
+                     "Executes via TS02-C3.AQP-STAKE|C_StakeSemiFungibleCollectable."]
+                    [(format "Staked {} DPSF nonces of {} into pool {} for {}." [(length nonces) collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-RPSC::URCi_CollectableStakeFlow pool-id owner-id beneficiary-id collectable-id true nonces
+                            (ref-DPDC::UR_AccountNoncesSupplies owner-id collectable-id true nonces) true))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [(length nonces)])
+            )
+        ))
+    (defun INFO_AQP-STAKE|UnstakeSemiFungibleCollectable:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer] nonce-amounts:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Unstake Semi-Fungible collectable nonces (DPSF) from the pool."
+                 "Executes via TS02-C3.AQP-STAKE|C_UnstakeSemiFungibleCollectable."]
+                [(format "Unstaked {} DPSF nonces of {} from pool {} for {}." [(length nonces) collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_CollectableStakeFlow pool-id owner-id beneficiary-id collectable-id true nonces nonce-amounts false))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length nonces)])
+        )
+    )
+    (defun INFO_AQP-STAKE|StakeNonFungibleCollectable:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer])
+        (let ((ref-DPDC:module{DpdcV4} DPDC))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Stake Non-Fungible collectable nonces (DPNF) into the pool for a beneficiary."
+                     "Executes via TS02-C3.AQP-STAKE|C_StakeNonFungibleCollectable."]
+                    [(format "Staked {} DPNF nonces of {} into pool {} for {}." [(length nonces) collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-RPSC::URCi_CollectableStakeFlow pool-id owner-id beneficiary-id collectable-id false nonces
+                            (ref-DPDC::UR_AccountNoncesSupplies owner-id collectable-id false nonces) true))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [(length nonces)])
+            )
+        ))
+    (defun INFO_AQP-STAKE|UnstakeNonFungibleCollectable:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer] nonce-amounts:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Unstake Non-Fungible collectable nonces (DPNF) from the pool."
+                 "Executes via TS02-C3.AQP-STAKE|C_UnstakeNonFungibleCollectable."]
+                [(format "Unstaked {} DPNF nonces of {} from pool {} for {}." [(length nonces) collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_CollectableStakeFlow pool-id owner-id beneficiary-id collectable-id false nonces nonce-amounts false))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length nonces)])
+        )
+    )
+    (defun INFO_AQP-STAKE|ReassignOrtoStakeBeneficiary:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner:string current-beneficiary:string
+         new-beneficiary:string dpof-id:string nonce:integer)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Redirect who earns from an already-staked sleeping position — the owner and the position are unchanged."
+                     "Requires the OWNER's signature — they decide who earns, as they did at the original stake."
+                     "Executes via TS02-C3.AQP-STAKE|C_ReassignOrtoStakeBeneficiary."]
+                    [(format "Nonce {} of {} in pool {} now earns for {} instead of {}." [nonce dpof-id pool-id (ref-I|OURONET::OI|UC_ShortAccount new-beneficiary) (ref-I|OURONET::OI|UC_ShortAccount current-beneficiary)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-FVT::URCi_ReassignOrtoStakeBeneficiary pool-id owner current-beneficiary new-beneficiary dpof-id nonce))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [nonce])
+            )
+        ))
+    (defun INFO_AQP-STAKE|ReassignTrueFungibleStakeBeneficiary:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner:string current-beneficiary:string
+         new-beneficiary:string dptf-id:string amount:decimal)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Redirect who earns from an already-staked true-fungible position — the owner and the position are unchanged."
+                     "Requires the OWNER's signature — they decide who earns, as they did at the original stake."
+                     "Executes via TS02-C3.AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiary."]
+                    [(format "{} of {} in pool {} now earns for {} instead of {}." [amount dptf-id pool-id (ref-I|OURONET::OI|UC_ShortAccount new-beneficiary) (ref-I|OURONET::OI|UC_ShortAccount current-beneficiary)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-FVT::URCi_ReassignTrueFungibleStakeBeneficiary pool-id owner current-beneficiary new-beneficiary dptf-id amount))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [amount])
+            )
+        ))
+    (defun INFO_AQP-STAKE|ReassignCollectableStakeBeneficiary:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner:string current-beneficiary:string
+         new-beneficiary:string collectable-id:string son:bool nonce:integer nonce-amount:integer)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Redirect who earns from an already-staked NFT/SFT — the owner and the position are unchanged."
+                     "Requires the OWNER's signature — they decide who earns, as they did at the original stake."
+                     "Executes via TS02-C3.AQP-STAKE|C_ReassignCollectableStakeBeneficiary."]
+                    [(format "Nonce {} of {} in pool {} now earns for {} instead of {}." [nonce collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount new-beneficiary) (ref-I|OURONET::OI|UC_ShortAccount current-beneficiary)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-FVT::URCi_ReassignCollectableStakeBeneficiary pool-id owner current-beneficiary new-beneficiary collectable-id son nonce nonce-amount))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [nonce])
             )
         ))
     (defun INFO_AQP-FVT|Issue:object{OuronetInfoV4.ClientInfo}

@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `taRghHkpLeHdhDVhcQ-l39iX7l9Og3I9L0-2NcajEak` |
-| deployed size | 140,721 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionPoolsV6` |
+| module hash | `TTuMGLBF53y4cMyUh08MTAJqYyqdVSR1n-KT66tOvxQ` |
+| deployed size | 140,723 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionPoolsV7` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact` |
 
 **Tables it owns** — 13
@@ -48,16 +48,13 @@ _To be written._
 | `XE_` protected (external) | 14 | for other modules; opens with the IMC gate | `XE_ClearDelegationFloor`, `XE_CollectableBeneficiaryRollup`, `XE_CollectablePoolTracker`, `XE_CollectableTransfer`, `XE_IssueDelegationPool`, `XE_OrtoFungiblePoolTracker` …+8 |
 | `XB_` protected (both) | 3 | internal and external | `XB_SetBenCollectableAnkSyncCount`, `XB_SetBenDptfAnkSyncCount`, `XB_SetPoolStakeEnabled` |
 | `CCp_` client recipe (heavy) | 1 | multi-transaction, reaches a scan | `CCp_BackfillScoreSlice` |
-| `CC_` client (heavy) | 2 | client entrypoint; reaches a scan | `CC_FinalizeScoreRevoke`, `CC_UpdateScoreMultipliers` |
+| `CC_` client (heavy) | 3 | client entrypoint; reaches a scan | `CC_FinalizeScoreRevoke`, `CC_SyncCollectableAnchors`, `CC_UpdateScoreMultipliers` |
 | `Cp_` client recipe | 1 | multi-transaction | `Cp_DrainScoreSlice` |
-| `C_` client | 8 | reached via Talos, never called directly | `C_AddScore`, `C_BeginScoreRevoke`, `C_DisablePoolStake`, `C_EnablePoolStake`, `C_Issue`, `C_RevokeScore` …+2 |
+| `C_` client | 7 | reached via Talos, never called directly | `C_AddScore`, `C_BeginScoreRevoke`, `C_DisablePoolStake`, `C_EnablePoolStake`, `C_Issue`, `C_RevokeScore` …+1 |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 138 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `CT_EmptyCumulator`, `GOV|AQP|GUARD`, `GOV|Demiurgoi`, `UC_AQP|BackfillNoncePairsForBeneficiary` …+132 |
 
-> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
->
-> - **functions** on chain only: `C_SyncCollectableAnchors`
-> - **functions** in the repository only: `CC_SyncCollectableAnchors`
+> Repository and chain agree on every declared shape.
 
 **Capabilities** -- 24
 
@@ -109,13 +106,13 @@ _To be written._
 
 `Cp_DrainScoreSlice`
 
-*Client entry (heavy)* (2) — reaches a heavy read somewhere in its tree
+*Client entry (heavy)* (3) — reaches a heavy read somewhere in its tree
 
-`CC_FinalizeScoreRevoke`, `CC_UpdateScoreMultipliers`
+`CC_FinalizeScoreRevoke`, `CC_SyncCollectableAnchors`, `CC_UpdateScoreMultipliers`
 
-*Client entry* (8) — builds the bill; reachable only through Talos
+*Client entry* (7) — builds the bill; reachable only through Talos
 
-`C_AddScore`, `C_BeginScoreRevoke`, `C_DisablePoolStake`, `C_EnablePoolStake`, `C_Issue`, `C_RevokeScore`, `C_SyncCollectableAnchors`, `C_SyncTrueFungibleAnchors`
+`C_AddScore`, `C_BeginScoreRevoke`, `C_DisablePoolStake`, `C_EnablePoolStake`, `C_Issue`, `C_RevokeScore`, `C_SyncTrueFungibleAnchors`
 
 *Admin* (5) — admin-key mutations
 

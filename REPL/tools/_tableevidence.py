@@ -231,18 +231,20 @@ SHIPPING = {
     # before it was written that way: a module upgrade, a `create-table` and a direct admin
     # `write` all succeed in a single transaction, so there is never a block in which the table
     # exists and is empty. A second transaction would have left exactly that window.
-    "RPS.FVT|T|RPS|Lanes": (
-        "Deploy/PureV76/04_MANUAL_create-and-backfill-short-indexes.pact",
-        "The SHORT half of the reward-lane set. New table on a live module, so the bundler "
-        "suppresses its create-table along with RPS's eighteen existing ones; the separate file "
-        "creates it after the module upgrade and backfills it in the same transaction. "
-        "Precedent: RPS.FVT|T|RPS|LegWeight (V68), AQP-FVT.FVT|T|FarmTemplateBoost (V51)."),
-    "RPS.FVT|T|ScoreEntities": (
-        "Deploy/PureV76/04_MANUAL_create-and-backfill-short-indexes.pact",
-        "The SHORT half of the per-FVT enabled score-entity set -- the index that removes the "
-        "last real scan from the stake path. Same file, same transaction, and it MUST be "
-        "backfilled atomically with its creation because this round points the module's own "
-        "inject and presence paths at it."),
+    # EMPTIED 2026-12-22 BY THIS TOOL'S OWN STALENESS REPORT, the ninth time and not once by
+    # anyone remembering. Both entries queued `RPS.FVT|T|RPS|Lanes` and `RPS.FVT|T|ScoreEntities`
+    # behind PureV76's create-and-backfill transaction; the round shipped 2026-12-21 and `--probe`
+    # now finds 246 of 246 suppressed tables on chain, so `--check` reported
+    # `STALE QUEUE ... now EXISTS on chain` and went red. That is the queue working as designed:
+    # a claim with an expiry, not a waiver list.
+    #
+    # ONE DETAIL WORTH KEEPING. Both entries named `Deploy/PureV76/04_MANUAL_create-and-backfill-
+    # short-indexes.pact`, and by the time the round was cut that file had been RENAMED to
+    # `03b_MANUAL_...` so it would sort between transactions 03 and 04. The registry was never
+    # updated. Nothing caught it, because this tool only ever checks whether the TABLE exists --
+    # the deploy-file path is prose to it. A registry keyed on a filename rots exactly like one
+    # keyed on a function name; see `_ignis_deter_worksheet.py`, where the same shape silently
+    # un-priced an operation in this same round.
 }
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case

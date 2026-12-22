@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-26 file(s) · 25 module(s) · 26 interface(s) · 56,723 lines
+26 file(s) · 25 module(s) · 26 interface(s) · 56,983 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -116,7 +116,7 @@ is*; that section answers *what it does and why*.
 | `MTX-AQP` | `STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` | 603 | 16 | 9 | 0/2 | Holds all AQP multi-transaction (defpact) flows. |
 | `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 2,780 | 95 | 20 | 1/7 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
 | `AQP-EVCT` | `STAGE_02/2_Core/03_AQP/08b_EVCT.pact` | 1,175 | 33 | 8 | 0/2 | Reward eviction for an AQP FVT: the owner collects on behalf of every staker carrying a positive claimable. |
-| `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 2,712 | 125 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
+| `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 2,972 | 136 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
 
 ### Talos
 
@@ -204,8 +204,8 @@ is*; that section answers *what it does and why*.
 | files | 112 |
 | module forms | 106 |
 | interface forms | 107 |
-| lines | 148,611 |
-| `defun` forms | 6,270 |
+| lines | 148,871 |
+| `defun` forms | 6,281 |
 | `defcap` forms | 1086 |
 | schemas / tables | 229 / 257 |
 <!-- @end:module-map -->
@@ -238,9 +238,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 10,326 | **6,223** | the front page counts the whole file; this page counts the module BODY only. The difference — **4,023** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defun` forms | 10,337 | **6,223** | the front page counts the whole file; this page counts the module BODY only. The difference — **4,023** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,087 | **1,080** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 148,611 | **148,611** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
+| lines | 148,871 | **148,871** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
 
 **THIS TABLE IS HAND-MAINTAINED AND HAS DRIFTED EVERY TIME THE TREE MOVED.** Both columns it
 compares are GENERATED — the left from `_docsfigures.py`'s tree-wide counts, the right from the

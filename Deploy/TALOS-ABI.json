@@ -13090,6 +13090,320 @@
     "type": "bool"
    }
   ],
+  "AQP-INFO.INFO_AQP-STAKE|ReassignCollectableStakeBeneficiary": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "owner",
+    "type": "string"
+   },
+   {
+    "name": "current-beneficiary",
+    "type": "string"
+   },
+   {
+    "name": "new-beneficiary",
+    "type": "string"
+   },
+   {
+    "name": "collectable-id",
+    "type": "string"
+   },
+   {
+    "name": "son",
+    "type": "bool"
+   },
+   {
+    "name": "nonce",
+    "type": "integer"
+   },
+   {
+    "name": "nonce-amount",
+    "type": "integer"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-STAKE|ReassignOrtoStakeBeneficiary": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "owner",
+    "type": "string"
+   },
+   {
+    "name": "current-beneficiary",
+    "type": "string"
+   },
+   {
+    "name": "new-beneficiary",
+    "type": "string"
+   },
+   {
+    "name": "dpof-id",
+    "type": "string"
+   },
+   {
+    "name": "nonce",
+    "type": "integer"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-STAKE|ReassignTrueFungibleStakeBeneficiary": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "owner",
+    "type": "string"
+   },
+   {
+    "name": "current-beneficiary",
+    "type": "string"
+   },
+   {
+    "name": "new-beneficiary",
+    "type": "string"
+   },
+   {
+    "name": "dptf-id",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-STAKE|StakeNonFungibleCollectable": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "owner-id",
+    "type": "string"
+   },
+   {
+    "name": "beneficiary-id",
+    "type": "string"
+   },
+   {
+    "name": "collectable-id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-STAKE|StakeOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "owner-id",
+    "type": "string"
+   },
+   {
+    "name": "beneficiary-id",
+    "type": "string"
+   },
+   {
+    "name": "dpof-id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-STAKE|StakeSemiFungibleCollectable": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "owner-id",
+    "type": "string"
+   },
+   {
+    "name": "beneficiary-id",
+    "type": "string"
+   },
+   {
+    "name": "collectable-id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-STAKE|StakeTrueFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "owner-id",
+    "type": "string"
+   },
+   {
+    "name": "beneficiary-id",
+    "type": "string"
+   },
+   {
+    "name": "dptf-id",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-STAKE|UnstakeNonFungibleCollectable": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "owner-id",
+    "type": "string"
+   },
+   {
+    "name": "beneficiary-id",
+    "type": "string"
+   },
+   {
+    "name": "collectable-id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   },
+   {
+    "name": "nonce-amounts",
+    "type": "[integer]"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-STAKE|UnstakeOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "owner-id",
+    "type": "string"
+   },
+   {
+    "name": "beneficiary-id",
+    "type": "string"
+   },
+   {
+    "name": "dpof-id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-STAKE|UnstakeSemiFungibleCollectable": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "owner-id",
+    "type": "string"
+   },
+   {
+    "name": "beneficiary-id",
+    "type": "string"
+   },
+   {
+    "name": "collectable-id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   },
+   {
+    "name": "nonce-amounts",
+    "type": "[integer]"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-STAKE|UnstakeTrueFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "pool-id",
+    "type": "string"
+   },
+   {
+    "name": "owner-id",
+    "type": "string"
+   },
+   {
+    "name": "beneficiary-id",
+    "type": "string"
+   },
+   {
+    "name": "dptf-id",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
   "CODEX.INFO_CODEX|RecordArweaveUpload": [
    {
     "name": "patron",
@@ -20538,6 +20852,17 @@
   "TS02-C3.AQP-SCR|C_LockScoreDrift": "AQP-INFO.INFO_AQP-SCR|LockScoreDrift",
   "TS02-C3.AQP-SCR|C_RotateScoreOwnership": "AQP-INFO.INFO_AQP-SCR|RotateScoreOwnership",
   "TS02-C3.AQP-SCR|C_SetSingleShareWeight": "AQP-INFO.INFO_AQP-SCR|SetSingleShareWeight",
+  "TS02-C3.AQP-STAKE|C_ReassignCollectableStakeBeneficiary": "AQP-INFO.INFO_AQP-STAKE|ReassignCollectableStakeBeneficiary",
+  "TS02-C3.AQP-STAKE|C_ReassignOrtoStakeBeneficiary": "AQP-INFO.INFO_AQP-STAKE|ReassignOrtoStakeBeneficiary",
+  "TS02-C3.AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiary": "AQP-INFO.INFO_AQP-STAKE|ReassignTrueFungibleStakeBeneficiary",
+  "TS02-C3.AQP-STAKE|C_StakeNonFungibleCollectable": "AQP-INFO.INFO_AQP-STAKE|StakeNonFungibleCollectable",
+  "TS02-C3.AQP-STAKE|C_StakeOrtoFungible": "AQP-INFO.INFO_AQP-STAKE|StakeOrtoFungible",
+  "TS02-C3.AQP-STAKE|C_StakeSemiFungibleCollectable": "AQP-INFO.INFO_AQP-STAKE|StakeSemiFungibleCollectable",
+  "TS02-C3.AQP-STAKE|C_StakeTrueFungible": "AQP-INFO.INFO_AQP-STAKE|StakeTrueFungible",
+  "TS02-C3.AQP-STAKE|C_UnstakeNonFungibleCollectable": "AQP-INFO.INFO_AQP-STAKE|UnstakeNonFungibleCollectable",
+  "TS02-C3.AQP-STAKE|C_UnstakeOrtoFungible": "AQP-INFO.INFO_AQP-STAKE|UnstakeOrtoFungible",
+  "TS02-C3.AQP-STAKE|C_UnstakeSemiFungibleCollectable": "AQP-INFO.INFO_AQP-STAKE|UnstakeSemiFungibleCollectable",
+  "TS02-C3.AQP-STAKE|C_UnstakeTrueFungible": "AQP-INFO.INFO_AQP-STAKE|UnstakeTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Deposit": "INFO-TWO.INFO_DEMIPAD|Deposit",
   "TS02-DPAD.DEMIPAD|C_FuelNonFungible": "INFO-TWO.INFO_DEMIPAD|FuelNonFungible",
   "TS02-DPAD.DEMIPAD|C_FuelOrtoFungible": "INFO-TWO.INFO_DEMIPAD|FuelOrtoFungible",
@@ -20549,5 +20874,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "30bf4a71b6aab36b"
+ "surfaceHash": "bea2424952dba3d6"
 }

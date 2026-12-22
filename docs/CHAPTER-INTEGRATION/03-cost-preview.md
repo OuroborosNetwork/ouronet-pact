@@ -55,13 +55,26 @@ engage because the client could not quote a cost against the IGNIS they held.
 
 PureV52 gave all three a preview (`URCi_IssueAgency` on the core, three `INFO_AQP-DSA|*` readers
 on AQP-INFO), and `unpaired` reached **0** for the first time since this figure was checked. It
-held until PureV63. **NONE ARE UNPAIRED** is therefore a measurement, never a property.
+held until PureV63. **TWELVE ARE UNPAIRED** today, and that figure is a measurement, never a
+property.
 
-**DO NOT READ THAT AS A GUARANTEE.** `paired == entrypoints` has been true before and stopped
-being true the next time an entrypoint shipped ahead of its preview — the comment in
-`_chapterfigures.py` predicted exactly that, and it happened. A client that assumes a preview
-exists because the count says so today is relying on a coincidence this chapter has already
-watched break once. Handle `preview: null`.
+**DO NOT READ IT AS A GUARANTEE — AND THIS PARAGRAPH HAS NOW WATCHED IT BREAK TWICE.** The
+sentence that stood here said a client assuming a preview exists "is relying on a coincidence
+this chapter has already watched break once." It broke again on **2026-12-22**, and at the
+largest scale yet: PureV76 shipped `AQP-STAKE`'s **eleven** SHORT client twins — three
+beneficiary reassigns and the eight stake/unstake pairs — ahead of their `INFO_` readers. Eleven
+entrypoints are live, callable, correctly priced by the chain, and **unquotable by a client**.
+The twelfth is `AQP-FVT|C_IssueScoreFromLatchedTemplate`, unpaired since PureV63.
+
+**THE COST IS NOT THEORETICAL.** `generate-execution-specs.py` emits an entrypoint with no
+preview as the string `"no INFO preview"` rather than a spec, so the Papyrus has nothing to
+render and the cheap stake path cannot be driven from the UI at all — the expensive `AQP-POOL|CC_*`
+twin remains the only callable one until eleven one-line `INFO_` readers land on `AQP-INFO`.
+That module implements no interface, so the repair is module-only and one transaction; what it
+is not is free, and it is the reason a preview belongs in the SAME round as the entrypoint it
+prices.
+
+**Handle `preview: null`.** It is no longer a precaution against a hypothetical.
 
 **IT WAS FIVE UNTIL 2026-11-24, and the other two were a WIRING gap wearing a waiver.**
 `LQD|C_WrapUnity` and `LQD|C_UnwrapUnity` had their `INFO_` readers deployed by V32 and still

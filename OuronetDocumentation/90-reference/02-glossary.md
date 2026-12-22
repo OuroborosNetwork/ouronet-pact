@@ -18,7 +18,7 @@ Counts are of definitions in the tree, interface declarations included.
 | `URC_` | 979 | reads and derives; no `enforce` |
 | `UEV_` | 729 | reads and `enforce`s; failure aborts the transaction |
 | `URCi_` | 704 | **cost reader** — the single source both billing and the preview call |
-| `INFO_` | 681 | operation preview returning a client-facing cost and description |
+| `INFO_` | 692 | operation preview returning a client-facing cost and description |
 | `A_` | 600 | admin-key mutation |
 | `UC_` | 597 | pure compute on arguments only — no table reads, no `enforce` |
 | `XI_` | 434 | internal write, this module only, under a capability |

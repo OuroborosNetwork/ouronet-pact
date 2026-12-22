@@ -30,7 +30,13 @@
     (
         (ref-RPS:module{AcquisitionRewardPerShareV18} ouronet-ns.RPS)
     )
-    (acquire-module-admin ouronet-ns.RPS)
+    ;;NO `acquire-module-admin` HERE, and that is a CORRECTION rather than an omission.
+    ;;This file opened with one until 2026-12-22, when running it against mainnet returned
+    ;;`Keyset failure ( keys-any )` -- an UNSIGNED /local cannot acquire module admin, and this
+    ;;file is meant to be sent unsigned. It never needed it: a cross-module `keys` and a
+    ;;cross-module `read` both succeed from an unsigned /local, which is the measured basis of
+    ;;`REPL/tools/_livetables.py`. Pact scopes a `deftable` to its module for WRITES; a top-level
+    ;;READ of a fully-qualified table is permitted, and the chain answers.
     (let*
         (
             ;;── the lane half ────────────────────────────────────────────────────────

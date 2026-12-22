@@ -163,7 +163,7 @@ def plan():
         #   * C_RotateOwnership  -- the param is `new-owner-konto`, the RECIPIENT; the executor is
         #     `owner-now`, derived. Renaming the recipient to `executor` would name the incoming
         #     owner as the actor. Band 2's own "no behaviour change" framing would wave it through.
-        #   * CC_Inject / CC_Collect -- already done; the executor's ownership is enforced one
+        #   * CC_Inject / C_Collect -- already done; the executor's ownership is enforced one
         #     layer DOWN, in ref-TFT::C_Transfer (`CAP_EnforceAccountOwnership sender`), which this
         #     walker does not follow because it walks capability chains, not defun bodies.
         #   * DPTF/DPMF/DPOF C_Issue -- the core enforces nothing; the Talos wrapper does. That is

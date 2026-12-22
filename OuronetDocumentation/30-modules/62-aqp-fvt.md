@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `8jOChoHXaZJ-8VhNkhJJfRF6rme7e8e-bq27QEPd1p4` |
-| deployed size | 166,476 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionFarmsVaultsTreasuriesV15` |
+| module hash | `BCz9hXtwOPecOQ-DxZeM_GrANejbZ_QOB2VaoNbCjFw` |
+| deployed size | 173,708 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionFarmsVaultsTreasuriesV16` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact` |
 
 **Tables it owns** — 5
@@ -32,7 +32,7 @@ _To be written._
 
 `FVT|C>ADD-REWARD-LINK`, `FVT|C>ADD-SCORE-ENTITY`, `FVT|C>ADMIT-SCORE-ENTITY`, `FVT|C>CLEAR-FARM-TEMPLATE`, `FVT|C>CLEAR-POOL-SWEEP`, `FVT|C>COLLECT`, `FVT|C>COLLECTABLE-STAKE-FLOW`, `FVT|C>CONTROL-FVT`, `FVT|C>INJECT`, `FVT|C>INJECT-FIX`, `FVT|C>INJECT-STREAM`, `FVT|C>ISSUE-FROM-LATCHED-TEMPLATE`, `FVT|C>ISSUE-FVT`, `FVT|C>ISSUE-MULTIPLET-FAMILY`, `FVT|C>LATCH-FARM-TEMPLATE`, `FVT|C>LATCH-STREAM-ELIGIBLE`, `FVT|C>ORTO-FUNGIBLE-STAKE-FLOW`, `FVT|C>REASSIGN-COLLECTABLE-BENEFICIARY`, `FVT|C>REASSIGN-ORTO-BENEFICIARY`, `FVT|C>REASSIGN-TRUE-FUNGIBLE-BENEFICIARY`, `FVT|C>RECOMPUTE-MEMBER-COUNTS`, `FVT|C>REGISTER-SCORE-ENTITY`, `FVT|C>REJECT-SCORE-ENTITY`, `FVT|C>RELEASE-SPECIAL-CUSTODIAL`, `FVT|C>ROTATE-OWNERSHIP-FVT`, `FVT|C>SET-COMMON-DENOMINATOR`, `FVT|C>SET-MIN-INJECT-AMOUNT`, `FVT|C>SET-MOSAIC`, `FVT|C>SET-QUALITY-SPLIT`, `FVT|C>SET-SPLIT-MODE`, `FVT|C>SWEEP-DRAIN`, `FVT|C>SWEEP-REVOKE`, `FVT|C>TOGGLE-REWARD-LINK`, `FVT|C>TOGGLE-SCORE-ENTITY-LINK`, `FVT|C>TRUE-FUNGIBLE-STAKE-FLOW`, `FVT|C>UNSTALE-ALL`, `FVT|C>UNSTALE-MY-SCORES`, `FVT|C>UNSTALED`, `FVT|C>WITHDRAW-SCORE-ENTITY`, `FVT|XE>EVICT-BULK-PAY`, `FVT|XE>EVICT-REWARD`, `FVT|XE>SWEEP-BRACKET`, `GOV`, `GOV|FVT_ADMIN`, `P|FVT|CALLER`, `P|FVT|REMOTE-GOV`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** — 155, grouped by what their prefix promises
+**Functions** — 161, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
@@ -44,24 +44,24 @@ _To be written._
 | `WI_` writers (insert) | 1 | one write site each | `WI_Fvt` |
 | `WU_` writers (update) | 2 | one write site each | `WU_FvtSweepProgress`, `WU_FvtVacateFreeze` |
 | `XI_` protected (internal) | 14 | this module only | `XI_AdmitMember`, `XI_CollectDrip`, `XI_CollectForcedFixPenalty`, `XI_CollectPay`, `XI_CollectPayNoMove`, `XI_CollectableStakePhases` …+8 |
-| `XE_` protected (external) | 10 | for other modules; opens with the IMC gate | `XE_EvictBulkPay`, `XE_EvictDrip`, `XE_EvictPay`, `XE_EvictPayNoMove`, `XE_RefreshCollectableStakeAnchors`, `XE_RefreshTrueFungibleStakeAnchors` …+4 |
+| `XE_` protected (external) | 16 | for other modules; opens with the IMC gate | `XE_CollectableStakeFlowWithBundle`, `XE_EvictBulkPay`, `XE_EvictDrip`, `XE_EvictPay`, `XE_EvictPayNoMove`, `XE_OrtoFungibleStakeFlowWithBundle` …+10 |
 | `XB_` protected (both) | 1 | internal and external | `XB_FvtInject` |
-| `CCp_` client recipe (heavy) | 6 | multi-transaction, reaches a scan | `CCp_FvtFixSlice`, `CCp_InjectFixChunk`, `CCp_ReleaseSpecialCustodial`, `CCp_StakeSpecialCustodial`, `CCp_SweepRecomputeChunk`, `CCp_UnstaleAll` |
-| `CC_` client (heavy) | 17 | client entrypoint; reaches a scan | `CC_ClearPoolSweep`, `CC_Collect`, `CC_CollectableStakeFlow`, `CC_Inject`, `CC_InjectFinalize`, `CC_InjectStream` …+11 |
-| `C_` client | 19 | reached via Talos, never called directly | `C_AddRewardLink`, `C_AddScoreEntity`, `C_AdmitScoreEntity`, `C_ClearFarmTemplate`, `C_Control`, `C_Issue` …+13 |
+| `CCp_` client recipe (heavy) | 5 | multi-transaction, reaches a scan | `CCp_InjectFixChunk`, `CCp_ReleaseSpecialCustodial`, `CCp_StakeSpecialCustodial`, `CCp_SweepRecomputeChunk`, `CCp_UnstaleAll` |
+| `CC_` client (heavy) | 11 | client entrypoint; reaches a scan | `CC_ClearPoolSweep`, `CC_CollectableStakeFlow`, `CC_Inject`, `CC_InjectFinalize`, `CC_OrtoFungibleStakeFlow`, `CC_ReassignCollectableStakeBeneficiary` …+5 |
+| `Cp_` client recipe | 1 | multi-transaction | `Cp_FvtFixSlice` |
+| `C_` client | 25 | reached via Talos, never called directly | `C_AddRewardLink`, `C_AddScoreEntity`, `C_AdmitScoreEntity`, `C_ClearFarmTemplate`, `C_Collect`, `C_Control` …+19 |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 33 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi`, `UDC_FVT|RewardAggregate`, `UDC_FVT|Schema`, `UEV_FVT|PoolReleasable` …+27 |
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
-> - **functions** on chain only: `CC_Collect`, `CC_InjectStream`, `CC_LatchFarmTemplate`, `CC_LatchStreamEligible`, `CC_RecomputeMemberCounts`, `CC_UnstaleMyScores`, `CCp_FvtFixSlice`
-> - **functions** in the repository only: `C_Collect`, `C_InjectStream`, `C_LatchFarmTemplate`, `C_LatchStreamEligible`, `C_RecomputeMemberCounts`, `C_UnstaleMyScores`, `Cp_FvtFixSlice`, `REPL_BootstrapLane`
+> - **functions** in the repository only: `REPL_BootstrapLane`, `REPL_BootstrapTreasury`, `REPL_BootstrapVault`
 
 **Capabilities** -- 48
 
 `FVT|C>ADD-REWARD-LINK`, `FVT|C>ADD-SCORE-ENTITY`, `FVT|C>ADMIT-SCORE-ENTITY`, `FVT|C>CLEAR-FARM-TEMPLATE`, `FVT|C>CLEAR-POOL-SWEEP`, `FVT|C>COLLECT`, `FVT|C>COLLECTABLE-STAKE-FLOW`, `FVT|C>CONTROL-FVT`, `FVT|C>INJECT`, `FVT|C>INJECT-FIX`, `FVT|C>INJECT-STREAM`, `FVT|C>ISSUE-FROM-LATCHED-TEMPLATE`, `FVT|C>ISSUE-FVT`, `FVT|C>ISSUE-MULTIPLET-FAMILY`, `FVT|C>LATCH-FARM-TEMPLATE`, `FVT|C>LATCH-STREAM-ELIGIBLE`, `FVT|C>ORTO-FUNGIBLE-STAKE-FLOW`, `FVT|C>REASSIGN-COLLECTABLE-BENEFICIARY`, `FVT|C>REASSIGN-ORTO-BENEFICIARY`, `FVT|C>REASSIGN-TRUE-FUNGIBLE-BENEFICIARY`, `FVT|C>RECOMPUTE-MEMBER-COUNTS`, `FVT|C>REGISTER-SCORE-ENTITY`, `FVT|C>REJECT-SCORE-ENTITY`, `FVT|C>RELEASE-SPECIAL-CUSTODIAL`, `FVT|C>ROTATE-OWNERSHIP-FVT`, `FVT|C>SET-COMMON-DENOMINATOR`, `FVT|C>SET-MIN-INJECT-AMOUNT`, `FVT|C>SET-MOSAIC`, `FVT|C>SET-QUALITY-SPLIT`, `FVT|C>SET-SPLIT-MODE`, `FVT|C>SWEEP-DRAIN`, `FVT|C>SWEEP-REVOKE`, `FVT|C>TOGGLE-REWARD-LINK`, `FVT|C>TOGGLE-SCORE-ENTITY-LINK`, `FVT|C>TRUE-FUNGIBLE-STAKE-FLOW`, `FVT|C>UNSTALE-ALL`, `FVT|C>UNSTALE-MY-SCORES`, `FVT|C>UNSTALED`, `FVT|C>WITHDRAW-SCORE-ENTITY`, `FVT|XE>EVICT-BULK-PAY`, `FVT|XE>EVICT-REWARD`, `FVT|XE>SWEEP-BRACKET`, `GOV`, `GOV|FVT_ADMIN`, `P|FVT|CALLER`, `P|FVT|REMOTE-GOV`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** -- 155, grouped by what the prefix promises
+**Functions** -- 161, grouped by what the prefix promises
 
 *Cost readers* (10) — price an operation; the exec path and the preview both call these
 
@@ -91,25 +91,29 @@ _To be written._
 
 `UC_EmptyOc`, `UC_NameFromScoreId`
 
-*Heavy recipes* (6) — multi-transaction, reaches a heavy read
+*Heavy recipes* (5) — multi-transaction, reaches a heavy read
 
-`CCp_FvtFixSlice`, `CCp_InjectFixChunk`, `CCp_ReleaseSpecialCustodial`, `CCp_StakeSpecialCustodial`, `CCp_SweepRecomputeChunk`, `CCp_UnstaleAll`
+`CCp_InjectFixChunk`, `CCp_ReleaseSpecialCustodial`, `CCp_StakeSpecialCustodial`, `CCp_SweepRecomputeChunk`, `CCp_UnstaleAll`
 
-*Client entry (heavy)* (17) — reaches a heavy read somewhere in its tree
+*Recipes* (1) — multi-transaction, no heavy read
 
-`CC_ClearPoolSweep`, `CC_Collect`, `CC_CollectableStakeFlow`, `CC_Inject`, `CC_InjectFinalize`, `CC_InjectStream`, `CC_LatchFarmTemplate`, `CC_LatchStreamEligible`, `CC_OrtoFungibleStakeFlow`, `CC_ReassignCollectableStakeBeneficiary`, `CC_ReassignOrtoStakeBeneficiary`, `CC_ReassignTrueFungibleStakeBeneficiary`, `CC_RecomputeMemberCounts`, `CC_SweepBegin`, `CC_SweepRevokeAnchor`, `CC_TrueFungibleStakeFlow`, `CC_UnstaleMyScores`
+`Cp_FvtFixSlice`
 
-*Client entry* (19) — builds the bill; reachable only through Talos
+*Client entry (heavy)* (11) — reaches a heavy read somewhere in its tree
 
-`C_AddRewardLink`, `C_AddScoreEntity`, `C_AdmitScoreEntity`, `C_ClearFarmTemplate`, `C_Control`, `C_Issue`, `C_IssueMultipletFamily`, `C_IssueScoreFromLatchedTemplate`, `C_RegisterScoreEntity`, `C_RejectScoreEntity`, `C_RotateOwnership`, `C_SetCommonDenominator`, `C_SetMinInjectAmount`, `C_SetMosaic`, `C_SetQualitySplit`, `C_SetSplitMode`, `C_ToggleRewardLink`, `C_ToggleScoreEntityLink`, `C_WithdrawScoreEntity`
+`CC_ClearPoolSweep`, `CC_CollectableStakeFlow`, `CC_Inject`, `CC_InjectFinalize`, `CC_OrtoFungibleStakeFlow`, `CC_ReassignCollectableStakeBeneficiary`, `CC_ReassignOrtoStakeBeneficiary`, `CC_ReassignTrueFungibleStakeBeneficiary`, `CC_SweepBegin`, `CC_SweepRevokeAnchor`, `CC_TrueFungibleStakeFlow`
+
+*Client entry* (25) — builds the bill; reachable only through Talos
+
+`C_AddRewardLink`, `C_AddScoreEntity`, `C_AdmitScoreEntity`, `C_ClearFarmTemplate`, `C_Collect`, `C_Control`, `C_InjectStream`, `C_Issue`, `C_IssueMultipletFamily`, `C_IssueScoreFromLatchedTemplate`, `C_LatchFarmTemplate`, `C_LatchStreamEligible`, `C_RecomputeMemberCounts`, `C_RegisterScoreEntity`, `C_RejectScoreEntity`, `C_RotateOwnership`, `C_SetCommonDenominator`, `C_SetMinInjectAmount`, `C_SetMosaic`, `C_SetQualitySplit`, `C_SetSplitMode`, `C_ToggleRewardLink`, `C_ToggleScoreEntityLink`, `C_UnstaleMyScores`, `C_WithdrawScoreEntity`
 
 *Admin* (5) — admin-key mutations
 
 `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`
 
-*External entry* (10) — callable by other modules only
+*External entry* (16) — callable by other modules only
 
-`XE_EvictBulkPay`, `XE_EvictDrip`, `XE_EvictPay`, `XE_EvictPayNoMove`, `XE_RefreshCollectableStakeAnchors`, `XE_RefreshTrueFungibleStakeAnchors`, `XE_SetFvtOracleOn`, `XE_SetFvtVacateFrozen`, `XE_SweepBegin`, `XE_SweepEnd`
+`XE_CollectableStakeFlowWithBundle`, `XE_EvictBulkPay`, `XE_EvictDrip`, `XE_EvictPay`, `XE_EvictPayNoMove`, `XE_OrtoFungibleStakeFlowWithBundle`, `XE_ReassignCollectableBeneficiaryWithBundles`, `XE_ReassignOrtoBeneficiaryWithBundles`, `XE_ReassignTrueFungibleBeneficiaryWithBundles`, `XE_RefreshCollectableStakeAnchors`, `XE_RefreshTrueFungibleStakeAnchors`, `XE_SetFvtOracleOn`, `XE_SetFvtVacateFrozen`, `XE_SweepBegin`, `XE_SweepEnd`, `XE_TrueFungibleStakeFlowWithBundle`
 
 *Internal + external* (1) — callable both ways
 

@@ -112,25 +112,30 @@ CLAIMS = [
     # 2 -> 1 on 2026-12-19. The one that went away was never a missing reader: it was the
     # `LightInject`/`InjectCurrent` NAME mismatch, fixed by PureV72. The remaining one is
     # `AQP-FVT|C_IssueScoreFromLatchedTemplate`, genuinely without an `INFO_`.
-    ("03-cost-preview.md", "**NONE ARE UNPAIRED",                   "unpaired",            1),
+        # 1 -> 12 on 2026-12-22, and this is the break the prose beside it PREDICTED. PureV76 shipped
+    # AQP-STAKE's eleven SHORT client twins ahead of their `INFO_` readers, so eleven entrypoints
+    # are live and unpriceable by a client; the twelfth is `AQP-FVT|C_IssueScoreFromLatchedTemplate`,
+    # unpaired since PureV63. "Handle `preview: null`" stopped being advice and became the only
+    # way to render the stake surface.
+    ("03-cost-preview.md", "**TWELVE ARE UNPAIRED",                 "unpaired",            12),
     ("03-cost-preview.md", "**Twenty-three** entrypoints have a reader", "alias_paired",    23),
-    ("02-signing-and-caps.md", "459 of the 467 client entrypoints",  "sponsored",           459),
-    ("02-signing-and-caps.md", "Every one of those 459",             "sponsored",           459),
+    ("02-signing-and-caps.md", "470 of the 478 client entrypoints",  "sponsored",           470),
+    ("02-signing-and-caps.md", "Every one of those 470",             "sponsored",           470),
     ("02-signing-and-caps.md", "### The eight that are NOT sponsored", "unsponsored",        8),
-    ("02-signing-and-caps.md", "**428 of 467** entrypoints",         "ownership_resolved",  428),
+    ("02-signing-and-caps.md", "**439 of 478** entrypoints",         "ownership_resolved",  439),
     ("02-signing-and-caps.md", "The remaining 39 reach an ownership", "ownership_unresolved", 39),
     # 206 -> 207 on 2026-12-14, same cause as own_via_parameter below: PureV70 brought eleven
     # modules' DEPLOYED ownership surface to parity with the repo. Measured against the
     # committed registry: always 205->207, cond 421->423, parameter 455->459, reader 171->171.
-    ("02-signing-and-caps.md", "207 requirements always bind",       "ownership_always",    207),
-    ("02-signing-and-caps.md", "424 are reached inside an `if`",     "ownership_cond",      424),
+    ("02-signing-and-caps.md", "210 requirements always bind",       "ownership_always",    210),
+    ("02-signing-and-caps.md", "435 are reached inside an `if`",    "ownership_cond",      435),
     # 458 -> 459 on 2026-12-14, by PureV70. NOT the round's own entrypoint: `AQP-DSA` shipped
     # in transaction 02, and its DEPLOYED copy had only `executor | parameter | ALWAYS` where
     # the repo also carries `patron | parameter | CONDITIONAL`. The round brought the live
     # ownership surface to parity, so the figure moved by one. Checked before blessing, by
     # diffing per-entrypoint counts against the committed registry rather than accepting the
     # delta -- which is the whole point of pinning it here.
-    ("02-signing-and-caps.md", "460 requirements name an account",   "own_via_parameter",   460),
+    ("02-signing-and-caps.md", "474 requirements name an account",  "own_via_parameter",   474),
     ("02-signing-and-caps.md", "171 name one the contract",          "own_via_reader",      171),
     ("02-signing-and-caps.md", "Four launchpad purchases require",   "external_caps",       4),
     ("05-reading-data.md", "It contains\n**zero reader functions**",     "readers_indexed",     0),

@@ -1,6 +1,6 @@
 # The modules
 
-One page per deployed module — **103 of them** — in **deploy order**, which
+One page per deployed module — **104 of them** — in **deploy order**, which
 is also dependency order: a module may only call what is already deployed, so reading
 downward is reading foundations first.
 
@@ -94,62 +94,63 @@ is not touched by that.
 | 60 | [`RPS`](60-rps.md) |  |
 | 61 | [`AQP-RPSC`](61-aqp-rpsc.md) |  |
 | 62 | [`AQP-FVT`](62-aqp-fvt.md) |  |
-| 63 | [`AQP-VCT`](63-aqp-vct.md) |  |
-| 64 | [`MTX-AQP`](64-mtx-aqp.md) |  |
-| 65 | [`AQP-DSA`](65-aqp-dsa.md) |  |
-| 66 | [`AQP-EVCT`](66-aqp-evct.md) |  |
-| 67 | [`AQP-INFO`](67-aqp-info.md) |  |
+| 63 | [`AQP-STAKE`](63-aqp-stake.md) |  |
+| 64 | [`AQP-VCT`](64-aqp-vct.md) |  |
+| 65 | [`MTX-AQP`](65-mtx-aqp.md) |  |
+| 66 | [`AQP-DSA`](66-aqp-dsa.md) |  |
+| 67 | [`AQP-EVCT`](67-aqp-evct.md) |  |
+| 68 | [`AQP-INFO`](68-aqp-info.md) |  |
 
 ## Talos — Stage 2
 
 | | module | role |
 |---:|---|---|
-| 68 | [`TS02-C1`](68-ts02-c1.md) |  |
-| 69 | [`TS02-C2`](69-ts02-c2.md) |  |
-| 70 | [`TS02-C3`](70-ts02-c3.md) |  |
-| 71 | [`TS02-DPAD`](71-ts02-dpad.md) |  |
+| 69 | [`TS02-C1`](69-ts02-c1.md) |  |
+| 70 | [`TS02-C2`](70-ts02-c2.md) |  |
+| 71 | [`TS02-C3`](71-ts02-c3.md) |  |
+| 72 | [`TS02-DPAD`](72-ts02-dpad.md) |  |
 
 ## Reads — Stage 2
 
 | | module | role |
 |---:|---|---|
-| 72 | [`INFO-TWO`](72-info-two.md) |  |
+| 73 | [`INFO-TWO`](73-info-two.md) |  |
 
 ## Citizen
 
 | | module | role |
 |---:|---|---|
-| 73 | [`AOZ`](73-aoz.md) |  |
-| 74 | [`BLOODSHED-L`](74-bloodshed-l.md) |  |
-| 75 | [`BLOODSHED-E`](75-bloodshed-e.md) |  |
-| 76 | [`BLOODSHED-R`](76-bloodshed-r.md) |  |
-| 77 | [`BLOODSHED-C`](77-bloodshed-c.md) |  |
-| 78 | [`BLOODSHED-SETS`](78-bloodshed-sets.md) |  |
-| 79 | [`NOSFERATU`](79-nosferatu.md) |  |
-| 80 | [`KBN`](80-kbn.md) |  |
-| 81 | [`AQP-BOOT`](81-aqp-boot.md) |  |
-| 82 | [`DEMIPAD-SPARK`](82-demipad-spark.md) |  |
-| 83 | [`DEMIPAD-SNAKES`](83-demipad-snakes.md) |  |
-| 84 | [`DEMIPAD-CUSTODIANS`](84-demipad-custodians.md) |  |
-| 85 | [`DEMIPAD-STOICPAY`](85-demipad-stoicpay.md) |  |
-| 86 | [`STOAICO`](86-stoaico.md) |  |
-| 87 | [`TS02-CPAD`](87-ts02-cpad.md) |  |
-| 88 | [`DPL-UR`](88-dpl-ur.md) |  |
-| 89 | [`EXPLORER`](89-explorer.md) |  |
-| 90 | [`DSP`](90-dsp.md) |  |
-| 91 | [`O-UI-ONE`](91-o-ui-one.md) |  |
-| 92 | [`O-UI-TWO`](92-o-ui-two.md) |  |
-| 93 | [`O-UI-THREE`](93-o-ui-three.md) |  |
-| 94 | [`O-UI-FOUR`](94-o-ui-four.md) |  |
-| 95 | [`O-UI-SEVEN`](95-o-ui-seven.md) |  |
-| 96 | [`O-UI-EIGHT`](96-o-ui-eight.md) |  |
-| 97 | [`O-UI-NINE`](97-o-ui-nine.md) |  |
-| 98 | [`O-UI-TEN`](98-o-ui-ten.md) |  |
-| 99 | [`O-UI-TWELVE`](99-o-ui-twelve.md) |  |
-| 100 | [`O-UI-THIRTEEN`](100-o-ui-thirteen.md) |  |
-| 101 | [`O-UI-FOURTEEN`](101-o-ui-fourteen.md) |  |
-| 102 | [`O-UI-FIFTEEN`](102-o-ui-fifteen.md) |  |
-| 103 | [`P-UI-ONE`](103-p-ui-one.md) |  |
+| 74 | [`AOZ`](74-aoz.md) |  |
+| 75 | [`BLOODSHED-L`](75-bloodshed-l.md) |  |
+| 76 | [`BLOODSHED-E`](76-bloodshed-e.md) |  |
+| 77 | [`BLOODSHED-R`](77-bloodshed-r.md) |  |
+| 78 | [`BLOODSHED-C`](78-bloodshed-c.md) |  |
+| 79 | [`BLOODSHED-SETS`](79-bloodshed-sets.md) |  |
+| 80 | [`NOSFERATU`](80-nosferatu.md) |  |
+| 81 | [`KBN`](81-kbn.md) |  |
+| 82 | [`AQP-BOOT`](82-aqp-boot.md) |  |
+| 83 | [`DEMIPAD-SPARK`](83-demipad-spark.md) |  |
+| 84 | [`DEMIPAD-SNAKES`](84-demipad-snakes.md) |  |
+| 85 | [`DEMIPAD-CUSTODIANS`](85-demipad-custodians.md) |  |
+| 86 | [`DEMIPAD-STOICPAY`](86-demipad-stoicpay.md) |  |
+| 87 | [`STOAICO`](87-stoaico.md) |  |
+| 88 | [`TS02-CPAD`](88-ts02-cpad.md) |  |
+| 89 | [`DPL-UR`](89-dpl-ur.md) |  |
+| 90 | [`EXPLORER`](90-explorer.md) |  |
+| 91 | [`DSP`](91-dsp.md) |  |
+| 92 | [`O-UI-ONE`](92-o-ui-one.md) |  |
+| 93 | [`O-UI-TWO`](93-o-ui-two.md) |  |
+| 94 | [`O-UI-THREE`](94-o-ui-three.md) |  |
+| 95 | [`O-UI-FOUR`](95-o-ui-four.md) |  |
+| 96 | [`O-UI-SEVEN`](96-o-ui-seven.md) |  |
+| 97 | [`O-UI-EIGHT`](97-o-ui-eight.md) |  |
+| 98 | [`O-UI-NINE`](98-o-ui-nine.md) |  |
+| 99 | [`O-UI-TEN`](99-o-ui-ten.md) |  |
+| 100 | [`O-UI-TWELVE`](100-o-ui-twelve.md) |  |
+| 101 | [`O-UI-THIRTEEN`](101-o-ui-thirteen.md) |  |
+| 102 | [`O-UI-FOURTEEN`](102-o-ui-fourteen.md) |  |
+| 103 | [`O-UI-FIFTEEN`](103-o-ui-fifteen.md) |  |
+| 104 | [`P-UI-ONE`](104-p-ui-one.md) |  |
 
 ## Other
 

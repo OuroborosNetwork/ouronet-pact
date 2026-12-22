@@ -168,7 +168,7 @@ def reach(seed):
 # CLAUDE.md's prefix table lists FOUR client-entry families, not two: `C_`/`CC_` and the Hydra
 # recipe forms `Cp_`/`CCp_` (and admin `A_`/`AA_`/`Ap_`/`AAp_`). The first cut of the reachability
 # split tested only `C_`/`A_`/`CC_`/`AA_`, which mislabelled the whole VCT vacate-batch band as
-# unreachable -- `CCp_BatchVacateCollectables` is a client entrypoint, a multi-transaction recipe,
+# unreachable -- `Cp_BatchVacateCollectables` is a client entrypoint, a multi-transaction recipe,
 # not an internal. A prefix filter that does not match the documented prefix table will always fail
 # silently and in the direction of LESS work, which is the direction nobody checks.
 _CLIENT_PFX = ("C_", "CC_", "Cp_", "CCp_", "A_", "AA_", "Ap_", "AAp_")
@@ -481,13 +481,13 @@ for fil, cap, owners in sorted(_i):
 if "--selftest" in sys.argv:
     INLINE = '''(let ((attacker:string A) (pool:string P))
     (expect-failure "doc" "Keyset failure (keys-all): [PK_Ancie...]"
-        (ref-TS02-C3::AQP-POOL|CCp_BatchVacateOrtoFungible attacker pool)))'''
+        (ref-TS02-C3::AQP-POOL|Cp_BatchVacateOrtoFungible attacker pool)))'''
     HOISTED = '''(let ((attacker:string A) (kf:string "Keyset failure (keys-all): [PK_Ancie...]"))
     (expect-failure "doc" kf
-        (ref-TS02-C3::AQP-POOL|CCp_BatchVacateOrtoFungible attacker pool)))'''
+        (ref-TS02-C3::AQP-POOL|Cp_BatchVacateOrtoFungible attacker pool)))'''
     UNRELATED = '''(let ((attacker:string A) (kf:string "Some entirely other message"))
     (expect-failure "doc" kf
-        (ref-TS02-C3::AQP-POOL|CCp_BatchVacateOrtoFungible attacker pool)))'''
+        (ref-TS02-C3::AQP-POOL|Cp_BatchVacateOrtoFungible attacker pool)))'''
 
     def _probe(text):
         m = re.search(r'\(expect-failure\b', text)

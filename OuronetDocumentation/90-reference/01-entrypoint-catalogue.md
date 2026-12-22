@@ -3,7 +3,7 @@
 > **This page is GENERATED.** Edit `REPL/tools/_docsref.py`, never this file — the
 > gate regenerates it and diffs the result. It carries no prose for that reason.
 
-Every client entrypoint Ouronet exposes — **467** of them — with the preview
+Every client entrypoint Ouronet exposes — **478** of them — with the preview
 that prices it and whether the gas station pays for it.
 
 **Bind preview arguments by NAME, never by position.** A preview's parameter list
@@ -13,7 +13,7 @@ mapping type-checks and returns a confident price for a different question.
 
 | sponsorship | entrypoints |
 |---|---:|
-| fully sponsored | 449 |
+| fully sponsored | 460 |
 | step-0-only | 10 |
 | not sponsored | 8 |
 
@@ -421,22 +421,14 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-DSA|C_SetAgencySlots` | `AQP-INFO.INFO_AQP-DSA|SetAgencySlots` | yes |
 | `AQP-DSA|C_SetOracleAuth` | `AQP-INFO.INFO_AQP-DSA|SetOracleAuth` | yes |
 | `AQP-DSA|C_WithdrawRoyalty` | `AQP-INFO.INFO_AQP-DSA|WithdrawRoyalty` | yes |
-| `AQP-EVCT|CC_EvictSingleReward` | `AQP-INFO.INFO_AQP-EVCT|EvictSingleReward` | yes |
 | `AQP-EVCT|CC_FullEvictRewards` | `AQP-INFO.INFO_AQP-EVCT|FullEvictRewards` | yes |
-| `AQP-EVCT|CCp_EvictMultiRewards` | `AQP-INFO.INFO_AQP-EVCT|EvictMultiRewards` | yes |
+| `AQP-EVCT|C_EvictSingleReward` | `AQP-INFO.INFO_AQP-EVCT|EvictSingleReward` | yes |
+| `AQP-EVCT|Cp_EvictMultiRewards` | `AQP-INFO.INFO_AQP-EVCT|EvictMultiRewards` | yes |
 | `AQP-FVT|CC_ClearPoolSweep` | `AQP-INFO.INFO_AQP-FVT|ClearPoolSweep` | yes |
-| `AQP-FVT|CC_Collect` | `AQP-INFO.INFO_AQP-FVT|Collect` | yes |
 | `AQP-FVT|CC_Inject` | `AQP-INFO.INFO_AQP-FVT|Inject` | yes |
-| `AQP-FVT|CC_InjectCurrent` | `AQP-INFO.INFO_AQP-FVT|InjectCurrent` | yes |
 | `AQP-FVT|CC_InjectFinalize` | `AQP-INFO.INFO_AQP-FVT|InjectFinalize` | yes |
-| `AQP-FVT|CC_InjectStream` | `AQP-INFO.INFO_AQP-FVT|InjectStream` | yes |
-| `AQP-FVT|CC_LatchFarmTemplate` | `AQP-INFO.INFO_AQP-FVT|LatchFarmTemplate` | yes |
-| `AQP-FVT|CC_LatchStreamEligible` | `AQP-INFO.INFO_AQP-FVT|LatchStreamEligible` | yes |
-| `AQP-FVT|CC_RecomputeMemberCounts` | `AQP-INFO.INFO_AQP-FVT|RecomputeMemberCounts` | yes |
 | `AQP-FVT|CC_SweepBegin` | `AQP-INFO.INFO_AQP-FVT|SweepBegin` | yes |
 | `AQP-FVT|CC_SweepRevokeAnchor` | `AQP-INFO.INFO_AQP-FVT|SweepRevokeAnchor` | yes |
-| `AQP-FVT|CC_UnstaleMyScores` | `AQP-INFO.INFO_AQP-FVT|UnstaleMyScores` | yes |
-| `AQP-FVT|CCp_FvtFixSlice` | `AQP-INFO.INFO_AQP-FVT|FvtFixSlice` | yes |
 | `AQP-FVT|CCp_InjectFixChunk` | `AQP-INFO.INFO_AQP-FVT|InjectFixChunk` | yes |
 | `AQP-FVT|CCp_SweepRecomputeChunk` | `AQP-INFO.INFO_AQP-FVT|SweepRecomputeChunk` | yes |
 | `AQP-FVT|CCp_UnstaleAll` | `AQP-INFO.INFO_AQP-FVT|UnstaleAll` | yes |
@@ -444,11 +436,17 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-FVT|C_AddScoreEntity` | `AQP-INFO.INFO_AQP-FVT|AddScoreEntity` | yes |
 | `AQP-FVT|C_AdmitScoreEntity` | `AQP-INFO.INFO_AQP-FVT|AdmitScoreEntity` | yes |
 | `AQP-FVT|C_ClearFarmTemplate` | `AQP-INFO.INFO_AQP-FVT|ClearFarmTemplate` | yes |
+| `AQP-FVT|C_Collect` | `AQP-INFO.INFO_AQP-FVT|Collect` | yes |
 | `AQP-FVT|C_Control` | `AQP-INFO.INFO_AQP-FVT|Control` | yes |
+| `AQP-FVT|C_InjectCurrent` | `AQP-INFO.INFO_AQP-FVT|InjectCurrent` | yes |
+| `AQP-FVT|C_InjectStream` | `AQP-INFO.INFO_AQP-FVT|InjectStream` | yes |
 | `AQP-FVT|C_Issue` | `AQP-INFO.INFO_AQP-FVT|Issue` | yes |
 | `AQP-FVT|C_IssueGenericEarningVault` | `AQP-INFO.INFO_AQP-FVT|IssueGenericEarningVault` | yes |
 | `AQP-FVT|C_IssueMultipletFamily` | `AQP-INFO.INFO_AQP-FVT|IssueMultipletFamily` | yes |
 | `AQP-FVT|C_IssueScoreFromLatchedTemplate` | `—` | yes |
+| `AQP-FVT|C_LatchFarmTemplate` | `AQP-INFO.INFO_AQP-FVT|LatchFarmTemplate` | yes |
+| `AQP-FVT|C_LatchStreamEligible` | `AQP-INFO.INFO_AQP-FVT|LatchStreamEligible` | yes |
+| `AQP-FVT|C_RecomputeMemberCounts` | `AQP-INFO.INFO_AQP-FVT|RecomputeMemberCounts` | yes |
 | `AQP-FVT|C_RegisterScoreEntity` | `AQP-INFO.INFO_AQP-FVT|RegisterScoreEntity` | yes |
 | `AQP-FVT|C_RejectScoreEntity` | `AQP-INFO.INFO_AQP-FVT|RejectScoreEntity` | yes |
 | `AQP-FVT|C_RotateOwnership` | `AQP-INFO.INFO_AQP-FVT|RotateOwnership` | yes |
@@ -459,7 +457,9 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-FVT|C_SetSplitMode` | `AQP-INFO.INFO_AQP-FVT|SetSplitMode` | yes |
 | `AQP-FVT|C_ToggleRewardLink` | `AQP-INFO.INFO_AQP-FVT|ToggleRewardLink` | yes |
 | `AQP-FVT|C_ToggleScoreEntityLink` | `AQP-INFO.INFO_AQP-FVT|ToggleScoreEntityLink` | yes |
+| `AQP-FVT|C_UnstaleMyScores` | `AQP-INFO.INFO_AQP-FVT|UnstaleMyScores` | yes |
 | `AQP-FVT|C_WithdrawScoreEntity` | `AQP-INFO.INFO_AQP-FVT|WithdrawScoreEntity` | yes |
+| `AQP-FVT|Cp_FvtFixSlice` | `AQP-INFO.INFO_AQP-FVT|FvtFixSlice` | yes |
 | `AQP-POOL|CC_FinalizeScoreRevoke` | `AQP-INFO.INFO_AQP-POOL|FinalizeScoreRevoke` | yes |
 | `AQP-POOL|CC_FullVacate` | `AQP-INFO.INFO_AQP-POOL|FullVacate` | yes |
 | `AQP-POOL|CC_ReassignCollectableStakeBeneficiary` | `AQP-INFO.INFO_AQP-POOL|ReassignCollectableStakeBeneficiary` | yes |
@@ -469,6 +469,8 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-POOL|CC_StakeOrtoFungible` | `AQP-INFO.INFO_AQP-POOL|StakeOrtoFungible` | yes |
 | `AQP-POOL|CC_StakeSemiFungibleCollectable` | `AQP-INFO.INFO_AQP-POOL|StakeSemiFungibleCollectable` | yes |
 | `AQP-POOL|CC_StakeTrueFungible` | `AQP-INFO.INFO_AQP-POOL|StakeTrueFungible` | yes |
+| `AQP-POOL|CC_SyncNonFungibleAnchors` | `AQP-INFO.INFO_AQP-POOL|SyncNonFungibleAnchors` | yes |
+| `AQP-POOL|CC_SyncSemiFungibleAnchors` | `AQP-INFO.INFO_AQP-POOL|SyncSemiFungibleAnchors` | yes |
 | `AQP-POOL|CC_UnstakeNonFungibleCollectable` | `AQP-INFO.INFO_AQP-POOL|UnstakeNonFungibleCollectable` | yes |
 | `AQP-POOL|CC_UnstakeOrtoFungible` | `AQP-INFO.INFO_AQP-POOL|UnstakeOrtoFungible` | yes |
 | `AQP-POOL|CC_UnstakeSemiFungibleCollectable` | `AQP-INFO.INFO_AQP-POOL|UnstakeSemiFungibleCollectable` | yes |
@@ -479,9 +481,6 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-POOL|CC_VacateSemiFungible` | `AQP-INFO.INFO_AQP-POOL|VacateSemiFungible` | yes |
 | `AQP-POOL|CC_VacateTrueFungible` | `AQP-INFO.INFO_AQP-POOL|VacateTrueFungible` | yes |
 | `AQP-POOL|CCp_BackfillScoreSlice` | `AQP-INFO.INFO_AQP-POOL|BackfillScoreSlice` | yes |
-| `AQP-POOL|CCp_BatchVacateCollectables` | `AQP-INFO.INFO_AQP-POOL|BatchVacateCollectables` | yes |
-| `AQP-POOL|CCp_BatchVacateOrtoFungible` | `AQP-INFO.INFO_AQP-POOL|BatchVacateOrtoFungible` | yes |
-| `AQP-POOL|CCp_BatchVacateTrueFungible` | `AQP-INFO.INFO_AQP-POOL|BatchVacateTrueFungible` | yes |
 | `AQP-POOL|CCp_ReleaseSpecialCustodial` | `AQP-INFO.INFO_AQP-POOL|ReleaseSpecialCustodial` | yes |
 | `AQP-POOL|CCp_StakeSpecialCustodial` | `AQP-INFO.INFO_AQP-POOL|StakeSpecialCustodial` | yes |
 | `AQP-POOL|C_AbortVacate` | `AQP-INFO.INFO_AQP-POOL|AbortVacate` | yes |
@@ -491,9 +490,10 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-POOL|C_EnablePoolStake` | `AQP-INFO.INFO_AQP-POOL|EnablePoolStake` | yes |
 | `AQP-POOL|C_Issue` | `AQP-INFO.INFO_AQP-POOL|Issue` | yes |
 | `AQP-POOL|C_RevokeScore` | `AQP-INFO.INFO_AQP-POOL|RevokeScore` | yes |
-| `AQP-POOL|C_SyncNonFungibleAnchors` | `AQP-INFO.INFO_AQP-POOL|SyncNonFungibleAnchors` | yes |
-| `AQP-POOL|C_SyncSemiFungibleAnchors` | `AQP-INFO.INFO_AQP-POOL|SyncSemiFungibleAnchors` | yes |
 | `AQP-POOL|C_SyncTrueFungibleAnchors` | `AQP-INFO.INFO_AQP-POOL|SyncTrueFungibleAnchors` | yes |
+| `AQP-POOL|Cp_BatchVacateCollectables` | `AQP-INFO.INFO_AQP-POOL|BatchVacateCollectables` | yes |
+| `AQP-POOL|Cp_BatchVacateOrtoFungible` | `AQP-INFO.INFO_AQP-POOL|BatchVacateOrtoFungible` | yes |
+| `AQP-POOL|Cp_BatchVacateTrueFungible` | `AQP-INFO.INFO_AQP-POOL|BatchVacateTrueFungible` | yes |
 | `AQP-POOL|Cp_DrainScoreSlice` | `AQP-INFO.INFO_AQP-POOL|DrainScoreSlice` | yes |
 | `AQP-SCR|C_CombineTripletScoreModel` | `AQP-INFO.INFO_AQP-SCR|CombineTripletScoreModel` | yes |
 | `AQP-SCR|C_ControlScore` | `AQP-INFO.INFO_AQP-SCR|ControlScore` | yes |
@@ -514,6 +514,17 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-SCR|C_LockScoreDrift` | `AQP-INFO.INFO_AQP-SCR|LockScoreDrift` | yes |
 | `AQP-SCR|C_RotateScoreOwnership` | `AQP-INFO.INFO_AQP-SCR|RotateScoreOwnership` | yes |
 | `AQP-SCR|C_SetSingleShareWeight` | `AQP-INFO.INFO_AQP-SCR|SetSingleShareWeight` | yes |
+| `AQP-STAKE|C_ReassignCollectableStakeBeneficiary` | `—` | yes |
+| `AQP-STAKE|C_ReassignOrtoStakeBeneficiary` | `—` | yes |
+| `AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiary` | `—` | yes |
+| `AQP-STAKE|C_StakeNonFungibleCollectable` | `—` | yes |
+| `AQP-STAKE|C_StakeOrtoFungible` | `—` | yes |
+| `AQP-STAKE|C_StakeSemiFungibleCollectable` | `—` | yes |
+| `AQP-STAKE|C_StakeTrueFungible` | `—` | yes |
+| `AQP-STAKE|C_UnstakeNonFungibleCollectable` | `—` | yes |
+| `AQP-STAKE|C_UnstakeOrtoFungible` | `—` | yes |
+| `AQP-STAKE|C_UnstakeSemiFungibleCollectable` | `—` | yes |
+| `AQP-STAKE|C_UnstakeTrueFungible` | `—` | yes |
 | `MTX-AQP|2|CC_Inject` | `AQP-INFO.INFO_AQP-MTX|2Inject` | *step-0-only* |
 | `MTX-AQP|2|CC_SweepRevokeAnchor` | `AQP-INFO.INFO_AQP-MTX|2SweepRevokeAnchor` | *step-0-only* |
 

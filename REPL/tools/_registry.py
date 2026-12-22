@@ -314,9 +314,9 @@ SLICE_PLANNER = {
     "RemovableNonces": ["URHC_BuildWipeSlicePlan", "UCv_TakePureWipe"],
 }
 LEG_PREFLIGHT = {
-    "AQP-POOL|CCp_BatchVacateTrueFungible":  ["AQP-VCT.URH_VacateTrueFungiblePoolLegs", "AQP-VCT.URHC_BuildVacateSlicePlan"],
-    "AQP-POOL|CCp_BatchVacateOrtoFungible":  ["AQP-VCT.URH_VacateOrtoFungiblePoolLegs", "AQP-VCT.URHC_BuildVacateSlicePlan"],
-    "AQP-POOL|CCp_BatchVacateCollectables":  ["AQP-VCT.URH_VacateCollectablesPoolLegs", "AQP-VCT.URHC_BuildVacateSlicePlan"],
+    "AQP-POOL|Cp_BatchVacateTrueFungible":  ["AQP-VCT.URH_VacateTrueFungiblePoolLegs", "AQP-VCT.URHC_BuildVacateSlicePlan"],
+    "AQP-POOL|Cp_BatchVacateOrtoFungible":  ["AQP-VCT.URH_VacateOrtoFungiblePoolLegs", "AQP-VCT.URHC_BuildVacateSlicePlan"],
+    "AQP-POOL|Cp_BatchVacateCollectables":  ["AQP-VCT.URH_VacateCollectablesPoolLegs", "AQP-VCT.URHC_BuildVacateSlicePlan"],
     # THE DRAIN TRIO IS GONE FROM THIS TABLE, and the three rows that named it were ORPHANS.
     # V18 moved them from `CCp_BatchDrain*` to `AQP-POOL|AAp_BatchDrain*` -- the admin band --
     # and this registry indexes the CLIENT bands only (measured: 387 `C_`, 39 `CC_`, 11 `CCp_`,
@@ -328,18 +328,18 @@ LEG_PREFLIGHT = {
     # first draft of this comment claimed otherwise. The authored blocks were already covered
     # by the ORPHAN branch at the top of the partition loop -- they only became orphans when the
     # artefact was regenerated on 2026-10-30, and on that same run an earlier check
-    # (`CCp_EvictMultiRewards` shipping an unresolved preflight) returned first and masked them.
+    # (`Cp_EvictMultiRewards` shipping an unresolved preflight) returned first and masked them.
     # The check was right; the ordering hid it. Only this table had no check at all.
     #
-    # ADDED 2026-10-31 for the three V18 reward-eviction recipes. `CCp_EvictMultiRewards` was
+    # ADDED 2026-10-31 for the three V18 reward-eviction recipes. `Cp_EvictMultiRewards` was
     # shipping `preflightUnresolved`, which --check refuses by design: a parallel recipe whose
     # slices a caller cannot build is an entrypoint nobody can act on.
-    "AQP-EVCT|CCp_EvictMultiRewards":        ["AQP-EVCT.URHC_BuildEvictPlans", "AQP-EVCT.URHC_BuildEvictSlicePlan"],
+    "AQP-EVCT|Cp_EvictMultiRewards":        ["AQP-EVCT.URHC_BuildEvictPlans", "AQP-EVCT.URHC_BuildEvictSlicePlan"],
     # ADDED 2026-10-10 for the six recipes PureV6 shipped. Without a row here each emitted
     # `preflightUnresolved`, which the gate refuses -- correctly: a parallel recipe a caller
     # cannot slice is an entrypoint nobody can act on, and "we forgot" looks identical to
     # "this one genuinely has no preflight" once it is in the artefact.
-    "AQP-FVT|CCp_FvtFixSlice":               ["AQP-FVT.URH_FvtStalePresentUsers"],
+    "AQP-FVT|Cp_FvtFixSlice":               ["AQP-FVT.URH_FvtStalePresentUsers"],
     "AQP-POOL|CCp_BackfillScoreSlice":       ["AQP-POOL.URHC_AQP|ScoreBackfillOutstanding"],
     "AQP-POOL|Cp_DrainScoreSlice":           ["AQP-POOL.URHC_AQP|ScoreDrainOutstanding"],
     # THE THREE CUSTODIAL RECIPES TAKE A SCALAR NONCE, not a slice list, so their preflight is
