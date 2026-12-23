@@ -120,12 +120,12 @@ is*; that section answers *what it does and why*.
 
 ### Talos
 
-12 file(s) · 12 module(s) · 12 interface(s) · 17,120 lines
+12 file(s) · 12 module(s) · 12 interface(s) · 17,318 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
 | `TS01-A` | `STAGE_01/3_Talos/01_TS01-A.pact` | 940 | 42 | 8 | 0/2 | TALOS Stage 1 Administrator Functions Contains All Administrator functions [DALOS BRD ORBR SWP] Also contains Fueling Functions needed in all subseque… |
-| `TS01-C1` | `STAGE_01/3_Talos/02_TS01-C1.pact` | 1,760 | 74 | 5 | 0/2 | TALOS Stage 1 Client Functiones Part 1 |
+| `TS01-C1` | `STAGE_01/3_Talos/02_TS01-C1.pact` | 1,825 | 76 | 5 | 0/2 | TALOS Stage 1 Client Functiones Part 1 |
 | `TS01-C2` | `STAGE_01/3_Talos/03_TS01-C2.pact` | 2,026 | 93 | 5 | 0/2 | TALOS Client Module for Stage 1, namely ATS VST LIQUID and OUROBOROS Modules |
 | `TS01-C3` | `STAGE_01/3_Talos/04_TS01-C3.pact` | 1,419 | 45 | 5 | 0/2 | TALOS Administrator and Client Module for Stage 1 |
 | `TS01-CP` | `STAGE_01/3_Talos/05_TS01-P.pact` | 386 | 18 | 5 | 0/2 | TALOS Administrator and Client Module for Stage 1 |
@@ -134,7 +134,7 @@ is*; that section answers *what it does and why*.
 | `TS02-C2` | `STAGE_02/3_Talos/02_TS02-C2.pact` | 1,499 | 71 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 2 - NFT Functions |
 | `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 5,023 | 154 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
 | `TS02-DPAD` | `STAGE_02/3_Talos/05_TS02-DPAD.pact` | 580 | 25 | 5 | 0/2 | TALOS Stage 2 Demiourgos Launchpad SOVEREIGN Functions |
-| `TS02-C4` | `STAGE_02/3_Talos/06_TS02-C4.pact` | 662 | 21 | 6 | 0/2 | TALOS Stage 2 Client Functiones Part 4 - the ELITE-AURYN orchestrator |
+| `TS02-C4` | `STAGE_02/3_Talos/06_TS02-C4.pact` | 795 | 26 | 6 | 0/2 | TALOS Stage 2 Client Functiones Part 4 - the ELITE-AURYN orchestrator |
 | `TS02-CPAD` | `7_Launchpad/99_TS02-CPAD.pact` | 377 | 18 | 5 | 0/2 | TALOS Stage 2 CITIZEN Launchpad User Functions (Spark/Snakes/Custodians/StoicPay/StoicIco) |
 
 ### Reads
@@ -205,8 +205,8 @@ is*; that section answers *what it does and why*.
 | files | 113 |
 | module forms | 107 |
 | interface forms | 108 |
-| lines | 149,385 |
-| `defun` forms | 6,302 |
+| lines | 149,583 |
+| `defun` forms | 6,309 |
 | `defcap` forms | 1090 |
 | schemas / tables | 233 / 262 |
 <!-- @end:module-map -->
@@ -239,9 +239,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 10,376 | **6,223** | the front page counts the whole file; this page counts the module BODY only. The difference — **4,023** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defun` forms | 10,390 | **6,223** | the front page counts the whole file; this page counts the module BODY only. The difference — **4,023** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,091 | **1,080** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 149,385 | **149,385** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
+| lines | 149,583 | **149,583** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
 
 **THIS TABLE IS HAND-MAINTAINED AND HAS DRIFTED EVERY TIME THE TREE MOVED.** Both columns it
 compares are GENERATED — the left from `_docsfigures.py`'s tree-wide counts, the right from the

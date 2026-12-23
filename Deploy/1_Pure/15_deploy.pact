@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 15 of 18
 ;; This is STEP 15 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-14 must have run first, including the init steps between deploys.
-;; 4 source file(s), 341,591 gas measured in the REPL gas model, 324,700 bytes
+;; 4 source file(s), 352,941 gas measured in the REPL gas model, 329,278 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
@@ -5814,6 +5814,7 @@
         \ DEB-allocated score entities. See the file header for why it cannot live in Stage 1."
     (defun GOV|Demiurgoi ())
     (defun UEV_IzEliteAuryn (id:string))
+    (defun UEV_AnyEliteAuryn (ids:[string]))
     (defun ELITE|C_ResettleScores:string (ouronet-account:string))
     (defun XI_ResettleIfDebMoved:string (ouronet-account:string deb-before:decimal))
     (defun ELITE|C_Transfer (patron:string executor:string executee:string id:string transfer-amount:decimal method:bool))
@@ -5823,6 +5824,10 @@
     (defun ELITE|C_Wipe (patron:string executor:string executee:string id:string))
     (defun ELITE|C_WipeSlim (patron:string executor:string executee:string id:string amtbw:decimal))
     (defun ELITE|C_Transmute (patron:string executor:string id:string transmute-amount:decimal))
+    (defun ELITE|C_MultiTransfer (patron:string executor:string executee:string id-lst:[string] transfer-amount-lst:[decimal] method:bool))
+    (defun ELITE|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]]))
+    (defun ELITE|C_ClearDispo (patron:string executor:string))
+    (defun ELITE|C_ClearDispoForeign (patron:string executor:string executee:string))
     (defun ELITE|C_UpdateEliteAccount (patron:string account:string))
 )
 (module TS02-C4 GOV
@@ -5974,6 +5979,16 @@
             )
             (enforce (ref-ELITE::URC_IzIdEA id)
                 (format "{} is not an Elite-Auryn class token -- use the TS01-C1 DPTF entrypoints" [id]))
+        )
+    )
+    (defun UEV_AnyEliteAuryn (ids:[string])
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+            )
+            (enforce
+                (< 0 (length (filter (lambda (i:string) (ref-ELITE::URC_IzIdEA i)) ids)))
+                (format "No id in {} is an Elite-Auryn class token -- use the TS01-C1 DPTF entrypoints" [ids]))
         )
     )
     (defun XI_ResettleIfDebMoved:string (ouronet-account:string deb-before:decimal)
@@ -6170,6 +6185,81 @@
                 )
                 (XI_ResettleIfDebMoved account deb-pre-account)
                 (format "Elite Account Data for {} updated succesfully!" [(ref-I|OURONET::OI|UC_ShortAccount account)])
+            )
+        )
+    )
+    (defun ELITE|C_MultiTransfer (patron:string executor:string executee:string id-lst:[string] transfer-amount-lst:[decimal] method:bool)
+        (UEV_AnyEliteAuryn id-lst)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                    (sa-r:string (ref-I|OURONET::OI|UC_ShortAccount executee))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-TFT::C_MultiTransfer patron executor executee id-lst transfer-amount-lst method)
+                )
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (XI_ResettleIfDebMoved executee deb-pre-executee)
+                (format "Succesfully multi-transfered {} DPTFs from {} to {}" [(length id-lst) sa-s sa-r])
+            )
+        )
+    )
+    (defun ELITE|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]])
+        (UEV_AnyEliteAuryn id-lst)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-TFT::C_MultiBulkTransfer patron executor executee-array id-lst transfer-amount-array)
+                )
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (format "Succesfully multi-bulk-transfered {} DPTFs from Sender {} to {} Individual Receiver Lists" [(length id-lst) sa-s (length executee-array)])
+            )
+        )
+    )
+    (defun ELITE|C_ClearDispo (patron:string executor:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-TFT::C_ClearDispo patron executor executor)
+                )
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+            )
+        )
+    )
+    (defun ELITE|C_ClearDispoForeign (patron:string executor:string executee:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-TFT::C_ClearDispo patron executor executee)
+                )
+                (XI_ResettleIfDebMoved executee deb-pre-executee)
             )
         )
     ))

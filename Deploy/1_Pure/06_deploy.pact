@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 6 of 18
 ;; This is STEP 6 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-5 must have run first, including the init steps between deploys.
-;; 7 source file(s), 568,799 gas measured in the REPL gas model, 337,251 bytes
+;; 7 source file(s), 570,349 gas measured in the REPL gas model, 338,597 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact
@@ -3774,6 +3774,8 @@
     (defun DPTF|C_ToggleFeeExemptionRole (patron:string executor:string executee:string id:string toggle:bool))
     (defun DPTF|C_ToggleTransferRole (patron:string executor:string executee:string id:string toggle:bool))
     (defun UEV_IzNotEliteAuryn (id:string))
+    (defun UEV_OrchestrationLive:bool ())
+    (defun UEV_NoEliteAuryn (ids:[string]))
     (defun DPTF|C_ClearDispo (patron:string executor:string))
     (defun DPTF|C_ClearDispoForeign (patron:string executor:string executee:string))
     (defun DPTF|C_Burn (patron:string executor:string id:string amount:decimal))
@@ -4417,6 +4419,24 @@
             )
         )
     )
+    (defun UEV_OrchestrationLive:bool ()
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+            )
+            (ref-ELITE::UR_OrchestrationLive)
+        )
+    )
+    (defun UEV_NoEliteAuryn (ids:[string])
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+            )
+            (enforce
+                (= 0 (length (filter (lambda (i:string) (ref-ELITE::URC_IzIdEA i)) ids)))
+                (format "{} contains an Elite-Auryn class token: use the TS02-C4 ELITE|C_* entrypoints, which recompute the affected scores" [ids]))
+        )
+    )
     (defun UEV_IzNotEliteAuryn (id:string)
         (let
             (
@@ -4430,6 +4450,11 @@
         )
     )
     (defun DPTF|C_ClearDispo (patron:string executor:string)
+        (if (UEV_OrchestrationLive)
+            (enforce false
+                "A dispo clear spends Elite-Auryn: use the TS02-C4 ELITE|C_ClearDispo entrypoints, which recompute the affected scores")
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -4443,6 +4468,11 @@
         )
     )
     (defun DPTF|C_ClearDispoForeign (patron:string executor:string executee:string)
+        (if (UEV_OrchestrationLive)
+            (enforce false
+                "A dispo clear spends Elite-Auryn: use the TS02-C4 ELITE|C_ClearDispo entrypoints, which recompute the affected scores")
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -4567,6 +4597,10 @@
         )
     )
     (defun DPTF|C_MultiTransfer (patron:string executor:string executee:string id-lst:[string] transfer-amount-lst:[decimal] method:bool)
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteAuryn id-lst)
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -4601,6 +4635,10 @@
         )
     )
     (defun DPTF|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]])
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteAuryn id-lst)
+            true
+        )
         (with-capability (P|TS)
             (let
                 (

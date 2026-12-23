@@ -81,6 +81,8 @@
     (defun DPTF|C_ToggleTransferRole (patron:string executor:string executee:string id:string toggle:bool))
         ;;
     (defun UEV_IzNotEliteAuryn (id:string))
+    (defun UEV_OrchestrationLive:bool ())
+    (defun UEV_NoEliteAuryn (ids:[string]))
     (defun DPTF|C_ClearDispo (patron:string executor:string))
     (defun DPTF|C_ClearDispoForeign (patron:string executor:string executee:string))
     (defun DPTF|C_Burn (patron:string executor:string id:string amount:decimal))
@@ -936,6 +938,35 @@
         )
     )
     ;;
+    (defun UEV_OrchestrationLive:bool ()
+        @doc "Is the Elite-Auryn redirect armed? One read, wrapped so the four list/dispo guards \
+            \ below do not each need their own ELITE modref binding inside a body that has no \
+            \ `let` of its own at that point."
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+            )
+            (ref-ELITE::UR_OrchestrationLive)
+        )
+    )
+    (defun UEV_NoEliteAuryn (ids:[string])
+        @doc "The LIST form of UEV_IzNotEliteAuryn, for the multi-token transfers. NOT ONE id in \
+            \ the list may be an Elite-Auryn class token. \
+            \ \
+            \ OWNER RULING, 2026-12-23: *\"if at least one dptf id is EA, then the Elite \
+            \ counterparts would have to be used.\"* So a mixed list is refused here and accepted \
+            \ by TS02-C4, which carries the exact complement (`UEV_AnyEliteAuryn`). One Elite id \
+            \ among nine ordinary ones moves an Elite total just as surely as a list of only \
+            \ Elite ids, and the resettle leg does not care which id moved the tier."
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+            )
+            (enforce
+                (= 0 (length (filter (lambda (i:string) (ref-ELITE::URC_IzIdEA i)) ids)))
+                (format "{} contains an Elite-Auryn class token: use the TS02-C4 ELITE|C_* entrypoints, which recompute the affected scores" [ids]))
+        )
+    )
     (defun UEV_IzNotEliteAuryn (id:string)
         @doc "Refuse an Elite-Auryn class token on the GENERIC true-fungible client surface. \
             \ Added 2026-12-23 (V80). \
@@ -982,6 +1013,15 @@
         \ making the caller write the same account twice would be an invitation to write two \
         \ different ones by accident. Ownership of <executor> is enforced in TFT's \
         \ DPTF|C>CLEAR-DISPO. See DPTF|C_ClearDispoForeign for the delegated variant."
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80), UNCONDITIONALLY ON THE TOKEN -- a dispo clear
+        ;;FORCE-SPENDS Elite-Auryn at 2.5x the OURO debt, so it always moves an Elite total. There
+        ;;is no id to test; the orchestrated twin is `TS02-C4::ELITE|C_ClearDispo{,Foreign}`. Still
+        ;;behind the switch, because the twin is Stage 2 and lands after this guard does.
+        (if (UEV_OrchestrationLive)
+            (enforce false
+                "A dispo clear spends Elite-Auryn: use the TS02-C4 ELITE|C_ClearDispo entrypoints, which recompute the affected scores")
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -1004,6 +1044,15 @@
         \ connectivity and has handed their key to someone who can execute for them. Anyone \
         \ able to run this could equally run DPTF|C_ClearDispo as the executee, so it adds no \
         \ authority -- what it adds is an AUDIT TRAIL naming who actually executed."
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80), UNCONDITIONALLY ON THE TOKEN -- a dispo clear
+        ;;FORCE-SPENDS Elite-Auryn at 2.5x the OURO debt, so it always moves an Elite total. There
+        ;;is no id to test; the orchestrated twin is `TS02-C4::ELITE|C_ClearDispo{,Foreign}`. Still
+        ;;behind the switch, because the twin is Stage 2 and lands after this guard does.
+        (if (UEV_OrchestrationLive)
+            (enforce false
+                "A dispo clear spends Elite-Auryn: use the TS02-C4 ELITE|C_ClearDispo entrypoints, which recompute the affected scores")
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -1226,6 +1275,14 @@
         @doc "Transfers Multiple DPTF Tokens from <executor> to <executee>, each token having its own amount specified \
         \ Receiver, as it is only one, can also be a Smart Ouronet Account \
         \ 150k Gas can support between 10 and 20 Transfers, depending on DPTF Token (Simple, Complex, Elite, Unity)"
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80) -- the LIST form. A single Elite id anywhere
+        ;;in `id-lst` sends the whole call to TS02-C4, which runs the same transfer and then
+        ;;resettles the affected accounts' DEB-allocated scores. Conditional on the same switch as
+        ;;the single-id guard, for the same deploy-order reason.
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteAuryn id-lst)
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -1289,6 +1346,14 @@
     )
     (defun DPTF|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]])
         @doc "Executes Multiple Bulk Transfers in a single Function"
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80) -- the LIST form. A single Elite id anywhere
+        ;;in `id-lst` sends the whole call to TS02-C4, which runs the same transfer and then
+        ;;resettles the affected accounts' DEB-allocated scores. Conditional on the same switch as
+        ;;the single-id guard, for the same deploy-order reason.
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteAuryn id-lst)
+            true
+        )
         (with-capability (P|TS)
             (let
                 (

@@ -1569,6 +1569,41 @@
                 (expect-failure "<<SCR-19>> ...and ELITE|C_Burn refuses one too"
                     "is not an Elite-Auryn class token"
                     (ref-TS02-C4::ELITE|C_Burn patron patron ouro-id 1.0))
+                ;;===== THE LIST FORM, BOTH WAYS =====
+                ;;
+                ;;Owner ruling: "if at least one dptf id is EA, then the Elite counterparts would
+                ;;have to be used." So the two guards are exact complements over a LIST -- the
+                ;;generic one refuses a list containing ANY Elite id, the orchestrated one refuses
+                ;;a list containing NONE. A mixed list is legal on exactly one of them.
+                ;;
+                ;;THE MIXED CASE IS THE ONE THAT MATTERS and it is driven explicitly: nine ordinary
+                ;;ids plus one Elite id moves an Elite total just as surely as a list of only Elite
+                ;;ids, so `any` and not `all` is the rule, and a test using a pure list would pass
+                ;;against an `all` implementation.
+                (expect-failure "<<SCR-19>> TS01-C1 MultiTransfer refuses a MIXED list containing Elite-Auryn"
+                    "contains an Elite-Auryn class token"
+                    (ref-TS01-C1::DPTF|C_MultiTransfer patron patron KST.EMMA
+                        [ouro-id ea-id] [1.0 1.0] false))
+                (expect-failure "<<SCR-19>> ...and MultiBulkTransfer likewise"
+                    "contains an Elite-Auryn class token"
+                    (ref-TS01-C1::DPTF|C_MultiBulkTransfer patron patron [[KST.EMMA]]
+                        [ouro-id ea-id] [[1.0] [1.0]]))
+                (expect-failure "<<SCR-19>> TS02-C4 MultiTransfer refuses a list with NO Elite-Auryn"
+                    "is an Elite-Auryn class token"
+                    (ref-TS02-C4::ELITE|C_MultiTransfer patron patron KST.EMMA
+                        [ouro-id] [1.0] false))
+                ;;===== THE DISPO CLEAR, WHICH HAS NO ID TO TEST =====
+                ;;
+                ;;A dispo clear FORCE-SPENDS Elite-Auryn at 2.5x the OURO debt, so it always moves
+                ;;an Elite total. There is nothing to branch on, which is why the generic pair
+                ;;refuses unconditionally rather than testing a token -- and why the refusal has to
+                ;;be asserted here, since no `IzIdEA` call appears on that path at all.
+                (expect-failure "<<SCR-19>> TS01-C1 ClearDispo refuses outright -- it always spends Elite-Auryn"
+                    "use the TS02-C4 ELITE|C_ClearDispo entrypoints"
+                    (ref-TS01-C1::DPTF|C_ClearDispo patron patron))
+                (expect-failure "<<SCR-19>> ...and ClearDispoForeign likewise"
+                    "use the TS02-C4 ELITE|C_ClearDispo entrypoints"
+                    (ref-TS01-C1::DPTF|C_ClearDispoForeign patron patron KST.EMMA))
                 ;;AND THE MODULE'S OWN VALIDATOR, POSITIVELY. The three refusals above prove the
                 ;;guard rejects; this proves it ACCEPTS the id the module exists for, so a guard
                 ;;that refused everything would not pass this block.

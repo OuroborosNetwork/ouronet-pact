@@ -10352,6 +10352,30 @@
     "type": "decimal"
    }
   ],
+  "TS02-C4.ELITE|C_ClearDispo": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_ClearDispoForeign": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   }
+  ],
   "TS02-C4.ELITE|C_Mint": [
    {
     "name": "patron",
@@ -10371,6 +10395,54 @@
    },
    {
     "name": "origin",
+    "type": "bool"
+   }
+  ],
+  "TS02-C4.ELITE|C_MultiBulkTransfer": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee-array",
+    "type": "[[string]]"
+   },
+   {
+    "name": "id-lst",
+    "type": "[string]"
+   },
+   {
+    "name": "transfer-amount-array",
+    "type": "[[decimal]]"
+   }
+  ],
+  "TS02-C4.ELITE|C_MultiTransfer": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "id-lst",
+    "type": "[string]"
+   },
+   {
+    "name": "transfer-amount-lst",
+    "type": "[decimal]"
+   },
+   {
+    "name": "method",
     "type": "bool"
    }
   ],
@@ -20839,5 +20911,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "8c88f1d43cee1af1"
+ "surfaceHash": "676c67db1b5d2517"
 }

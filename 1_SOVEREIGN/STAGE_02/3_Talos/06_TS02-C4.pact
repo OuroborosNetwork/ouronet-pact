@@ -79,6 +79,7 @@
     ;;{5.2}  Compute [UC]
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     (defun UEV_IzEliteAuryn (id:string))
+    (defun UEV_AnyEliteAuryn (ids:[string]))
     ;;{5.4}  Validate [UEV/CAP]
     ;;{5.5}  Write [W]
     ;;{5.6}  Aux/X
@@ -92,6 +93,10 @@
     (defun ELITE|C_Wipe (patron:string executor:string executee:string id:string))
     (defun ELITE|C_WipeSlim (patron:string executor:string executee:string id:string amtbw:decimal))
     (defun ELITE|C_Transmute (patron:string executor:string id:string transmute-amount:decimal))
+    (defun ELITE|C_MultiTransfer (patron:string executor:string executee:string id-lst:[string] transfer-amount-lst:[decimal] method:bool))
+    (defun ELITE|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]]))
+    (defun ELITE|C_ClearDispo (patron:string executor:string))
+    (defun ELITE|C_ClearDispoForeign (patron:string executor:string executee:string))
     (defun ELITE|C_UpdateEliteAccount (patron:string account:string))
 )
 ;;
@@ -346,6 +351,30 @@
             )
             (enforce (ref-ELITE::URC_IzIdEA id)
                 (format "{} is not an Elite-Auryn class token -- use the TS01-C1 DPTF entrypoints" [id]))
+        )
+    )
+    (defun UEV_AnyEliteAuryn (ids:[string])
+        @doc "THE LIST FORM OF THE PARTITION, for the multi-token transfers. At least ONE id in \
+            \ the list must be an Elite-Auryn class token. \
+            \ \
+            \ WHY `ANY` AND NOT `ALL` -- owner ruling, 2026-12-23: *\"if at least one dptf id is EA, \
+            \ then the Elite counterparts would have to be used.\"* A multi-transfer carrying nine \
+            \ ordinary tokens and one Elite-Auryn moves an Elite total exactly as surely as one \
+            \ carrying only Elite-Auryn, so the ONE decides for the whole list. The generic twin \
+            \ carries the exact complement (`UEV_NoEliteAuryn`), which is what keeps the partition \
+            \ total: every list has exactly one legal door. \
+            \ \
+            \ IT DOES NOT REQUIRE EVERY id TO BE ELITE, and that is deliberate rather than lax. \
+            \ Forcing the caller to split a mixed list into two transactions would double the gas \
+            \ and lose the atomicity the multi-transfer exists to provide -- and the resettle leg \
+            \ does not care which of the ids moved the tier, only whether it moved."
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+            )
+            (enforce
+                (< 0 (length (filter (lambda (i:string) (ref-ELITE::URC_IzIdEA i)) ids)))
+                (format "No id in {} is an Elite-Auryn class token -- use the TS01-C1 DPTF entrypoints" [ids]))
         )
     )
     ;;{5.5}  Write [W]
@@ -654,6 +683,110 @@
                 )
                 (XI_ResettleIfDebMoved account deb-pre-account)
                 (format "Elite Account Data for {} updated succesfully!" [(ref-I|OURONET::OI|UC_ShortAccount account)])
+            )
+        )
+    )
+    (defun ELITE|C_MultiTransfer (patron:string executor:string executee:string id-lst:[string] transfer-amount-lst:[decimal] method:bool)
+        @doc "Multi-token transfer where at least ONE id is Elite-Auryn, then BOTH accounts \
+            \ resettled if their tier moved. The ordinary tokens in the list ride along \
+            \ unchanged -- the Elite one is what makes the orchestrated door mandatory."
+        (UEV_AnyEliteAuryn id-lst)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                    (sa-r:string (ref-I|OURONET::OI|UC_ShortAccount executee))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-TFT::C_MultiTransfer patron executor executee id-lst transfer-amount-lst method)
+                )
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (XI_ResettleIfDebMoved executee deb-pre-executee)
+                (format "Succesfully multi-transfered {} DPTFs from {} to {}" [(length id-lst) sa-s sa-r])
+            )
+        )
+    )
+    (defun ELITE|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]])
+        @doc "Multi-bulk transfer where at least ONE id is Elite-Auryn. \
+            \ \
+            \ ONLY THE SENDER IS RESETTLED HERE, and the receivers are NOT -- which is a gap \
+            \ stated rather than hidden. `executee-array` is a list of lists, so the distinct \
+            \ receiver set is unbounded by construction and resettling all of them is exactly \
+            \ the unbounded fan-out this whole design exists to avoid. A receiver whose tier \
+            \ crosses on this path is repaired by their next Elite movement, their next \
+            \ stake, or `ELITE|C_ResettleScores` -- which is free, idempotent and callable by \
+            \ anyone for anyone. Use `ELITE|C_BulkTransfer` when the receiver set matters: \
+            \ it takes a flat list and resettles every member of it."
+        (UEV_AnyEliteAuryn id-lst)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-TFT::C_MultiBulkTransfer patron executor executee-array id-lst transfer-amount-array)
+                )
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (format "Succesfully multi-bulk-transfered {} DPTFs from Sender {} to {} Individual Receiver Lists" [(length id-lst) sa-s (length executee-array)])
+            )
+        )
+    )
+    (defun ELITE|C_ClearDispo (patron:string executor:string)
+        @doc "SELF dispo clear. It FORCE-SPENDS the account's own Elite-Auryn at 2.5x the OURO \
+            \ debt, so it always moves an Elite total -- there is no id to test and no generic \
+            \ twin to fall back to, which is why `TS01-C1::DPTF|C_ClearDispo` refuses \
+            \ unconditionally once the switch is armed rather than testing a token."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-TFT::C_ClearDispo patron executor executor)
+                )
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+            )
+        )
+    )
+    (defun ELITE|C_ClearDispoForeign (patron:string executor:string executee:string)
+        @doc "DELEGATED dispo clear. THE EXECUTEE IS RESETTLED, NOT THE EXECUTOR, and that is the \
+            \ whole asymmetry of this entrypoint: the generic version's own @doc records that \
+            \ clearing force-spends *the executee's* Elite-Auryn at 2.5x the debt. The executor \
+            \ signs and pays gas; the tier that can move is not theirs."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-TFT::C_ClearDispo patron executor executee)
+                )
+                (XI_ResettleIfDebMoved executee deb-pre-executee)
             )
         )
     ))

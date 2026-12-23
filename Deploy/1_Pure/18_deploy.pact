@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 18 of 18
 ;; This is STEP 19 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-18 must have run first, including the init steps between deploys.
-;; 1 source file(s), 160,497 gas measured in the REPL gas model, 116,873 bytes
+;; 1 source file(s), 160,536 gas measured in the REPL gas model, 116,873 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/Stage_Z/03_DSP+.pact
