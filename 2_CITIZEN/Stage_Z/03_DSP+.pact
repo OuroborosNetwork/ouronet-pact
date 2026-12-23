@@ -17,7 +17,7 @@
 ;; Stage-One CUSTODIANS stockpile (GOV|CST1|SC_NAME -- the standard account, NOT the Stage-Two
 ;; AQP-FVT delegation vault of a similar name) 1000 OURO/day into a named FVT vault, so the
 ;; move is visible on explorer instead of a bare pact-code executor. Same two-step shape as
-;; OuroMinterStageTwo's injects (cronoton unstalls first, this settles with CC_Inject); unlike
+;; OuroMinterStageTwo's injects (one short AQP-FVT|C_Inject per leg since V80); unlike
 ;; that flow, there is no ledger table here -- CST1's own OURO balance IS the remaining state,
 ;; so there is nothing to record and nothing that can drift from it.
 ;;
@@ -55,7 +55,7 @@
 ;; with AQP-DOM's own DOM|T|Mint ledger (the elite expansion on the way IN), the two
 ;; together give the expansion coefficient the owner asked for: Primal funded -> Primal
 ;; consumed -> native VESTA minted, each leg measured rather than inferred.
-(interface DispenserV13
+(interface DispenserV14
 
 
 
@@ -199,21 +199,21 @@
     (defun A_KosonMinterStageOne_1of3 ())
     (defun A_KosonMinterStageOne_2of3 ())
     (defun A_KosonMinterStageOne_3of3 ())
-    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer fresh:bool))
+    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer))
     (defun AA_OuroMinterStageTwoFullFlow:string ())
     (defun A_StoicismRewardFlowStepOne:decimal ())
     (defun AA_StoicismFullRewardFlow:string (fvt-id:string))
-    (defun AA_CustodiansDrainStep:string (fvt-id:string fresh:bool))
+    (defun AA_CustodiansDrainStep:string (fvt-id:string))
     (defun A_IgnisDistributorRecord:[decimal] ())
     (defun A_IgnisDistributorStepZero:string ())
-    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer fresh:bool))
+    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer))
     (defun AA_IgnisDistributorFullFlow:string ())
     (defun A_SetIgnisDistributionLimits:string (min-threshold:decimal max-daily:decimal))
     (defun A_SetVestaTokens:string
         (primal-id:string raw-id:string condensed-id:string native-id:string))
     (defun A_VestaMinterRecord:[decimal] ())
     (defun A_VestaMinterStepZero:string ())
-    (defun AA_VestaMinterLeg:string (day:integer leg:integer fresh:bool))
+    (defun AA_VestaMinterLeg:string (day:integer leg:integer))
     (defun AA_VestaMinterFullFlow:string ())
     ;;
     ;;  [C]  -- the VESTA forge's four doors
@@ -230,7 +230,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DispenserV13)
+    (implements DispenserV14)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -1162,7 +1162,7 @@
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ouro:string (ref-DALOS::UR_OuroborosID))
                     (op:integer (ref-DPTF::UR_Decimals ouro))
@@ -1246,7 +1246,7 @@
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ouro:string (ref-DALOS::UR_OuroborosID))
                     (dispenser:string S2-BUCKET|SC_NAME)
@@ -1412,7 +1412,7 @@
             )
         )
     )
-    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer fresh:bool)
+    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer)
         @doc "Settle ONE leg of ONE day's emission, and mark it settled, in ONE transaction. \
             \ The unit of distribution, the unit of recovery, and one chained cronoton step. \
             \ \
@@ -1429,37 +1429,30 @@
             \ step fires on every run; a settled leg no-ops rather than refusing, because a \
             \ refusal paints a working cronoton red. \
             \ \
-            \ INJECTS USE CC_Inject, NEVER CC_InjectFinalize. Finalize refuses on ANY \
-            \ staleness, so a user going stale between the preceding unstall step and this one \
-            \ would abort the leg. CC_Inject repairs inline and is immune. The unstall step is \
-            \ a gas optimisation; this is the correctness backstop. \
+            \ ONE INJECT, NO FLAG (V80). This leg used to take `fresh:bool` and choose between \
+            \ two inject entrypoints -- `AQP-FVT|CC_Inject`, which scanned every present user \
+            \ against every enabled member and repaired whatever was stale, and \
+            \ `AQP-FVT|C_InjectCurrent`, which skipped the scan and made the CALLER responsible \
+            \ for having established freshness off-chain. Both are gone; there is one \
+            \ `AQP-FVT|C_Inject` and it is O(1) in membership. \
             \ \
-            \ `fresh` CHOOSES THE INJECT, and the caller owns the claim. \
+            \ WHAT THE FLAG COST WHILE IT EXISTED. MEASURED on CustodiansVault-ps_bB-76OYCJ, \
+            \ 2026-12-14: 69 present users x 8 members = 552 probes = 1,838,819 gas to establish \
+            \ that ZERO users were stale, against a 2,000,000 block-gas ceiling -- rising ~26,648 \
+            \ gas per new staker, so the vault broke by GAINING USERS with nothing wrong inside \
+            \ it. And `true` was unverifiable: passing it without the off-chain read was not an \
+            \ error the chain could catch, it just mis-stated that injection's reward shares. \
+            \ A caller-asserted safety property is not a safety property. \
             \ \
-            \   false -> AQP-FVT|CC_Inject. Scans every present user against every enabled \
-            \            member, fixes whatever is stale, then injects. Self-healing and \
-            \            correct with no help from the caller -- and its cost is users x \
-            \            members whether or not anything is stale. \
-            \   true  -> AQP-FVT|C_InjectCurrent. No scan at all. Injects on the divisor as it \
-            \            stands, so the CALLER must have established freshness already. \
+            \ V80 removed the condition rather than the check: deb and boost multipliers apply \
+            \ only to ALLOCATED score entities and allocation capacity is read live from the \
+            \ Elite tier instead of stored, so nothing can fall out of step. \
+            \ HANDOFFS/HANDOFF-deb-boost-allocation.md. \
             \ \
-            \ WHY THE FLAG EXISTS. MEASURED on CustodiansVault-ps_bB-76OYCJ, 2026-12-14: 69 \
-            \ present users x 8 members = 552 probes = 1,838,819 gas to establish that ZERO \
-            \ users were stale, against a 2,000,000 block-gas ceiling. Every inject into that \
-            \ vault was rejected at simulation, and the figure rises ~26,648 gas per new \
-            \ staker -- so the vault broke by GAINING USERS, with nothing wrong inside it. \
-            \ A scan that costs the same when it finds nothing cannot live in a transaction. \
-            \ \
-            \ PASS true ONLY FROM A CALLER THAT CHECKED. The intended driver is a cronoton: \
-            \ read RPS.URH_FvtStalePresentUsers at /local (charged against 100,000,000, not \
-            \ 2,000,000, so it is free and stays free at ten times the users), fan \
-            \ AQP-FVT|Cp_FvtFixSlice over any accounts it returns, then settle with true. \
-            \ Passing true WITHOUT that read is not an error the chain can catch: it will \
-            \ inject on a stale divisor and mis-state that injection's reward SHARES -- never \
-            \ the base, never anyone's principal -- and a mis-split is not corrected later. \
-            \ \
-            \ STILL AA_. The prefix states the WORST case, and `fresh` false reaches a heavy \
-            \ scan. A reader must be able to trust the prefix without reading the argument."
+            \ THE `AA_` PREFIX IS RETAINED PENDING A MEASURE. It was earned by the inject's scan, \
+            \ which is gone; whether anything else in this tree still reaches a heavy read has not \
+            \ been re-measured, and a prefix is a claim about the WORST case. Shrinking it on a \
+            \ guess would be the opposite error to the one V76 corrected."
         (if (or (< day 1)
                 (or (> day (URC_OuroEmissionLastMinted))
                     (URC_OuroEmissionLegExecuted day leg)))
@@ -1469,7 +1462,7 @@
             (with-capability (DSP|STAGE-TWO-SETTLE day leg)
                 (let
                     (
-                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
                         ;;
@@ -1486,12 +1479,8 @@
                         ;;1]MOVE IT, by kind.
                         (cond
                             ((= kind "inject")
-                                ;;FRESH PICKS THE SCAN-FREE TWIN -- see this function's @doc.
-                                (if fresh
-                                    (ref-TS02-C3::AQP-FVT|C_InjectCurrent
-                                        GASLESS-PATRON dispenser target rt amount)
-                                    (ref-TS02-C3::AQP-FVT|CC_Inject
-                                        GASLESS-PATRON dispenser target rt amount)))
+                                (ref-TS02-C3::AQP-FVT|C_Inject
+                                        GASLESS-PATRON dispenser target rt amount))
                             ((= kind "transfer")
                                 (ref-TS01-C1::DPTF|C_BulkTransfer
                                     GASLESS-PATRON dispenser [target] rt [amount]))
@@ -1529,7 +1518,7 @@
             \ the chain with no fire recorded. On a NO-OP day it is tiny, fits, fires, and the \
             \ thirteen-step chain never runs -- which is three firings in four. \
             \ \
-            \ AA_: CC_Inject is a heavy scan, reached five times."
+            \ AA_: retained pending a heaviness re-measure -- V80 removed the inject scan."
         (let
             (
                 (m:[decimal] (A_OuroMinterStageTwo_Mint))
@@ -1568,10 +1557,10 @@
                     ;;SETTLEMENT ORDER, not row order: the four OURO injects, the AURYN
                     ;;inject, the treasury transfer, and the fuel LAST.
                     (map
-                        ;;FALSE, DELIBERATELY. The single-tx flow has no off-chain step ahead
-                        ;;of it to establish freshness, so it takes the self-healing inject --
-                        ;;the whole point of `fresh` is that someone CHECKED, and nobody did here.
-                        (lambda (leg:integer) (AA_OuroMinterStageTwoLeg day leg false))
+                        ;;NO FRESHNESS ARGUMENT SINCE V80 -- there is one inject and it needs
+                        ;;no off-chain preparation, so the single-tx flow and the chained one
+                        ;;now call exactly the same thing.
+                        (lambda (leg:integer) (AA_OuroMinterStageTwoLeg day leg))
                         [ EMISSION-LEG|CUSTODIANS
                           EMISSION-LEG|SNAKES
                           EMISSION-LEG|COMPANYSHARES
@@ -1646,7 +1635,7 @@
             (let
                 (
                     (stoicism-id:string "STOICISM-hCNmIIxczuBs")
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (dispenser:string DSP1|SC_NAME)
                     (total-stoicism-amount:decimal (fold (+) 0.0 stoicism-amounts))
                     (l1:integer (length stoicism-amounts))
@@ -1719,7 +1708,7 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                     (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
                     ;;
                     (dispenser:string DSP1|SC_NAME)
@@ -1731,7 +1720,7 @@
                 ;;failing the flow.
                 (if (<= amount 0.0)
                     0.0
-                    (ref-TS02-C3::AQP-FVT|CC_InjectFinalize GASLESS-PATRON dispenser
+                    (ref-TS02-C3::AQP-FVT|C_Inject GASLESS-PATRON dispenser
                         fvt-id (ref-DALOS::UR_WrappedStoaID) amount))
                 ;;4]Evict ANYWAY -- the FVT OWNER is the executor here, not the dispenser.
                 ;;Eviction pays out rewards ALREADY accrued and does not depend on this
@@ -1761,7 +1750,7 @@
     ;; its own bucket. RETIRED 2026-11-27 (DispenserV4): DSP|STAGE-TWO-MINTER (the one-shot),
     ;; DSP|STAGE-TWO-INJECT and DSP|STAGE-TWO-INJECT-FINALIZE (the admin-gated inject-leg wrappers)
     ;; are gone -- the OuroMinterStageTwo chained cronoton now calls TS02-C3.AQP-FVT's
-    ;; CC_Inject/CC_InjectFinalize DIRECTLY, under the gas station's gasless-ownership proof, not
+    ;; AQP-FVT|C_Inject DIRECTLY, under the gas station's gasless-ownership proof, not
     ;; under GOV|DSP_ADMIN. See OuronetInformational/memories/2026-11-27-ouro-minter-stage-two-cronoton.md.
     ;;<=======>
     ;;FUNCTIONS
@@ -1831,7 +1820,7 @@
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     ;;
                     (PrimordialKosonID:string      (ref-AOZ::UR_PrimalTrueFungible 1))
@@ -1920,7 +1909,7 @@
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     ;;
                     (PrimordialKosonID:string      (ref-AOZ::UR_PrimalTrueFungible 1))
@@ -2041,14 +2030,14 @@
     ;;CAPABILITIES
     (defcap DSP|CUSTODIANS-DRAIN (amount:decimal remaining:decimal)
         @doc "Gates one CustodiansDrain firing. Composes GOV|DSP_ADMIN and nothing wider -- \
-            \ the money moves under CST1's OWN account guard inside CC_Inject, same as every \
+            \ the money moves under CST1's OWN account guard inside C_Inject, same as every \
             \ other inject leg; this cap only proves the call is the blessed flow."
         @event
         (compose-capability (GOV|DSP_ADMIN))
     )
     ;;<=======>
     ;;FUNCTIONS
-    (defun AA_CustodiansDrainStep:string (fvt-id:string fresh:bool)
+    (defun AA_CustodiansDrainStep:string (fvt-id:string)
         @doc "Drain up to CUSTODIANS-DRAIN|DAILY-AMOUNT OURO from CST1 into fvt-id, once per \
             \ firing. THREE NO-OP SHAPES, in order: before genesis; CST1 already at 0; and -- \
             \ there isn't a third refusal, a short balance just injects what remains and the \
@@ -2060,14 +2049,26 @@
             \ from UDC_Makeid is stale the moment it is pasted as a literal, so the cronoton \
             \ names the vault and this function trusts it rather than re-deriving it. \
             \ \
-            \ INJECTS USE CC_Inject, NEVER CC_InjectFinalize -- same correctness backstop as \
-            \ AA_OuroMinterStageTwoLeg: Finalize refuses on ANY staleness, CC_Inject repairs \
-            \ inline. The cronoton's own unstall step ahead of this one is a gas optimisation, \
-            \ not the correctness guarantee. \
             \ \
-            \ `fresh` CHOOSES THE INJECT -- false = AQP-FVT|CC_Inject (scans and self-heals), \
-            \ true = AQP-FVT|C_InjectCurrent (no scan, caller owns freshness). Full reasoning and the \
-            \ measured numbers are on AA_OuroMinterStageTwoLeg. Pass true only from a caller \
+            \ ONE INJECT, NO FLAG (V80). This leg used to take `fresh:bool` and choose between \
+            \ two inject entrypoints -- `AQP-FVT|CC_Inject`, which scanned every present user \
+            \ against every enabled member and repaired whatever was stale, and \
+            \ `AQP-FVT|C_InjectCurrent`, which skipped the scan and made the CALLER responsible \
+            \ for having established freshness off-chain. Both are gone; there is one \
+            \ `AQP-FVT|C_Inject` and it is O(1) in membership. \
+            \ \
+            \ WHAT THE FLAG COST WHILE IT EXISTED. MEASURED on CustodiansVault-ps_bB-76OYCJ, \
+            \ 2026-12-14: 69 present users x 8 members = 552 probes = 1,838,819 gas to establish \
+            \ that ZERO users were stale, against a 2,000,000 block-gas ceiling -- rising ~26,648 \
+            \ gas per new staker, so the vault broke by GAINING USERS with nothing wrong inside \
+            \ it. And `true` was unverifiable: passing it without the off-chain read was not an \
+            \ error the chain could catch, it just mis-stated that injection's reward shares. \
+            \ A caller-asserted safety property is not a safety property. \
+            \ \
+            \ V80 removed the condition rather than the check: deb and boost multipliers apply \
+            \ only to ALLOCATED score entities and allocation capacity is read live from the \
+            \ Elite tier instead of stored, so nothing can fall out of step. \
+            \ HANDOFFS/HANDOFF-deb-boost-allocation.md. \
             \ that has read RPS.URH_FvtStalePresentUsers off-chain and cleared it. \
             \ \
             \ STILL AA_: the prefix states the WORST case, and false reaches a heavy scan."
@@ -2108,11 +2109,8 @@
                                                 (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
                                             )
                                             ;;FRESH PICKS THE SCAN-FREE TWIN -- see the @doc.
-                                            (if fresh
-                                                (ref-TS02-C3::AQP-FVT|C_InjectCurrent
+                                            (ref-TS02-C3::AQP-FVT|C_Inject
                                                     GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount)
-                                                (ref-TS02-C3::AQP-FVT|CC_Inject
-                                                    GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount))
                                             (format
                                                 "CustodiansDrain injected {} OURO into {} --\
                                                 \ {} OURO remaining in CST1"
@@ -2169,7 +2167,7 @@
     ;;{2}
     (defschema IgnisDistributionLeg|Schema
         @doc "One distribution obligation. `kind` dispatches AA_IgnisDistributorLeg: \
-            \ \"inject\" (CC_Inject into an FVT, four of the five non-custodian legs plus \
+            \ \"inject\" (C_Inject into an FVT, four of the five non-custodian legs plus \
             \ custodians itself) or \"compress-fuel\" (the Autostake leg: compress to OURO, \
             \ then fuel Auryndex). `rt-id` is always the IGNIS id for every leg -- the token \
             \ LEAVING DALOS -- even for compress-fuel, whose OUTPUT token (OURO) is read \
@@ -2232,7 +2230,7 @@
     (defcap DSP|IGNIS-DISTRIBUTOR-SETTLE (day:integer leg:integer)
         @doc "Gates settling one leg of one day's Ignis distribution. Composes GOV|DSP_ADMIN \
             \ only -- the actual movement is authorized by DALOS's OWN account guard inside \
-            \ CC_Inject/C_Compress (CAP_EnforceAccountOwnership auto-detects GOV|DALOS|SC_NAME \
+            \ C_Inject/C_Compress (CAP_EnforceAccountOwnership auto-detects GOV|DALOS|SC_NAME \
             \ is a SMART account via UR_AccountType and runs UEV_SmartAccOwn, which the \
             \ gasless-patron's own key already satisfies -- no new signer needed for this \
             \ cronoton); this cap only proves the call is the blessed flow."
@@ -2659,14 +2657,14 @@
             )
         )
     )
-    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer fresh:bool)
+    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer)
         @doc "Settle ONE leg of ONE day's Ignis distribution, and mark it settled, in ONE \
             \ transaction. Same shape as AA_OuroMinterStageTwoLeg: dispatches on the leg's \
             \ own `kind`, the amount/token/target all come from the row RECORD wrote and are \
             \ never re-derived, idempotent and silent on an already-settled leg or day 0. \
             \ \
-            \ TWO KINDS. \"inject\" -- the same CC_Inject every other FVT leg in this \
-            \ project uses, straight out of DALOS (CC_Inject's executor is smart-account- \
+            \ TWO KINDS. \"inject\" -- the same C_Inject every other FVT leg in this \
+            \ project uses, straight out of DALOS (C_Inject's executor is smart-account- \
             \ tolerant -- confirmed via CAP_EnforceAccountOwnership's own UR_AccountType \
             \ dispatch -- so no relay is needed for this kind). \"compress-fuel\" -- the \
             \ Autostake leg, and it DOES need a relay: TS01-C2.ORBR|C_Compress's own \
@@ -2680,15 +2678,31 @@
             \ for its own OURO-denominated Auryndex leg, just sourced from DSP1 instead of \
             \ DALOS because that is where the compress left the OURO. \
             \ \
-            \ `fresh` CHOOSES THE INJECT -- false = AQP-FVT|CC_Inject (scans and self-heals), \
-            \ true = AQP-FVT|C_InjectCurrent (no scan, caller owns freshness). Full reasoning and the \
-            \ measured numbers are on AA_OuroMinterStageTwoLeg. THIS LEG MATTERS MOST FOR IT: \
+            \ ONE INJECT, NO FLAG (V80). This leg used to take `fresh:bool` and choose between \
+            \ two inject entrypoints -- `AQP-FVT|CC_Inject`, which scanned every present user \
+            \ against every enabled member and repaired whatever was stale, and \
+            \ `AQP-FVT|C_InjectCurrent`, which skipped the scan and made the CALLER responsible \
+            \ for having established freshness off-chain. Both are gone; there is one \
+            \ `AQP-FVT|C_Inject` and it is O(1) in membership. \
+            \ \
+            \ WHAT THE FLAG COST WHILE IT EXISTED. MEASURED on CustodiansVault-ps_bB-76OYCJ, \
+            \ 2026-12-14: 69 present users x 8 members = 552 probes = 1,838,819 gas to establish \
+            \ that ZERO users were stale, against a 2,000,000 block-gas ceiling -- rising ~26,648 \
+            \ gas per new staker, so the vault broke by GAINING USERS with nothing wrong inside \
+            \ it. And `true` was unverifiable: passing it without the off-chain read was not an \
+            \ error the chain could catch, it just mis-stated that injection's reward shares. \
+            \ A caller-asserted safety property is not a safety property. \
+            \ \
+            \ V80 removed the condition rather than the check: deb and boost multipliers apply \
+            \ only to ALLOCATED score entities and allocation capacity is read live from the \
+            \ Elite tier instead of stored, so nothing can fall out of step. \
+            \ HANDOFFS/HANDOFF-deb-boost-allocation.md. \
             \ the 70% share lands in CustodiansVault, the very vault whose scan crossed the \
             \ block-gas ceiling, so this settle is on the same path to failure as the Ouro one \
             \ even though it has not failed yet. \
             \ \
-            \ STILL AA_: the prefix states the WORST case -- false reaches a heavy scan, and \
-            \ C_Compress is heavy on the Autostake leg regardless of `fresh`."
+            \ STILL AA_, and here the reason SURVIVES V80: C_Compress is a heavy scan on the \
+            \ Autostake leg, independently of the inject."
         (if (or (< day 1)
                 (or (> day (URC_IgnisDistributionLastRecorded))
                     (URC_IgnisDistributionLegExecuted day leg)))
@@ -2699,7 +2713,7 @@
                 (let
                     (
                         (ref-DALOS:module{OuronetDalosV4} DALOS)
-                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
                         (ref-ORBR:module{OuroborosV4} OUROBOROS)
@@ -2718,11 +2732,8 @@
                         (cond
                             ((= kind "inject")
                                 ;;FRESH PICKS THE SCAN-FREE TWIN -- see the @doc.
-                                (if fresh
-                                    (ref-TS02-C3::AQP-FVT|C_InjectCurrent
-                                        GASLESS-PATRON dalos-sc target rt amount)
-                                    (ref-TS02-C3::AQP-FVT|CC_Inject
-                                        GASLESS-PATRON dalos-sc target rt amount)))
+                                (ref-TS02-C3::AQP-FVT|C_Inject
+                                        GASLESS-PATRON dalos-sc target rt amount))
                             ((= kind "compress-fuel")
                                 (let
                                     (
@@ -2767,7 +2778,7 @@
             \ falls through to the chain with no fire recorded. On every OTHER day it is \
             \ tiny, fits, fires, and the chain never runs. \
             \ \
-            \ AA_: CC_Inject/C_Compress are heavy scans, reached up to six times."
+            \ AA_: C_Compress is still a heavy scan; V80 removed the inject's."
         (let
             (
                 (r:[decimal] (A_IgnisDistributorRecord))
@@ -2831,7 +2842,7 @@
                         ;;FALSE, for the reason on AA_OuroMinterStageTwoFullFlow's own caller:
                         ;;a single-tx flow has no off-chain step ahead of it, so nobody has
                         ;;established freshness and it takes the self-healing inject.
-                        (lambda (leg:integer) (AA_IgnisDistributorLeg day leg false))
+                        (lambda (leg:integer) (AA_IgnisDistributorLeg day leg))
                         [ IGNIS-DIST-LEG|CUSTODIANS
                           IGNIS-DIST-LEG|SNAKES
                           IGNIS-DIST-LEG|COMPANYSHARES
@@ -3483,7 +3494,7 @@
             \ behaviour cannot differ between them."
         (let*
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ids:[string] (URC_VestaForgeIds))
                 (raw:string (at 1 ids))
                 (native:string (at 3 ids))
@@ -3526,7 +3537,7 @@
             \ cannot refuse before UEV_VestaSleepYears gets to refuse properly."
         (let*
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                 (ids:[string] (URC_VestaForgeIds))
                 (raw:string (at 1 ids))
@@ -3565,7 +3576,7 @@
             \ comes back, which is exactly what the 1.40x-to-2.25x uplift is paying for."
         (let*
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                 (ids:[string] (URC_VestaForgeIds))
                 (raw:string (at 1 ids))
@@ -3598,7 +3609,7 @@
             \ Blessing is one-way like freezing -- there is no C_Unbless."
         (let*
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                 (ids:[string] (URC_VestaForgeIds))
                 (condensed:string (at 2 ids))
@@ -3704,7 +3715,7 @@
     (defcap DSP|VESTA-MINTER-SETTLE (day:integer leg:integer)
         @doc "Gates settling one leg of one day's VESTA emission. Composes GOV|DSP_ADMIN \
             \ only -- the actual movement is authorized by DSP1's own account guard inside \
-            \ CC_Inject (a STANDARD account, same as every other DSP1-sourced inject in this \
+            \ C_Inject (a STANDARD account, same as every other DSP1-sourced inject in this \
             \ module); this cap only proves the call is the blessed flow."
         @event
         (compose-capability (GOV|DSP_ADMIN))
@@ -3961,7 +3972,7 @@
                             []
                             (let
                                 (
-                                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                                     (primal-id:string (UR_VestaPrimalId))
                                     (dsp1:string DSP1|SC_NAME)
                                     (unity-active:bool (>= bh VESTA-MINT|UNITY-GENESIS-BLOCK))
@@ -4029,7 +4040,7 @@
             )
         )
     )
-    (defun AA_VestaMinterLeg:string (day:integer leg:integer fresh:bool)
+    (defun AA_VestaMinterLeg:string (day:integer leg:integer)
         @doc "Settle ONE leg of ONE day's VESTA emission, and mark it settled, in ONE \
             \ transaction. Same shape as AA_OuroMinterStageTwoLeg/AA_IgnisDistributorLeg: the \
             \ amount/token/target come from the row RECORD wrote and are never re-derived, \
@@ -4040,9 +4051,25 @@
             \ ONE KIND ONLY: \"inject\", straight out of DSP1 -- a STANDARD account, so \
             \ (unlike IgnisDistributor's Autostake leg) no relay is ever needed here. \
             \ \
-            \ `fresh` CHOOSES THE INJECT -- false = AQP-FVT|CC_Inject (scans and self-heals), \
-            \ true = AQP-FVT|C_InjectCurrent (no scan, caller owns freshness). Full reasoning and the \
-            \ measured numbers are on AA_OuroMinterStageTwoLeg. Pass true only from a caller \
+            \ ONE INJECT, NO FLAG (V80). This leg used to take `fresh:bool` and choose between \
+            \ two inject entrypoints -- `AQP-FVT|CC_Inject`, which scanned every present user \
+            \ against every enabled member and repaired whatever was stale, and \
+            \ `AQP-FVT|C_InjectCurrent`, which skipped the scan and made the CALLER responsible \
+            \ for having established freshness off-chain. Both are gone; there is one \
+            \ `AQP-FVT|C_Inject` and it is O(1) in membership. \
+            \ \
+            \ WHAT THE FLAG COST WHILE IT EXISTED. MEASURED on CustodiansVault-ps_bB-76OYCJ, \
+            \ 2026-12-14: 69 present users x 8 members = 552 probes = 1,838,819 gas to establish \
+            \ that ZERO users were stale, against a 2,000,000 block-gas ceiling -- rising ~26,648 \
+            \ gas per new staker, so the vault broke by GAINING USERS with nothing wrong inside \
+            \ it. And `true` was unverifiable: passing it without the off-chain read was not an \
+            \ error the chain could catch, it just mis-stated that injection's reward shares. \
+            \ A caller-asserted safety property is not a safety property. \
+            \ \
+            \ V80 removed the condition rather than the check: deb and boost multipliers apply \
+            \ only to ALLOCATED score entities and allocation capacity is read live from the \
+            \ Elite tier instead of stored, so nothing can fall out of step. \
+            \ HANDOFFS/HANDOFF-deb-boost-allocation.md. \
             \ that has read RPS.URH_FvtStalePresentUsers off-chain and cleared it. \
             \ \
             \ STILL AA_: the prefix states the WORST case, and false reaches a heavy scan."
@@ -4067,11 +4094,8 @@
                             (target:string (at "target" l))
                         )
                         ;;FRESH PICKS THE SCAN-FREE TWIN -- see the @doc.
-                        (if fresh
-                            (ref-TS02-C3::AQP-FVT|C_InjectCurrent
+                        (ref-TS02-C3::AQP-FVT|C_Inject
                                 GASLESS-PATRON DSP1|SC_NAME target rt amount)
-                            (ref-TS02-C3::AQP-FVT|CC_Inject
-                                GASLESS-PATRON DSP1|SC_NAME target rt amount))
                         (XI_MarkVestaEmissionLeg day leg)
                         (format
                             "VestaMinter day {} leg {} settled -- {} {} to {}{}"
@@ -4095,7 +4119,7 @@
             \ ledgered flows: khronoton's try-single-tx-first treats a gas refusal as 'does \
             \ not fit' and falls through to the chain with no fire recorded. \
             \ \
-            \ AA_: CC_Inject is a heavy scan, reached up to five times."
+            \ AA_: retained pending a heaviness re-measure -- V80 removed the inject scan."
         (let
             (
                 (r:[decimal] (A_VestaMinterRecord))
@@ -4133,7 +4157,7 @@
                         ;;FALSE, for the reason on AA_OuroMinterStageTwoFullFlow's own caller:
                         ;;a single-tx flow has no off-chain step ahead of it, so nobody has
                         ;;established freshness and it takes the self-healing inject.
-                        (lambda (leg:integer) (AA_VestaMinterLeg day leg false))
+                        (lambda (leg:integer) (AA_VestaMinterLeg day leg))
                         (enumerate 1 n))
                     (format
                         "VestaMinter day {} complete -- {} PVESTA minted, {} leg(s) outstanding"

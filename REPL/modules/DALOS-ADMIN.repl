@@ -777,7 +777,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (std:string KST.ANHD)
     )
@@ -1197,7 +1197,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1235,7 +1235,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1276,7 +1276,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1314,7 +1314,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1354,7 +1354,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_BM", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1405,7 +1405,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (new-stoa:string "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e")
     )
     (let

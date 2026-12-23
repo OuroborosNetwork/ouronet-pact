@@ -22,7 +22,7 @@
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
@@ -36,7 +36,7 @@
     (enforce (= fvt-class 2) "CodingDivisionTreasury must be treasury class 2")
     (enforce (> deb-user 0.0) "CL01 needs Coding Division deb — run RPS TX-AQP-R01 or stake DHCD")
     (print (format "<(C_Inject Wstoa {})> => \"{}\"" [inject-amt
-        (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id wstoa-id inject-amt)
+        (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id wstoa-id inject-amt)
     ]))
     (let
         (
@@ -100,7 +100,7 @@
         (patron:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
@@ -167,7 +167,7 @@
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHWonderCoach"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryWonderCoach"))
@@ -196,7 +196,7 @@
                 (g-pre:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id auryn-id))
             )
             (print (format "<(C_Inject Auryn {})> => \"{}\"" [inject-amt
-                (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id auryn-id inject-amt)
+                (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id auryn-id inject-amt)
             ]))
             (let
                 (
@@ -265,7 +265,7 @@
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
         (bunnies-pool:string (ref-U|DALOS::UDC_Makeid "DHBunnies"))
@@ -375,7 +375,7 @@
                     (expect (format "<<TX-AQP-CL03>> farm ghost S>0 got={}" [ghost-s]) true (> ghost-s 0.0))
                     (expect (format "<<TX-AQP-CL03>> inject denom>0 got={}" [denom]) true (> denom 0.0))
                     (print (format "<(C_Inject OURO farm {})> => \"{}\"" [inject-amt
-                        (ref-TS02-C3::AQP-FVT|CC_Inject patron patron farm-id ouro-id inject-amt)
+                        (ref-TS02-C3::AQP-FVT|C_Inject patron patron farm-id ouro-id inject-amt)
                     ]))
                     (let
                         (

@@ -6295,7 +6295,10 @@ LIVE_INTERFACES = {
     # chain-without agree after emit. Take the value from the tool's own refusal message.
     # ZERO references to that interface, so neither signature moved and stripping is correct.
     "TalosStageTwo_ClientThreeV20": "8a5e24568074e0a6e7aa505fdf16bd1f",
-    "DispenserV13": "bd31dbe0579d9d7e68df1e7bf74f37a1",
+    # DispenserV13 REMOVED 2026-12-23 (V80). Its `AA_*Leg` entrypoints lost the `fresh:bool`
+    # argument -- there is one inject now and no freshness for a caller to assert -- so the
+    # interface CHANGED and a pin would ship DSP against a contract the chain does not have.
+    # Bumped to DispenserV14 instead, which is the only correct move for a live interface.
     "AcquisitionFarmsVaultsTreasuriesV13": "3d303e9fa61e9fbcb0f18b9bd04c5d9c",
     "AcquisitionPoolsV6": "65ead8eebdd7a26e2b214ca03a49b614",
     "AcquisitionRewardCostsV5": "c26dc998296cd4184700093b9aee7fb1",
@@ -6359,7 +6362,11 @@ LIVE_INTERFACES = {
     "SwapTracerV4": "0071e1e7dd04de41f7a6bd9f427df78c",
     "SwapperLiquidityV4": "00918ce0715e599faa677114e70f39d0",
     "TalosStageOne_ClientFourV10": "358b7e22e71854af195f1c32320f2fd7",
-    "TalosStageOne_ClientOneV4": "8f776aae475574903703d69b31d7ec87",
+    # TalosStageOne_ClientOneV4 REMOVED 2026-12-23 (V80). Its interface gained
+    # UEV_IzNotEliteAuryn -- the guard that refuses an Elite-Auryn id on the GENERIC
+    # true-fungible client surface and names TS02-C4 instead. A new declaration is an
+    # interface change, so a pin would ship TS01-C1 against a contract the chain does
+    # not have. Bumped to V5; the cascade is 8 files.
     "TalosStageOne_ClientPactsV6": "9aad78ae245536e954996c65b539f6cf",
     "UtilityAtsV3": "49793427ac1c2f8d9ebe94d366d4fb2d",
     "UtilityDptfV2": "53bb60841b8b033aaa01ce032a2c71e3",
@@ -6885,6 +6892,18 @@ NEW_MODULES = [
     # transaction of the round rather than in front of a user -- but the shape is the V1
     # outage's, and nothing except this entry prevents it.
     "03_AQP/05b_STAKE.pact",
+    #
+    # TS02-C4, the ELITE-AURYN orchestrator. ADDED 2026-12-23 for PureV80 and REMOVE IT once that
+    # round lands, for the reason the AQP-DOM note above gives.
+    #
+    # SAME SHAPE AS AQP-STAKE's, AND CAUGHT THE SAME WAY -- by `_livetables.py --check`, which
+    # reported `TS02-C4.P|T` / `P|MT` as UNVERIFIED rather than by anyone reading the emitted
+    # file. Without this entry both ship COMMENTED OUT: the module loads, implements
+    # `OuronetPolicyV2` correctly, passes every signature check, and dies on its FIRST
+    # `P|A_AddIMP` -- which `P|A_Define` makes during the round's own init, registering the six
+    # IMP seats every `ELITE|C_*` door needs. So the failure lands inside the deploy round, which
+    # is the better place for it, but the operation it breaks is the one the round exists to add.
+    "3_Talos/06_TS02-C4.pact",
 ]
 
 NEW_KEYS = list(NEW_MODULES)

@@ -2,16 +2,16 @@
 ;; OURONET DEPLOY -- file 12 of 18
 ;; This is STEP 12 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-11 must have run first, including the init steps between deploys.
-;; 2 source file(s), 536,069 gas measured in the REPL gas model, 306,139 bytes
+;; 2 source file(s), 530,631 gas measured in the REPL gas model, 302,314 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact
 ;;
-;; TOTAL: 1 interface(s), 2 module(s), 22 table(s)
+;; TOTAL: 2 interface(s), 2 module(s), 22 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact
-;;      interface  AcquisitionRewardPerShareV18
+;;      interface  AcquisitionRewardPerShareV19
 ;;      module     RPS
 ;;      table      P|T
 ;;      table      P|MT
@@ -36,6 +36,7 @@
 ;;      table      FVT|T|FarmTemplate
 ;;      table      FVT|T|PendingMember
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact
+;;      interface  AcquisitionRewardCostsV6
 ;;      module     AQP-RPSC
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
@@ -45,7 +46,7 @@
 (namespace "ouronet-ns")
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact ==============
-(interface AcquisitionRewardPerShareV18
+(interface AcquisitionRewardPerShareV19
     @doc "RPS reward-per-share ledger interface (extracted from AQP-FVT, #75). Per-field \
         \ global/member/user/stream + member-vault + forced-fix readers, the SECURE-composed \
         \ IMC-gated XE_ writer entrypoints FVT drives, and the royalty-custody XE_/URCi that \
@@ -86,7 +87,6 @@
     (defun XI_DomRecord:string (fvt-id:string reward-dptf-id:string score-entity-id:string epoch:integer g:decimal drps:decimal rps-after:decimal))
     (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string))
     (defun XE_SetMinInjectAmount:string (fvt-id:string reward-dptf-id:string min-inject-amount:decimal))
-    (defun XE_FixUserFvtDebIn:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string user-id:string members:[string] reward-rows:[string]))
     (defun UR_FVT-RG|RewardKind:string (fvt-id:string dptf-id:string))
     (defun UR_FVT-SEL|Enabled:bool (fvt-id:string score-entity-id:string))
     (defun UR_FVT-SEL|ScoreEntityType:integer (fvt-id:string score-entity-id:string))
@@ -105,7 +105,6 @@
     (defun XE_SetAgencyFee:string (fvt-id:string score-entity-id:string operator-konto:string fee-per-mille:integer))
     (defun XE_WithdrawRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string reward-dptf-id:string destination:string))
     (defun XE_QualitySplit:string (fvt-id:string dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer]))
-    (defun XE_FvtForcedFixCount|Zero:string (fvt-id:string dptf-id:string user-id:string))
     (defun XE_MemberVault|AvailableRewards:string (fvt-id:string score-entity-id:string dptf-id:string available-rewards:decimal))
     (defun XE_RpsGlobal|AvailableRewards:string (fvt-id:string dptf-id:string available-rewards:decimal))
     (defun A_RepairLanePot:string (patron:string executor:string fvt-id:string reward-dptf-id:string available-rewards:decimal))
@@ -116,12 +115,11 @@
     (defun XE_AddRewardLink:string (fvt-id:string reward-dptf-id:string segmentation:bool reward-kind:string multiplet-family-id:string below-dptf-id:string above-dptf-id:string))
     (defun XE_AddScoreEntity:string (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal))
     (defun XE_BookCollectUnclaimed:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string payout:decimal))
-    (defun XE_FixUserFvtDeb:object{IgnisCollectorV4.OutputCumulator} (user-id:string fvt-id:string))
-    (defun XE_FixUserFvtDebPenalizedIn:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string reward-dptf-id:string user-id:string members:[string] reward-rows:[string]))
-    (defun XE_FixUserMemberDeb:object{IgnisCollectorV4.OutputCumulator} (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string))
     (defun XE_FvtAddStream:object{IgnisCollectorV4.OutputCumulator} (op-key:string patron:string injector:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer))
     (defun XE_FvtInjectCore:object{IgnisCollectorV4.OutputCumulator} (op-key:string patron:string injector:string fvt-id:string reward-dptf-id:string amount:decimal))
     (defun XE_FvtSweepRecomputeWindow:integer (score-ids:[string] boost-class-id:string win-lo:integer win-hi:integer))
+    (defun XE_ResettleUserBoostClass:object{IgnisCollectorV4.OutputCumulator} (ouronet-account:string boost-class-id:string))
+    (defun XE_ResettleUserDebAllocation:object{IgnisCollectorV4.OutputCumulator} (ouronet-account:string))
     (defun XE_IssueMultipletFamily:string (token-0-id:string
             token-1-id:string
             token-2-id:string
@@ -157,7 +155,6 @@
     (defun XE_BankScorePendingRewards:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string plan:object))
     (defun XE_BookStakeUnclaimedCounts:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
     (defun XE_CheckpointStakeRps:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
-    (defun XE_FvtFixUserChunk:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string reward-dptf-id:string users:[string]))
     (defun XE_SetExternalOracle:string (on:bool))
     (defun XE_SetMemberCapture:string (fvt-id:string score-entity-id:string capture-units:decimal capture-weight:decimal oracle-ts:time))
     (defun XE_SetMemberDelegation:string (fvt-id:string score-entity-id:string delegation:bool))
@@ -309,7 +306,7 @@
 )
 (module RPS GOV
     (implements OuronetPolicyV2)
-    (implements AcquisitionRewardPerShareV18)
+    (implements AcquisitionRewardPerShareV19)
     (defconst GOV|MD_RPS                                (keyset-ref-guard (GOV|Demiurgoi)))
     (defcap GOV ()                                      (compose-capability (GOV|RPS_ADMIN)))
     (defcap GOV|RPS_ADMIN ()                            (enforce-guard GOV|MD_RPS))
@@ -526,7 +523,6 @@
     (defconst GAS|SET-SPLIT-MODE                    (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "fvt-split-setup")))
     (defconst GAS|TOGGLE-REWARD-LINK                (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "fvt-link-toggle")))
     (defconst GAS|TOGGLE-SCORE-ENTITY-LINK          (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "fvt-link-toggle")))
-    (defconst GAS|UNSTALE                           (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "unstale")))
     (defconst STREAM_MAX_LANES 49
         "Hard ceiling on concurrent streams per lane (7x7 grid). The per-account cap (URC_MaxStreamLanes, by \
        \ Elite tier of the FVT owner konto) is always <= this.")
@@ -2620,25 +2616,6 @@
             ,"fvt-id"      : fvt-id
             ,"ouronet-id"  : ouronet-account})
     )
-    (defun WU_FvtForcedFixCount|Add:string (fvt-id:string dptf-id:string user-id:string n:integer)
-        (require-capability (SECURE))
-        (if (<= n 0)
-            "no forced fixes to record"
-            (write FVT|T|ForcedFixCount (UCk_ForcedFixCount fvt-id dptf-id user-id)
-                {"count"    : (+ (UR_FVT-FFC|Count fvt-id dptf-id user-id) n)
-                ,"fvt-id"   : fvt-id
-                ,"dptf-id"  : dptf-id
-                ,"user-id"  : user-id})
-        )
-    )
-    (defun WU_FvtForcedFixCount|Zero:string (fvt-id:string dptf-id:string user-id:string)
-        (require-capability (SECURE))
-        (write FVT|T|ForcedFixCount (UCk_ForcedFixCount fvt-id dptf-id user-id)
-            {"count"    : 0
-            ,"fvt-id"   : fvt-id
-            ,"dptf-id"  : dptf-id
-            ,"user-id"  : user-id})
-    )
     (defun WI_MultipletFamily:string
         (multiplet-family-id:string row:object{AcquisitionSchemasV12.FVT|MultipletFamily})
         (require-capability (SECURE))
@@ -3746,56 +3723,108 @@
             (UC_EmptyOc)
         )
     )
-    (defun XI_FixUserMemberDeb:object{IgnisCollectorV4.OutputCumulator}
-        (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string)
-        (require-capability (SECURE))
-        (XI_FixUserMemberDebIn user-id fvt-id score-entity-type score-entity-id (UR_FVT-RG|EnabledRewardLanes fvt-id))
-    )
-    (defun XI_FixUserMemberDebIn:object{IgnisCollectorV4.OutputCumulator}
-        (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-rows:[string])
+    (defun XI_ResettleUserMemberIn:object{IgnisCollectorV4.OutputCumulator}
+        (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string
+         reward-rows:[string])
         (require-capability (SECURE))
         (let
             (
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
-                (bronze-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletBronzeScoreId score-entity-id) score-entity-id))
                 (silver-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id) score-entity-id))
-                (golden-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletGoldenScoreId score-entity-id) score-entity-id))
-                (member-pool:string (ref-SCR::UR_SCR|ScoreAqpoolLink silver-id))
             )
-            (if (URC_FvtMemberDebNeedsFix fvt-id user-id score-entity-type score-entity-id)
+            (let
+                (
+                    (member-pool:string (ref-SCR::UR_SCR|ScoreAqpoolLink silver-id))
+                )
+                (if (URC_FvtMemberDebNeedsFix fvt-id user-id score-entity-type score-entity-id)
+                    (let
+                        (
+                            (pre-member-debs:[object{AcquisitionSchemasV12.FVT|MemberPreDeb}]
+                                [ {"fvt-id"            : fvt-id
+                                  ,"score-entity-type" : score-entity-type
+                                  ,"score-entity-id"   : score-entity-id
+                                  ,"pre-deb"           : (URC_ScoreEntityMemberDebWeight score-entity-type score-entity-id)} ])
+                        )
+                        (map
+                            (lambda (rdptf:string)
+                                (do
+                                    (XI_2|BankUserTier1Pending user-id member-pool fvt-id score-entity-type score-entity-id rdptf)
+                                    (WU_RpsUser|LastRps user-id fvt-id score-entity-id rdptf
+                                        (URC_FvtTier1IndexRps fvt-id score-entity-id rdptf))))
+                            reward-rows)
+                        (if triplet
+                            (map
+                                (lambda (sid:string) (ref-SCR::XE_RefreshUserScoreDeb user-id (ref-SCR::UR_SCR|ScoreAqpoolLink sid) sid))
+                                (ref-SCR::URC_ScoreEntityMemberIds score-entity-id))
+                            (ref-SCR::XE_RefreshUserScoreDeb user-id member-pool score-entity-id))
+                        (WU_RpsUser|Weight user-id fvt-id score-entity-id
+                            (URC_ScoreEntityUserWeight user-id fvt-id member-pool
+                                score-entity-type score-entity-id)
+                            reward-rows)
+                        (XI_SyncFvtTotalDebMirrors pre-member-debs)
+                        (if (and triplet (ref-SCR::UR_SCR|TripletTrueTriplet score-entity-id))
+                            (XI_SyncTripletLaneWeights user-id
+                                [(UDC_FVT|SettleScorePlan score-entity-type score-entity-id fvt-id [])])
+                            (UC_EmptyOc))
+                    )
+                    (UC_EmptyOc)
+                )
+            )
+        )
+    )
+    (defun XI_ResettleUserEntity:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string score-entity-id:string)
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+            )
+            (if (= score-entity-id BAR)
+                (UC_EmptyOc)
                 (let
                     (
-                        (pre-member-debs:[object{AcquisitionSchemasV12.FVT|MemberPreDeb}]
-                            [ {"fvt-id"            : fvt-id
-                              ,"score-entity-type" : score-entity-type
-                              ,"score-entity-id"   : score-entity-id
-                              ,"pre-deb"           : (URC_ScoreEntityMemberDebWeight score-entity-type score-entity-id)} ])
+                        (fvt-id:string
+                            (ref-SCR::UR_SCR|ScoreFvtLink
+                                (ref-SCR::URC_ScoreEntityAnchorId score-entity-id)))
                     )
-                    (map
-                        (lambda (rdptf:string)
-                            (do
-                                (XI_2|BankUserTier1Pending user-id member-pool fvt-id score-entity-type score-entity-id rdptf)
-                                (WU_RpsUser|LastRps user-id fvt-id score-entity-id rdptf
-                                    (URC_FvtTier1IndexRps fvt-id score-entity-id rdptf))))
-                        reward-rows)
-                    (if triplet
-                        (map
-                            (lambda (sid:string) (ref-SCR::XE_RefreshUserScoreDeb user-id (ref-SCR::UR_SCR|ScoreAqpoolLink sid) sid))
-                            [ bronze-id silver-id golden-id ])
-                        (ref-SCR::XE_RefreshUserScoreDeb user-id member-pool score-entity-id))
-                    (WU_RpsUser|Weight user-id fvt-id score-entity-id
-                        (URC_ScoreEntityUserWeight user-id fvt-id member-pool
-                            score-entity-type score-entity-id)
-                        reward-rows)
-                    (XI_SyncFvtTotalDebMirrors pre-member-debs)
-                    (if (and triplet (ref-SCR::UR_SCR|TripletTrueTriplet score-entity-id))
-                        (XI_SyncTripletLaneWeights user-id
-                            [(UDC_FVT|SettleScorePlan score-entity-type score-entity-id fvt-id [])])
-                        (UC_EmptyOc))
+                    (if (= fvt-id BAR)
+                        (UC_EmptyOc)
+                        (XI_ResettleUserMemberIn ouronet-account fvt-id
+                            (ref-SCR::URC_ScoreEntityType score-entity-id) score-entity-id
+                            (UR_FVT-RG|EnabledRewardLanes fvt-id))
+                    )
                 )
-                (UC_EmptyOc)
             )
+        )
+    )
+    (defun XI_ResettleUserDebAllocation:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string)
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+            )
+            (map
+                (lambda (entity:string) (XI_ResettleUserEntity ouronet-account entity))
+                (take (ref-SCR::URC_DebSlotCapacityOf ouronet-account)
+                      (ref-SCR::URC_DebSlots ouronet-account)))
+            (UC_EmptyOc)
+        )
+    )
+    (defun XI_ResettleUserBoostClass:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string boost-class-id:string)
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+            )
+            (ref-ANK::XE_RecomputeUserBoostAggregates ouronet-account [boost-class-id])
+            (map
+                (lambda (entity:string) (XI_ResettleUserEntity ouronet-account entity))
+                (ref-SCR::URC_BoostSlots ouronet-account boost-class-id))
+            (UC_EmptyOc)
         )
     )
     (defun XI_SweepRecomputeUserMember:object{IgnisCollectorV4.OutputCumulator}
@@ -3846,37 +3875,6 @@
                         [(UDC_FVT|SettleScorePlan score-entity-type score-entity-id fvt-id [])])
                     true)
             )
-            (UC_EmptyOc)
-        )
-    )
-    (defun XI_FixUserFvtDebIn:object{IgnisCollectorV4.OutputCumulator}
-        (user-id:string fvt-id:string members:[string] reward-rows:[string])
-        (require-capability (SECURE))
-        (map
-            (lambda (member-id:string)
-                (XI_FixUserMemberDebIn user-id fvt-id (UR_FVT-SEL|ScoreEntityType fvt-id member-id) member-id reward-rows))
-            members)
-        (UC_EmptyOc)
-    )
-    (defun XI_FixUserFvtDeb:object{IgnisCollectorV4.OutputCumulator}
-        (user-id:string fvt-id:string)
-        (require-capability (SECURE))
-        (XI_FixUserFvtDebIn user-id fvt-id (UR_FVT|EnabledScoreEntities fvt-id) (UR_FVT-RG|EnabledRewardLanes fvt-id))
-    )
-    (defun XI_FixUserFvtDebPenalized:object{IgnisCollectorV4.OutputCumulator}
-        (fvt-id:string reward-dptf-id:string user-id:string)
-        (require-capability (SECURE))
-        (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id user-id (UR_FVT|EnabledScoreEntities fvt-id) (UR_FVT-RG|EnabledRewardLanes fvt-id))
-    )
-    (defun XI_FixUserFvtDebPenalizedIn:object{IgnisCollectorV4.OutputCumulator}
-        (fvt-id:string reward-dptf-id:string user-id:string members:[string] reward-rows:[string])
-        (require-capability (SECURE))
-        (let
-            (
-                (n:integer (URC_FvtUserStaleMemberCountIn fvt-id user-id members))
-            )
-            (XI_FixUserFvtDebIn user-id fvt-id members reward-rows)
-            (WU_FvtForcedFixCount|Add fvt-id reward-dptf-id user-id n)
             (UC_EmptyOc)
         )
     )
@@ -4649,21 +4647,6 @@
             )
         )
     )
-    (defun XE_FvtFixUserChunk:object{IgnisCollectorV4.OutputCumulator}
-        (fvt-id:string reward-dptf-id:string users:[string])
-        (P|UEV_IMC)
-        (with-capability (FVT|XE>SWEEP-FIX fvt-id)
-            (let
-                (
-                    (members:[string] (UR_FVT|EnabledScoreEntities fvt-id))
-                    (reward-rows:[string] (UR_FVT-RG|EnabledRewardLanes fvt-id))
-                )
-                (map (lambda (d:string) (XI_ReleaseStream fvt-id d)) reward-rows)
-                (map (lambda (u:string) (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id u members reward-rows)) users)
-            )
-            (UC_EmptyOc)
-        )
-    )
     (defun XE_SweepSyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string fvt-id:string score-entity-id:string)
         (P|UEV_IMC)
@@ -4868,12 +4851,6 @@
             )
         )
     )
-    (defun XE_FvtForcedFixCount|Zero:string (fvt-id:string dptf-id:string user-id:string)
-        (P|UEV_IMC)
-        (with-capability (RPS|XE>WRITE)
-            (WU_FvtForcedFixCount|Zero fvt-id dptf-id user-id)
-        )
-    )
     (defun XE_MemberVault|AvailableRewards:string (fvt-id:string score-entity-id:string dptf-id:string available-rewards:decimal)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
@@ -4936,34 +4913,10 @@
             (XI_BookCollectUnclaimed patron pool-id fvt-id score-entity-type score-entity-id reward-dptf-id payout)
         )
     )
-    (defun XE_FixUserFvtDeb:object{IgnisCollectorV4.OutputCumulator} (user-id:string fvt-id:string)
-        (P|UEV_IMC)
-        (with-capability (RPS|XE>WRITE)
-            (XI_FixUserFvtDeb user-id fvt-id)
-        )
-    )
-    (defun XE_FixUserFvtDebPenalizedIn:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string reward-dptf-id:string user-id:string members:[string] reward-rows:[string])
-        (P|UEV_IMC)
-        (with-capability (RPS|XE>WRITE)
-            (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id user-id members reward-rows)
-        )
-    )
-    (defun XE_FixUserFvtDebIn:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string user-id:string members:[string] reward-rows:[string])
-        (P|UEV_IMC)
-        (with-capability (RPS|XE>WRITE)
-            (XI_FixUserFvtDebIn user-id fvt-id members reward-rows)
-        )
-    )
     (defun XE_SetMinInjectAmount:string (fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_SetMinInjectAmount fvt-id reward-dptf-id min-inject-amount)
-        )
-    )
-    (defun XE_FixUserMemberDeb:object{IgnisCollectorV4.OutputCumulator} (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string)
-        (P|UEV_IMC)
-        (with-capability (RPS|XE>WRITE)
-            (XI_FixUserMemberDeb user-id fvt-id score-entity-type score-entity-id)
         )
     )
     (defun XE_FvtAddStream:object{IgnisCollectorV4.OutputCumulator} (op-key:string patron:string injector:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
@@ -4982,6 +4935,20 @@
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_FvtSweepRecomputeWindow score-ids boost-class-id win-lo win-hi)
+        )
+    )
+    (defun XE_ResettleUserBoostClass:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string boost-class-id:string)
+        (P|UEV_IMC)
+        (with-capability (RPS|XE>WRITE)
+            (XI_ResettleUserBoostClass ouronet-account boost-class-id)
+        )
+    )
+    (defun XE_ResettleUserDebAllocation:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string)
+        (P|UEV_IMC)
+        (with-capability (RPS|XE>WRITE)
+            (XI_ResettleUserDebAllocation ouronet-account)
         )
     )
     (defun XE_IssueMultipletFamily:string (token-0-id:string
@@ -5132,10 +5099,49 @@
 ;; (create-table FVT|T|PendingMember)
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact ============
-;; AcquisitionRewardCostsV5: already deployed and unchanged -- see LIVE_INTERFACES
-
+(interface AcquisitionRewardCostsV6
+    @doc "The cost-preview and client surface for the AQP reward engine: every URCi_* IGNIS \
+        \ reader, the collect ladder's cost mirrors and amount preview, and the stake-flow cost \
+        \ readers. Split out of AcquisitionRewardPerShareV4 on 2026-10-29 for deploy-size \
+        \ reasons recorded in the file header; the members are unchanged."
+    (defun UDC_LadderPreview:object ( mode:string payout:decimal token-0-id:string token-0-amount:decimal token-1-id:string token-1-amount:decimal token-2-id:string token-2-amount:decimal ))
+    (defun URCi_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string))
+    (defun URCi_Control:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string))
+    (defun URCi_SetCommonDenominator:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_SetMosaic:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_SetSplitMode:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_ClearFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_RegisterScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string registrant:string output:[string]))
+    (defun URCi_AdmitScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_RejectScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_WithdrawScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_ToggleScoreEntityLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_AddRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_ToggleRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_SetQualitySplit:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_InjectFull:decimal (op-key:string patron:string fvt-id:string reward-dptf-id:string amount:decimal))
+    (defun URCi_Collect:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_WithdrawRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string destination:string))
+    (defun URCi_BurnRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string))
+    (defun URCi_FuelRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string swpair:string))
+    (defun URC_CollectXferIgnis:decimal (id:string collector:string amount:decimal))
+    (defun URC_HeterogeneousLaneRouteIgnis:decimal (collector:string fvt-id:string reward-dptf-id:string mf-id:string amt-b:decimal amt-s:decimal amt-g:decimal prec:integer))
+    (defun URC_CollectLadderPreview:object (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URC_CollectTransferLegIgnis:decimal (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URCi_CollectFull:decimal (patron:string collector:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URCi_TrueFungibleStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool))
+    (defun URCi_OrtoFungibleStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer] direction:bool))
+    (defun URCi_CollectableStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string collectable-id:string son:bool nonces:[integer] nonce-amounts:[integer] direction:bool))
+    (defun URC_StakeScoreDeltaSumForClasses:decimal (pool-id:string classes:[integer]))
+    (defun URC_TierBiggest:decimal ())
+    (defun URC_TierFixed:decimal (gas-cost:decimal))
+    (defun URC_TierMedium:decimal ())
+)
 (module AQP-RPSC GOV
-    (implements AcquisitionRewardCostsV5)
+    (implements AcquisitionRewardCostsV6)
     (defconst GOV|MD_RPSC (keyset-ref-guard (GOV|Demiurgoi)))
     (defcap GOV () (compose-capability (GOV|RPSC_ADMIN)))
     (defcap GOV|RPSC_ADMIN () (enforce-guard GOV|MD_RPSC))
@@ -5149,7 +5155,6 @@
     )
     (defconst BAR                                       (CT_Bar))
     (defconst AQP|SC_NAME                               (CT_AqpScName))
-    (defconst CT_FORCED_FIX_RATE:decimal                10.0)
     (defconst CT_SCORE_ENTITY_TRIPLET                   3)
     (defconst CT_REWARD_KIND_MULTIPLET_BASE             "MULTIPLET_BASE")
     (defconst CT_REWARD_MODE_HETEROGENEOUS              "HETEROGENEOUS")
@@ -5188,7 +5193,7 @@
         ,"token-2-amount"   : token-2-amount}
     )
     (defun URCi_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5199,7 +5204,7 @@
             )
         ))
     (defun URCi_Control:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5210,7 +5215,7 @@
             )
         ))
     (defun URCi_SetCommonDenominator:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5221,7 +5226,7 @@
             )
         ))
     (defun URCi_SetMosaic:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5232,7 +5237,7 @@
             )
         ))
     (defun URCi_SetSplitMode:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5243,7 +5248,7 @@
             )
         ))
     (defun URCi_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5254,7 +5259,7 @@
             )
         ))
     (defun URCi_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5265,7 +5270,7 @@
             )
         ))
     (defun URCi_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5276,7 +5281,7 @@
             )
         ))
     (defun URCi_ClearFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5296,7 +5301,7 @@
                 registrant (r::URC_IsVirtualGasZero) output)
         ))
     (defun URCi_AdmitScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5307,7 +5312,7 @@
             )
         ))
     (defun URCi_RejectScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5318,7 +5323,7 @@
             )
         ))
     (defun URCi_WithdrawScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5329,7 +5334,7 @@
             )
         ))
     (defun URCi_ToggleScoreEntityLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5340,7 +5345,7 @@
             )
         ))
     (defun URCi_AddRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5351,7 +5356,7 @@
             )
         ))
     (defun URCi_ToggleRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5362,7 +5367,7 @@
             )
         ))
     (defun URCi_SetQualitySplit:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5374,7 +5379,7 @@
         ))
     (defun URCi_InjectFull:decimal
         (op-key:string patron:string fvt-id:string reward-dptf-id:string amount:decimal)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let ((ref-TFT:module{TrueFungibleTransferV4} TFT))
                 (let
                     (
@@ -5391,7 +5396,7 @@
             )
         ))
     (defun URCi_Collect:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -5402,7 +5407,7 @@
             )
         ))
     (defun URCi_WithdrawRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string destination:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let*
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -5421,7 +5426,7 @@
             )
         ))
     (defun URCi_BurnRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let*
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -5437,7 +5442,7 @@
             )
         ))
     (defun URCi_FuelRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string swpair:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let*
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -5471,7 +5476,7 @@
             )))
     (defun URC_HeterogeneousLaneRouteIgnis:decimal
         (collector:string fvt-id:string reward-dptf-id:string mf-id:string amt-b:decimal amt-s:decimal amt-g:decimal prec:integer)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -5533,8 +5538,8 @@
             )
         ))
     (defun URC_StreamStatus:object (fvt-id:string dptf-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let
                     (
                         (count:integer (ref-RPS::UR_FVT-RG|StreamCount fvt-id dptf-id))
@@ -5595,7 +5600,7 @@
             )
         ))
     (defun URC_TierBiggest:decimal ()
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -5604,7 +5609,7 @@
             )
         ))
     (defun URC_TierFixed:decimal (gas-cost:decimal)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -5613,7 +5618,7 @@
             )
         ))
     (defun URC_TierMedium:decimal ()
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -5622,12 +5627,12 @@
             )
         ))
     (defun URC_FvtHasAnyMemberLink:bool (fvt-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::URC_FvtHasScoreEntityLinks fvt-id)
         ))
     (defun URC_FvtUserStaleMemberCount:integer (fvt-id:string user-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (ref-RPS::URC_FvtUserStaleMemberCountIn fvt-id user-id
                     (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
             )
@@ -5635,8 +5640,8 @@
     (defun URC_LiveClaimableSplit:object
         (user-id:string fvt-id:string pool-id:string score-entity-type:integer
          score-entity-id:string reward-dptf-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let*
                     (
                         (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
@@ -5686,8 +5691,8 @@
     (defun URC_CollectLadderPreview:object
         (collector:string pool-id:string fvt-id:string score-entity-type:integer
          score-entity-id:string reward-dptf-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let
                     (
                         (ref-ATS:module{AutostakeV4} ATS)
@@ -5768,8 +5773,8 @@
         ))
     (defun URC_CollectTransferLegIgnis:decimal
         (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -5840,21 +5845,6 @@
                 )
             )
         ))
-    (defun URC_CollectForcedFixIgnis:decimal
-        (patron:string collector:string fvt-id:string reward-dptf-id:string)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ffc:integer (ref-RPS::UR_FVT-FFC|Count fvt-id reward-dptf-id collector))
-                )
-                (if (<= ffc 0)
-                    0.0
-                    (ref-RPS::UC_GasPrice (/ (* (dec ffc) CT_FORCED_FIX_RATE) (ref-DALOS::URC_IgnisGasDiscount patron))
-                                 (ref-IGNIS::URC_IsVirtualGasZero)))
-            )
-        ))
     (defun URCi_CollectFull:decimal
         (patron:string collector:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         (let
@@ -5868,14 +5858,13 @@
             )
             (fold (+) 0.0
                 [ (URC_CollectTransferLegIgnis collector pool-id fvt-id score-entity-type score-entity-id reward-dptf-id)
-                  (URC_CollectForcedFixIgnis patron collector fvt-id reward-dptf-id)
                   (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (URCi_Collect fvt-id [fvt-id score-entity-id reward-dptf-id]))
                 ])
         ))
     (defun URCi_TrueFungibleStakeFlow:decimal
         (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
                 (let*
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -5905,8 +5894,8 @@
         ))
     (defun URCi_OrtoFungibleStakeFlow:decimal
         (pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer] direction:bool)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let*
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -5929,8 +5918,8 @@
         ))
     (defun URCi_CollectableStakeFlow:decimal
         (pool-id:string owner-id:string beneficiary-id:string collectable-id:string son:bool nonces:[integer] nonce-amounts:[integer] direction:bool)
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-DPDC-T:module{DpdcTransferV3} DPDC-T) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-DPDC-T:module{DpdcTransferV3} DPDC-T) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let*
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)

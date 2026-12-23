@@ -68,3 +68,26 @@
 ;;   says -- and they fail the transaction rather than reporting a comforting nothing.
 (describe-table ouronet-ns.AQP-SCORE.SCR|T|DebAllocation)
 (describe-table ouronet-ns.AQP-SCORE.SCR|T|BoostAllocation)
+
+;; ---------------------------------------------------------------------------
+;; APPENDED 2026-12-23 — THE ELITE ORCHESTRATION SWITCH TABLE
+;;
+;; `ELITE|T|Orchestration` is new in V80 and ELITE is live, so its `create-table`
+;; is emitted COMMENTED OUT for exactly the reason given at the top of this file.
+;; It holds ONE row and ONE boolean: whether TS01-C1's generic true-fungible client
+;; ops refuse an Elite-Auryn id and redirect to TS02-C4.
+;;
+;; IT MUST EXIST BEFORE THE SWITCH IS THROWN, and the switch is thrown in step 04 --
+;; not here. `UR_OrchestrationLive` reads it with `with-default-read` and answers
+;; FALSE on an absent row, so between this transaction and step 04 the behaviour is
+;; unchanged: the generic doors stay open and nothing has been redirected yet.
+;; That window is deliberate. TS02-C4 lands in step 01; arming the guard before the
+;; module it names is reachable would make Elite-Auryn unmovable for the length of
+;; the round, including by the round's own init.
+;; ---------------------------------------------------------------------------
+(begin-tx)
+(namespace "ouronet-ns")
+(acquire-module-admin ELITE)
+(create-table ELITE|T|Orchestration)
+(describe-table ELITE|T|Orchestration)
+(commit-tx)

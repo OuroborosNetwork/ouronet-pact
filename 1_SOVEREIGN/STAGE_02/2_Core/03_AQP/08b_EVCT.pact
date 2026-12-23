@@ -100,7 +100,7 @@
 ;; partial run returns only what is left.
 ;; ==============================================================================
 
-(interface AcquisitionRewardEvictionV6
+(interface AcquisitionRewardEvictionV7
     @doc "Reward eviction for an FVT: the owner collects on behalf of every staker with a \
         \ positive claimable. Plan readers, the slice partitioner, cost readers and THREE \
         \ owner-gated client entrypoints that differ only in how many legs one transaction \
@@ -157,7 +157,7 @@
 
     ;;{0}  IMPLEMENTERS
     (implements OuronetPolicyV2)
-    (implements AcquisitionRewardEvictionV6)
+    (implements AcquisitionRewardEvictionV7)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -490,8 +490,8 @@
             \ this, slices it and fires the slices in parallel. Being a LIVE read, a re-read after a \
             \ partial run returns only what is left -- the same property AQP-VCT's inventory readers \
             \ rely on."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let
                     (
                         (users:[string] (ref-RPS::URH_FvtPresentUsers fvt-id))
@@ -586,8 +586,8 @@
             \ offer it cheaply. What this gives a caller is the denominator: how many candidates \
             \ must be walked, hence how many pages at a given limit, hence a progress bar that is \
             \ honest about what it is measuring."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (* (length (ref-RPS::URH_FvtPresentUsers fvt-id))
                    (length (UC_EvictSlots (ref-RPS::URHC_BuildInjectScorePlans fvt-id))))
             
@@ -630,8 +630,8 @@
             \ `done: true`; an exhausted slot with slots remaining advances and returns \
             \ `done: false`. An FVT with no slots at all is `done: true` with no legs -- never a \
             \ silent false done that leaves a tail unwalked."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let*
                     (
                         (users:[string] (sort (ref-RPS::URH_FvtPresentUsers fvt-id)))
@@ -749,7 +749,7 @@
             \ live stream, since the payout is read pre-drip. An eviction slice inherits that per leg."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
             )
             (fold (+) 0.0
                 (map
@@ -784,7 +784,7 @@
             \ pre-drip."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
             )
             (ref-RPSC::URCi_CollectFull patron beneficiary fvt-id
                 score-entity-type score-entity-id reward-dptf-id)
@@ -836,7 +836,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         )
@@ -864,7 +864,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                     ;;SOME LEGS CANNOT BE BULKED -- they MINT rather than transfer, with
                     ;;per-beneficiary amounts, so no receiver list expresses them. LADDER legs
                     ;;mint through ATS hops; DOMINANCE_SPLIT legs burn the lane token and mint
@@ -969,7 +969,7 @@
                 ;;NO `ref-IGNIS` HERE. It was bound and never used once the cumulator
                 ;;concatenation moved up into `XI_EvictLegs` -- a resolved modref read by nothing,
                 ;;which `_conformance.py`'s dead-modref-binding rule is there to catch.
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 (paid:[object]
                     (fold
                         (lambda (acc:[object] leg:object)
@@ -1066,7 +1066,7 @@
             \ there is nothing to collect'. If a leg has been collected between the read and the send, \
             \ the whole slice aborts and the client re-reads -- which is recoverable and auditable, \
             \ where a silent skip is neither."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (P|UEV_IMC)
             (with-capability
                 (EVCT|C>EVICT-MULTI evictor fvt-id beneficiaries score-entity-types score-entity-ids reward-dptf-ids)
@@ -1123,7 +1123,7 @@
             \ between the read and the send refuses; nothing moves, and a re-read returns only what \
             \ is left. Firing N at once must expect some to bounce -- that is the safety property, \
             \ not a failure of the campaign."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (P|UEV_IMC)
             (with-capability (EVCT|C>EVICT-SINGLE evictor fvt-id)
                 (let

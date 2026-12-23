@@ -67,7 +67,7 @@
 (let
     (
         (ref-U|G:module{OuronetGuardsV2} U|G)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
         ;;
         (patron:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
@@ -89,6 +89,7 @@
         (ref-P|TS02-C1:module{OuronetPolicyV2}    TS02-C1)
         (ref-P|TS02-C2:module{OuronetPolicyV2}    TS02-C2)
         (ref-P|TS02-C3:module{OuronetPolicyV2}    TS02-C3)
+        (ref-P|TS02-C4:module{OuronetPolicyV2}    TS02-C4)
         (ref-P|TS02-DPAD:module{OuronetPolicyV2}  TS02-DPAD)
         (ref-P|TS02-CPAD:module{OuronetPolicyV2}  TS02-CPAD)
         ;;
@@ -121,6 +122,12 @@
         (ref-P|TS02-C1::P|A_Define)
         (ref-P|TS02-C2::P|A_Define)
         (ref-P|TS02-C3::P|A_Define)
+        ;;TS02-C4 -- the Elite-Auryn orchestrator. Its ONE registration is a seat on RPS,
+        ;;for XE_ResettleUserDebAllocation. Without it every ELITE|C_* wrapper runs the
+        ;;transfer and then dies on the resettle with "None of the guards passed", which
+        ;;would leave the move DONE and the scores behind -- the exact state it exists to
+        ;;prevent. A missing seat here is therefore worse than a missing module.
+        (ref-P|TS02-C4::P|A_Define)
         ;;Launchpad: sovereign TS02-DPAD registers into DEMIPAD/DPDC; citizen TS02-CPAD registers into the 5 sales
         (ref-P|TS02-DPAD::P|A_Define)
         (ref-P|TS02-CPAD::P|A_Define)
@@ -198,6 +205,19 @@
 ;;choke point. Relying on inheritance there means the whole transaction aborts with "None of the
 ;;guards passed", on a path no unit test of either module alone exercises.
 (ouronet-ns.AQP-SCORE.P|A_DefineUnity)
+;;
+;;THROW THE ELITE-ORCHESTRATION SWITCH -- LAST, AND THAT ORDER IS THE WHOLE POINT.
+;;From here on TS01-C1's generic true-fungible client ops REFUSE an Elite-Auryn id and name
+;;TS02-C4 instead. The switch is thrown AFTER TS02-C4 is on chain and registered, because the
+;;guard it arms redirects callers to that module: arming it earlier points them at something
+;;that does not exist, and in a real deploy round would make Elite-Auryn unmovable for the
+;;length of the round -- including by the round's own init steps.
+;;
+;;STAGE-1-ONLY RUNS NEVER REACH THIS LINE, which is deliberate and is why the guard is
+;;conditional at all. `Stage01_Tester.repl` seeds Elite-Auryn balances through the generic
+;;transfer before any score exists; an unconditional refusal broke nineteen suites that way.
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(ouronet-ns.ELITE.A_SetOrchestrationLive true)
 (env-sigs [])
 (commit-tx)
 (print "")

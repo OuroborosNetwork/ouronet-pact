@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 2 of 18
 ;; This is STEP 2 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 5 source file(s), 469,462 gas measured in the REPL gas model, 321,999 bytes
+;; 5 source file(s), 469,310 gas measured in the REPL gas model, 321,586 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
@@ -259,7 +259,6 @@
         ,"pool-stake-toggle" : 50.0
         ,"fvt-split-setup"   : 100.0
         ,"fvt-link-toggle"   : 50.0
-        ,"unstale"           : 50.0
         ,"frag-enable"       : 100.0
         ,"issue-score"       : 1000.0
         ,"issue-triplet"     : 500.0
@@ -311,18 +310,13 @@
         ,"AQP-DSA|C_SetOracleAuth"                      : 10.0
         ,"AQP-DSA|C_WithdrawRoyalty"                    : 5.0
         ,"AQP-FVT|C_Collect"                           : 57.0
-        ,"AQP-FVT|CC_Inject"                            : 21.0
-        ,"AQP-FVT|CC_InjectFinalize"                    : 7.0
+        ,"AQP-FVT|C_Inject"                            : 11.0
         ,"AQP-FVT|C_InjectStream"                      : 5.0
-        ,"AQP-FVT|C_LatchStreamEligible"               : 23.0
         ,"AQP-FVT|CC_SweepBegin"                        : 19.0
         ,"AQP-FVT|C_LatchFarmTemplate"                 : 23.0
         ,"AQP-FVT|C_RecomputeMemberCounts"             : 17.0
         ,"AQP-FVT|CC_SweepRevokeAnchor"                 : 29.0
-        ,"AQP-FVT|C_UnstaleMyScores"                   : 11.0
-        ,"AQP-FVT|CCp_InjectFixChunk"                   : 13.0
         ,"AQP-FVT|CCp_SweepRecomputeChunk"              : 17.0
-        ,"AQP-FVT|CCp_UnstaleAll"                       : 23.0
         ,"AQP-FVT|C_AddRewardLink"                      : 11.0
         ,"AQP-FVT|C_AddScoreEntity"                     : 39.0
         ,"AQP-FVT|C_AdmitScoreEntity"                   : 39.0
@@ -633,7 +627,6 @@
         ,"LQD|C_UnwrapUrStoa"                           : 17.0
         ,"LQD|C_WrapStoa"                               : 15.0
         ,"LQD|C_WrapUrStoa"                             : 15.0
-        ,"MTX-AQP|2|CC_Inject"                           : 11.0
         ,"MTX-AQP|2|CC_SweepRevokeAnchor"                : 21.0
         ,"ORBR|C_WithdrawFees"                          : 15.0
         ,"PYTHIA|C_DeployApiKey"                        : 9.0

@@ -179,7 +179,7 @@
     )
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (ref-AOZ:module{AgeOfZalmoxis} AOZ)
             (patron:string AOZ.AOZ|SC_NAME)
             ;;
@@ -239,7 +239,7 @@
 (print "--- [TX-04 [3.3] - AOZ Init [03]: Setup Primal True Fungibles · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-AOZ:module{AgeOfZalmoxis} AOZ)
         (patron:string AOZ.AOZ|SC_NAME)
         ;;
@@ -317,7 +317,7 @@
     )
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (ref-AOZ:module{AgeOfZalmoxis} AOZ)
             (patron:string AOZ.AOZ|SC_NAME)
             ;;
@@ -838,7 +838,7 @@
 (print "--- [TX-15 [3.14] - AOZ Init [14]: Mint Kosons · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-AOZ:module{AgeOfZalmoxis} AOZ)
         (patron:string AOZ.AOZ|SC_NAME)
         ;;

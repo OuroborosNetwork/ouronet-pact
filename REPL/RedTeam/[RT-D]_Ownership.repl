@@ -50,7 +50,7 @@
 (let
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ouro:string "OURO-98c486052a51")
         (attacker:string KST.EMMA)
         (victim:string KST.ANHD)
@@ -107,7 +107,7 @@
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ouro:string "OURO-98c486052a51")
         (sponsor:string KST.EMMA)
         (owner:string KST.ANHD)
@@ -177,7 +177,7 @@
 (let
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ouro:string "OURO-98c486052a51")
         (attacker:string KST.EMMA)
         (victim:string KST.ANHD)
@@ -227,7 +227,7 @@
 (let
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ouro:string "OURO-98c486052a51")
         (sponsor:string KST.EMMA)
         (owner:string KST.ANHD)

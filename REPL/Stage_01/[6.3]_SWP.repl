@@ -216,7 +216,7 @@
 (print "--- [SWP|TX 003 - Move 50k OURO from ANHD to AOZ · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
     )
     (ref-TS01-C1::DPTF|C_Transfer KST.ANHD KST.ANHD KST.AOZT "OURO-98c486052a51" 50000.0 false)
 )
@@ -704,7 +704,7 @@
 (print "--- [SWP|TX 009 - Mint 100 mil VST Origin · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (vst:string "VST-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -1466,7 +1466,7 @@
     )
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (issued-ids:[string]
                 (ref-TS01-C1::DPTF|C_Issue
                     patron
@@ -1521,7 +1521,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
     )
     (ref-TS01-C1::DPTF|C_Mint patron patron "TSTY-98c486052a51" 100000.0 true)
@@ -2039,7 +2039,7 @@
         ;(ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         
         (ref-SWPL:module{SwapperLiquidityV4} SWPL)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         ;(ref-SWP:module{SwapperV5} SWP)
         ;(swp-sc:string (ref-DALOS::GOV|SWP|SC_NAME))
@@ -2484,7 +2484,7 @@
 
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (patron:string KST.ANHD)
         
         (nsuse:string (ref-U|CT::CT_NS_USE))
@@ -2572,7 +2572,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TFT:module{TrueFungibleTransferV4} TFT)
         (ref-VST:module{VestingV5} VST)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (OuroID:string (ref-DALOS::UR_OuroborosID))
@@ -2653,7 +2653,7 @@
 (print "--- [SWP|TX 025 - Freeze & Repurpose Frozen · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (ref-VST:module{VestingV5} VST)
@@ -2985,7 +2985,7 @@
 (print "--- [SWP|TX 030 - Vested Ouro Tranasfer RoleTests · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
     )
     (ref-TS01-C1::DPOF|C_DeployAccount KST.ANHD KST.ANHD "V|OURO-98c486052a51")
     (ref-TS01-C1::DPOF|C_ToggleTransferRole KST.ANHD (DPOF.UR_Konto "V|OURO-98c486052a51") KST.ANHD "V|OURO-98c486052a51" true)
@@ -3031,7 +3031,7 @@
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -3317,7 +3317,7 @@
     )
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (issued-ids:[string]
                 (ref-TS01-C1::DPTF|C_Issue
                     patron
@@ -3372,7 +3372,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
     )
     (ref-TS01-C1::DPTF|C_Mint patron patron "TSTC-98c486052a51" 1000000.0 true)
@@ -3676,7 +3676,7 @@
     )
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (issued-ids:[string]
                 (ref-TS01-C1::DPTF|C_Issue
                     patron
@@ -3731,7 +3731,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
     )
     (ref-TS01-C1::DPTF|C_Mint patron patron "TSTN-98c486052a51" 10000.0 true)
     (ref-TS01-C1::DPTF|C_Mint patron patron "TSTM-98c486052a51" 10000.0 true)
@@ -3941,7 +3941,7 @@
     )
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (names:[string]
                 [ "PathW1" "PathW2" "PathW3" "PathW4" "PathW5" "PathW6" "PathW7"
                   "PathW1FA" "PathW1FB" "PathW1FC" "PathW1FD" "PathW1FE"
@@ -4014,7 +4014,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (tickers:[string]
             [ "W1" "W2" "W3" "W4" "W5" "W6" "W7"
               "W1A" "W1B" "W1C" "W1D" "W1E"
@@ -4539,7 +4539,7 @@
     )
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (issued-ids:[string]
                 (ref-TS01-C1::DPTF|C_Issue
                     patron patron names symbols
@@ -4593,7 +4593,7 @@
     )
     (let*
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         )
         (map (lambda (t:string) (ref-TS01-C1::DPTF|C_Mint patron patron t 1000.0 true)) tok-ids)
@@ -5810,7 +5810,7 @@
     )
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         )
         (ref-TS01-C1::DPTF|C_Issue
             patron patron
@@ -5858,7 +5858,7 @@
     )
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
             (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
             (ref-SWP:module{SwapperV5} SWP)
@@ -7262,7 +7262,7 @@
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         ;(ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -7352,7 +7352,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-SWPU:module{SwapperUsageV4} SWPU)
         (ref-SWP:module{SwapperV5} SWP)
@@ -7442,7 +7442,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         ;(ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-SWPU:module{SwapperUsageV4} SWPU)
         (ref-SWP:module{SwapperV5} SWP)
@@ -7529,7 +7529,7 @@
         
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         ;(ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         ;(ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;(ref-SWPU:module{SwapperUsageV4} SWPU)
         ;(ref-SWP:module{SwapperV5} SWP)
@@ -7612,7 +7612,7 @@
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         ;(ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPU:module{SwapperUsageV4} SWPU)
@@ -7874,7 +7874,7 @@
         (ignis:string (ref-DALOS::UR_IgnisID))
         
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
 
         (emma-ignis:decimal (ref-DPTF::UR_AccountSupply ignis emma))
         (emma-ouro:decimal (ref-DPTF::UR_AccountSupply ouro emma))
@@ -7998,7 +7998,7 @@
 (print "--- [SWP|TX 047 - OURO transfer sanity · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (patron:string KST.ANHD)
         (ouro:string "OURO-98c486052a51")
@@ -8047,7 +8047,7 @@
 (let
     (
         (ref-SWPU:module{SwapperUsageV4} SWPU)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
@@ -8126,7 +8126,7 @@
     )
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (issued-ids:[string]
                 (ref-TS01-C1::DPTF|C_Issue
                     patron
@@ -8153,7 +8153,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
     )
     (ref-TS01-C1::DPTF|C_Mint patron patron "TSTE-98c486052a51" 1000000.0 true)
@@ -9263,7 +9263,7 @@
 (let
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (tstn:string "TSTN-98c486052a51")
     )
     (map print

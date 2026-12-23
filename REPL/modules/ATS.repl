@@ -3823,7 +3823,7 @@
       [] } ])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
@@ -3898,7 +3898,7 @@
       [] } ])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
@@ -3978,7 +3978,7 @@
       [] } ])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
@@ -4115,7 +4115,7 @@
       [] } ])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
@@ -4206,7 +4206,7 @@
       [] } ])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
@@ -4301,7 +4301,7 @@
       [] } ])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
@@ -4404,7 +4404,7 @@
       [] } ])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
@@ -4615,7 +4615,7 @@
 )
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
     )
     (ref-TS01-C1::DPTF|C_Issue KST.EMMA KST.EMMA
         ["EmmaCoin"] ["EMCO"] [24] [true] [true] [true] [false] [false] [true])
@@ -5089,7 +5089,7 @@
     (
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
     )
     ;;A virgin cold-RBT and a virgin pair. Both are ordinary client issuances, and the pair is left

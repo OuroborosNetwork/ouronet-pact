@@ -482,7 +482,7 @@
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-DSA:module{DsaV10} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (let

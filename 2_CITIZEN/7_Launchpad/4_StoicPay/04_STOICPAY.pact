@@ -593,7 +593,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     ;;
                     (KpayID:string (UR_KpayID))
                     (costs:object{DemiourgosLaunchpadV3.Costs} (URC_KpayAmountCosts kpay-amount 0.0))

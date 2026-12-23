@@ -2,9 +2,10 @@
 ;; Holds ALL AQP multi-transaction (defpact) functions. M3 #12 (deb-staleness): the spike-fallback inject.
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AqpMtxV2
+(interface AqpMtxV3
     @doc "Exposes AQP MultiStep (defpact) client functions. Currently: the tiered enforced-fresh FVT inject \
-        \ (MTX|n|C_Inject) — the spike fallback for CC_Inject when the stale set exceeds one transaction."
+        \ the paginated re-score sweep. The 2-step enforced-fresh INJECT defpact that used to live \
+        \ here was deleted in V80 along with the staleness subsystem it paged."
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -45,15 +46,15 @@
     ;;{5.6}  Aux/X
     ;;{5.7}  User [A/C]
     ;;
-    (defun C_2|Inject (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal))
     (defun C_2|SweepRevokeAnchor (patron:string executor:string anchor-id:string))
 
 )
 ;;
 (module MTX-AQP GOV
-    @doc "Holds all AQP multi-transaction (defpact) flows. Provides C_2|Inject — a 2-step \
+    @doc "Holds all AQP multi-transaction (defpact) flows. Provided C_2|Inject — a 2-step \
         \ enforced-fresh vault/treasury reward inject that is the spike fallback for \
-        \ AQP-FVT::CC_Inject when the deb-stale staker set exceeds one tx — and \
+        \ AQP-FVT::CC_Inject when the deb-stale staker set exceeds one tx — UNTIL V80 deleted it \
+        \ with the rest of the staleness subsystem; what remains is \
         \ C_2|SweepRevokeAnchor — a 2-step paginated re-score sweep that retires an employed \
         \ anchor. Each step atomically fixes/recomputes a bounded window of holders via \
         \ AQP-FVT XE_ building blocks under its own policy caller guard."
@@ -62,7 +63,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements AqpMtxV2)
+    (implements AqpMtxV3)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -281,13 +282,6 @@
     )
     ;;{C2}  Simple
     ;;{C3}  Composed
-    (defcap MTX-AQP|C>INJECT (patron:string fvt-id:string reward-dptf-id:string amount:decimal)
-        @doc "Protects the MTX|n|C_Inject multistep flow. Composes P|SECURE-CALLER so P|MTX-AQP|CALLER is ACTIVE \
-            \ while the steps call AQP-FVT's XE_ building blocks (FVT's P|UEV_IMC checks MTX-AQP's registered caller \
-            \ guard — see P|A_Define). Acquired fresh per step (steps are separate txs; the pact-id gates continuation)."
-        @event
-        (compose-capability (P|SECURE-CALLER))
-    )
     (defcap MTX-AQP|C>SWEEP-REVOKE (patron:string executor:string anchor-id:string)
         @doc "Protects the MTX|n|C_SweepRevokeAnchor multistep flow. Composes P|SECURE-CALLER so P|MTX-AQP|CALLER is \
             \ ACTIVE while the steps call AQP-FVT's XE_ bracket (freeze/revoke/unfreeze) + recompute-chunk building \
@@ -335,7 +329,7 @@
         (let
             (
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (fold (+) 0
                 (map
@@ -360,7 +354,7 @@
                     (let
                         (
                             (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-                            (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                            (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                             (seen-before:integer (at "seen" acc))
                             (fvt:string (ref-SCR::UR_SCR|ScoreFvtLink sid))
                             (member:string
@@ -403,24 +397,6 @@
                 score-ids))
     )
     ;;{5.7}  User [A/C]
-    (defun C_2|Inject (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
-        @doc "2-step enforced-fresh inject (spike fallback for AQP-FVT::CC_Inject; handles up to 2×N_FIX stale \
-            \ stakers). Acquires MTX-AQP|C>INJECT, then runs the MTX|2|C_Inject defpact. Advance with \
-            \ (continue-pact 1). Vault/treasury only (the defpact's inject is class≠0). \
-            \ \
-            \ Executor: PROVEN INDIRECTLY, and named. MTX-AQP|C>INJECT validates the CONTEXT and \
-            \ proves no account. The executor's tokens are debited inside the defpact's step 0, \
-            \ which calls AQP-FVT::XB_FvtInject and bottoms out in \
-            \ (TFT::C_Transfer patron executor AQP|SC_NAME reward-dptf-id amount). FORWARDED \
-            \ cannot see it: the hop is a DEFPACT STEP, and the tool matches direct modref \
-            \ calls in the entrypoint's own body. Renamed from <injector>, which was already the \
-            \ right account under a local word -- the same rename 05_FVT's three injects took. \
-            \ (patron/executor canon 2.2, 2026-09-22.)"
-        (P|UEV_IMC)
-        (with-capability (MTX-AQP|C>INJECT patron fvt-id reward-dptf-id amount)
-            (MTX|2|C_Inject patron executor fvt-id reward-dptf-id amount)
-        )
-    )
     (defun C_2|SweepRevokeAnchor (patron:string executor:string anchor-id:string)
         @doc "2-step paginated re-score SWEEP that retires an employed anchor (Phase 3 closeout; spike fallback for \
             \ AQP-FVT::CC_SweepRevokeAnchor when the recompute set exceeds one tx). Acquires MTX-AQP|C>SWEEP-REVOKE, \
@@ -429,97 +405,6 @@
         (P|UEV_IMC)
         (with-capability (MTX-AQP|C>SWEEP-REVOKE patron executor anchor-id)
             (MTX|2|C_SweepRevokeAnchor patron executor anchor-id)
-        )
-    )
-    (defpact MTX|2|C_Inject (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
-        @doc "Enforced-fresh vault/treasury inject as a 2-step defpact: each step's opening stale scan IS the \
-            \ pre-inject freshness proof — atomically fixing a whole scanned set of size <= N_FIX leaves zero \
-            \ stale, so no re-scan is needed. Step 0 injects terminally when the stale set fits, else fixes \
-            \ N_FIX and continues to step 1. Handles up to 2xN_FIX stale stakers; larger spikes need a higher-n variant."
-        ;; Enforced-fresh vault/treasury inject over 2 steps (owner design §2.8). Each step's opening scan IS the
-        ;; pre-inject freshness proof: fixing an entire scanned set of size ≤ N_FIX atomically leaves ZERO stale, so
-        ;; no separate re-scan is needed. Handles up to 2×N_FIX; larger spikes → a higher-n variant (add when needed).
-        ;;
-        ;;Step 0 — scan; if the whole stale set fits (≤ N_FIX) fix it all + inject (terminal), else fix N_FIX + continue.
-        (step
-            (let
-                (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-                    (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                )
-                (require-capability (MTX-AQP|C>INJECT patron fvt-id reward-dptf-id amount))
-              (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (stale:[string] (ref-RPS::URH_FvtStalePresentUsers fvt-id))
-                    ;; WHO CAUSED THE FIX DECIDES WHO PAYS (owner ruling, 2026-10-23) — the same
-                    ;; rule AQP-FVT's own CC_Inject applies, enforced here too because THIS is the
-                    ;; other permissionless way to reach the fix loop. Leaving it unconditional
-                    ;; would leave the rule with a doorway: a stranger who wants to force-bill an
-                    ;; FVT's stale members just injects through the spike-load defpact instead.
-                    ;; `XE_FvtFixUserChunk` is the BULK PENALIZED fixer; the non-owner branch maps
-                    ;; the already-deployed non-penalized single-user fixer over the same list.
-                    (iz-owner:bool (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id)))
-                )
-                (if (<= (length stale) N_FIX)
-                    (let
-                        (
-                            (n:integer (length stale))
-                        )
-                        (if iz-owner
-                            (ref-RPS::XE_FvtFixUserChunk fvt-id reward-dptf-id stale)
-                            (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDeb u fvt-id)) stale)
-                        )
-                        (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::XB_FvtInject patron executor fvt-id reward-dptf-id amount))
-                        (yield {"injected" : true})
-                        (format "MTX Inject 1|2: fixed {} stale staker(s) and INJECTED {} {} (terminal)." [n amount reward-dptf-id])
-                    )
-                    (let
-                        (
-                            (remaining:integer (- (length stale) N_FIX))
-                        )
-                        (if iz-owner
-                            (ref-RPS::XE_FvtFixUserChunk fvt-id reward-dptf-id (take N_FIX stale))
-                            (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDeb u fvt-id)) (take N_FIX stale))
-                        )
-                        (yield {"injected" : false})
-                        (format "MTX Inject 1|2: fixed {} of {} stale — {} remain, continue to step 2." [N_FIX (length stale) remaining])
-                    )
-                )
-              )
-            )
-        )
-        ;;Step 1 — if step 0 already injected, no-op; else fix the (now ≤ N_FIX) remainder and inject.
-        (step
-            (resume
-                {"injected" := injected}
-                (if injected
-                    "MTX Inject 2|2: already injected in step 1 — no-op."
-                    (with-capability (MTX-AQP|C>INJECT patron fvt-id reward-dptf-id amount)
-                        (let
-                            (
-                                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-                                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                            )
-                          (let
-                            (
-                                (stale:[string] (ref-RPS::URH_FvtStalePresentUsers fvt-id))
-                                ;; Same owner/non-owner split as step 0 — see its note. A defpact
-                                ;; that penalized only on its SECOND step would be the same
-                                ;; loophole wearing a continuation.
-                                (iz-owner:bool (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id)))
-                            )
-                            (if iz-owner
-                                (ref-RPS::XE_FvtFixUserChunk fvt-id reward-dptf-id stale)
-                                (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDeb u fvt-id)) stale)
-                            )
-                            (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::XB_FvtInject patron executor fvt-id reward-dptf-id amount))
-                            (format "MTX Inject 2|2: fixed {} remaining stale staker(s) and INJECTED {} {}." [(length stale) amount reward-dptf-id])
-                          ))
-                    )
-                )
-            )
         )
     )
     (defpact MTX|2|C_SweepRevokeAnchor (patron:string executor:string anchor-id:string)
@@ -539,7 +424,7 @@
             (let
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 )
                 (require-capability (MTX-AQP|C>SWEEP-REVOKE patron executor anchor-id))
                 (let
@@ -585,7 +470,7 @@
                     (with-capability (MTX-AQP|C>SWEEP-REVOKE patron executor anchor-id)
                         (let
                             (
-                                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                                 (total:integer (URC_SweepTotalPresent score-ids))
                             )
                             (let

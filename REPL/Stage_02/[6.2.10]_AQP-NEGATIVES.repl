@@ -28,9 +28,9 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-        (ref-MTX:module{AqpMtxV2} MTX-AQP)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
+        (ref-MTX:module{AqpMtxV3} MTX-AQP)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "TfStakePool"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "AurynRain"))
@@ -46,17 +46,20 @@
                 "None of the guards passed"
                 (ref-VCT::C_AbortVacate patron patron pool-id))
             (expect-failure
-                (format "<<TX-AQP-NEG-IMC1>> direct AQP-FVT::CC_Inject rejected (P|UEV_IMC)" [])
+                (format "<<TX-AQP-NEG-IMC1>> direct AQP-FVT::C_Inject rejected (P|UEV_IMC)" [])
                 "None of the guards passed"
-                (ref-FVT::CC_Inject patron patron fvt-id ouro-id 1.0))
+                (ref-FVT::C_Inject patron patron fvt-id ouro-id 1.0))
             (expect-failure
                 (format "<<TX-AQP-NEG-IMC1>> direct AQP-FVT::CC_SweepRevokeAnchor rejected (P|UEV_IMC)" [])
                 "None of the guards passed"
                 (ref-FVT::CC_SweepRevokeAnchor patron patron anchor-id))
+            ;;MTX-AQP::C_2|Inject IS GONE (V80) -- the 2-step enforced-fresh inject defpact existed
+            ;;ONLY because the freshness SCAN could not fit beside the injection, and there is no
+            ;;scan. The surviving defpact starter is the sweep, and it carries the same P|UEV_IMC.
             (expect-failure
-                (format "<<TX-AQP-NEG-IMC1>> direct MTX-AQP::C_2|Inject rejected (P|UEV_IMC)" [])
+                (format "<<TX-AQP-NEG-IMC1>> direct MTX-AQP::C_2|SweepRevokeAnchor rejected (P|UEV_IMC)" [])
                 "None of the guards passed"
-                (ref-MTX::C_2|Inject patron patron fvt-id ouro-id 1.0))
+                (ref-MTX::C_2|SweepRevokeAnchor patron patron anchor-id))
         ]
     )
 )
@@ -278,8 +281,8 @@
         (foreign:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ouro-id:string "OURO-98c486052a51")
         (boost-score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))

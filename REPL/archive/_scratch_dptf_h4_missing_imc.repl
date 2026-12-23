@@ -35,7 +35,7 @@
 )
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (emma:string KST.EMMA)
         (ids:list
             (ref-TS01-C1::DPTF|C_Issue
@@ -127,7 +127,7 @@
 (env-sigs [ { "key": "PK_Emma", "caps": [] } ])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (id:string "AH4T-98c486052a51")
         (emma:string KST.EMMA)
     )

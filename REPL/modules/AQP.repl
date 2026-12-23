@@ -39,7 +39,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
     )
@@ -71,7 +71,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (patron:string KST.ANHD)
     )
@@ -379,7 +379,7 @@
 (let
     (
         (ref-DPDC-N:module{DpdcNonceV3} DPDC-N)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
     )
     (map print
         [
@@ -890,7 +890,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (pool:string (ref-U|DALOS::UDC_Makeid "ResumeVacPool"))
     )
     (map print
@@ -925,7 +925,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
     )
     (ref-TS02-C3::AQP-FVT|C_ToggleScoreEntityLink KST.ANHD (AQP-FVT.UR_FVT|OwnerKonto (ref-U|DALOS::UDC_Makeid "ResumeVacVault"))
         (ref-U|DALOS::UDC_Makeid "ResumeVacVault") 1 (ref-U|DALOS::UDC_Makeid "ResumeVacScore") true)
@@ -978,7 +978,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (pool:string (ref-U|DALOS::UDC_Makeid "OfStakePool"))
     )
     (map print
@@ -1013,7 +1013,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
     )
     (ref-TS02-C3::AQP-FVT|C_ToggleScoreEntityLink KST.ANHD (AQP-FVT.UR_FVT|OwnerKonto (ref-U|DALOS::UDC_Makeid "OfStakeVault"))
         (ref-U|DALOS::UDC_Makeid "OfStakeVault") 1 (ref-U|DALOS::UDC_Makeid "OfStakeScore") true)
@@ -1066,7 +1066,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (pool:string (ref-U|DALOS::UDC_Makeid "SfStakePool"))
     )
     (map print
@@ -1101,7 +1101,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
     )
     (ref-TS02-C3::AQP-FVT|C_ToggleScoreEntityLink KST.ANHD (AQP-FVT.UR_FVT|OwnerKonto (ref-U|DALOS::UDC_Makeid "SfStakeVault"))
         (ref-U|DALOS::UDC_Makeid "SfStakeVault") 1 (ref-U|DALOS::UDC_Makeid "SfStakeScore") true)
@@ -1438,7 +1438,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (vault:string (ref-U|DALOS::UDC_Makeid "SfStakeVault"))
     )
@@ -1625,7 +1625,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (farm:string (ref-U|DALOS::UDC_Makeid "G23Farm"))
     )
     (map print
@@ -1810,7 +1810,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (vault:string (ref-U|DALOS::UDC_Makeid "SfStakeVault"))
         (emma-score:string (ref-U|DALOS::UDC_Makeid "G24Score"))
         (anhd-score:string (ref-U|DALOS::UDC_Makeid "G25Score"))
@@ -1931,22 +1931,21 @@
 ;;OfStakeVault is unfrozen, ANHD-owned, and carries an enabled OURO reward link -- which is
 ;;exactly the three predecessors these guards need satisfied.
 ;;
-;;Each bound is driven on BOTH sides, because the guard is a conjunction -- (> chunk 0) AND
-;;(<= chunk MAX) -- and one input can only ever prove one half. The upper case is computed from
-;;the module's own constant rather than written as a literal, so a gas-budget retune of
-;;INJECT-FIX-CHUNK-MAX moves the test with the code instead of silently making it vacuous.
+;;TWO OF THE THREE GUARDS WERE DELETED IN V80 along with INJECT-FIX-CHUNK-MAX itself; see the
+;;note inside the block. What this still proves is the SWEEP cursor guard, which is the one that
+;;is not a size bound at all -- it re-reads stored progress, so a stale UI cannot keep draining
+;;against a finished sweep after the pools have been reopened to staking.
 ;;==== AQP-G28 — the Hydra chunk bounds, and a drain with no sweep to drain · 01 · env-sigs (caps) ==== 
 (print "--- [AQP-G28 — the Hydra chunk bounds, and a drain with no sweep to drain · 01 · env-sigs (caps)] ---")
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ouro:string (ref-U|DALOS::UDC_Makeid "OURO"))
         (ofv:string (ref-U|DALOS::UDC_Makeid "OfStakeVault"))
-        (over:integer (+ AQP-FVT.INJECT-FIX-CHUNK-MAX 1))
     )
     (map print
         [
@@ -1959,24 +1958,13 @@
                 [true true]
                 [(ref-RPS::URC_FvtRpsGlobalRowExists ofv ouro)
                  (ref-RPS::UR_FVT-RG|RewardEnabled ofv ouro)])
-            (expect "<<AQP-G28>> ...and ANHD owns it, which CCp_UnstaleAll requires"
+            (expect "<<AQP-G28>> ...and ANHD owns it"
                 KST.ANHD (ref-RPS::UR_FVT|OwnerKonto ofv))
-            ;;--- inject-fix: the permissionless fix slice of an inject flow.
-            (expect-failure "<<AQP-G28>> an inject-fix chunk of ZERO is refused"
-                "Inject-fix chunk out of range"
-                (ref-TS02-C3::AQP-FVT|CCp_InjectFixChunk KST.ANHD ofv ouro 0))
-            (expect-failure "<<AQP-G28>> ...and one past INJECT-FIX-CHUNK-MAX is refused"
-                "Inject-fix chunk out of range"
-                (ref-TS02-C3::AQP-FVT|CCp_InjectFixChunk KST.ANHD ofv ouro over))
-            ;;--- unstale-all: the owner-gated standalone prep. Same bound, its own message, and
-            ;;a separate enforce in a separate cap -- so it needs its own two cases. A reader
-            ;;could easily assume the inject-fix pair covered this; it does not.
-            (expect-failure "<<AQP-G28>> an unstale chunk of ZERO is refused"
-                "Unstale chunk out of range"
-                (ref-TS02-C3::AQP-FVT|CCp_UnstaleAll KST.ANHD ofv ouro 0))
-            (expect-failure "<<AQP-G28>> ...and one past the same ceiling is refused"
-                "Unstale chunk out of range"
-                (ref-TS02-C3::AQP-FVT|CCp_UnstaleAll KST.ANHD ofv ouro over))
+            ;;TWO OF THE FOUR CHUNK BOUNDS DIED WITH V80. `CCp_InjectFixChunk` and `CCp_UnstaleAll`
+            ;;each carried their own `chunk` range enforce against INJECT-FIX-CHUNK-MAX, and both
+            ;;entrypoints -- along with that constant -- are gone: there is no inject fix phase to
+            ;;page. What survives is the SWEEP cursor below, which is a different guard entirely
+            ;;(it re-reads progress rather than bounding a size) and was never covered by the pair.
             ;;--- sweep-drain re-checks the cursor on EVERY chunk rather than trusting the caller
             ;;to stop. Without it a stale UI could keep draining against a finished sweep, past
             ;;the unfreeze, with the pools already reopened to staking.
@@ -2128,7 +2116,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (vault:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (ouro:string (ref-U|DALOS::UDC_Makeid "OURO"))
         (dlk:string (ref-U|DALOS::UDC_Makeid "DLK"))
@@ -2764,7 +2752,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (vault:string (ref-U|DALOS::UDC_Makeid "SfStakeVault"))
         (bronze:string (ref-U|DALOS::UDC_Makeid "G28Bronze"))
         (silver:string (ref-U|DALOS::UDC_Makeid "G25Score"))
@@ -3683,7 +3671,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
     )
@@ -3706,7 +3694,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
     )
     (let
@@ -3737,7 +3725,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
     )
     (let
@@ -3819,7 +3807,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
     )
     (let
@@ -4060,7 +4048,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
     )
     (let
         (
@@ -4192,7 +4180,7 @@
 (print "--- [AQP-F3 — VCT: the pure vacate shape-converters, on the edges that bit · 02 · let / invocation] ---")
 (let
     (
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
     )
     (map print
         [
@@ -4231,7 +4219,7 @@
 ;;OF vacate" when in fact there is nothing to vacate, so it is pinned explicitly.
 (let
     (
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
     )
     (map print
         [
@@ -4482,7 +4470,7 @@
 (print "--- [AQP-F6 — VCT: the shadowed batch guard gets its voice back · 02 · let / invocation] ---")
 (let
     (
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
     )
     (map print
         [
@@ -4644,8 +4632,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ouro:string "OURO-98c486052a51")
     )
     (let
@@ -4654,7 +4642,7 @@
             ;;one real leg, built through the module's own constructor rather than a hand-written
             ;;object, so the test cannot drift from the schema
             ;;untyped on purpose: VCT|VacateTfLeg is a MODULE schema, not an interface member, so
-            ;;`object{AcquisitionVacateV14.VCT|VacateTfLeg}` does not resolve through a modref. Built
+            ;;`object{AcquisitionVacateV15.VCT|VacateTfLeg}` does not resolve through a modref. Built
             ;;via the module's own constructor rather than a literal so the shape cannot drift.
             (legs (ref-VCT::UC_TfLegsFromParallelArrays [KST.ANHD] [KST.ANHD] [20.0]))
         )
@@ -4707,7 +4695,14 @@
 ;;signing a collect, and its @doc states the composition outright:
 ;;
 ;;   "FULL reconstructed IGNIS ifp of C_Collect = reward-payout leg (URC_CollectTransferLegIgnis)
-;;    + Phase-7 forced-fix penalty (URC_CollectForcedFixIgnis) + the URCi_Collect leg."
+;;    + the URCi_Collect leg."
+;;
+;;IT WAS THREE LEGS UNTIL V80. The middle one was the Phase-7 forced-fix penalty
+;;(URC_CollectForcedFixIgnis) -- IGNIS the collector repaid for having been force-unstaled by
+;;somebody else's inject. Phase 7, the count it billed and the function that priced it are all
+;;deleted, because no inject force-fixes anything any more. The identity below is now a two-leg
+;;sum, and the cases that asserted the penalty was 0 are gone with the leg: a term that cannot
+;;exist is not a term worth asserting is absent.
 ;;
 ;;None of the three had ever been called. Rebuilding the sum from its named parts tests all of them
 ;;at once AND tests the claim -- if a leg is dropped, added or re-weighted, the identity breaks. It
@@ -4723,7 +4718,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-INFO:module{OuronetInfoV4} IGNIS)
         (ouro:string "OURO-98c486052a51")
@@ -4747,28 +4742,20 @@
                         [(ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt)
                          (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt)])
                     ;;THE IDENTITY: the quoted total is exactly its three named legs, summed.
-                    (expect "<<AQP-F9>> URCi_CollectFull equals payout-leg + forced-fix + the collect leg"
+                    (expect "<<AQP-F9>> URCi_CollectFull equals payout-leg + the collect leg"
                         (fold (+) 0.0
-                            ;;KST.ANHD TWICE, and not a typo: since 2026-10-29 the forced-fix mirror
-                            ;;takes (patron collector ...) because the COUNT is the collector's while
-                            ;;the DISCOUNT dividing it is the patron's. This is a SELF-collect fixture,
-                            ;;so the two roles are one account -- which is also what keeps the identity
-                            ;;below true, since URCi_CollectFull passes <patron> for both.
+                            ;;KST.ANHD TWICE, and not a typo: the signature is (patron collector ...)
+                            ;;because the reward subject and the IGNIS discount are different roles.
+                            ;;This is a SELF-collect fixture, so the two are one account.
                             [ (AQP-RPSC.URC_CollectTransferLegIgnis KST.ANHD pool fvt 1 score ouro)
-                              (AQP-RPSC.URC_CollectForcedFixIgnis KST.ANHD KST.ANHD fvt ouro)
                               (ref-INFO::OI|UC_IfpFromOutputCumulator
                                   (AQP-RPSC.URCi_Collect fvt [fvt score ouro])) ])
                         (AQP-RPSC.URCi_CollectFull KST.ANHD KST.ANHD fvt 1 score ouro))
                     ;;non-vacuity: the total is not zero, so the identity is not 0 = 0 + 0 + 0
                     (expect "<<AQP-F9>> ...and the quoted total is above zero"
                         true (> (AQP-RPSC.URCi_CollectFull KST.ANHD KST.ANHD fvt 1 score ouro) 0.0))
-                    ;;the forced-fix leg's documented zero-guard: "0 when ffc<=0". This account has no
-                    ;;forced-fix count on this lane, so the penalty term is absent -- which is also
-                    ;;why the identity above is dominated by the other two legs.
-                    (expect "<<AQP-F9>> the forced-fix penalty is 0 for an account with no stale-fix count"
-                        0.0 (AQP-RPSC.URC_CollectForcedFixIgnis KST.ANHD KST.ANHD fvt ouro))
-                    ;;...so the remaining two legs alone must already account for the whole total.
-                    ;;This is what stops the identity passing on a function that silently ignores a leg.
+                    ;;THE SAME SUM, WRITTEN OUT RATHER THAN FOLDED. Kept after V80 dropped the third
+                    ;;leg because it is the case that would catch a function silently ignoring one.
                     (expect "<<AQP-F9>> ...so payout-leg + collect-leg alone reproduce the total"
                         (+ (AQP-RPSC.URC_CollectTransferLegIgnis KST.ANHD pool fvt 1 score ouro)
                            (ref-INFO::OI|UC_IfpFromOutputCumulator
@@ -5169,7 +5156,7 @@
 (print "--- [AQP-F13 — RPS: the multiplet LADDER, and the two stake-flow previews' documented asymmetry · 02 · let / invocation] ---")
 (let
     (
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
     )
@@ -5231,7 +5218,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (mvst:string "MVST-98c486052a51")
         (dhcd:string "DHCD-98c486052a51")
     )
@@ -5340,7 +5327,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ouro:string "OURO-98c486052a51")
     )
@@ -5387,7 +5374,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (ouro:string "OURO-98c486052a51")
     )
     (let
@@ -5445,7 +5432,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (ouro:string "OURO-98c486052a51")
         (dhcd:string "DHCD-98c486052a51")
     )
@@ -5499,7 +5486,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (dhcd:string "DHCD-98c486052a51")
     )
@@ -5576,7 +5563,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (dhcd:string "DHCD-98c486052a51")
         (mvst:string "MVST-98c486052a51")
     )
@@ -5646,7 +5633,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (ouro:string "OURO-98c486052a51")
     )
     (let
@@ -5684,7 +5671,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (ouro:string "OURO-98c486052a51")
     )
     (let
@@ -5778,7 +5765,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ouro:string "OURO-98c486052a51")
         (swpair:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
     )
@@ -5821,7 +5808,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
     )
     (let
         (
@@ -5916,7 +5903,7 @@
 (env-module-admin ouronet-ns.RPS)
 (let
     (
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
     )
     (let
         (
@@ -6062,7 +6049,7 @@
 (env-module-admin ouronet-ns.RPS)
 (let
     (
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
     )
     (let
         (
@@ -6163,7 +6150,7 @@
 (namespace "ouronet-ns")
 (let
     (
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -6236,7 +6223,7 @@
 (env-module-admin ouronet-ns.RPS)
 (let
     (
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
     )
     (let*
         (

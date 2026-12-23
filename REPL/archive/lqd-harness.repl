@@ -39,7 +39,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (patron:string KST.ANHD)
         (dalos:string (ref-DALOS::GOV|DALOS|SC_NAME))

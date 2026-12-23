@@ -90,7 +90,7 @@
 (let*
     (
         (patron:string KST.ANHD)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (lane:string "DLN-98c486052a51")
     )
     (map print
@@ -352,7 +352,7 @@
         ;; the FVT VALUE the inject SHOULD stamp, computed independently of the inject itself.
         ;; XI_DomScalar yields V since 2026-12-03; AQP-DOM derives g and the ceiling from it.
         (expected-v:decimal (RPS.XI_DomScalar fvt-id))
-        (_inject:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro-id 25.0)]))
+        (_inject:string (format "{}" [(ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro-id 25.0)]))
         (epoch:integer (RPS.UR_FVT-RG|Epoch fvt-id ouro-id))
         (row:object{AcquisitionDominanceV4.DOM|Epoch} (AQP-DOM.UR_Epoch fvt-id ouro-id RPS.BAR epoch))
     )
@@ -630,7 +630,7 @@
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (stake-id:string "OURO-98c486052a51")
         (lane-id:string "DLN-98c486052a51")
@@ -648,7 +648,7 @@
           (format "<(EMMA stakes {})> => {}"
             [top-up (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible patron emma emma pool-id stake-id top-up)])
           (format "<(inject)> => {}"
-            [(ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id lane-id 32.0)])
+            [(ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id lane-id 32.0)])
         ])
     ;;==== TX-DE2E-05 · 02 · the split, and the collect that pays it ====
     (print "--- [TX-DE2E-05 · 02 · the split, and the collect that pays it] ---")
@@ -782,7 +782,7 @@
         ;;1] divisor 160 -> 161, so a floored distribution can leave a remainder at all
         (_s:string (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible anhd anhd anhd pool-id stake-id 1.0))
         ;;2] inject 10 over 161 -- repeating, so the per-user floors under-distribute
-        (_i:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id lane-id 10.0)]))
+        (_i:string (format "{}" [(ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id lane-id 10.0)]))
         ;;3] EMMA collects, dropping the global unclaimed count to 1 and leaving ANHD LAST
         (_c:string (format "{}" [(ref-TS02-C3::AQP-FVT|C_Collect emma emma fvt-id 1 score-id lane-id)]))
     )
@@ -1021,7 +1021,7 @@
         ;;BOTH STAKERS MUST BE OWED AT ONCE -- one plain leg is explicitly NOT bulked
         ;;("ONE PLAIN LEG IS NOT WORTH A BULK"), so a single claimant would take the per-leg
         ;;path and the bug would not reproduce. That threshold is why this went unseen.
-        (_i:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id lane-id 10.0)]))
+        (_i:string (format "{}" [(ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id lane-id 10.0)]))
         (lane-a0:decimal (DPTF.UR_AccountSupply lane-id anhd))
         (lane-e0:decimal (DPTF.UR_AccountSupply lane-id emma))
         (below-a0:decimal (DPTF.UR_AccountSupply below anhd))
@@ -1101,7 +1101,7 @@
         (lane-id:string "DLN-98c486052a51")
         ;;ACCRUE SOMETHING FIRST, so the collect has a positive payout to split. Without this the
         ;;guard's own `(<= payout 0.0)` arm would make the test vacuous.
-        (_i:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id lane-id 10.0)]))
+        (_i:string (format "{}" [(ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id lane-id 10.0)]))
         (own:decimal (RPS.URC_UserOwnClaimable anhd
                         (ref-SCR::UR_SCR|ScoreAqpoolLink score-id) fvt-id 1 score-id lane-id))
     )

@@ -31,7 +31,7 @@
 )
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (aoz:string KST.AOZT)
         (ids:list
             (ref-TS01-C1::DPOF|C_Issue

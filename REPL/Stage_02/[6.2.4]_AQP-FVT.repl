@@ -122,7 +122,7 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -224,7 +224,7 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
@@ -322,7 +322,7 @@
         (fvt-name:string "TfStakeVault")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
     )
@@ -383,7 +383,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -394,8 +394,8 @@
     (print "--- [TX-FVT-05 · 01 · inject OURO into vault] ---")
     (enforce (>= ouro-pre inject-amt) "TX-FVT-05: patron needs OURO for inject")
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
-    (print (format "<(TS02-C3.AQP-FVT|CC_Inject amount={})> => \"{}\"" [inject-amt
-        (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id inject-amt)
+    (print (format "<(TS02-C3.AQP-FVT|C_Inject amount={})> => \"{}\"" [inject-amt
+        (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id ouro-id inject-amt)
     ]))
     (let
         (
@@ -511,83 +511,70 @@
 ;; TX-FVT-05b — Streamed inject (linear vesting) smoke: C_InjectStream 240 OURO over 24h; the sole staker (ANHD)
 ;;   collects ~half at +12h and the exact remainder at +24h (finish flush → stream pruned). Proves the drip's
 ;;   time-based release, the exact-remainder flush, and compaction. Block-time driven via env-chain-data.
-(begin-tx "TX-FVT-05a2 - drift-lock + stream-eligible latches (V14)")
+(begin-tx "TX-FVT-05a2 - streaming needs NO latch (V80)")
 (print "")
-(print "=== TX-FVT-05a2 — the two one-way latches that make a stream honest ===")
+(print "=== TX-FVT-05a2 — a stream is honest because nothing can go stale ===")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
 ;; ============================================================================
-;; WHAT THIS PROVES — added 2026-10-25 with the V14 round.
+;; WHAT THIS PROVES — REWRITTEN 2026-12-23 with V80, and the rewrite is the point.
 ;;
 ;; A stream pays against STORED weights for its whole duration: the drip divides by the stored
 ;; total-deb mirror and each member is paid against their stored deb, with NO fix loop and NO
-;; freshness enforce. A mis-split is therefore never corrected retroactively. (Measured and
-;; recorded in memories/2026-10-23-interface-bump-default-and-inject-paths.md §4; the design doc
-;; claimed D10 covered this and it never did -- corrected in STREAMED-INJECT-DESIGN.md.)
+;; freshness enforce. Until V80 that was made safe by two ONE-WAY LATCHES -- a score declaring
+;; itself drift-proof (SCR|Schema.drift-locked) and an FVT proving every enabled member was
+;; (FVT|Schema.stream-eligible, set by C_LatchStreamEligible after a HEAVY member scan). An
+;; owner who wanted streams had to give up deb-boost and booster classes on every member,
+;; PERMANENTLY and irreversibly.
 ;;
-;; The fix is two LATCHES rather than a scan at drip time:
-;;   SCR|Schema.drift-locked          a score with deb-boost false and no boost-class link cannot
-;;                                    drift between stakes -- the owner asserts it, one-way.
-;;   FVT|RewardAggregate.stream-eligible  set only after proving EVERY enabled member is locked.
+;; V80 DELETED THE FVT LATCH. The allocation layer makes a score INCAPABLE of going stale --
+;; deb and boost apply only to ALLOCATED entities, and allocation CAPACITY is read live from the
+;; Elite tier rather than stored -- so the proof a latch used to buy is now free and permanent
+;; for EVERY FVT. C_LatchStreamEligible, FVT|C>LATCH-STREAM-ELIGIBLE, XI_LatchStreamEligible,
+;; URCi_LatchStreamEligible, UEV_StreamEligibleMemberOk, UEV_DriftLockedScoreEntity and the
+;; `stream-eligible` field itself are all gone.
 ;;
-;; C_InjectStream refuses unless the FVT is latched, and UEV_StreamEligibleMemberOk keeps the
-;; proof true for every later admission/re-enable. Both latches are irreversible by construction,
-;; which is what the one-way assertions below pin.
+;; THIS BLOCK IS NOW THE EVIDENCE OF THAT: a brand-new, never-latched FVT carrying an ORDINARY
+;; (not drift-locked) score accepts a stream. The assertion that used to be here -- "C_InjectStream
+;; refused while the FVT is not stream-eligible" -- would now be the FAILING one, which is exactly
+;; the behaviour change the round is for.
 ;;
-;; NOT TESTED HERE, DELIBERATELY: that a stream opened BEFORE the gate existed keeps dripping.
-;; There is no un-latch, so a pre-latch stream cannot be constructed once the gate is in place.
-;; The grandfathering guarantee rests on the DRIP not being gated by the inject defcap -- a
-;; structural fact about XI_ReleaseStream, not a state this suite can reach.
+;; SCR|Schema.drift-locked SURVIVES as a published promise rather than a gate. C_LockScoreDrift
+;; still refuses a second lock and still refuses deb-boost afterwards; those two are pinned below
+;; because they are one-way assertions about a user-visible flag, and a one-way flag that can be
+;; re-run is not one.
 ;; ============================================================================
-;;==== TX-FVT-05a2 · 01 · latches ==== ========================================
-(print "--- [TX-FVT-05a2 · 01 · refuse-then-latch] ---")
+;;==== TX-FVT-05a2 · 01 · no latch ==== =======================================
+(print "--- [TX-FVT-05a2 · 01 · stream without a latch] ---")
 (let
     (
         (patron:string KST.ANHD)
-        (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
-        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
     )
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
     (map print
         [
-            ;;BOTH LATCHES START FALSE -- the fail-safe direction. An FVT that has not proven
-            ;;anything cannot stream, and a score nobody has asserted about is not trusted.
+            ;;THE SCORE IS NOT DRIFT-LOCKED, AND THAT NO LONGER MATTERS TO A STREAM.
             (expect "<<05a2>> score starts unlocked" false (AQP-SCORE.UR_SCR|ScoreDriftLocked score-id))
-            (expect "<<05a2>> FVT starts stream-ineligible" false (AQP-FVT.UR_FVT|StreamEligible fvt-id))
-            ;;THE GATE ITSELF: a stream is refused outright on an un-latched FVT. This is the
-            ;;assertion that would have caught the original gap, and it is the reason the whole
-            ;;round exists.
-            (expect-failure "<<05a2>> C_InjectStream refused while the FVT is not stream-eligible"
-                "FVT is not stream-eligible"
-                (ref-TS02-C3::AQP-FVT|C_InjectStream patron patron fvt-id ouro-id 240.0 86400))
-            ;;THE FVT LATCH CANNOT OUTRUN ITS MEMBERS: TfStakeScore is still unlocked here, so the
-            ;;member scan refuses. Latching is a PROOF over the membership, not a declaration.
-            (expect-failure "<<05a2>> FVT latch refused while a member is not drift-locked"
-                "must be drift-locked"
-                (ref-TS02-C3::AQP-FVT|C_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id))
+            ;;AND THE FVT WAS NEVER LATCHED, BECAUSE THERE IS NOTHING TO LATCH. The proof that a
+            ;;stream is now accepted anyway is TX-FVT-05b below: it opens a real 240-OURO / 24h
+            ;;stream on THIS fvt-id and collects the drip. Before V80 that block only passed
+            ;;because this one latched the FVT first; it is now reached with no latch in the tree
+            ;;at all, which is a stronger statement than any assertion written here could be.
+            (expect "<<05a2>> the member score is an ORDINARY one -- deb-boost capable" false
+                (AQP-SCORE.UR_SCR|ScoreDriftLocked score-id))
         ])
-    ;;LOCK THE SCORE, THEN THE FVT -- the real-world order, and the only order that works.
+    ;;THE SCORE LOCK IS STILL ONE-WAY, and still blocks deb-boost afterwards.
     (print (format "<(AQP-SCR|C_LockScoreDrift)> => \"{}\""
         [(ref-TS02-C3::AQP-SCR|C_LockScoreDrift patron (AQP-SCORE.UR_SCR|ScoreOwnerKonto score-id) score-id)]))
-    (print (format "<(AQP-FVT|C_LatchStreamEligible)> => \"{}\""
-        [(ref-TS02-C3::AQP-FVT|C_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id)]))
     (map print
         [
             (expect "<<05a2>> score is now drift-locked" true (AQP-SCORE.UR_SCR|ScoreDriftLocked score-id))
-            (expect "<<05a2>> FVT is now stream-eligible" true (AQP-FVT.UR_FVT|StreamEligible fvt-id))
-            ;;ONE-WAY, BOTH OF THEM. A latch that could be re-run is a latch that could be
-            ;;scripted into a loop; a latch that could be UNSET is not a guarantee at all.
             (expect-failure "<<05a2>> locking an already-locked score is refused (one-way)"
                 "already locked"
                 (ref-TS02-C3::AQP-SCR|C_LockScoreDrift patron (AQP-SCORE.UR_SCR|ScoreOwnerKonto score-id) score-id))
-            (expect-failure "<<05a2>> latching an already-latched FVT is refused (one-way)"
-                "already stream-eligible"
-                (ref-TS02-C3::AQP-FVT|C_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id))
-            ;;AND THE LOCK IS LOAD-BEARING AFTERWARDS: the two things that would make the score
-            ;;drift again are refused for good. Without these the latch would be a label.
             (expect-failure "<<05a2>> deb-boost refused on a drift-locked score"
                 "must not be drift-locked"
                 (ref-TS02-C3::AQP-SCR|C_EnableDebBoost patron (AQP-SCORE.UR_SCR|ScoreOwnerKonto score-id) score-id))
@@ -596,6 +583,8 @@
     ""
 )
 (commit-tx)
+;;|| NEXT >
+;;||
 ;;|| NEXT >
 ;;||
 ;;||
@@ -809,7 +798,7 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -923,7 +912,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -1044,10 +1033,10 @@
         (inject-amt:decimal 100.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -1095,7 +1084,7 @@
                 (ouro-e-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id emma))
             )
             (print (format "<(C_Inject {})> => \"{}\"" [inject-amt
-                (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id inject-amt)
+                (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id ouro-id inject-amt)
             ]))
             (print (format "<(C_Collect ANHD)> => \"{}\"" [
                 (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 1 score-id ouro-id)

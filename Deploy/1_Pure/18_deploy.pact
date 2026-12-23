@@ -2,14 +2,15 @@
 ;; OURONET DEPLOY -- file 18 of 18
 ;; This is STEP 19 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-18 must have run first, including the init steps between deploys.
-;; 1 source file(s), 161,893 gas measured in the REPL gas model, 117,827 bytes
+;; 1 source file(s), 160,497 gas measured in the REPL gas model, 116,873 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/Stage_Z/03_DSP+.pact
 ;;
-;; TOTAL: 0 interface(s), 1 module(s), 11 table(s)
+;; TOTAL: 1 interface(s), 1 module(s), 11 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 2_CITIZEN/Stage_Z/03_DSP+.pact
+;;      interface  DispenserV14
 ;;      module     DSP
 ;;      table      P|T
 ;;      table      P|MT
@@ -30,11 +31,97 @@
 (namespace "ouronet-ns")
 
 ;; ===== 2_CITIZEN/Stage_Z/03_DSP+.pact ==============================
-;; DispenserV13: already deployed and unchanged -- see LIVE_INTERFACES
-
+(interface DispenserV14
+    (defun UC_KosonicAutostakeSplit:[decimal] (input:decimal ip:integer))
+    (defun UC_OuroCeiling:decimal (block-height:integer))
+    (defun UC_EmissionDay:integer (block-height:integer))
+    (defun UC_EmissionDayFirstBlock:integer (day:integer))
+    (defun UCv_EmissionLegIndex:integer (leg:integer))
+    (defun UC_DailyOuroEmission:decimal (supply-ceiling:decimal current-ouro-supply:decimal ip:integer))
+    (defun UC_StageTwoEmission:[decimal] (current-ouro-supply:decimal ip:integer))
+    (defun UC_IgnisDistributionDay:integer (block-height:integer))
+    (defun UC_IgnisDistributionSplit:[decimal] (input:decimal ip:integer))
+    (defun UCv_IgnisDistributionLegIndex:integer (leg:integer))
+    (defun UC_VestaEmissionDay:integer (block-height:integer))
+    (defun UC_VestaForgeOutput:decimal (amount:decimal multiplier:decimal precision:integer))
+    (defun URC_OuroEmissionLastMinted:integer ())
+    (defun URC_OuroEmissionDue:integer ())
+    (defun URC_OuroEmissionLegExecuted:bool (day:integer leg:integer))
+    (defun URC_OuroEmissionSettled:bool (day:integer))
+    (defun URC_OuroEmissionLastSettled:integer ())
+    (defun URC_OuroEmissionRecorded:bool (day:integer))
+    (defun URC_OuroEmissionFirstUnsettled:integer ())
+    (defun UR_IgnisDistributionMinThreshold:decimal ())
+    (defun UR_IgnisDistributionMaxDaily:decimal ())
+    (defun URC_IgnisDistributionLastRecorded:integer ())
+    (defun URC_IgnisDistributionLegExecuted:bool (day:integer leg:integer))
+    (defun URC_IgnisDistributionSettled:bool (day:integer))
+    (defun URC_IgnisDistributionLastSettled:integer ())
+    (defun URC_IgnisDistributionRecorded:bool (day:integer))
+    (defun URC_IgnisDistributionFirstUnsettled:integer ())
+    (defun URC_VestaEmissionLastRecorded:integer ())
+    (defun URC_VestaEmissionLegExecuted:bool (day:integer leg:integer))
+    (defun URC_VestaEmissionSettled:bool (day:integer))
+    (defun URC_VestaEmissionLastSettled:integer ())
+    (defun URC_VestaEmissionRecorded:bool (day:integer))
+    (defun URC_VestaEmissionFirstUnsettled:integer ())
+    (defun URC_DailyOURO ())
+    (defun URC_DailyKOSON (iz-game-live:bool))
+    (defun UR_VestaPrimalId:string ())
+    (defun UR_VestaRawId:string ())
+    (defun UR_VestaCondensedId:string ())
+    (defun UR_VestaNativeId:string ())
+    (defun UR_VestaRawBurned:decimal ())
+    (defun UR_VestaCondensedBurned:decimal ())
+    (defun UR_VestaPlainMinted:decimal ())
+    (defun UR_VestaSleepingMinted:decimal ())
+    (defun UR_VestaFrozenMinted:decimal ())
+    (defun UR_VestaBlessedMinted:decimal ())
+    (defun URC_VestaForgeInputBurned:decimal ())
+    (defun URC_VestaForgeNativeMinted:decimal ())
+    (defun URC_VestaForgeUplift:decimal ())
+    (defun URC_VestaMaxSleepYears:integer (account:string))
+    (defun URCv_VestaSleepingOutput:decimal (account:string amount:decimal years:integer))
+    (defun URCv_VestaFrozenOutput:decimal (account:string amount:decimal))
+    (defun URC_VestaForgeIds:[string] ())
+    (defun URC_VestaNativePrecision:integer ())
+    (defun URC_VestaSleepingOutputSafe:decimal (amount:decimal years:integer))
+    (defun URC_VestaFrozenOutputSafe:decimal (account:string amount:decimal))
+    (defun UEV_VestaFrozenTier (account:string))
+    (defun UEV_VestaForgeConfigured ())
+    (defun UEV_VestaSleepYears (account:string years:integer))
+    (defun A_OuroMinterStageOne:[decimal] ())
+    (defun A_OuroMinterStageTwo_Mint:[decimal] ())
+    (defun A_OuroMinterStageTwoStepZero:string ())
+    (defun A_KosonMinterStageOne ())
+    (defun A_KosonMinterStageOne_1of3 ())
+    (defun A_KosonMinterStageOne_2of3 ())
+    (defun A_KosonMinterStageOne_3of3 ())
+    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer))
+    (defun AA_OuroMinterStageTwoFullFlow:string ())
+    (defun A_StoicismRewardFlowStepOne:decimal ())
+    (defun AA_StoicismFullRewardFlow:string (fvt-id:string))
+    (defun AA_CustodiansDrainStep:string (fvt-id:string))
+    (defun A_IgnisDistributorRecord:[decimal] ())
+    (defun A_IgnisDistributorStepZero:string ())
+    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer))
+    (defun AA_IgnisDistributorFullFlow:string ())
+    (defun A_SetIgnisDistributionLimits:string (min-threshold:decimal max-daily:decimal))
+    (defun A_SetVestaTokens:string
+        (primal-id:string raw-id:string condensed-id:string native-id:string))
+    (defun A_VestaMinterRecord:[decimal] ())
+    (defun A_VestaMinterStepZero:string ())
+    (defun AA_VestaMinterLeg:string (day:integer leg:integer))
+    (defun AA_VestaMinterFullFlow:string ())
+    (defun C_MintVesta:string (patron:string executor:string amount:decimal))
+    (defun C_MintSleepingVesta:string
+        (patron:string executor:string amount:decimal years:integer))
+    (defun C_MintFrozenVesta:string (patron:string executor:string amount:decimal))
+    (defun C_MintBlessedVesta:string (patron:string executor:string amount:decimal))
+)
 (module DSP GOV
     (implements OuronetPolicyV2)
-    (implements DispenserV13)
+    (implements DispenserV14)
     (defconst GOV|MD_DSP                                (keyset-ref-guard (GOV|Demiurgoi)))
     (defconst GOV|SC_DSP                                (keyset-ref-guard DSP|SC_KEY))
     (defcap GOV ()                                      (compose-capability (GOV|DSP_ADMIN)))
@@ -480,7 +567,7 @@
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ouro:string (ref-DALOS::UR_OuroborosID))
                     (op:integer (ref-DPTF::UR_Decimals ouro))
@@ -520,7 +607,7 @@
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ouro:string (ref-DALOS::UR_OuroborosID))
                     (dispenser:string S2-BUCKET|SC_NAME)
@@ -647,7 +734,7 @@
             )
         )
     )
-    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer fresh:bool)
+    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer)
         (if (or (< day 1)
                 (or (> day (URC_OuroEmissionLastMinted))
                     (URC_OuroEmissionLegExecuted day leg)))
@@ -657,7 +744,7 @@
             (with-capability (DSP|STAGE-TWO-SETTLE day leg)
                 (let
                     (
-                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
                         (dispenser:string S2-BUCKET|SC_NAME)
@@ -672,11 +759,8 @@
                         )
                         (cond
                             ((= kind "inject")
-                                (if fresh
-                                    (ref-TS02-C3::AQP-FVT|C_InjectCurrent
-                                        GASLESS-PATRON dispenser target rt amount)
-                                    (ref-TS02-C3::AQP-FVT|CC_Inject
-                                        GASLESS-PATRON dispenser target rt amount)))
+                                (ref-TS02-C3::AQP-FVT|C_Inject
+                                        GASLESS-PATRON dispenser target rt amount))
                             ((= kind "transfer")
                                 (ref-TS01-C1::DPTF|C_BulkTransfer
                                     GASLESS-PATRON dispenser [target] rt [amount]))
@@ -722,7 +806,7 @@
                         (day:integer (URC_OuroEmissionFirstUnsettled))
                     )
                     (map
-                        (lambda (leg:integer) (AA_OuroMinterStageTwoLeg day leg false))
+                        (lambda (leg:integer) (AA_OuroMinterStageTwoLeg day leg))
                         [ EMISSION-LEG|CUSTODIANS
                           EMISSION-LEG|SNAKES
                           EMISSION-LEG|COMPANYSHARES
@@ -762,7 +846,7 @@
             (let
                 (
                     (stoicism-id:string "STOICISM-hCNmIIxczuBs")
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (dispenser:string DSP1|SC_NAME)
                     (total-stoicism-amount:decimal (fold (+) 0.0 stoicism-amounts))
                     (l1:integer (length stoicism-amounts))
@@ -813,14 +897,14 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                     (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
                     (dispenser:string DSP1|SC_NAME)
                     (amount:decimal (A_StoicismRewardFlowStepOne))
                 )
                 (if (<= amount 0.0)
                     0.0
-                    (ref-TS02-C3::AQP-FVT|CC_InjectFinalize GASLESS-PATRON dispenser
+                    (ref-TS02-C3::AQP-FVT|C_Inject GASLESS-PATRON dispenser
                         fvt-id (ref-DALOS::UR_WrappedStoaID) amount))
                 (ref-TS02-C3::AQP-EVCT|CC_FullEvictRewards GASLESS-PATRON
                     (ref-FVT::UR_FVT|OwnerKonto fvt-id) fvt-id)
@@ -888,7 +972,7 @@
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     (PrimordialKosonID:string      (ref-AOZ::UR_PrimalTrueFungible 1))
                     (EsothericKosonID:string       (ref-AOZ::UR_PrimalTrueFungible 2))
@@ -945,7 +1029,7 @@
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     (PrimordialKosonID:string      (ref-AOZ::UR_PrimalTrueFungible 1))
                     (EsothericKosonID:string       (ref-AOZ::UR_PrimalTrueFungible 2))
@@ -1032,7 +1116,7 @@
         @event
         (compose-capability (GOV|DSP_ADMIN))
     )
-    (defun AA_CustodiansDrainStep:string (fvt-id:string fresh:bool)
+    (defun AA_CustodiansDrainStep:string (fvt-id:string)
         (let
             (
                 (bh:integer (at "block-height" (chain-data)))
@@ -1069,11 +1153,8 @@
                                             (
                                                 (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
                                             )
-                                            (if fresh
-                                                (ref-TS02-C3::AQP-FVT|C_InjectCurrent
+                                            (ref-TS02-C3::AQP-FVT|C_Inject
                                                     GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount)
-                                                (ref-TS02-C3::AQP-FVT|CC_Inject
-                                                    GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount))
                                             (format
                                                 "CustodiansDrain injected {} OURO into {} --\
                                                 \ {} OURO remaining in CST1"
@@ -1421,7 +1502,7 @@
             )
         )
     )
-    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer fresh:bool)
+    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer)
         (if (or (< day 1)
                 (or (> day (URC_IgnisDistributionLastRecorded))
                     (URC_IgnisDistributionLegExecuted day leg)))
@@ -1432,7 +1513,7 @@
                 (let
                     (
                         (ref-DALOS:module{OuronetDalosV4} DALOS)
-                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
                         (ref-ORBR:module{OuroborosV4} OUROBOROS)
@@ -1448,11 +1529,8 @@
                         )
                         (cond
                             ((= kind "inject")
-                                (if fresh
-                                    (ref-TS02-C3::AQP-FVT|C_InjectCurrent
-                                        GASLESS-PATRON dalos-sc target rt amount)
-                                    (ref-TS02-C3::AQP-FVT|CC_Inject
-                                        GASLESS-PATRON dalos-sc target rt amount)))
+                                (ref-TS02-C3::AQP-FVT|C_Inject
+                                        GASLESS-PATRON dalos-sc target rt amount))
                             ((= kind "compress-fuel")
                                 (let
                                     (
@@ -1518,7 +1596,7 @@
                         (day:integer (URC_IgnisDistributionFirstUnsettled))
                     )
                     (map
-                        (lambda (leg:integer) (AA_IgnisDistributorLeg day leg false))
+                        (lambda (leg:integer) (AA_IgnisDistributorLeg day leg))
                         [ IGNIS-DIST-LEG|CUSTODIANS
                           IGNIS-DIST-LEG|SNAKES
                           IGNIS-DIST-LEG|COMPANYSHARES
@@ -1902,7 +1980,7 @@
     (defun C_MintVesta:string (patron:string executor:string amount:decimal)
         (let*
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ids:[string] (URC_VestaForgeIds))
                 (raw:string (at 1 ids))
                 (native:string (at 3 ids))
@@ -1922,7 +2000,7 @@
         (patron:string executor:string amount:decimal years:integer)
         (let*
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                 (ids:[string] (URC_VestaForgeIds))
                 (raw:string (at 1 ids))
@@ -1944,7 +2022,7 @@
     (defun C_MintFrozenVesta:string (patron:string executor:string amount:decimal)
         (let*
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                 (ids:[string] (URC_VestaForgeIds))
                 (raw:string (at 1 ids))
@@ -1964,7 +2042,7 @@
     (defun C_MintBlessedVesta:string (patron:string executor:string amount:decimal)
         (let*
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                 (ids:[string] (URC_VestaForgeIds))
                 (condensed:string (at 2 ids))
@@ -2181,7 +2259,7 @@
                             []
                             (let
                                 (
-                                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                                     (primal-id:string (UR_VestaPrimalId))
                                     (dsp1:string DSP1|SC_NAME)
                                     (unity-active:bool (>= bh VESTA-MINT|UNITY-GENESIS-BLOCK))
@@ -2246,7 +2324,7 @@
             )
         )
     )
-    (defun AA_VestaMinterLeg:string (day:integer leg:integer fresh:bool)
+    (defun AA_VestaMinterLeg:string (day:integer leg:integer)
         (if (or (< day 1)
                 (or (> day (URC_VestaEmissionLastRecorded))
                     (or (not (URC_VestaEmissionLegExists day leg))
@@ -2267,11 +2345,8 @@
                             (amount:decimal (at "amount" l))
                             (target:string (at "target" l))
                         )
-                        (if fresh
-                            (ref-TS02-C3::AQP-FVT|C_InjectCurrent
+                        (ref-TS02-C3::AQP-FVT|C_Inject
                                 GASLESS-PATRON DSP1|SC_NAME target rt amount)
-                            (ref-TS02-C3::AQP-FVT|CC_Inject
-                                GASLESS-PATRON DSP1|SC_NAME target rt amount))
                         (XI_MarkVestaEmissionLeg day leg)
                         (format
                             "VestaMinter day {} leg {} settled -- {} {} to {}{}"
@@ -2309,7 +2384,7 @@
                         (n:integer (length (UR_VestaEmissionLegs (URC_VestaEmissionLastRecorded))))
                     )
                     (map
-                        (lambda (leg:integer) (AA_VestaMinterLeg day leg false))
+                        (lambda (leg:integer) (AA_VestaMinterLeg day leg))
                         (enumerate 1 n))
                     (format
                         "VestaMinter day {} complete -- {} PVESTA minted, {} leg(s) outstanding"

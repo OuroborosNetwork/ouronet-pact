@@ -68,7 +68,7 @@
     )
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (issued-ids:[string]
                 (ref-TS01-C1::DPTF|C_Issue
                     patron
@@ -140,7 +140,7 @@
     )
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (issued-ids:[string]
                 (ref-TS01-C1::DPTF|C_Issue
                     patron
@@ -221,7 +221,7 @@
     (let
         (
             (ref-DALOS:module{OuronetDalosV4} DALOS)
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (info:string (ref-DALOS::CT_Info))
             (issued-ids:[string]
                 (ref-TS01-C1::DPTF|C_Issue
@@ -306,7 +306,7 @@
     (
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
     )
     
     (ref-TS01-C1::DPTF|C_Mint patron patron "BUSD-98c486052a51" 10000000.0 true)
@@ -490,7 +490,7 @@
 (print "--- [SWP|TX 003 - Move 50k OURO from ANHD to AOZ · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
     )
     (ref-TS01-C1::DPTF|C_Transfer KST.ANHD KST.ANHD KST.AOZT "OURO-98c486052a51" 50000.0 false)
 )
@@ -1038,7 +1038,7 @@
 (print "--- [SWP|TX 009 - Mint 100 mil VST Origin · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (vst:string "VST-98c486052a51")
         (patron:string KST.ANHD)
     )

@@ -205,7 +205,7 @@
         (auryn-id:string "AURYN-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (sub-bunnies:string (ref-U|DALOS::UDC_Makeid "SubsidiaryBunnies"))
@@ -220,7 +220,7 @@
     (if (> total-bunnies 0.0)
         (do
             (print (format "<(C_Inject Auryn subsidiary {})> => \"{}\"" [inject-amt
-                (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id auryn-id inject-amt)
+                (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id auryn-id inject-amt)
             ]))
             (let
                 (

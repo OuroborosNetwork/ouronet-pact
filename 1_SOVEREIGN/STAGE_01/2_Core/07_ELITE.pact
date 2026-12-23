@@ -42,6 +42,7 @@
     ;;
     ;;  [URC]
     ;;
+    (defun UR_OrchestrationLive:bool ())
     (defun URC_EliteAurynzSupply (account:string))
     (defun URC_IzIdEA:bool (id:string))
     ;;{5.4}  Validate [UEV/CAP]
@@ -53,7 +54,7 @@
     (defun XE_UpdateEliteSingle (id:string account:string))
     (defun XE_UpdateElite (id:string sender:string receiver:string))
     ;;{5.7}  User [A/C]
-
+    (defun A_SetOrchestrationLive:string (live:bool))
 )
 ;;
 (module ELITE GOV
@@ -236,8 +237,31 @@
     ;;{3}  CST
     ;;{3.1}  constants
     (defconst BAR                                       (CT_Bar))
+    (defconst ELITE|ORCHESTRATION:string                "orchestration")
     ;;{3.2}  schemas
+    (defschema ELITE|Orchestration
+        @doc "Key = the single row `orchestration`. ONE BOOLEAN, and it is a DEPLOY-ORDER switch \
+            \ rather than a feature flag. \
+            \ \
+            \ WHAT IT GATES. While it is true, TS01-C1's generic true-fungible client ops REFUSE \
+            \ an Elite-Auryn id and name TS02-C4 instead -- the orchestrator that runs the same \
+            \ operation and then recomputes the affected scores. While it is false they accept it, \
+            \ exactly as they always did. \
+            \ \
+            \ WHY IT IS NOT AN UNCONDITIONAL GUARD. TS01-C1 is Stage 1 and TS02-C4 is Stage 2, so \
+            \ in any deploy round the guard necessarily lands BEFORE its replacement exists. An \
+            \ unconditional refusal would therefore make every Elite-Auryn movement impossible for \
+            \ the length of the round -- including the ones the round's own init performs. It \
+            \ would also brick every Stage-1-only REPL fixture, which is how this was found: the \
+            \ first cut was unconditional and nineteen suites went BROKEN on seeding transfers \
+            \ that happen before any score exists to protect. \
+            \ \
+            \ DEFAULTS FALSE, AND THAT IS THE SAFE DIRECTION HERE -- not because an open door is \
+            \ safe, but because the closed door is only CORRECT once the replacement is reachable. \
+            \ The V80 round sets it true in its final init step, after TS02-C4 has landed."
+        live:bool)
     ;;{3.3}  tables
+    (deftable ELITE|T|Orchestration:{ELITE|Orchestration})
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
@@ -274,6 +298,24 @@
     )
     ;;{5.2}  Compute [UC]
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;;
+    ;;  [UR]
+    ;;
+    (defun UR_OrchestrationLive:bool ()
+        @doc "True once TS02-C4 owns every client path that can change an account's Elite-Auryn \
+            \ total. Read by TS01-C1's UEV_IzNotEliteAuryn, which refuses an Elite id only while \
+            \ this is true -- see ELITE|Orchestration for why the guard is conditional at all. \
+            \ \
+            \ `with-default-read` and not `read`: the row does not exist until the switch is \
+            \ first thrown, and an absent row must answer FALSE rather than abort. A bare `read` \
+            \ here would make every true-fungible transfer in the system die on a missing row \
+            \ the moment this module shipped."
+        (with-default-read ELITE|T|Orchestration ELITE|ORCHESTRATION
+            {"live" : false}
+            {"live" := l}
+            l
+        )
+    )
     ;;
     (defun URC_EliteAurynzSupply (account:string)
         (let
@@ -394,8 +436,27 @@
         )
     )
     ;;{5.7}  User [A/C]
+    ;;
+    ;;  [A]
+    ;;
+    (defun A_SetOrchestrationLive:string (live:bool)
+        @doc "Open or close the generic true-fungible doors to Elite-Auryn. Demiurgoi only. \
+            \ \
+            \ RUN IT WITH `true` AS THE LAST INIT STEP OF ANY ROUND THAT SHIPS TS02-C4, and never \
+            \ before: the guard it arms points callers at a module that must already be on chain \
+            \ for the instruction to be followable. \
+            \ \
+            \ IT IS ALSO THE RECOVERY HATCH. If TS02-C4 ever has to be withdrawn, setting this \
+            \ false restores the previous behaviour in one transaction -- Elite-Auryn moves again \
+            \ through the generic surface and scores go back to needing a repair pass. That is a \
+            \ worse world, which is the point: it is reachable deliberately and not by accident."
+        (with-capability (GOV|ELITE_ADMIN)
+            (write ELITE|T|Orchestration ELITE|ORCHESTRATION {"live" : live})
+        )
+    )
 
 )
 
 (create-table P|T)
 (create-table P|MT)
+(create-table ELITE|T|Orchestration)

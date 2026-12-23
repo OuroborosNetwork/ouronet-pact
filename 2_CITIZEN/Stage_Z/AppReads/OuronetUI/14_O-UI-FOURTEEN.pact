@@ -148,7 +148,7 @@
             (
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
             )
             (let
@@ -193,12 +193,12 @@
                 ;;whose base is 0 and which earn only what their own boosters make against the
                 ;;hub's base. That is what a client needs it for -- a zero on a satellite is
                 ;;EXPECTED, not a missing position.
-                ;;CORRECTED 2026-10-09. This said a true triplet's weight "comes from maintained
-                ;;LANE WEIGHTS rather than a deb product, so it is deb-independent, cannot go
-                ;;stale, and `C_UnstaleMyScores` no-ops on it". All three clauses are now false:
-                ;;`URC_ComputeTripletLanes` reads the legs' deb-scores, `URC_ScoreEntityUserWeight`
-                ;;reads that sum LIVE, and the true-triplet short-circuit was removed from
-                ;;`URC_FvtMemberDebNeedsFix` -- so a true triplet CAN go stale and IS repaired.
+                ;;CORRECTED 2026-10-09, then OVERTAKEN 2026-12-23 (V80). The 2026-10-09 note
+                ;;recorded that a true triplet CAN go deb-stale and IS repaired, correcting an
+                ;;earlier claim that it could not. V80 makes the first half true again by a
+                ;;different route: nothing can go stale, because deb and boost apply only to
+                ;;ALLOCATED entities and capacity is read live rather than stored. The repair
+                ;;entrypoint named in the original claim, `C_UnstaleMyScores`, no longer exists.
                 ;;The first draft of this field inferred the property from the three rungs'
                 ;;boost-links; `UR_SCR|TripletTrueTriplet` answers it outright.
                 ,"true-triplet"    : (if (ref-SCR::URC_TripletExists triplet-id)
@@ -476,8 +476,8 @@
         (let
             (
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (ref-SWP:module{SwapperV5} SWP)
             )

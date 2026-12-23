@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageOne_ClientOneV4
+(interface TalosStageOne_ClientOneV5
     @doc "Exposes Ouronets Stage One First Batch of Client Functions \
         \ Modules: DALOS, DPTF and DPOF are included in the First Batch"
 
@@ -80,6 +80,7 @@
     (defun DPTF|C_ToggleFeeExemptionRole (patron:string executor:string executee:string id:string toggle:bool))
     (defun DPTF|C_ToggleTransferRole (patron:string executor:string executee:string id:string toggle:bool))
         ;;
+    (defun UEV_IzNotEliteAuryn (id:string))
     (defun DPTF|C_ClearDispo (patron:string executor:string))
     (defun DPTF|C_ClearDispoForeign (patron:string executor:string executee:string))
     (defun DPTF|C_Burn (patron:string executor:string id:string amount:decimal))
@@ -133,7 +134,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientOneV4)
+    (implements TalosStageOne_ClientOneV5)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -935,6 +936,45 @@
         )
     )
     ;;
+    (defun UEV_IzNotEliteAuryn (id:string)
+        @doc "Refuse an Elite-Auryn class token on the GENERIC true-fungible client surface. \
+            \ Added 2026-12-23 (V80). \
+            \ \
+            \ WHAT IT PROTECTS. An account's Elite-DEB tier is a step function of its Elite-Auryn \
+            \ TOTAL, and that tier multiplies every score the account has allocated its DEB to. \
+            \ The multiplier is read live by the formula but STORED in each deb-score, so moving \
+            \ Elite-Auryn without recomputing those scores leaves the weights behind -- and the \
+            \ inject divides by a stored mirror, so a behind weight is a wrong split. Before V80 \
+            \ the inject found and repaired them by SCANNING, at 2,115,859 gas on a 220-member \
+            \ farm. The scan is gone; the propagation is now eager, and it lives in TS02-C4. \
+            \ \
+            \ WHY A REFUSAL AND NOT A REDIRECT. Silently rerouting would be a Stage-1 module \
+            \ calling Stage 2, which the layer cake forbids outright. The refusal NAMES the \
+            \ replacement, so the failure is a one-line fix for a caller rather than a mystery. \
+            \ \
+            \ APPLIED TO THE SEVEN OPS THAT CHANGE A TOTAL -- transfer, bulk transfer, mint, burn, \
+            \ wipe, wipe-slim, transmute. NOT to freeze, reservation, vesting or hibernation \
+            \ toggles: URC_EliteAurynzSupply sums the Elite-Auryn token together with its frozen, \
+            \ reserved, vesting, sleeping and hibernation counterparts, so moving between an \
+            \ account's own buckets leaves the tier -- and therefore every score -- untouched."
+        (let
+            (
+                (ref-ELITE:module{EliteV2} ELITE)
+            )
+            ;;CONDITIONAL ON THE SWITCH, and the condition is deploy ORDER rather than taste.
+            ;;TS01-C1 is Stage 1 and TS02-C4 is Stage 2, so this guard necessarily lands BEFORE
+            ;;the module it redirects to exists. Unconditional, it would make every Elite-Auryn
+            ;;movement impossible for the length of the round -- including the round's own init --
+            ;;and it broke nineteen Stage-1-only REPL suites on seeding transfers that run before
+            ;;any score exists to protect. ELITE|Orchestration carries the reasoning; the V80
+            ;;round throws the switch as its LAST init step, once TS02-C4 is on chain.
+            (if (ref-ELITE::UR_OrchestrationLive)
+                (enforce (not (ref-ELITE::URC_IzIdEA id))
+                    (format "{} is an Elite-Auryn class token: use the TS02-C4 ELITE|C_* entrypoints, which recompute the affected scores" [id]))
+                true
+            )
+        )
+    )
     (defun DPTF|C_ClearDispo (patron:string executor:string)
         @doc "SELF clear: <executor> settles their OWN OURO dispo by leveraging their existing \
         \ Elite-Auryn. This is the variant every real user wants, and the reason it exists as \
@@ -978,6 +1018,18 @@
     )
     (defun DPTF|C_Burn (patron:string executor:string id:string amount:decimal)
         @doc "Burns a DPTF Token from an executor"
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80). An Elite id must route through
+        ;;TS02-C4, whose wrappers run this SAME operation and then resettle the affected
+        ;;accounts' DEB-allocated scores. Without that leg the tier moves and every stored
+        ;;deb-score it multiplies stays behind -- and since V80 deleted the inject's fix
+        ;;loop, nothing finds them afterwards.
+        ;;
+        ;;THE GUARD LIVES IN TALOS, NOT IN DPTF, AND THAT IS SUFFICIENT: Talos is the only
+        ;;supported client path and the only gas-funded one, so nothing a user can send
+        ;;reaches DPTF except through here. Putting it in the core would mean a Stage-1
+        ;;interface change and a cascade across every consumer, to gate a door that is
+        ;;already closed.
+        (UEV_IzNotEliteAuryn id)
         (with-capability (P|TS)
             (let
                 (
@@ -995,6 +1047,18 @@
     )
     (defun DPTF|C_Mint (patron:string executor:string id:string amount:decimal origin:bool)
         @doc "Mints a DPTF Token"
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80). An Elite id must route through
+        ;;TS02-C4, whose wrappers run this SAME operation and then resettle the affected
+        ;;accounts' DEB-allocated scores. Without that leg the tier moves and every stored
+        ;;deb-score it multiplies stays behind -- and since V80 deleted the inject's fix
+        ;;loop, nothing finds them afterwards.
+        ;;
+        ;;THE GUARD LIVES IN TALOS, NOT IN DPTF, AND THAT IS SUFFICIENT: Talos is the only
+        ;;supported client path and the only gas-funded one, so nothing a user can send
+        ;;reaches DPTF except through here. Putting it in the core would mean a Stage-1
+        ;;interface change and a cascade across every consumer, to gate a door that is
+        ;;already closed.
+        (UEV_IzNotEliteAuryn id)
         (with-capability (P|TS)
             (let
                 (
@@ -1015,6 +1079,18 @@
     )
     (defun DPTF|C_WipeSlim (patron:string executor:string executee:string id:string amtbw:decimal)
         @doc "Similar to <DPTF|C_Wipe>, but doesnt wipe the whole existing amount"
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80). An Elite id must route through
+        ;;TS02-C4, whose wrappers run this SAME operation and then resettle the affected
+        ;;accounts' DEB-allocated scores. Without that leg the tier moves and every stored
+        ;;deb-score it multiplies stays behind -- and since V80 deleted the inject's fix
+        ;;loop, nothing finds them afterwards.
+        ;;
+        ;;THE GUARD LIVES IN TALOS, NOT IN DPTF, AND THAT IS SUFFICIENT: Talos is the only
+        ;;supported client path and the only gas-funded one, so nothing a user can send
+        ;;reaches DPTF except through here. Putting it in the core would mean a Stage-1
+        ;;interface change and a cascade across every consumer, to gate a door that is
+        ;;already closed.
+        (UEV_IzNotEliteAuryn id)
         (with-capability (P|TS)
             (let
                 (
@@ -1036,6 +1112,18 @@
     (defun DPTF|C_Wipe (patron:string executor:string executee:string id:string)
         @doc "Wipes a DPTF Token from a given account in its entirety \
         \ Only works for positive existing amounts"
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80). An Elite id must route through
+        ;;TS02-C4, whose wrappers run this SAME operation and then resettle the affected
+        ;;accounts' DEB-allocated scores. Without that leg the tier moves and every stored
+        ;;deb-score it multiplies stays behind -- and since V80 deleted the inject's fix
+        ;;loop, nothing finds them afterwards.
+        ;;
+        ;;THE GUARD LIVES IN TALOS, NOT IN DPTF, AND THAT IS SUFFICIENT: Talos is the only
+        ;;supported client path and the only gas-funded one, so nothing a user can send
+        ;;reaches DPTF except through here. Putting it in the core would mean a Stage-1
+        ;;interface change and a cascade across every consumer, to gate a door that is
+        ;;already closed.
+        (UEV_IzNotEliteAuryn id)
         (with-capability (P|TS)
             (let
                 (
@@ -1065,6 +1153,18 @@
         \ One of 3 Variants is automatically chosen for transmutation \
         \   Simple  >> For DPTFs that are not Elite Auryn Class \
         \   Elite   >> For Elite Auryn Class DPTFs that require Elite Account Update"
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80). An Elite id must route through
+        ;;TS02-C4, whose wrappers run this SAME operation and then resettle the affected
+        ;;accounts' DEB-allocated scores. Without that leg the tier moves and every stored
+        ;;deb-score it multiplies stays behind -- and since V80 deleted the inject's fix
+        ;;loop, nothing finds them afterwards.
+        ;;
+        ;;THE GUARD LIVES IN TALOS, NOT IN DPTF, AND THAT IS SUFFICIENT: Talos is the only
+        ;;supported client path and the only gas-funded one, so nothing a user can send
+        ;;reaches DPTF except through here. Putting it in the core would mean a Stage-1
+        ;;interface change and a cascade across every consumer, to gate a door that is
+        ;;already closed.
+        (UEV_IzNotEliteAuryn id)
         (with-capability (P|TS)
             (let
                 (
@@ -1090,6 +1190,18 @@
         \           [CX_Class2TransferElite]        Transfers EA Class DPTFs with no Fees \
         \   Class 3 >> 3 IGNIS Cost \
         \           [CX_Class3TransferElite]        Transfers EA Class DPTFs with transfer Fees"
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80). An Elite id must route through
+        ;;TS02-C4, whose wrappers run this SAME operation and then resettle the affected
+        ;;accounts' DEB-allocated scores. Without that leg the tier moves and every stored
+        ;;deb-score it multiplies stays behind -- and since V80 deleted the inject's fix
+        ;;loop, nothing finds them afterwards.
+        ;;
+        ;;THE GUARD LIVES IN TALOS, NOT IN DPTF, AND THAT IS SUFFICIENT: Talos is the only
+        ;;supported client path and the only gas-funded one, so nothing a user can send
+        ;;reaches DPTF except through here. Putting it in the core would mean a Stage-1
+        ;;interface change and a cascade across every consumer, to gate a door that is
+        ;;already closed.
+        (UEV_IzNotEliteAuryn id)
         (with-capability (P|TS)
             (let
                 (
@@ -1148,6 +1260,18 @@
         \           [CX_Class2BulkTransferElite]    Bulk Transfers Elite Auryn Class DPTFs with no Transfer Fees \
         \   Class 3 >> 3xL IGNIS Cost \
         \           [CX_Class3BulkTransferElite]    Bulk Transfers Elite Auryn Class DPTFs with Transfer Fees"
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80). An Elite id must route through
+        ;;TS02-C4, whose wrappers run this SAME operation and then resettle the affected
+        ;;accounts' DEB-allocated scores. Without that leg the tier moves and every stored
+        ;;deb-score it multiplies stays behind -- and since V80 deleted the inject's fix
+        ;;loop, nothing finds them afterwards.
+        ;;
+        ;;THE GUARD LIVES IN TALOS, NOT IN DPTF, AND THAT IS SUFFICIENT: Talos is the only
+        ;;supported client path and the only gas-funded one, so nothing a user can send
+        ;;reaches DPTF except through here. Putting it in the core would mean a Stage-1
+        ;;interface change and a cascade across every consumer, to gate a door that is
+        ;;already closed.
+        (UEV_IzNotEliteAuryn id)
         (with-capability (P|TS)
             (let
                 (

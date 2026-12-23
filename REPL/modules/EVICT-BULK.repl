@@ -68,8 +68,8 @@
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-        (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+        (ref-EVCT:module{AcquisitionRewardEvictionV7} AQP-EVCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
         (auryn-id:string "OURO-98c486052a51")
@@ -85,8 +85,8 @@
     ;;OURO carries 24 decimals, so an ODD multiple of 1e-24 cannot halve at full precision:
     ;;both legs floor to …000 and 1e-24 remains. That remainder is only ever paid by the
     ;;last-claimant sweep, so the assertions below now fail if the sweep does not fire.
-    (print (format "<(AQP-FVT|CC_Inject)> => \"{}\""
-        [(ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id auryn-id
+    (print (format "<(AQP-FVT|C_Inject)> => \"{}\""
+        [(ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id auryn-id
             120.000000000000000000000001)]))
     (let*
         (
@@ -209,16 +209,16 @@
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-        (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+        (ref-EVCT:module{AcquisitionRewardEvictionV7} AQP-EVCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
         (ouro-id:string "OURO-98c486052a51")
         (carried:decimal (ref-RPS::UR_FVT-RG|AvailableRewards fvt-id ouro-id))
     )
     (print (format "<(residue carried in from round 1)> => {}" [carried]))
-    (print (format "<(AQP-FVT|CC_Inject round 2)> => \"{}\""
-        [(ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id 80.0)]))
+    (print (format "<(AQP-FVT|C_Inject round 2)> => \"{}\""
+        [(ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id ouro-id 80.0)]))
     (let*
         (
             (legs:[object]
@@ -290,14 +290,14 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
         (ouro-id:string "OURO-98c486052a51")
         (carried:decimal (ref-RPS::UR_FVT-RG|AvailableRewards fvt-id ouro-id))
     )
     (print (format "<(residue carried into round 3)> => {}" [carried]))
-    (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id 33.000000000000000000000007)
+    (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id ouro-id 33.000000000000000000000007)
     (ref-TS02-C3::AQP-EVCT|CC_FullEvictRewards patron patron fvt-id)
     (let
         (

@@ -119,7 +119,7 @@
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
         (bunnies-pool:string (ref-U|DALOS::UDC_Makeid "DHBunnies"))
@@ -223,7 +223,7 @@
                 )
                 ;; PROOF 3 - inject then collect => WHOLE payout as OURO; Auryn/Elite ZERO
                 (print "--- [TX-HET-01 - 02 - inject + collect: expect pure OURO] ---")
-                (ref-TS02-C3::AQP-FVT|CC_Inject patron patron farm-id ouro-id inject-amt)
+                (ref-TS02-C3::AQP-FVT|C_Inject patron patron farm-id ouro-id inject-amt)
                 (let
                     (
                         (ouro-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id owner))
@@ -250,7 +250,7 @@
                 ;; PROOF 4 - O(1) reprice to all-to-token1 [0 1000 0] => next collect is pure Auryn (Coil leg)
                 (print "--- [TX-HET-01 - 03 - reprice all-to-Auryn [0 1000 0] + inject/collect] ---")
                 (ref-TS02-C3::AQP-FVT|C_SetQualitySplit patron (AQP-FVT.UR_FVT|OwnerKonto farm-id) farm-id ouro-id "HETEROGENEOUS" [0 1000 0] [0 1000 0] [0 1000 0])
-                (ref-TS02-C3::AQP-FVT|CC_Inject patron patron farm-id ouro-id inject-amt)
+                (ref-TS02-C3::AQP-FVT|C_Inject patron patron farm-id ouro-id inject-amt)
                 (let
                     (
                         (ouro-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id owner))
@@ -299,7 +299,7 @@
         (emma:string KST.EMMA)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         (farm-class:integer (try -1 (ref-FVT::UR_FVT|FvtClass farm-id)))

@@ -647,7 +647,7 @@
 ;;==== TX-SCORE-13b · 01 · non-vacuity ===========================================
 (print "--- [TX-SCORE-13b · 01 · non-vacuity] ---")
 ;;FINDING, recorded here because this is where it bites: `FVT|C>ISSUE-FVT` calls
-;;`(ref-RPS::URC_FvtExists fvt-id)` on a `module{AcquisitionRewardPerShareV18}` reference, and
+;;`(ref-RPS::URC_FvtExists fvt-id)` on a `module{AcquisitionRewardPerShareV19}` reference, and
 ;;`URC_FvtExists` is NOT among that interface's declared members (04_RPS.pact lines 1-84 declare
 ;;`URC_FvtRpsGlobalRowExists`, `URC_FvtScoreEntityLinkRowExists` and `URC_MultipletFamilyExists`, but
 ;;not this one). VERIFIED BY EXECUTION that this is not a load error: Pact 5.4 resolves a modref member
@@ -664,7 +664,7 @@
         (fvt-name:string "RtFvtOwnerProbe")
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices KST.ANHD (ref-DALOS::UR_UsagePrice "smart"))
@@ -1490,3 +1490,145 @@
 ;;FULL> SCR extended coverage — via the FULL profile:
 ;;FULL>   [6.4]_AQP-TRIPLET-DIAG.repl        (triplet score diagnostics; also exercised by the FVT triplet suite)
 
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;
+;; ============================================================================
+;; TX-SCORE-19 — TS02-C4: the Elite-Auryn orchestrator, and the doors it closed.
+;;
+;; WHAT IS BEING PROVED, and why it needed its own block. V80's claim is that a score CANNOT go
+;; stale. The allocation layer (TX-SCORE-18) makes the DEB a thing you spend rather than a thing
+;; that silently applies, and lazy capacity means no stored capacity can drift -- but neither of
+;; those touches the deb MULTIPLIER, which is read live by the formula and BAKED into every
+;; stored deb-score. So an Elite-Auryn movement still leaves the weights behind unless something
+;; recomputes them in the same transaction. TS02-C4 is that something.
+;;
+;; THE PARTITION, WHICH IS THE PROPERTY THAT MAKES IT SOUND. Every true-fungible operation that
+;; can change an account's Elite total has exactly ONE door, and the two guards read the SAME
+;; predicate from opposite sides:
+;;
+;;   TS01-C1::UEV_IzNotEliteAuryn   refuses an Elite id on the generic surface
+;;   TS02-C4::UEV_IzEliteAuryn      refuses anything else on the orchestrated surface
+;;
+;; Both call ELITE::URC_IzIdEA. A gap in one is a gap in the other, which is why both directions
+;; are asserted here rather than only the one that matters today.
+;;
+;; WHAT IS NOT ASSERTED HERE: that the resettle produces the right NUMBER. That is
+;; modules/UNITY-VESTA.repl <<UV-15>>..<<UV-19>>, which moves a real Elite tier under a real
+;; staked score and checks the weight, the mirror and UNITY's copy of both. This block is about
+;; the SURFACE -- which door accepts what, and that the leg is reachable and idempotent.
+;; ============================================================================
+(begin-tx "TX-SCORE-19 - TS02-C4 Elite orchestration surface")
+(print "")
+(print "=== TX-SCORE-19 — the Elite-Auryn doors ===")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== TX-SCORE-19 · 01 · the partition ==== ======================================================
+(print "--- [TX-SCORE-19 · 01 · the partition] ---")
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-ELITE:module{EliteV2} ELITE)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
+        (ref-TS02-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+    )
+    (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+    (let
+        (
+            (ea-id:string   (ref-DALOS::UR_EliteAurynID))
+            (ouro-id:string (ref-DALOS::UR_OuroborosID))
+        )
+        (map print
+            [
+                ;;THE PREDICATE BOTH GUARDS SHARE. Asserted directly, both ways, so a change to it
+                ;;is caught here rather than as two unrelated refusals elsewhere.
+                (expect "<<SCR-19>> URC_IzIdEA answers TRUE for Elite-Auryn and FALSE for OURO"
+                    [true false]
+                    [(ref-ELITE::URC_IzIdEA ea-id) (ref-ELITE::URC_IzIdEA ouro-id)])
+                ;;DOOR 1 CLOSED. The generic surface refuses an Elite id -- and the message NAMES
+                ;;the replacement, which is the difference between a refusal and a dead end.
+                (expect-failure "<<SCR-19>> TS01-C1 DPTF|C_Transfer refuses Elite-Auryn, naming TS02-C4"
+                    "use the TS02-C4 ELITE|C_* entrypoints"
+                    (ref-TS01-C1::DPTF|C_Transfer patron patron KST.EMMA ea-id 1.0 false))
+                (expect-failure "<<SCR-19>> ...and so does DPTF|C_Burn"
+                    "use the TS02-C4 ELITE|C_* entrypoints"
+                    (ref-TS01-C1::DPTF|C_Burn patron patron ea-id 1.0))
+                (expect-failure "<<SCR-19>> ...and DPTF|C_Mint"
+                    "use the TS02-C4 ELITE|C_* entrypoints"
+                    (ref-TS01-C1::DPTF|C_Mint patron patron ea-id 1.0 false))
+                ;;DOOR 2 CLOSED THE OTHER WAY. Without this the orchestrated surface would be a
+                ;;second, unmetered copy of the generic one carrying a leg nobody needs -- and a
+                ;;caller could drift onto it for ordinary tokens without anything refusing.
+                (expect-failure "<<SCR-19>> TS02-C4 ELITE|C_Transfer refuses a NON-Elite id"
+                    "is not an Elite-Auryn class token"
+                    (ref-TS02-C4::ELITE|C_Transfer patron patron KST.EMMA ouro-id 1.0 false))
+                (expect-failure "<<SCR-19>> ...and ELITE|C_Burn refuses one too"
+                    "is not an Elite-Auryn class token"
+                    (ref-TS02-C4::ELITE|C_Burn patron patron ouro-id 1.0))
+                ;;AND THE MODULE'S OWN VALIDATOR, POSITIVELY. The three refusals above prove the
+                ;;guard rejects; this proves it ACCEPTS the id the module exists for, so a guard
+                ;;that refused everything would not pass this block.
+                (expect "<<SCR-19>> TS02-C4's own validator ACCEPTS the Elite-Auryn id"
+                    true (!= "" (format "{}" [(ref-TS02-C4::UEV_IzEliteAuryn ea-id)])))
+                ;;WHAT IS DELIBERATELY *NOT* GATED, and why it is reasoning rather than a case
+                ;;here: the ops that move between an account's OWN buckets -- freeze, reservation,
+                ;;vesting, sleep, hibernation -- leave the tier alone, because
+                ;;URC_EliteAurynzSupply SUMS the Elite-Auryn token together with its frozen,
+                ;;reserved, vesting, sleeping and hibernation counterparts. The tier is a function
+                ;;of the TOTAL, so a bucket move cannot change it. Asserting that by EXECUTION
+                ;;would mean standing up freeze roles and balances for an account, and the
+                ;;assertion would then be testing the freeze path rather than the partition -- it
+                ;;failed for exactly that reason on the first attempt. The seven gated ops are
+                ;;enumerated in TS01-C1::UEV_IzNotEliteAuryn's own @doc, which is where a reader
+                ;;checking the set should look.
+            ])
+    )
+    (env-sigs [])
+    ""
+)
+(commit-tx)
+;;|| NEXT >
+;;||
+(print "")
+;;==== TX-SCORE-19b · the leg itself ==== ========================================================
+(begin-tx "TX-SCORE-19b - the resettle leg is reachable and idempotent")
+(print "")
+(print "=== TX-SCORE-19b — ELITE|C_ResettleScores ===")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(print "--- [TX-SCORE-19b · 01 · reachable, idempotent, and cheap on an unallocated account] ---")
+(let
+    (
+        (ref-TS02-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+    )
+    (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+    (map print
+        [
+            ;;REACHABLE AT ALL. The first cut gated this on TS02-C4's OWN P|UEV_IMC, whose default
+            ;;member is the module's SECURE guard -- which the client wrappers never acquire. Every
+            ;;ELITE|C_* door died on the leg AFTER the transfer had been computed. It is gated on
+            ;;P|TS now, and the authority is asserted one hop down, in RPS.
+            (expect "<<SCR-19b>> ELITE|C_ResettleScores runs and answers the account it refreshed"
+                KST.ANHD (ref-TS02-C4::ELITE|C_ResettleScores KST.ANHD))
+            ;;IDEMPOTENT. URC_FvtMemberDebNeedsFix skips any member already matching its live
+            ;;inputs, so a second run writes nothing. That is load-bearing rather than tidy: these
+            ;;legs fire on EVERY Elite-Auryn movement, and most movements cross no tier boundary.
+            (expect "<<SCR-19b>> ...and again, unchanged -- the leg is idempotent"
+                KST.ANHD (ref-TS02-C4::ELITE|C_ResettleScores KST.ANHD))
+            ;;AN ACCOUNT WITH NO ALLOCATION PAYS ONE ROW READ. The bound is the ACCOUNT's own
+            ;;footprint, never the system's -- which is the entire reason this is affordable where
+            ;;the 2,115,859-gas scan was not.
+            (expect "<<SCR-19b>> an account with no DEB allocation resettles to a no-op"
+                KST.EMMA (ref-TS02-C4::ELITE|C_ResettleScores KST.EMMA))
+        ])
+    (env-sigs [])
+    ""
+)
+(commit-tx)
+(print "")
+(print "=== END TX-SCORE-19 ========================================================")
+(print "")

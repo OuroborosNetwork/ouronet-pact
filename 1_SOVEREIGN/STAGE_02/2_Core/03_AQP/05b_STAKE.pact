@@ -281,7 +281,7 @@
          dpof-id:string nonce:integer)
         (let
             (
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
             )
             (ref-FVT::URCi_ReassignOrtoStakeBeneficiary
                 pool-id owner current-beneficiary new-beneficiary dpof-id nonce)
@@ -292,7 +292,7 @@
          dptf-id:string amount:decimal)
         (let
             (
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
             )
             (ref-FVT::URCi_ReassignTrueFungibleStakeBeneficiary
                 pool-id owner current-beneficiary new-beneficiary dptf-id amount)
@@ -303,7 +303,7 @@
          collectable-id:string son:bool nonce:integer nonce-amount:integer)
         (let
             (
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
             )
             (ref-FVT::URCi_ReassignCollectableStakeBeneficiary
                 pool-id owner current-beneficiary new-beneficiary collectable-id son nonce nonce-amount)
@@ -340,8 +340,8 @@
         (with-capability (P|SECURE-CALLER)
             (let
                 (
-                    (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 )
                 (ref-FVT::XE_ReassignOrtoBeneficiaryWithBundles
                     patron owner pool-id dpof-id nonce current-beneficiary new-beneficiary
@@ -359,8 +359,8 @@
         (with-capability (P|SECURE-CALLER)
             (let
                 (
-                    (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 )
                 (ref-FVT::XE_ReassignTrueFungibleBeneficiaryWithBundles
                     patron owner pool-id dptf-id amount current-beneficiary new-beneficiary
@@ -378,8 +378,8 @@
         (with-capability (P|SECURE-CALLER)
             (let
                 (
-                    (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 )
                 (ref-FVT::XE_ReassignCollectableBeneficiaryWithBundles
                     patron owner pool-id collectable-id son nonce current-beneficiary new-beneficiary
@@ -598,8 +598,8 @@
         (require-capability (P|SECURE-CALLER))
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
             )
             (ref-FVT::XE_TrueFungibleStakeFlowWithBundle
                 patron executor executee pool-id dptf-id amount direction
@@ -614,8 +614,8 @@
         (require-capability (P|SECURE-CALLER))
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
             )
             (ref-FVT::XE_OrtoFungibleStakeFlowWithBundle
                 patron executor executee pool-id dpof-id nonces nonce-amounts direction
@@ -631,8 +631,8 @@
         (require-capability (P|SECURE-CALLER))
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
             )
             (ref-FVT::XE_CollectableStakeFlowWithBundle
                 patron executor executee pool-id collectable-id son nonces nonce-amounts direction

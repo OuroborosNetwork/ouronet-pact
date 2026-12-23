@@ -73,7 +73,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -128,7 +128,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -165,7 +165,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -205,7 +205,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -292,7 +292,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (id:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -901,7 +901,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (t:string "MOCKO-98c486052a51")
     )
     (map print
@@ -1029,7 +1029,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1072,7 +1072,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1113,7 +1113,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1154,7 +1154,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1195,7 +1195,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1237,7 +1237,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1280,7 +1280,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1329,7 +1329,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1382,7 +1382,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1426,7 +1426,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1468,7 +1468,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1508,7 +1508,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1552,7 +1552,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1599,7 +1599,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1642,7 +1642,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1689,7 +1689,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1741,7 +1741,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1789,7 +1789,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1836,7 +1836,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1885,7 +1885,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -1945,7 +1945,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
@@ -2038,7 +2038,7 @@
 )
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
@@ -2101,7 +2101,7 @@
 (env-chain-data { "block-time": (time "2030-11-22T00:00:00Z") })
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
@@ -2165,7 +2165,7 @@
 )
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
@@ -2223,7 +2223,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (o:string "MOCKO-98c486052a51")
         (attacker:string KST.LUMY)
         (victim:string KST.EMMA)
@@ -2280,7 +2280,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (o:string "MOCKO-98c486052a51")
         (sponsor:string KST.LUMY)
         (holder:string KST.EMMA)
@@ -2313,7 +2313,7 @@
 (env-sigs [{ "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (attacker:string KST.EMMA)
         (victim:string KST.ANHD)
     )
@@ -2361,7 +2361,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
     )
     (ref-TS01-C1::DPOF|C_Control KST.ANHD (DPOF.UR_Konto "MOCKO-98c486052a51") "MOCKO-98c486052a51" true true true true true true true true)
     ""
@@ -2369,7 +2369,7 @@
 (env-sigs [{ "key": "PK_Lumy", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (o:string "MOCKO-98c486052a51")
     )
     (map print

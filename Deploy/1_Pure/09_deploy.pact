@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 9 of 18
 ;; This is STEP 9 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-8 must have run first, including the init steps between deploys.
-;; 4 source file(s), 340,232 gas measured in the REPL gas model, 235,167 bytes
+;; 4 source file(s), 341,290 gas measured in the REPL gas model, 235,073 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact
@@ -2019,7 +2019,7 @@
                 (let
                     (
                         (ref-DALOS:module{OuronetDalosV4} DALOS)
-                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                         (working-id:string
                             (if (= type 1)
                                 (ref-DALOS::UR_WrappedStoaID)
@@ -2040,7 +2040,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (lpad:string DEMIPAD|SC_NAME)
             )
             (if fuel-or-retrieve
@@ -2057,7 +2057,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (lpad:string DEMIPAD|SC_NAME)
             )
             (if fuel-or-retrieve
@@ -2639,7 +2639,7 @@
     )
     (defschema FVT|ForcedFixCount
         @doc "Key = <FVT-ID> | <DPTF-ID> | <User-ID>. M3 #12 2e penalty: how many of this user's stale scores an \
-            \ enforced inject (CC_Inject / MTX|n|C_Inject) FORCE-fixed on this reward lane since the user last \
+            \ enforced inject FORCE-fixed on this reward lane since the user last \
             \ collected it. At collect the user pays `count × RATE` NON-discountable IGNIS (a gas reimbursement — \
             \ the inject did N fixes for him; reward paid is untouched) and the count is zeroed. Self-fixing at \
             \ collect (PHASE 6 backstop) does NOT bump this — only inject-forced fixes do, so self-fixing stays \
@@ -2851,7 +2851,6 @@
         can-change-owner:bool
         common-denominator:string                               
         oracle-on:bool                                          
-        stream-eligible:bool                                    
         fvt-id:string
     )
     (defschema FVT|VacateFreeze

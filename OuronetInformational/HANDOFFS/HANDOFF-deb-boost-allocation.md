@@ -1,15 +1,15 @@
 # DEB & BOOSTER ALLOCATION — making score staleness IMPOSSIBLE rather than detectable
 
-**Status: PARTIALLY IMPLEMENTED — see §0.** Written 2026-12-23 from the conversation that followed
-the OuroLpFarm inject failure. Owner rulings are marked **RULED**; anything else is engineering
-proposal and may be wrong.
+**Status: IMPLEMENTED — both halves, see §0.** Written 2026-12-23 from the conversation that
+followed the OuroLpFarm inject failure. Owner rulings are marked **RULED**; anything else is
+engineering proposal and may be wrong.
 
 ---
 
 ## 0. IMPLEMENTATION STATUS — 2026-12-23
 
-**The ADDITIVE half is built, gated and in `Deploy/PureV80`. The DELETION half is not started.**
-Read this before anything else in the file; the rest describes the design, not the tree.
+**Both halves are built and gated, in `Deploy/PureV80`.** Read this before anything else in the
+file; the rest describes the design and the reasoning, not the tree.
 
 ### Built, loaded, gate-green
 
@@ -62,45 +62,85 @@ costs nothing to allow.
 **This is strictly better than what §5 proposed** and it was found while implementing, not while
 designing — the eager version was most of a module, and the lazy one is a `take`.
 
-### NOT built
+### COMPLETE — the deletion half landed 2026-12-23
 
-**Nothing in §7A is deleted.** The whole detect-and-repair subsystem is still present and still
-runs: the freshness gate, `CCp_InjectFixChunk`, `CCp_UnstaleAll`, `Cp_FvtFixSlice`,
-`C_UnstaleMyScores`, the 2e forced-fix accounting, Phase 7 of `XI_1|CollectPayCore`, the stream
-latch. `CC_Inject` is still `CC_`.
-
-**So the inject is not yet fixed.** It still carries the 2.1M-gas gate. What exists is the
-mechanism that makes the gate removable: entities not allocated are no longer deb/prom-multiplied,
-and capacity can no longer drift. Until the deletions land, this round changes WHO IS BOOSTED,
-not what an inject costs.
-
-### The property that makes the partial state SAFE
-
-A real fear, checked rather than assumed: a pre-V80 row was written with `deb` applied
-unconditionally; after V80 the formula consults the allocation. Does an existing holder's score
-collapse to base the first time anything recomputes it?
-
-**No, and it is structural.** Every path that recomputes a user score goes through
-`XI_2|ApplySingularUserScoreDelta`, and auto-allocation is the FIRST thing that function does --
-before the delta, so the delta sees its own effect. Verified for the one path that could
-plausibly have bypassed it:
+**Everything in §7A is deleted, and the inject is short.** Measured on the 50-staker scale
+fixture (`REPL/Kursan/AQP-scale-inject.repl`), with every stored deb deliberately left behind:
 
 ```
-XE_RefreshUserScoreDeb -> XI_2|ApplySingularUserScoreDelta(… 0.0)  ->  auto-allocates first
+AQP-FVT|C_Inject   29,117 gas   ·   50 stakers, 50 of them stale   ·   it fixed NOTHING
 ```
 
-So a holder is allocated at the moment anything would otherwise have written them an unallocated
-score. **The backfill is a convenience, not a correctness requirement** -- it makes the state
-explicit and deterministic instead of filling lazily in whatever order traffic arrives.
+That file used to need FIVE transactions to inject ten OURO — four `CCp_InjectFixChunk` pages at
+~277,000 gas each plus a finalize — and its own header records the quadratic it found and drove
+the fix for. The whole sequence is one call now, and the oracle count is **unchanged by it**,
+which is the structural difference asserted rather than described.
 
-### Honest reading of where this leaves the inject
+| deleted | |
+|---|---|
+| `AQP-FVT` | `CC_Inject`'s fix phase (now the short **`C_Inject`**), `CC_InjectFinalize`, `CCp_InjectFixChunk`, `CCp_UnstaleAll`, `Cp_FvtFixSlice`, `C_UnstaleMyScores`, `XB_FvtInject`, `XI_CollectForcedFixPenalty`, Phase 6 + Phase 7 of the collect, `C_LatchStreamEligible`, `XI_LatchStreamEligible`, `URCi_LatchStreamEligible`, `URCi_UnstaleMyScores`, `UEV_StreamEligibleMemberOk`, `UEV_DriftLockedScoreEntity`, `UR_FVT\|StreamEligible`, `WU_Fvt\|StreamEligible`, 4 capabilities, 4 constants |
+| `RPS` | `XE_FixUserFvtDeb` / `*In` / `*PenalizedIn`, `XE_FixUserMemberDeb`, `XE_FvtFixUserChunk`, `XE_FvtForcedFixCount\|Zero`, the five `XI_Fix*` bodies, both `WU_FvtForcedFixCount\|*` writers |
+| `AQP-RPSC` | `URC_CollectForcedFixIgnis`, `CT_FORCED_FIX_RATE` |
+| `MTX-AQP` | `C_2\|Inject`, the `MTX\|2\|C_Inject` defpact, `MTX-AQP\|C>INJECT` |
+| `TS02-C3` | 8 wrappers; `AQP-FVT\|C_InjectCurrent` renamed to `AQP-FVT\|C_Inject` |
+| `AQP-INFO` | 8 `INFO_` previews |
+| `IGNIS` | 7 price keys and the whole `"unstale"` deterrence category |
+| schema | `FVT\|Schema.stream-eligible` |
 
-**The inject is not yet fixed.** It still carries the 2.1M-gas gate. What exists is the mechanism
-that will make that gate removable: entities not allocated are no longer deb/prom-multiplied, so
-once reconciliation is wired and the eager refresh is complete, nothing can drift and the gate can
-go. Until then this round changes WHO IS BOOSTED, not what an inject costs.
+**`C_InjectStream` now works on every FVT.** The latch existed only to buy a freshness proof once;
+the proof is free and permanent now, so the irreversible trade an owner had to make — give up
+deb-boost and booster classes on every member, forever — simply does not exist.
 
----
+### THE ONE THING THE DESIGN DID NOT ACCOUNT FOR, found while implementing
+
+**`XI_2|RecomputeAffectedBoostAggregates` writes `ANK|T|UserBoost.aggregate-promile` and does
+NOT touch the score rows.** So after deleting the repair machinery, a promile change on a path
+that no stake flow covers would have left a score behind with nothing able to notice and nothing
+able to fix it — the design's booster half (§4.3) was specified and not built.
+
+The uncovered path is exactly one pair: **`AQP-POOL|CC_SyncSemiFungibleAnchors` /
+`CC_SyncNonFungibleAnchors`**, the absolute anchor resync. Stake, unstake and the anchor sweep
+all already propagate.
+
+Closed by `RPS::XE_ResettleUserBoostClass` — for the <=7 entities the account has ALLOCATED to the
+affected class, run **`XI_SweepRecomputeUserMemberIn`, the sweep's own leg, verbatim**: refold the
+aggregate, bank pending at the OLD weight across every lane, refresh the score, rewrite the RPS
+weight, resync the FVT mirror. One sequence, two triggers; a second implementation of
+settle-before-weight-change is the defect class this tree records as #C9.
+
+**The allocation table is what makes it affordable, and that is the point of the whole design.**
+From the system side "which score rows does this promile change touch?" is scores-in-class x
+present-users — the 2,115,859-gas measurement. From the ACCOUNT side it is one row read and <=7
+refreshes, paid by whoever caused it.
+
+**It is called from the Talos wrapper and it has to be.** `AQP-POOL` is module 03; the resettle
+needs RPS (04), the allocation and the FVT mirror. Talos sits above all of them. `TS02-C3` also
+needed a new `P|A_AddIMP` seat on RPS — without it both wrappers died with *"None of the guards
+passed"*, which is how it first failed.
+
+Pinned by `deb-staleness-reprice.repl`, whose `<<RP-5>>` **flipped from `true` to `false`**:
+
+```
+RP-4   aggregate-promile fell EXACTLY 10x (100.0 -> 10.000)
+RP-5   the FVT member reads FRESH immediately -- the sync propagated
+RP-6   ...and the true-triplet lane weight already refolded DOWN (220.0 -> 202.0)
+RP-14/15/16  a SECOND resync is a no-op -- aggregate, lane and freshness all unchanged
+```
+
+That file used to be a THREE-step proof whose third step was `CCp_UnstaleAll`; it is a two-step
+proof now, and the idempotence case (RP-14..16) is new — nothing in the suite had ever run the
+sync twice, and the eager resettle is the thing that makes running it twice interesting.
+
+### What is KEPT, deliberately
+
+`URH_FvtStalePresentUsers`, `URC_FvtUserHasStaleMember(In)` and `URC_U-SCR|UserScoreDebStale`
+survive as the **ORACLE** — read in the suite, never from a transaction. A design whose claim is
+*"this state cannot occur"* needs the function that would detect it if it did.
+
+`FVT|T|ForcedFixCount`, `UCk_ForcedFixCount` and `UR_FVT-FFC|Count` also survive: the table holds
+real history, the reader keeps it readable, and **removing a `deftable` from a live module is a
+Pact behaviour this repo has not tested.** The charge is gone, so outstanding counts are
+forgiven, which is the right outcome for a penalty whose cause no longer exists.
 
 ## 1. WHAT HAPPENED, MEASURED
 

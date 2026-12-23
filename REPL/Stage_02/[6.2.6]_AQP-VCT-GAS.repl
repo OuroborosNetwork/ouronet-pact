@@ -56,7 +56,7 @@
         )
     )
     (defun UC_ProbeSliceCount:integer (unit-count:integer vacate-kind:integer)
-        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
+        (let ((ref-VCT:module{AcquisitionVacateV15} AQP-VCT))
             (ref-VCT::UC_ComputeMinSliceCount unit-count vacate-kind)
         )
     )
@@ -110,7 +110,7 @@
         (let
             (
                 (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-                (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
                 (kind:integer (at "vacate-kind" payload))
                 (pool-id:string (at "pool-id" payload))
                 (asset-id:string (at "asset-id" payload))
@@ -181,7 +181,7 @@
             (
                 (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
                 (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-                (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
                 (nonce:integer 1)
             )
             (fold
@@ -238,9 +238,9 @@
         )
         (let
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-                (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
             )
             (fold
                 (lambda (acc:bool idx:integer)
@@ -296,10 +296,10 @@
         )
         (let
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
             )
             (if (not (ref-DPOF::UR_R-AddQuantity dpof-id patron))
                 (ref-TS01-C1::DPOF|C_ToggleAddQuantityRole patron (DPOF.UR_Konto dpof-id) patron dpof-id true)
@@ -376,7 +376,7 @@
                 (ref-DPDC:module{DpdcV4} DPDC)
                 (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
                 (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-                (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
                 (source:string KST.EMMA)
                 (pre-count:integer (length (ref-DPDC::URH_AccountNonces source dpnf-id false)))
             )
@@ -444,7 +444,7 @@
         @doc "Offline plan slice-0 payload from live inventory (stateless Legs)."
         (let
             (
-                (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
                 (unit-count:integer (ref-VCT::URHC_VacateUnitCountForKind pool-id asset-id vacate-kind))
                 (slice-count:integer (UC_ProbeSliceCount unit-count vacate-kind))
                 (plan:object (ref-VCT::URHC_BuildVacateSlicePlan pool-id asset-id vacate-kind slice-count))
@@ -604,7 +604,7 @@
     (defun XI_OfEnsurePatronReady:bool (patron:string dpof-id:string)
         (let
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
             )
             (if (not (ref-DPOF::UR_R-AddQuantity dpof-id patron))
@@ -622,7 +622,7 @@
         (patron:string dpof-id:string owner:string)
         (let
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
             )
             (ref-TS01-C1::DPOF|C_Mint patron patron dpof-id 1.0 [{"vct-gas": true}])
@@ -651,7 +651,7 @@
         (let
             (
                 (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-                (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
                 (unit-total:integer (* owner-count nonces-per-owner))
             )
             (XI_OfEnsurePatronReady patron dpof-id)
@@ -747,7 +747,7 @@
         )
         (let
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (receivers:[string] (UC_SynthAccounts receiver-count))
                 (amounts:[decimal] (UC_MakeDecimals receiver-count amt))
                 (g-before:integer (env-gas))
@@ -768,7 +768,7 @@
         (patron:string pool-id:string ouro-id:string n:integer stake-amt:decimal)
         (let
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
             )
             (fold
@@ -788,7 +788,7 @@
         (patron:string pool-id:string dpof-id:string n:integer)
         (let
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
             )
@@ -1559,7 +1559,7 @@
         (patron:string KST.ANHD)
         (dpof-id:string "MVST-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "VctGas2mOf7x4"))
         (payload:object{VCTGAS.vacate-chunk-payload}
             (VCTGAS.XI_ChunkPayloadFromPool pool-id dpof-id AQP-VCT.VACATE-KIND-OF)
@@ -1632,7 +1632,7 @@
         (dpsf-id:string "DHCD-98c486052a51")
         (n:integer 29)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "VctGas2mDpsf29"))
         (payload:object{VCTGAS.vacate-chunk-payload}
             (VCTGAS.XI_ChunkPayloadFromPool pool-id dpsf-id AQP-VCT.VACATE-KIND-DPSF)

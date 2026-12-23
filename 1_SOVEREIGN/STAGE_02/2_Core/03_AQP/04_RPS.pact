@@ -1,7 +1,7 @@
 ;; net: v1   ·   dev: v2   ;; AcquisitionRewardPerShare V4 -> V5 (2026-10-29): 14 declarations
 ;; REMOVED -- the cost/client surface moved to AQP-RPSC (04b_RPSC.pact) to free deploy
 ;; bytes for the AQP|SC_NAME reward ladder. See that file's header for the seam.
-(interface AcquisitionRewardPerShareV18
+(interface AcquisitionRewardPerShareV19
     @doc "RPS reward-per-share ledger interface (extracted from AQP-FVT, #75). Per-field \
         \ global/member/user/stream + member-vault + forced-fix readers, the SECURE-composed \
         \ IMC-gated XE_ writer entrypoints FVT drives, and the royalty-custody XE_/URCi that \
@@ -42,7 +42,6 @@
     (defun XI_DomRecord:string (fvt-id:string reward-dptf-id:string score-entity-id:string epoch:integer g:decimal drps:decimal rps-after:decimal))
     (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string))
     (defun XE_SetMinInjectAmount:string (fvt-id:string reward-dptf-id:string min-inject-amount:decimal))
-    (defun XE_FixUserFvtDebIn:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string user-id:string members:[string] reward-rows:[string]))
     (defun UR_FVT-RG|RewardKind:string (fvt-id:string dptf-id:string))
     (defun UR_FVT-SEL|Enabled:bool (fvt-id:string score-entity-id:string))
     (defun UR_FVT-SEL|ScoreEntityType:integer (fvt-id:string score-entity-id:string))
@@ -61,7 +60,6 @@
     (defun XE_SetAgencyFee:string (fvt-id:string score-entity-id:string operator-konto:string fee-per-mille:integer))
     (defun XE_WithdrawRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string reward-dptf-id:string destination:string))
     (defun XE_QualitySplit:string (fvt-id:string dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer]))
-    (defun XE_FvtForcedFixCount|Zero:string (fvt-id:string dptf-id:string user-id:string))
     (defun XE_MemberVault|AvailableRewards:string (fvt-id:string score-entity-id:string dptf-id:string available-rewards:decimal))
     (defun XE_RpsGlobal|AvailableRewards:string (fvt-id:string dptf-id:string available-rewards:decimal))
     (defun A_RepairLanePot:string (patron:string executor:string fvt-id:string reward-dptf-id:string available-rewards:decimal))
@@ -72,12 +70,11 @@
     (defun XE_AddRewardLink:string (fvt-id:string reward-dptf-id:string segmentation:bool reward-kind:string multiplet-family-id:string below-dptf-id:string above-dptf-id:string))
     (defun XE_AddScoreEntity:string (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal))
     (defun XE_BookCollectUnclaimed:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string payout:decimal))
-    (defun XE_FixUserFvtDeb:object{IgnisCollectorV4.OutputCumulator} (user-id:string fvt-id:string))
-    (defun XE_FixUserFvtDebPenalizedIn:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string reward-dptf-id:string user-id:string members:[string] reward-rows:[string]))
-    (defun XE_FixUserMemberDeb:object{IgnisCollectorV4.OutputCumulator} (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string))
     (defun XE_FvtAddStream:object{IgnisCollectorV4.OutputCumulator} (op-key:string patron:string injector:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer))
     (defun XE_FvtInjectCore:object{IgnisCollectorV4.OutputCumulator} (op-key:string patron:string injector:string fvt-id:string reward-dptf-id:string amount:decimal))
     (defun XE_FvtSweepRecomputeWindow:integer (score-ids:[string] boost-class-id:string win-lo:integer win-hi:integer))
+    (defun XE_ResettleUserBoostClass:object{IgnisCollectorV4.OutputCumulator} (ouronet-account:string boost-class-id:string))
+    (defun XE_ResettleUserDebAllocation:object{IgnisCollectorV4.OutputCumulator} (ouronet-account:string))
     (defun XE_IssueMultipletFamily:string (token-0-id:string
             token-1-id:string
             token-2-id:string
@@ -113,7 +110,6 @@
     (defun XE_BankScorePendingRewards:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string plan:object))
     (defun XE_BookStakeUnclaimedCounts:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
     (defun XE_CheckpointStakeRps:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
-    (defun XE_FvtFixUserChunk:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string reward-dptf-id:string users:[string]))
     (defun XE_SetExternalOracle:string (on:bool))
     (defun XE_SetMemberCapture:string (fvt-id:string score-entity-id:string capture-units:decimal capture-weight:decimal oracle-ts:time))
     (defun XE_SetMemberDelegation:string (fvt-id:string score-entity-id:string delegation:bool))
@@ -275,7 +271,7 @@
 ;;==============================================================================
 (module RPS GOV
     (implements OuronetPolicyV2)
-    (implements AcquisitionRewardPerShareV18)
+    (implements AcquisitionRewardPerShareV19)
     (defconst GOV|MD_RPS                                (keyset-ref-guard (GOV|Demiurgoi)))
     (defcap GOV ()                                      (compose-capability (GOV|RPS_ADMIN)))
     (defcap GOV|RPS_ADMIN ()                            (enforce-guard GOV|MD_RPS))
@@ -492,7 +488,6 @@
     (defconst GAS|SET-SPLIT-MODE                    (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "fvt-split-setup")))
     (defconst GAS|TOGGLE-REWARD-LINK                (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "fvt-link-toggle")))
     (defconst GAS|TOGGLE-SCORE-ENTITY-LINK          (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "fvt-link-toggle")))
-    (defconst GAS|UNSTALE                           (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "unstale")))
     (defconst STREAM_MAX_LANES 49
         "Hard ceiling on concurrent streams per lane (7x7 grid). The per-account cap (URC_MaxStreamLanes, by \
        \ Elite tier of the FVT owner konto) is always <= this.")
@@ -2658,25 +2653,6 @@
             ,"fvt-id"      : fvt-id
             ,"ouronet-id"  : ouronet-account})
     )
-    (defun WU_FvtForcedFixCount|Add:string (fvt-id:string dptf-id:string user-id:string n:integer)
-        (require-capability (SECURE))
-        (if (<= n 0)
-            "no forced fixes to record"
-            (write FVT|T|ForcedFixCount (UCk_ForcedFixCount fvt-id dptf-id user-id)
-                {"count"    : (+ (UR_FVT-FFC|Count fvt-id dptf-id user-id) n)
-                ,"fvt-id"   : fvt-id
-                ,"dptf-id"  : dptf-id
-                ,"user-id"  : user-id})
-        )
-    )
-    (defun WU_FvtForcedFixCount|Zero:string (fvt-id:string dptf-id:string user-id:string)
-        (require-capability (SECURE))
-        (write FVT|T|ForcedFixCount (UCk_ForcedFixCount fvt-id dptf-id user-id)
-            {"count"    : 0
-            ,"fvt-id"   : fvt-id
-            ,"dptf-id"  : dptf-id
-            ,"user-id"  : user-id})
-    )
     (defun WI_MultipletFamily:string
         (multiplet-family-id:string row:object{AcquisitionSchemasV12.FVT|MultipletFamily})
         (require-capability (SECURE))
@@ -3873,57 +3849,179 @@
         )
     )
     ;;Protection: Class 2 — SECURE
-    (defun XI_FixUserMemberDeb:object{IgnisCollectorV4.OutputCumulator}
-        (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string)
-        (require-capability (SECURE))
-        (XI_FixUserMemberDebIn user-id fvt-id score-entity-type score-entity-id (UR_FVT-RG|EnabledRewardLanes fvt-id))
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_FixUserMemberDebIn:object{IgnisCollectorV4.OutputCumulator}
-        (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-rows:[string])
+    (defun XI_ResettleUserMemberIn:object{IgnisCollectorV4.OutputCumulator}
+        (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string
+         reward-rows:[string])
+        @doc "ONE MEMBER, RE-SETTLED AND RECOMPUTED -- the shared leaf of every EAGER propagation \
+            \ V80 introduced. Settle-before-weight-change, in that order and no other: \
+            \ \
+            \   1  BANK the user's pending on every reward lane at the OLD weight, and move their \
+            \      last-rps up to the current index -- so the history already earned is paid at \
+            \      the weight it was earned under. \
+            \   2  refresh the SCORE deb-score(s) -- all three rungs for a triplet, each at ITS \
+            \      OWN pool -- which re-reads the allocation, the live Elite-DEB and the live \
+            \      aggregate promile. \
+            \   3  rewrite the RPS user weight, resync the FVT total-deb MIRROR by the member \
+            \      delta, and refold the triplet lane weights when the entity is a TRUE triplet. \
+            \ \
+            \ GUARDED BY `URC_FvtMemberDebNeedsFix`, which is what makes it IDEMPOTENT and cheap: \
+            \ a member whose stored weight already equals what the live inputs produce is skipped \
+            \ entirely, so firing the same resettle twice writes nothing the second time. That \
+            \ matters because the Talos legs that drive this run on EVERY Elite-Auryn movement and \
+            \ every anchor sync, most of which change nothing. \
+            \ \
+            \ IT IS THE OLD `XI_FixUserMemberDebIn` UNDER AN HONEST NAME. That function was the \
+            \ REPAIR half of the deb-staleness subsystem -- correct code reached from the wrong \
+            \ place, at the wrong time, by a caller that had to SCAN to find out whether to call \
+            \ it. V80 deleted the scan and the gate, not the sequence: the work a stale member \
+            \ needed was never the problem, the DISCOVERY was."
         (require-capability (SECURE))
         (let
             (
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
-                (bronze-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletBronzeScoreId score-entity-id) score-entity-id))
                 (silver-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id) score-entity-id))
-                (golden-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletGoldenScoreId score-entity-id) score-entity-id))
-                (member-pool:string (ref-SCR::UR_SCR|ScoreAqpoolLink silver-id))
             )
-            (if (URC_FvtMemberDebNeedsFix fvt-id user-id score-entity-type score-entity-id)
+            (let
+                (
+                    (member-pool:string (ref-SCR::UR_SCR|ScoreAqpoolLink silver-id))
+                )
+                (if (URC_FvtMemberDebNeedsFix fvt-id user-id score-entity-type score-entity-id)
+                    (let
+                        (
+                            (pre-member-debs:[object{AcquisitionSchemasV12.FVT|MemberPreDeb}]
+                                [ {"fvt-id"            : fvt-id
+                                  ,"score-entity-type" : score-entity-type
+                                  ,"score-entity-id"   : score-entity-id
+                                  ,"pre-deb"           : (URC_ScoreEntityMemberDebWeight score-entity-type score-entity-id)} ])
+                        )
+                        (map
+                            (lambda (rdptf:string)
+                                (do
+                                    (XI_2|BankUserTier1Pending user-id member-pool fvt-id score-entity-type score-entity-id rdptf)
+                                    (WU_RpsUser|LastRps user-id fvt-id score-entity-id rdptf
+                                        (URC_FvtTier1IndexRps fvt-id score-entity-id rdptf))))
+                            reward-rows)
+                        (if triplet
+                            (map
+                                (lambda (sid:string) (ref-SCR::XE_RefreshUserScoreDeb user-id (ref-SCR::UR_SCR|ScoreAqpoolLink sid) sid))
+                                (ref-SCR::URC_ScoreEntityMemberIds score-entity-id))
+                            (ref-SCR::XE_RefreshUserScoreDeb user-id member-pool score-entity-id))
+                        (WU_RpsUser|Weight user-id fvt-id score-entity-id
+                            (URC_ScoreEntityUserWeight user-id fvt-id member-pool
+                                score-entity-type score-entity-id)
+                            reward-rows)
+                        (XI_SyncFvtTotalDebMirrors pre-member-debs)
+                        (if (and triplet (ref-SCR::UR_SCR|TripletTrueTriplet score-entity-id))
+                            (XI_SyncTripletLaneWeights user-id
+                                [(UDC_FVT|SettleScorePlan score-entity-type score-entity-id fvt-id [])])
+                            (UC_EmptyOc))
+                    )
+                    (UC_EmptyOc)
+                )
+            )
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_ResettleUserEntity:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string score-entity-id:string)
+        @doc "Resolve ONE allocated score entity to the FVT that pays it and resettle the account's \
+            \ position in it. The entity's AUTHORITY rung carries the fvt-link -- silver for a \
+            \ triplet, the score itself otherwise -- which is what `URC_ScoreEntityAnchorId` \
+            \ answers, so both shapes share one path. \
+            \ \
+            \ A BAR entity (an empty allocation slot) and an entity whose authority rung is not \
+            \ yet FVT-linked are both SKIPPED rather than refused: neither earns anything, so \
+            \ there is nothing to settle, and an allocation holding either is a normal state."
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+            )
+            (if (= score-entity-id BAR)
+                (UC_EmptyOc)
                 (let
                     (
-                        (pre-member-debs:[object{AcquisitionSchemasV12.FVT|MemberPreDeb}]
-                            [ {"fvt-id"            : fvt-id
-                              ,"score-entity-type" : score-entity-type
-                              ,"score-entity-id"   : score-entity-id
-                              ,"pre-deb"           : (URC_ScoreEntityMemberDebWeight score-entity-type score-entity-id)} ])
+                        (fvt-id:string
+                            (ref-SCR::UR_SCR|ScoreFvtLink
+                                (ref-SCR::URC_ScoreEntityAnchorId score-entity-id)))
                     )
-                    (map
-                        (lambda (rdptf:string)
-                            (do
-                                (XI_2|BankUserTier1Pending user-id member-pool fvt-id score-entity-type score-entity-id rdptf)
-                                (WU_RpsUser|LastRps user-id fvt-id score-entity-id rdptf
-                                    (URC_FvtTier1IndexRps fvt-id score-entity-id rdptf))))
-                        reward-rows)
-                    (if triplet
-                        (map
-                            (lambda (sid:string) (ref-SCR::XE_RefreshUserScoreDeb user-id (ref-SCR::UR_SCR|ScoreAqpoolLink sid) sid))
-                            [ bronze-id silver-id golden-id ])
-                        (ref-SCR::XE_RefreshUserScoreDeb user-id member-pool score-entity-id))
-                    (WU_RpsUser|Weight user-id fvt-id score-entity-id
-                        (URC_ScoreEntityUserWeight user-id fvt-id member-pool
-                            score-entity-type score-entity-id)
-                        reward-rows)
-                    (XI_SyncFvtTotalDebMirrors pre-member-debs)
-                    (if (and triplet (ref-SCR::UR_SCR|TripletTrueTriplet score-entity-id))
-                        (XI_SyncTripletLaneWeights user-id
-                            [(UDC_FVT|SettleScorePlan score-entity-type score-entity-id fvt-id [])])
-                        (UC_EmptyOc))
+                    (if (= fvt-id BAR)
+                        (UC_EmptyOc)
+                        (XI_ResettleUserMemberIn ouronet-account fvt-id
+                            (ref-SCR::URC_ScoreEntityType score-entity-id) score-entity-id
+                            (UR_FVT-RG|EnabledRewardLanes fvt-id))
+                    )
                 )
-                (UC_EmptyOc)
             )
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_ResettleUserDebAllocation:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string)
+        @doc "THE ELITE-AURYN HALF OF V80. When an account's Elite-DEB tier moves, every score \
+            \ entity it has ALLOCATED its DEB to is recomputed -- here, in the transaction that \
+            \ moved the Elite-Auryn, before it ends. \
+            \ \
+            \ WHY IT HAD TO EXIST, and why lazy capacity was not enough. Allocation CAPACITY is \
+            \ read live (`URC_DebSlotCapacityOf`), so a tier that falls stops boosting the surplus \
+            \ immediately and no stored capacity can drift. But the deb MULTIPLIER itself is \
+            \ baked into each stored `deb-score`, and nothing re-reads it. So after an Elite-Auryn \
+            \ move the ALLOCATION is right and the WEIGHTS are behind -- which is precisely the \
+            \ state an inject must never divide by. Lazy capacity removed one of the two drifts \
+            \ and the first cut of V80 mistook it for both. \
+            \ \
+            \ BOUNDED BY THE ALLOCATION, WHICH IS THE WHOLE POINT. `URC_DebSlots` within the \
+            \ account's live capacity is at most 50 entities -- 150 rungs for triplets -- and it \
+            \ is the ACCOUNT's own footprint, not the system's. The question `which score rows \
+            \ does this tier change touch?` has no cheap answer from the system side at all; from \
+            \ the account side it is one row read. \
+            \ \
+            \ PAID BY THE MOVER, AND USUALLY FREE. `URC_FvtMemberDebNeedsFix` skips every member \
+            \ whose stored weight already matches, and `deb` is a STEP function of the Elite \
+            \ balance -- so a transfer that does not cross a tier boundary writes nothing at all."
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+            )
+            (map
+                (lambda (entity:string) (XI_ResettleUserEntity ouronet-account entity))
+                (take (ref-SCR::URC_DebSlotCapacityOf ouronet-account)
+                      (ref-SCR::URC_DebSlots ouronet-account)))
+            (UC_EmptyOc)
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_ResettleUserBoostClass:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string boost-class-id:string)
+        @doc "THE BOOSTER HALF OF V80. When an account's AGGREGATE PROMILE in a boost class moves, \
+            \ recompute the score entities it has ALLOCATED to that class -- at most 7 -- so the \
+            \ stored weights are current at the instant the promile write lands. \
+            \ \
+            \ WHY IT IS AFFORDABLE AND THE OLD DESIGN WAS NOT. `SCR|T|BoostAllocation` is the \
+            \ per-user index the system never had. Without it the question `which score rows does \
+            \ this promile change touch?` could only be answered from the SYSTEM side -- every \
+            \ score linked to the class, crossed with every present user -- which is the \
+            \ 2,115,859-gas measurement that made the inject impossible. From the ACCOUNT side it \
+            \ is one row read and <=7 refreshes, paid by whoever caused it. \
+            \ \
+            \ IT REFOLDS THE AGGREGATE FIRST, which is the one thing the DEB walk does not need: \
+            \ `XE_RecomputeUserBoostAggregates` re-sums the account's per-anchor promiles for this \
+            \ class from stored rows, so the refresh below reads an aggregate that already \
+            \ reflects the anchor change. Doing it per class rather than per entity is what keeps \
+            \ it one call for a seven-entity allocation."
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+            )
+            (ref-ANK::XE_RecomputeUserBoostAggregates ouronet-account [boost-class-id])
+            (map
+                (lambda (entity:string) (XI_ResettleUserEntity ouronet-account entity))
+                (ref-SCR::URC_BoostSlots ouronet-account boost-class-id))
+            (UC_EmptyOc)
         )
     )
     ;;Protection: Class 2 — SECURE
@@ -3976,41 +4074,6 @@
                         [(UDC_FVT|SettleScorePlan score-entity-type score-entity-id fvt-id [])])
                     true)
             )
-            (UC_EmptyOc)
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_FixUserFvtDebIn:object{IgnisCollectorV4.OutputCumulator}
-        (user-id:string fvt-id:string members:[string] reward-rows:[string])
-        (require-capability (SECURE))
-        (map
-            (lambda (member-id:string)
-                (XI_FixUserMemberDebIn user-id fvt-id (UR_FVT-SEL|ScoreEntityType fvt-id member-id) member-id reward-rows))
-            members)
-        (UC_EmptyOc)
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_FixUserFvtDeb:object{IgnisCollectorV4.OutputCumulator}
-        (user-id:string fvt-id:string)
-        (require-capability (SECURE))
-        (XI_FixUserFvtDebIn user-id fvt-id (UR_FVT|EnabledScoreEntities fvt-id) (UR_FVT-RG|EnabledRewardLanes fvt-id))
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_FixUserFvtDebPenalized:object{IgnisCollectorV4.OutputCumulator}
-        (fvt-id:string reward-dptf-id:string user-id:string)
-        (require-capability (SECURE))
-        (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id user-id (UR_FVT|EnabledScoreEntities fvt-id) (UR_FVT-RG|EnabledRewardLanes fvt-id))
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_FixUserFvtDebPenalizedIn:object{IgnisCollectorV4.OutputCumulator}
-        (fvt-id:string reward-dptf-id:string user-id:string members:[string] reward-rows:[string])
-        (require-capability (SECURE))
-        (let
-            (
-                (n:integer (URC_FvtUserStaleMemberCountIn fvt-id user-id members))
-            )
-            (XI_FixUserFvtDebIn user-id fvt-id members reward-rows)
-            (WU_FvtForcedFixCount|Add fvt-id reward-dptf-id user-id n)
             (UC_EmptyOc)
         )
     )
@@ -4830,23 +4893,6 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          FVT|XE>SWEEP-FIX
-    (defun XE_FvtFixUserChunk:object{IgnisCollectorV4.OutputCumulator}
-        (fvt-id:string reward-dptf-id:string users:[string])
-        (P|UEV_IMC)
-        (with-capability (FVT|XE>SWEEP-FIX fvt-id)
-            (let
-                (
-                    (members:[string] (UR_FVT|EnabledScoreEntities fvt-id))
-                    (reward-rows:[string] (UR_FVT-RG|EnabledRewardLanes fvt-id))
-                )
-                (map (lambda (d:string) (XI_ReleaseStream fvt-id d)) reward-rows)
-                (map (lambda (u:string) (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id u members reward-rows)) users)
-            )
-            (UC_EmptyOc)
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          FVT|XE>SWEEP-FIX
     (defun XE_SweepSyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string fvt-id:string score-entity-id:string)
         (P|UEV_IMC)
@@ -5090,14 +5136,6 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_FvtForcedFixCount|Zero:string (fvt-id:string dptf-id:string user-id:string)
-        (P|UEV_IMC)
-        (with-capability (RPS|XE>WRITE)
-            (WU_FvtForcedFixCount|Zero fvt-id dptf-id user-id)
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          RPS|XE>WRITE
     (defun XE_MemberVault|AvailableRewards:string (fvt-id:string score-entity-id:string dptf-id:string available-rewards:decimal)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
@@ -5178,42 +5216,10 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_FixUserFvtDeb:object{IgnisCollectorV4.OutputCumulator} (user-id:string fvt-id:string)
-        (P|UEV_IMC)
-        (with-capability (RPS|XE>WRITE)
-            (XI_FixUserFvtDeb user-id fvt-id)
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          RPS|XE>WRITE
-    (defun XE_FixUserFvtDebPenalizedIn:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string reward-dptf-id:string user-id:string members:[string] reward-rows:[string])
-        (P|UEV_IMC)
-        (with-capability (RPS|XE>WRITE)
-            (XI_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id user-id members reward-rows)
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          RPS|XE>WRITE
-    (defun XE_FixUserFvtDebIn:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string user-id:string members:[string] reward-rows:[string])
-        (P|UEV_IMC)
-        (with-capability (RPS|XE>WRITE)
-            (XI_FixUserFvtDebIn user-id fvt-id members reward-rows)
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          RPS|XE>WRITE
     (defun XE_SetMinInjectAmount:string (fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_SetMinInjectAmount fvt-id reward-dptf-id min-inject-amount)
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          RPS|XE>WRITE
-    (defun XE_FixUserMemberDeb:object{IgnisCollectorV4.OutputCumulator} (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string)
-        (P|UEV_IMC)
-        (with-capability (RPS|XE>WRITE)
-            (XI_FixUserMemberDeb user-id fvt-id score-entity-type score-entity-id)
         )
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
@@ -5238,6 +5244,32 @@
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_FvtSweepRecomputeWindow score-ids boost-class-id win-lo win-hi)
+        )
+    )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
+    (defun XE_ResettleUserBoostClass:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string boost-class-id:string)
+        @doc "Forward entry for XI_ResettleUserBoostClass -- the eager boost-class resettle. \
+            \ Called from the Talos legs that follow an ANCHOR-PROMILE write which no stake flow \
+            \ already covers (the AQP-POOL anchor SYNC pair). It takes no `patron`: the accounts \
+            \ named are the SUBJECT of a refresh, not a signatory (canon 2.2)."
+        (P|UEV_IMC)
+        (with-capability (RPS|XE>WRITE)
+            (XI_ResettleUserBoostClass ouronet-account boost-class-id)
+        )
+    )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
+    (defun XE_ResettleUserDebAllocation:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string)
+        @doc "Forward entry for XI_ResettleUserDebAllocation -- the eager Elite-DEB resettle. \
+            \ Called from TS02-C4, the orchestrator that owns every client path capable of moving \
+            \ an account's Elite-Auryn total. It takes no `patron`: the account named is the \
+            \ SUBJECT of a refresh, not a signatory (canon 2.2)."
+        (P|UEV_IMC)
+        (with-capability (RPS|XE>WRITE)
+            (XI_ResettleUserDebAllocation ouronet-account)
         )
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):

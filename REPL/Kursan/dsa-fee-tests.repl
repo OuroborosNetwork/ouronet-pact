@@ -343,7 +343,7 @@
             (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Golden"])))
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid)))
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 5000.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 5000.0)
             ;; OPERATOR COLLECTS FIRST — independent of delegators
             (let ((op-before:decimal (ref-DPTF::UR_AccountSupply ouro anhd)))
                 (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 3 triplet-id ouro)
@@ -431,7 +431,7 @@
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid)))
             ;; O(1) fee change — reprices only the next inject
             (ref-TS02-C3::AQP-DSA|C_SetAgencyFee anhd anhd fvt-id triplet-id 200)
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 5000.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 5000.0)
             (let ((op-before:decimal (ref-DPTF::UR_AccountSupply ouro anhd)))
                 (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 3 triplet-id ouro)
                 (let

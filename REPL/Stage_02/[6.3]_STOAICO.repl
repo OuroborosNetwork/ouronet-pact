@@ -57,7 +57,7 @@
             (ref-P|STOAICO:module{OuronetPolicyV2} STOAICO)
             ;;
             (ref-U|G:module{OuronetGuardsV2} U|G)
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
             ;;
             (mg:guard (create-capability-guard (TS02-DPAD.P|TALOS-SUMMONER)))

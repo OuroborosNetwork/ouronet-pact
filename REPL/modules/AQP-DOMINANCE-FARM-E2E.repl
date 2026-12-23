@@ -60,7 +60,7 @@
         ;;amounts AQP decides and AQP holds autonomic mint on everything. `AURYN-98c486052a51` is
         ;;a reward token of an Autostake pair in this fixture, so UEV_RewardLinkShape now refuses
         ;;it -- which is the rule working, not a regression. See AQP-DOMINANCE-E2E TX-DE2E-00a.
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (_issued:[string]
             (TS01-C1.DPTF|C_Issue KST.ANHD KST.ANHD
                 ["FarmDomLane" "FarmDomBelow" "FarmDomAbove"]
@@ -202,7 +202,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (farm:string  (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         ;;THE DOMINANCE LANE, not the plain one -- this transaction is about the epoch counter
@@ -211,7 +211,7 @@
         (vesta:string "FDLN-98c486052a51")
         (zombie-before:decimal (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards farm vesta))
         (epoch-before:integer  (RPS.UR_FVT-RG|Epoch farm vesta))
-        (_inject:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd farm vesta 500.0)]))
+        (_inject:string (format "{}" [(ref-TS02-C3::AQP-FVT|C_Inject anhd anhd farm vesta 500.0)]))
     )
     (map print
         [ (format "<(inject)> => {}" [_inject])

@@ -79,7 +79,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
@@ -92,7 +92,7 @@
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
     (print (format "<(claimable-pre ANHD)> => \"{}\"" [claimable-pre]))
     (print (format "<(C_Inject Wstoa {})> => \"{}\"" [inject-1
-        (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id wstoa-id inject-1)
+        (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id wstoa-id inject-1)
     ]))
     (let
         (
@@ -172,7 +172,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
@@ -188,7 +188,7 @@
     )
     (print (format "<(available-rewards pre-inject-2)> => \"{}\"" [ar-pre]))
     (print (format "<(C_Inject Wstoa {})> => \"{}\"" [inject-2
-        (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id wstoa-id inject-2)
+        (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id wstoa-id inject-2)
     ]))
     (let
         (
@@ -243,7 +243,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCompany"))
         (snakes-score:string (ref-U|DALOS::UDC_Makeid "DemiourgosSnakes"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
@@ -276,7 +276,7 @@
                     (pre-auryn:decimal (ref-DPTF::UR_AccountSupply auryn-id anhd))
                 )
                 (print (format "<(C_Inject Auryn {})> => \"{}\"" [inject-amt
-                    (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id auryn-id inject-amt)
+                    (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id auryn-id inject-amt)
                 ]))
                 (print (format "<(C_Collect ANHD Auryn snakes)> => \"{}\"" [
                     (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 snakes-score auryn-id)

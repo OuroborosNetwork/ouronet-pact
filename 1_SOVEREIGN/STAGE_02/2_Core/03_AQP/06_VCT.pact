@@ -1,5 +1,5 @@
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AcquisitionVacateV14
+(interface AcquisitionVacateV15
     @doc "Interface for the AQP pool-vacate subsystem. Declares UC_ helpers for slice \
         \ sizing, URC_/URH_ readers for vacate progress, per-asset inventory and gas-bounded \
         \ owner-array checks, URHC_ slice-plan builders, per-fungibility XB_Vacate leg \
@@ -191,7 +191,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     (implements OuronetPolicyV2)
-    (implements AcquisitionVacateV14)
+    (implements AcquisitionVacateV15)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -1393,8 +1393,8 @@
             \ XI_VacateTrueFungibleFromLegs byte-for-byte: per-leg tracker-zero (medium) + per-unique- \
             \ beneficiary unwind (rollup biggest + free RPS-prezero + anchor-refresh [ANK per-live + XB \
             \ biggest] + score-delta + book + checkpoint) + the one bulk DPTF multi-transfer."
-        (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
+        (let ((ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1433,8 +1433,8 @@
             \ all nonces) + per-owner-row tracker (medium × total-nonce-count) + per-unique-beneficiary \
             \ score unwind = free RPS-prezero + ApplyOFDelta (class-matched {0,2}) + book + checkpoint. \
             \ NO rollup, NO anchor (OF phase-3 N/A)."
-        (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1471,8 +1471,8 @@
             \ |nonces| + rollup medium×|nonces|) + per-unique-beneficiary score unwind = free RPS-prezero \
             \ + FLAT anchor refresh (medium+biggest) + ApplyCollectableDelta (SF [3] / NF [4]) + book + \
             \ checkpoint. Collectable units are whole (amounts floored, matching exec)."
-        (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-DPDC-T:module{DpdcTransferV3} DPDC-T) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-DPDC-T:module{DpdcTransferV3} DPDC-T) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1516,8 +1516,8 @@
             \ biggest]) fires ONLY for beneficiaries whose UserUnn hits 0 this round — simulate the drain \
             \ read-only as pre-unn minus this batch's leg-count for that beneficiary == 0. Then the one \
             \ bulk DPTF multi-transfer. NO score-delta (drain leaves the score live for finalize)."
-        (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
+        (let ((ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1555,8 +1555,8 @@
             \ total-nonces) + settle-on-last-drain (book + checkpoint, NO anchor for OF) only for \
             \ beneficiaries whose UserUnn hits 0 — OF decrements unn PER WHOLE NONCE, so simulate pre-unn \
             \ minus this benef's total nonce-count == 0. NO rollup, NO anchor, NO score-delta."
-        (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1594,8 +1594,8 @@
             \ (medium×|nonces|) + rollup (medium×|nonces|) + FLAT anchor-refresh (medium+biggest, per LEG \
             \ here — delta-based) + settle-on-last-drain (book + checkpoint, anchor already done in Phase A) \
             \ only for beneficiaries whose UserUnn hits 0 (per-whole-nonce decrement). NO score-delta."
-        (let ((ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-DPDC-T:module{DpdcTransferV3} DPDC-T) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-DPDC-T:module{DpdcTransferV3} DPDC-T) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -2551,7 +2551,7 @@
             (
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 (fvt-ids:[string]
                     (distinct
                         (filter
@@ -2653,7 +2653,7 @@
     (defun XI_3|RpsVacatePreZero:object{IgnisCollectorV4.OutputCumulator}
         (beneficiary-id:string pool-id:string settle-bundle:object)
         @doc "TF vacate RPS prelude: bank pending at OLD deb per score plan. Skips ghost-TVL sync and row ensure."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -2688,7 +2688,7 @@
             \ and handled per-position in the drain). MUST run BEFORE the fast-vacate generation bump: Bank reads \
             \ the beneficiary's LIVE per-user deb, so a stale/zeroed score would bank 0. Same depth-2 no-self-cap \
             \ convention as XI_2|Vacate*BeneficiaryUnwind — the XE_ forward calls each enforce their own IMC."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -2713,12 +2713,12 @@
     (defun XI_2|VacateTrueFungibleBeneficiaryUnwind:object{IgnisCollectorV4.OutputCumulator}
         (pool-id:string beneficiary-id:string dptf-id:string amount:decimal)
         @doc "TF vacate per beneficiary: rollup → RPS bank → ANK → SCORE unstake → RPS book+checkpoint."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                     (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     ;;
                     (settle-bundle:object
@@ -2834,7 +2834,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
             )
             ;; Phase A — per-leg tracker-zero (nns--/unn--) + cross-pool rollup decrement (side effects first)
@@ -3031,7 +3031,7 @@
         @doc "Level-2 per-beneficiary OF score unwind: settle at the pre-zero RPS, apply the negative OF stake \
             \ delta across the pool's active scores, book unclaimed counts, and re-checkpoint RPS. Returns the \
             \ concatenated IGNIS cumulator."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -3072,12 +3072,12 @@
         @doc "Level-2 per-beneficiary collectable (SF/NF) score unwind: settle at the pre-zero RPS, refresh the \
             \ stake anchors, apply the negative collectable stake delta across active scores, book unclaimed \
             \ counts, and re-checkpoint RPS. Returns the concatenated IGNIS cumulator."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                     (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     ;;
                     (settle-bundle:object
@@ -3442,7 +3442,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
             )

@@ -56,7 +56,7 @@
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
 
         (cum1:object{IgnisCollectorV4.ModularCumulator} (ref-IGNIS::UDC_MakeModularCumulator 5.0 patron false))
         (cum2:object{IgnisCollectorV4.ModularCumulator} (ref-IGNIS::UDC_MakeModularCumulator 7.0 receiver false))

@@ -11063,6 +11063,10 @@
      "P|I"
     ]
    }
+  },
+  "TS02-C4": {
+   "deployed": false,
+   "repoPath": "1_SOVEREIGN/STAGE_02/3_Talos/06_TS02-C4.pact"
   }
  }
 }

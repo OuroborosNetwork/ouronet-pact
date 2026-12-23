@@ -53,8 +53,8 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         ;;
         (patron:string KST.ANHD)
@@ -80,7 +80,7 @@
     ;;AN AMOUNT THAT CANNOT SPLIT EVENLY, deliberately: 7.000000000000000000000003 over two legs
     ;;leaves a sub-unit remainder at 24 decimals, which is exactly the dust the sweep exists for.
     ;;An amount that halves exactly would end at 0.0 whether or not the sweep fired.
-    (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id lane inject-amt)
+    (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id lane inject-amt)
     (map print
         [
             (format "<(available-rewards after inject)> => {}" [(ref-FVT::UR_FVT-RG|AvailableRewards fvt-id lane)])
@@ -215,8 +215,8 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         ;;
         (patron:string KST.ANHD)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
@@ -235,7 +235,7 @@
         )
         ;;==== TX-S1-03 · 01 · inject, then u2 fully UNSTAKES while owed (T5) ====
         (print "--- [TX-S1-03 · 01 · inject, then u1 fully UNSTAKES while owed (T5)] ---")
-        (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id lane 5.000000000000000000000001)
+        (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id lane 5.000000000000000000000001)
         (map print
             [
                 (expect (format "<<TX-S1-03>> both legs are claimable after the inject got={}" [(ouronet-ns.RPS.UR_FVT-RG|UnclaimedCount fvt-id lane)])

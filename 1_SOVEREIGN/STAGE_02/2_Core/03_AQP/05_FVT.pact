@@ -1,14 +1,16 @@
-;; net: v1   ·   dev: v2   ;; AcquisitionFarmsVaultsTreasuriesV3 -> V4 (2026-10-25): the streaming
-;; latch -- UR_FVT|StreamEligible, UEV_DriftLockedScoreEntity, UEV_StreamEligibleMemberOk,
-;; C_LatchStreamEligible, URCi_LatchStreamEligible. C_InjectStream now refuses on an un-latched
-;; FVT. PRIOR: bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AcquisitionFarmsVaultsTreasuriesV16
+;; net: v1   ·   dev: v2   ;; V16 -> V17 (2026-12-23, V80): the whole DEB-STALENESS subsystem is
+;; DELETED. Gone: CC_Inject's fix phase (now the short C_Inject), CC_InjectFinalize,
+;; CCp_InjectFixChunk, CCp_UnstaleAll, Cp_FvtFixSlice, C_UnstaleMyScores, XB_FvtInject, the
+;; streaming latch (C_LatchStreamEligible + UEV_StreamEligibleMemberOk + UEV_DriftLockedScoreEntity
+;; + the `stream-eligible` field) and the forced-fix penalty. C_InjectStream now works on EVERY
+;; FVT. URH_FvtStalePresentUsers SURVIVES as the ORACLE -- never called from a transaction.
+(interface AcquisitionFarmsVaultsTreasuriesV17
     @doc "Interface for the AQP reward-distribution layer (Farms/Vaults/Treasuries). \
         \ Declares readers for FVT config, member score-entity links, RPS (reward-per-share) \
         \ global/member/user/stream accumulators, and per-user presence/weight state; UC_ \
-        \ key builders; and the CC_*StakeFlow, CC_Inject/InjectStream/InjectFinalize, \
-        \ C_Collect, CC_SweepRevokeAnchor/SweepBegin, C_UnstaleMyScores and FVT config C_ \
-        \ entrypoints returning IGNIS OutputCumulators."
+        \ key builders; and the CC_*StakeFlow, C_Inject / C_InjectStream, C_Collect, \
+        \ CC_SweepRevokeAnchor/SweepBegin and FVT config C_ entrypoints returning IGNIS \
+        \ OutputCumulators."
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -67,8 +69,6 @@
     (defun URCi_Issue:object{IgnisCollectorV4.OutputCumulator} (owner-konto:string output:[string]))
     (defun URCi_IssueStoa:decimal ())
     (defun URCi_IssueMultipletFamily:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    (defun URCi_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    (defun URCi_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
     ;;{5.4}  Validate [UEV/CAP]
     ;;{5.5}  Write [W]
     ;;{5.6}  Aux/X
@@ -102,9 +102,6 @@
         )
     )
     ;; [XB]
-    (defun XB_FvtInject:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
-    )
     ;;{5.7}  User [A/C]
     (defun C_SetQualitySplit:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string reward-dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer])
@@ -195,28 +192,15 @@
         (patron:string executor:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
     )
     (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string))
-    (defun C_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string)
-    )
     (defun C_InjectStream:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
     )
-    (defun CC_Inject:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_Inject:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
-    )
-    (defun CCp_InjectFixChunk:string
-        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
-    )
-    (defun CC_InjectFinalize:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
-    )
-    (defun CCp_UnstaleAll:string
-        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
     )
     (defun CC_SweepRevokeAnchor (patron:string executor:string anchor-id:string))
     (defun CC_SweepBegin:integer (patron:string executor:string anchor-id:string))
     (defun CCp_SweepRecomputeChunk:string (patron:string anchor-id:string chunk:integer))
-    (defun C_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-ids:[string]))
     (defun C_Collect:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
     )
@@ -239,7 +223,6 @@
     (defun UR_FVT|MembershipMode:string (fvt-id:string))
     (defun UR_FVT|Mosaic:bool (fvt-id:string))
     (defun UR_FVT|OwnerKonto:string (fvt-id:string))
-    (defun UR_FVT|StreamEligible:bool (fvt-id:string))
 
     ;;<=========================================================================>
     ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
@@ -265,7 +248,6 @@
          current-beneficiary:string new-beneficiary:string))
     (defun CC_ReassignTrueFungibleStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
          current-beneficiary:string new-beneficiary:string))
-    (defun Cp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
     (defun CCp_ReleaseSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string executee:string dpof-id:string nonce:integer))
     (defun CCp_StakeSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dpof-id:string
          nonces:[integer] nonce-amounts:[decimal]))
@@ -274,8 +256,6 @@
     (defun UEV_AddScoreEntityContext (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal))
     (defun UEV_AddScoreEntityScoreContext (fvt-id:string score-id:string swpair:string ghost-weight:decimal))
     (defun UEV_AddScoreEntityTripletContext (fvt-id:string triplet-id:string swpair:string ghost-weight:decimal))
-    (defun UEV_DriftLockedScoreEntity (score-entity-type:integer score-entity-id:string))
-    (defun UEV_StreamEligibleMemberOk (fvt-id:string score-entity-type:integer score-entity-id:string))
     (defun UEV_AddScoreEntityScoreContextFor (fvt-id:string score-id:string swpair:string ghost-weight:decimal claimant:string))
     (defun UEV_AddScoreEntityTripletContextFor (fvt-id:string triplet-id:string swpair:string ghost-weight:decimal claimant:string))
     (defun UEV_CollectContext (patron:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
@@ -335,7 +315,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements AcquisitionFarmsVaultsTreasuriesV16)
+    (implements AcquisitionFarmsVaultsTreasuriesV17)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -576,20 +556,8 @@
     (defconst SWEEP-CHUNK-MAX (/ SWEEP-CHUNK-GAS-BUDGET SWEEP-GAS-PER-HOLDER)
         "1,000 holders/chunk — the UI's optimistic seed + a coarse safety ceiling; refined by simulation.")
     ;; --- Enforced-fresh inject CC-batch fix backstop (loose ceiling + UI seed; same philosophy) ---
-    (defconst INJECT-FIX-CHUNK-GAS-BUDGET 2000000
-        "Nominal per-tx gas envelope the inject-fix chunk cap is sized against (backstop, not the optimizer).")
-    (defconst INJECT-FIX-GAS-PER-USER 6500
-        "Per-stale-user backstop for the enforced-fresh deb-fix (settle across every reward stream + deb refresh \
-       \ + mirror resync). MEASURED (REPL/Kursan/AQP-scale-inject.repl, final hoisted code): gas(n) = 199,096 + \
-       \ 5,189*n on a single-score/single-stream FVT → ~347 users fit 2M. Set to 6,500 (slope + ~25% margin) → \
-       \ INJECT-FIX-CHUNK-MAX = 307 (307 users = 1.79M, headroom). NOT the optimizer — the UI sizes real chunks \
-       \ by simulating (/local) and the node gas meter is the real ceiling; an oversized chunk aborts atomically \
-       \ (retry smaller). Richer FVTs → higher fixed + per-user → simulate lower.")
-    (defconst INJECT-FIX-CHUNK-MAX (/ INJECT-FIX-CHUNK-GAS-BUDGET INJECT-FIX-GAS-PER-USER)
-        "307 stale users/chunk — the UI's optimistic seed + a coarse safety ceiling; refined by simulation.")
     ;; M3 #12 2e — IGNIS charged per inject-forced deb-fix, at the user's next collect (non-discountable). Governance
     ;; param (placeholder); set ≥ the IGNIS cost of self-fixing one score so self-fixing is always cheaper. ~10 IGNIS.
-    (defconst CT_FORCED_FIX_RATE:decimal 10.0)
     (defconst BAR                                       (CT_Bar))
     (defconst AQP|SC_NAME                               (CT_AqpScName))
     (defconst GAS|ISSUE-FVT                         (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "issue-fvt")))
@@ -604,7 +572,6 @@
     (defconst GAS|SET-SPLIT-MODE                    (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "fvt-split-setup")))
     (defconst GAS|INJECT                            (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "aqp-inject")))
     (defconst GAS|COLLECT                           (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "aqp-collect")))
-    (defconst GAS|UNSTALE                           (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "unstale")))
     ;;
     ;; ================= THE IGNISDISTRIBUTOR SPLIT, documented here because this module =================
     ;; hosts the reward-link machinery for every FVT it touches. The split arithmetic itself lives in
@@ -923,7 +890,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -972,7 +939,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -999,7 +966,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -1041,7 +1008,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (let
@@ -1056,7 +1023,6 @@
                 ;; claimant = the FVT owner: on this path the thing being added is their own.
                 (UEV_AddScoreEntityContextFor fvt-id score-entity-type score-entity-id
                     swpair ghost-weight fvt-owner)
-                (UEV_StreamEligibleMemberOk fvt-id score-entity-type score-entity-id)
             )
         )
         (compose-capability (SECURE))
@@ -1092,7 +1058,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             ;; AUTHORISATION FIRST -- the builder owns the account the scores will belong to.
@@ -1119,7 +1085,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (let
@@ -1162,7 +1128,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (let
@@ -1199,7 +1165,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             ;; AUTHORISATION FIRST: the registrant signs for themselves.
@@ -1211,7 +1177,6 @@
             ;; claimant = the executor: you may only offer what you own.
             (UEV_AddScoreEntityContextFor fvt-id score-entity-type score-entity-id
                 swpair ghost-weight executor)
-            (UEV_StreamEligibleMemberOk fvt-id score-entity-type score-entity-id)
         )
         (compose-capability (SECURE))
     )
@@ -1228,7 +1193,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (let
@@ -1243,7 +1208,6 @@
                     "No standing registration for this score on this farm")
                 (UEV_AddScoreEntityContextFor fvt-id score-entity-type score-entity-id
                     swpair ghost-weight registrant)
-                (UEV_StreamEligibleMemberOk fvt-id score-entity-type score-entity-id)
             )
         )
         (compose-capability (SECURE))
@@ -1265,7 +1229,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             ;; AUTHORISATION FIRST -- only the farm owner declines.
@@ -1287,7 +1251,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
             )
             (let
@@ -1302,50 +1266,6 @@
             )
         )
         (compose-capability (SECURE))
-    )
-    (defcap FVT|C>LATCH-STREAM-ELIGIBLE (executor:string fvt-id:string)
-        @doc "Permanently latch an FVT as eligible to open TIME-STREAMED injects. FVT owner; \
-            \ one-way; HEAVY -- it scans every enabled member and requires each to be drift-locked. \
-            \ \
-            \ WHY THE SCAN IS THE POINT. C_InjectStream divides by the STORED total-deb mirror and \
-            \ pays each member against their STORED deb for the stream's whole duration, with no \
-            \ fix loop and no freshness enforce; a mis-split is never corrected retroactively \
-            \ (memories/2026-10-23 §4). Proving the membership cannot drift is therefore a \
-            \ precondition for honest streaming, and it is paid ONCE here rather than at every \
-            \ drip -- where nobody could afford it. \
-            \ \
-            \ A LATCH, NOT A MODE. It cannot be unset, and from here on \
-            \ UEV_StreamEligibleMemberOk refuses any drift-capable member at admission and at \
-            \ re-enable, so the proof cannot be invalidated after the fact. An FVT with NO enabled \
-            \ member latches vacuously -- which is harmless, because the first member it admits \
-            \ must then itself be drift-locked. Composes SECURE for the XE write."
-        @event
-        (let
-            (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                ;;
-                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
-            )
-            ;; 1. AUTHORISATION FIRST (owner ruling 2026-09-14). A vault whose members are not
-            ;;yet drift-locked is the NORMAL state, so scanning before these gates would refuse
-            ;;owner and stranger alike on the member check and leave BOTH ownership gates
-            ;;unreachable -- the GOV|WIPE_ALL-TREASURY-DEBT shape, where a red-team test can
-            ;;report "a non-owner was refused" truthfully while proving nothing. Hoisting also
-            ;;means a stranger never pays for the heavy scan below.
-            (UEV_ExecutorIzFvtOwner executor fvt-id)
-            (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
-            ;; 2. Then one-way-ness, then the per-member proof the latch exists to pin.
-            (enforce (not (UR_FVT|StreamEligible fvt-id))
-                "FVT is already stream-eligible — the latch is one-way")
-            (map
-                (lambda (m:string)
-                    (UEV_DriftLockedScoreEntity (ref-RPS::UR_FVT-SEL|ScoreEntityType fvt-id m) m)
-                )
-                (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id)
-            )
-            (compose-capability (SECURE))
-        )
     )
     (defcap FVT|C>ISSUE-MULTIPLET-FAMILY
         (
@@ -1373,7 +1293,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -1382,10 +1302,6 @@
             )
             (enforce (ref-RPS::URC_FvtScoreEntityLinkRowExists fvt-id score-entity-id) "ScoreEntityLink row must exist")
             (enforce (= score-entity-type (ref-RPS::UR_FVT-SEL|ScoreEntityType fvt-id score-entity-id)) "score-entity-type mismatch")
-            ;; DRIFT INVARIANT on RE-ENABLE only: a member being switched back ON must still be
-            ;; drift-locked if this FVT streams. Disabling is always allowed — removing a member
-            ;; cannot break the promise.
-            (if enabled (UEV_StreamEligibleMemberOk fvt-id score-entity-type score-entity-id) true)
             (UEV_ExecutorIzFvtOwner executor fvt-id)
             (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
             (compose-capability (SECURE))
@@ -1398,7 +1314,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (UEV_ExecutorIzFvtOwner executor fvt-id)
             ;;UEV_RewardLinkShape is NOT here. It runs in C_AddRewardLink BEFORE the let that
@@ -1414,7 +1330,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (UEV_ExecutorIzFvtOwner executor fvt-id)
             (ref-RPS::UEV_QualitySplitContext fvt-id reward-dptf-id mode bronze-split silver-split gold-split)
@@ -1428,7 +1344,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -1456,7 +1372,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -1479,7 +1395,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -1498,7 +1414,9 @@
         (op:string subject:string lane:string fixed-count:integer penalized:bool)
         @doc "THE RESULT OF AN UN-STALING, for every path that performs one. ONE event per \
             \ transaction, carrying how much work actually happened: \
-            \   `op`          the entrypoint that did it (CC_Inject, CCp_UnstaleAll, ...) \
+            \   `op`          the entrypoint that did it (CC_SweepRevokeAnchor, \
+            \                 CCp_SweepRecomputeChunk -- the inject and unstale ops that used \
+            \                 to emit this were deleted in V80) \
             \   `subject`     the fvt-id, or the anchor-id for a booster sweep, or the caller for \
             \                 the self-service path -- whatever the un-staling was scoped to \
             \   `lane`        the reward token, or the boost class for a sweep, BAR when neither \
@@ -1535,65 +1453,8 @@
         @event
         (UEV_InjectContext patron fvt-id reward-dptf-id amount)
         (UEV_StreamParams reward-dptf-id amount duration)
-        ;; THE STREAMING LATCH. A stream pays against STORED weights for its whole duration with no
-        ;; fix loop (see FVT|C>LATCH-STREAM-ELIGIBLE), so it is refused outright unless the owner has
-        ;; proven the membership cannot drift. Streams opened before this shipped keep dripping --
-        ;; the drip is not gated here -- but no NEW one may start on an un-latched FVT.
-        (enforce (UR_FVT|StreamEligible fvt-id)
-            "FVT is not stream-eligible: the owner must latch it (AQP-FVT|C_LatchStreamEligible) after making every member drift-locked — use an instant inject instead, which fixes staleness inline")
         (compose-capability (P|SECURE-CALLER))
         (compose-capability (P|FVT|REMOTE-GOV))
-    )
-    (defcap FVT|C>INJECT-FIX (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
-        @doc "Protects a paginated enforced-fresh inject FIX chunk (CCp_InjectFixChunk) — the scalable prelude to \
-            \ CC_InjectFinalize, for stale sets exceeding one tx. Validates the SAME reward context as an inject \
-            \ (not vacate-frozen, reward link row exists + enabled) minus the amount, so a fix pass is always tied \
-            \ to a real reward link (the fix force-refreshes stale stakers + records the 2e penalty, exactly as \
-            \ the MTX|2|C_Inject defpact does). `chunk` is bounded by the loose INJECT-FIX-CHUNK-MAX backstop (the \
-            \ UI sizes it by simulation; the node gas meter is the real ceiling). Composes P|SECURE-CALLER for the \
-            \ intra-module fix + the cross-module XE_RefreshUserScoreDeb into AQP-SCORE. `patron` retained for \
-            \ symmetry / the event."
-        @event
-        (let
-            (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-            )
-            (enforce (not (UR_FVT|VacateFrozen fvt-id)) "FVT is frozen: a pool it serves is mid-vacate")
-        (enforce (and (ref-RPS::URC_FvtRpsGlobalRowExists fvt-id reward-dptf-id) (ref-RPS::UR_FVT-RG|RewardEnabled fvt-id reward-dptf-id))
-            "Reward link row must exist and be enabled for a fix pass")
-        (enforce (and (> chunk 0) (<= chunk INJECT-FIX-CHUNK-MAX))
-            "Inject-fix chunk out of range — the UI sizes it by simulation, the gas meter is the real ceiling")
-        (compose-capability (P|SECURE-CALLER))
-    )
-    )
-    (defcap FVT|C>UNSTALE-ALL (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
-        @doc "Protects the OWNER-run mass deb-unstale (CCp_UnstaleAll): the FVT entity owner force-refreshes up to \
-            \ `chunk` currently-stale present stakers to make the entity INJECTION-READY, WITHOUT injecting. Uses \
-            \ the SAME penalized fix as an inject's fix-phase (ref-RPS::XE_FixUserFvtDebPenalizedIn records the 2e forced-fix \
-            \ count on (fvt, reward-dptf, user) → the user reimburses it in non-discountable IGNIS at his next \
-            \ collect of this lane), so a standalone prep and a real inject tag stale users identically. Validates \
-            \ the SAME reward context as an inject (not vacate-frozen, reward link row exists + enabled) minus the \
-            \ amount, plus the `chunk` bound. Unlike the permissionless inject-fix (part of a billed inject flow), \
-            \ this standalone op is OWNER-GATED — only the FVT owner may pre-unstale their own entity. Composes \
-            \ P|SECURE-CALLER for the intra-module fix + the cross-module XE_RefreshUserScoreDeb into AQP-SCORE."
-        @event
-        (let
-            (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-            )
-            (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
-        )
-        (enforce (not (UR_FVT|VacateFrozen fvt-id)) "FVT is frozen: a pool it serves is mid-vacate")
-        (enforce (and (ref-RPS::URC_FvtRpsGlobalRowExists fvt-id reward-dptf-id) (ref-RPS::UR_FVT-RG|RewardEnabled fvt-id reward-dptf-id))
-            "Reward link row must exist and be enabled for an unstale pass")
-        (enforce (and (> chunk 0) (<= chunk INJECT-FIX-CHUNK-MAX))
-            "Unstale chunk out of range — the UI sizes it by simulation, the gas meter is the real ceiling")
-        (compose-capability (P|SECURE-CALLER))
-    )
     )
     (defcap FVT|C>SWEEP-REVOKE (patron:string executor:string anchor-id:string)
         @doc "Protects the single-tx re-score sweep (CC_SweepRevokeAnchor). Composes P|SECURE-CALLER so SECURE is \
@@ -1641,26 +1502,6 @@
             "Sweep chunk out of range — the UI sizes it by simulation, the gas meter is the real ceiling")
         (compose-capability (P|SECURE-CALLER))
     )
-    (defcap FVT|C>UNSTALE-MY-SCORES (executor:string)
-        @doc "User SELF-SERVICE deb-unstale (C_UnstaleMyScores): the caller refreshes THEIR OWN stale scores \
-            \ across the listed FVTs — settle pending at the old deb, refresh the score deb to the live Elite-DEB, \
-            \ resync the FVT total-deb mirror — NON-penalized (contrast the inject's forced fix, which bills the \
-            \ 2e penalty; self-service is deliberately the cheaper path so users proactively unstale). Auth = \
-            \ account ownership of `executor`: you may only unstale your OWN scores, and refreshing your deb to the \
-            \ live value is always safe. RENAMED FROM `patron` 2026-09-22: the parameter was the ACTOR all along -- \
-            \ its ownership is what this capability enforces -- and a patron is who PAYS, which the gas station lets \
-            \ be somebody else entirely. One word, two roles, and the split now has a name for each. \
-            \ live value is always safe (no fund movement — pending is banked, not paid). Composes P|SECURE-CALLER \
-            \ for the intra-module fix + the cross-module XE_RefreshUserScoreDeb into AQP-SCORE."
-        @event
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership executor)
-        )
-        (compose-capability (P|SECURE-CALLER))
-    )
     (defcap FVT|C>TRUE-FUNGIBLE-STAKE-FLOW
         (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool)
         @doc "TrueFungible stake/unstake recipe (direction=true stake, false unstake). \
@@ -1669,7 +1510,7 @@
             \ Phase 1 transfer/custody/balance: AQP|XE>TRUE-FUNGIBLE-POOL-CUSTODY."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -1733,7 +1574,7 @@
             \ Phase 1 custody: AQP|XE>ORTO-FUNGIBLE-POOL-CUSTODY."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -1831,7 +1672,7 @@
             \ Phase 1 custody: AQP|XE>COLLECTABLE-POOL-CUSTODY."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -1906,7 +1747,6 @@
             can-change-owner:bool
             common-denominator:string
             oracle-on:bool
-            stream-eligible:bool
             fvt-id:string
         )
         @doc "Core constructor for object{AcquisitionSchemasV12.FVT|Schema} (identity/config). oracle-on (DSA toggle) passes through. \
@@ -1915,7 +1755,6 @@
         ,"can-change-owner"         : can-change-owner
         ,"common-denominator"       : common-denominator
         ,"oracle-on"                : oracle-on
-        ,"stream-eligible"          : stream-eligible
         ,"fvt-id"                   : fvt-id}
     )
     (defun UDC_FVT|RewardAggregate:object{AcquisitionSchemasV12.FVT|RewardAggregate}
@@ -2034,13 +1873,6 @@
     (defun UR_FVT|CommonDenominator:string (fvt-id:string)
         @doc "Reads common-denominator from FVT row."
         (at "common-denominator" (read FVT|T fvt-id ["common-denominator"]))
-    )
-    (defun UR_FVT|StreamEligible:bool (fvt-id:string)
-        @doc "The streaming latch: may this FVT open a TIME-STREAMED inject. One-way to true, \
-            \ owner-set, and true only once every enabled member was proven drift-locked. \
-            \ C_InjectStream refuses while false; the instant CC_Inject path ignores it entirely, \
-            \ because that path fixes staleness inline and needs no such promise."
-        (at "stream-eligible" (read FVT|T fvt-id ["stream-eligible"]))
     )
     (defun UR_FVT|OracleOn:bool (fvt-id:string)
         @doc "DSA: does the node/uptime oracle govern capture on this FVT? false ⇒ capture = units, uptime ≡ 1000, no expiry."
@@ -2204,18 +2036,6 @@
                 (r::UC_IgnisPrice "AQP-FVT|C_Issue" "issue-fvt")
                 owner-konto (r::URC_IsVirtualGasZero) output)
         ))
-    (defun URCi_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        @doc "Cost preview for AQP-FVT|C_LatchStreamEligible, billed to the FVT owner. HEAVY: the \
-            \ latch scans every enabled member, so the price carries the scan."
-        (let
-            (
-                (r:module{IgnisCollectorV4} IGNIS)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-            )
-            (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-FVT|C_LatchStreamEligible" "setup")
-                (ref-RPS::UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
-        ))
     (defun URCi_IssueStoa:decimal ()
         @doc "STOA cost for FVT-issue: the deterrence expressed in DOLLARS, converted at the live \
             \ STOA price by UC_StoaPrice (issue-fvt = $10 => 100 STOA). Previously read the raw \
@@ -2236,16 +2056,6 @@
                 (r::UC_IgnisPrice "AQP-FVT|C_IssueMultipletFamily" "issue-multiplet")
                 patron (r::URC_IsVirtualGasZero) output)
         ))
-    (defun URCi_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string])
-        @doc "GAS|UNSTALE gas leg (konto = patron); exec concats it with the per-fvt unstale walk."
-        (let
-            (
-                (r:module{IgnisCollectorV4} IGNIS)
-            )
-            (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-FVT|C_UnstaleMyScores" "unstale")
-                patron (r::URC_IsVirtualGasZero) output)
-        ))
     ;; [URCi]   DSA royalty-disposal CUSTODY-move ifp readers — read-only mirror of the XE_*Royalty custody legs
     ;;   (the DSA A_*Royalty exec concats URCi_*Royalty gas leg with the FVT XE_*Royalty custody cumulator).
     ;;   The disposal amount/token are reconstructed from the live royalty pool balance + IGNIS-normalize decision.
@@ -2264,7 +2074,7 @@
             \ account the caller never names (see 01_ANK, 2026-09-20)."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (enforce (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 (format "Executor {} is not the owner of FVT {} (owner is {})"
@@ -2275,7 +2085,7 @@
         @doc "C_SetMosaic: owner, can-upgrade, zero member-link-count."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -2298,48 +2108,6 @@
             (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
         )
     )
-    )
-    (defun UEV_DriftLockedScoreEntity (score-entity-type:integer score-entity-id:string)
-        @doc "Enforces that a score ENTITY is permanently drift-proof. For a singular score (type 1) \
-            \ that is its own drift-locked latch; for a TRIPLET (type 3) it is all THREE legs, \
-            \ because a triplet member's weight is the sum of its legs and one drifting leg moves \
-            \ the whole member. See AQP-SCORE's SCR|C>LOCK-SCORE-DRIFT for what the latch proves."
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-            )
-            (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
-                (enforce
-                    (fold (and) true
-                        [
-                            (ref-SCR::UR_SCR|ScoreDriftLocked (ref-SCR::UR_SCR|TripletBronzeScoreId score-entity-id))
-                            (ref-SCR::UR_SCR|ScoreDriftLocked (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
-                            (ref-SCR::UR_SCR|ScoreDriftLocked (ref-SCR::UR_SCR|TripletGoldenScoreId score-entity-id))
-                        ]
-                    )
-                    "Every leg of the triplet must be drift-locked (AQP-SCR|C_LockScoreDrift) — a streaming FVT admits no member whose weight can move between stakes"
-                )
-                (enforce
-                    (ref-SCR::UR_SCR|ScoreDriftLocked score-entity-id)
-                    "Score must be drift-locked (AQP-SCR|C_LockScoreDrift) — a streaming FVT admits no member whose weight can move between stakes"
-                )
-            )
-        )
-    )
-    (defun UEV_StreamEligibleMemberOk (fvt-id:string score-entity-type:integer score-entity-id:string)
-        @doc "The membership half of the streaming invariant: while an FVT is stream-eligible, every \
-            \ member it carries must be drift-locked, so admitting or re-enabling a drift-capable \
-            \ one is refused. On an FVT that is NOT latched this is a no-op -- the latch is opt-in \
-            \ and costs an un-latched aggregator nothing. \
-            \ \
-            \ This is what makes the invariant LOCALLY checkable: the latch proves it once over the \
-            \ membership that existed then, and this keeps it true for every membership change \
-            \ afterwards -- no reverse index, no cross-module lock, nothing reaching into assets \
-            \ the FVT owner does not own."
-        (if (UR_FVT|StreamEligible fvt-id)
-            (UEV_DriftLockedScoreEntity score-entity-type score-entity-id)
-            true
-        )
     )
     (defun UEV_FarmTemplateExemplarUniform (score-entity-type:integer score-entity-id:string)
         @doc "A LATCHED FARM HAS ONE SHAPE, so the exemplar it is taken from must have one too: \
@@ -2392,7 +2160,7 @@
             \ \
             \ BOTH SITES OR NEITHER -- guarding admission alone is walked around in three steps (add a \
             \ conforming score, disable it, enable a non-conforming one), which is why \
-            \ `UEV_StreamEligibleMemberOk` sits beside it. CLASS 0 ONLY: a vault or treasury is \
+            \ it. CLASS 0 ONLY: a vault or treasury is \
             \ single-user by construction, so there is nobody to protect it from. \
             \ \
             \ TWO STATES, and the unlatched one is the subtle half: \
@@ -2404,7 +2172,7 @@
             \ Full note: fvt-design-notes.md 23"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             ;; NOT CLASS 0 -> no template (vaults/treasuries are single-user). NOT AN ORDINARY
             ;; FARM either -> a DELEGATION VAULT is also class 0 and has its OWN template
@@ -2472,7 +2240,7 @@
             \ standing where a named refusal used to be. Those assertions pin WHICH enforce \
             \ fires; rewriting them to pass an owner they do not care about would re-baseline \
             \ what they prove. `_callarity.py` catches this class and was not consulted."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (UEV_AddScoreEntityContextFor fvt-id score-entity-type score-entity-id swpair ghost-weight
                 (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         
@@ -2480,7 +2248,7 @@
     (defun UEV_AddScoreEntityScoreContext
         (fvt-id:string score-id:string swpair:string ghost-weight:decimal)
         @doc "Four-argument twin of UEV_AddScoreEntityScoreContextFor: claimant = the FVT owner."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (UEV_AddScoreEntityScoreContextFor fvt-id score-id swpair ghost-weight
                 (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         
@@ -2488,7 +2256,7 @@
     (defun UEV_AddScoreEntityTripletContext
         (fvt-id:string triplet-id:string swpair:string ghost-weight:decimal)
         @doc "Four-argument twin of UEV_AddScoreEntityTripletContextFor: claimant = the FVT owner."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (UEV_AddScoreEntityTripletContextFor fvt-id triplet-id swpair ghost-weight
                 (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         
@@ -2532,7 +2300,7 @@
             \ ghost-weight) vs the vault/treasury rule (swpair | + zero ghost-weight). Enforces FVT-owner ownership."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -2594,7 +2362,7 @@
             (enforce (ref-SCR::URC_TripletExists triplet-id) "Triplet must be issued in AQP-SCORE"))
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -2730,7 +2498,7 @@
             \ vault deb-sum are both computed there); this defcap only validates the token + amount + row."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -2784,7 +2552,7 @@
         @doc "C_Collect: dispatch by score-entity-type; MULTIPLET_BASE triplet collect requires matching global."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -2837,7 +2605,7 @@
         @doc "C_SetCommonDenominator: farm only, can-upgrade, no ScoreEntityLinks yet, valid DPTF id."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
             (
@@ -2917,12 +2685,6 @@
         (require-capability (SECURE))
         (update FVT|T fvt-id {"oracle-on": oracle-on})
     )
-    (defun WU_Fvt|StreamEligible:string
-        (fvt-id:string)
-        @doc "Set stream-eligible true on FVT|T (irreversible)."
-        (require-capability (SECURE))
-        (update FVT|T fvt-id {"stream-eligible": true})
-    )
     ;; WU_Fvt|FvtId — select key; WU not needed.
     ;;
     ;; FVT|T|MemberUserWeight  Key = <User-ID> | <FVT-ID> | <Score-Entity-ID>
@@ -2940,10 +2702,10 @@
         ;; SECURE: granted by WI_Fvt (underlying W_).
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (WI_Fvt fvt-id
-            (UDC_FVT|Schema true true common-denominator false false fvt-id)
+            (UDC_FVT|Schema true true common-denominator false fvt-id)
         )
         (ref-RPS::XE_FvtRewardAggregate fvt-id
             ;; split-mode: farm (class 0) default participation; vault/treasury get the "|" sentinel (never read)
@@ -2959,13 +2721,6 @@
                 0.0 0.0 0.0 0.0 0 0 0 0 BAR 0 fvt-id)
         )
     )
-    )
-    ;;Protection: Class 1 — Innate protection offered by WU_Fvt|StreamEligible
-    (defun XI_LatchStreamEligible:string
-        (fvt-id:string)
-        @doc "Under SECURE (FVT|C>LATCH-STREAM-ELIGIBLE): set stream-eligible true only. The proof \
-            \ that every enabled member is drift-locked is enforced in that defcap, not here."
-        (WU_Fvt|StreamEligible fvt-id)
     )
     ;;Protection: Class 1 — Innate protection offered by WU2_Fvt|Control
     (defun XI_Control:string
@@ -3158,25 +2913,6 @@
     ;; [XB]
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          FVT|C>INJECT
-    (defun XB_FvtInject:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
-        @doc "THE single authorized inject entry — usable BOTH internally (C_Inject delegates here) and externally \
-            \ (the MTX|n|C_Inject defpact terminal step calls it cross-module), hence `XB`. Just the auth wrapper: \
-            \ P|UEV_IMC + FVT|C>INJECT (validates + composes SECURE) around the one XI_FvtInjectCore. Any FVT class \
-            \ (farm/vault/treasury); the core branches on class. Distributes over the CURRENT divisor — enforced- \
-            \ fresh callers (CC_Inject / the defpact) fix stale members BEFORE calling. Replaces the former \
-            \ XE_FvtInject: after the class-guard removal (N2) it was byte-identical to C_Inject's body, so the two \
-            \ collapsed onto this one XB entry."
-        (let
-            (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-            )
-            (P|UEV_IMC)
-        (with-capability (FVT|C>INJECT patron fvt-id reward-dptf-id amount)
-            (ref-RPS::XE_FvtInjectCore "MTX-AQP|2|CC_Inject" patron executor fvt-id reward-dptf-id amount)
-        )
-    )
-    )
     ;;{5.7}  User [A/C]
     ;;
     ;; [C]   client
@@ -3227,8 +2963,8 @@
             \ (patron/executor canon 2.2, 2026-09-22.)"
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3247,8 +2983,8 @@
         @doc "Set can-upgrade and can-change-owner on FVT. Medium IGNIS on owner-konto."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3268,8 +3004,8 @@
         @doc "Farm-only: set common-denominator before any ScoreEntityLinks. GAS|SET-COMMON-DENOMINATOR on owner."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3291,8 +3027,8 @@
         @doc "Toggle mosaic membership policy when FVT has no ScoreEntityLink rows. GAS|SET-MOSAIC on owner."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3316,8 +3052,8 @@
             \ checkpoint-based, past rewards untouched). GAS|SET-SPLIT-MODE on owner."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3338,11 +3074,11 @@
     (defun C_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
         @doc "Register score (type 1) or triplet (type 3) on FVT; insert ScoreEntityLink; SCR fvt-links. GAS|ADD-SCORE-ENTITY."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                    (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                    (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 )
                 (P|UEV_IMC)
             (let
@@ -3384,7 +3120,7 @@
         (let
             (
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (let
@@ -3420,8 +3156,8 @@
             \ initialises them."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
             (with-capability (FVT|C>RECOMPUTE-MEMBER-COUNTS patron fvt-id)
@@ -3442,7 +3178,7 @@
             \ and no owner action."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (and (ref-RPS::URC_FvtIzLatched fvt-id)
                  (!= (ref-RPS::UR_FVT-TPL|ExemplarId fvt-id) BAR))
@@ -3477,7 +3213,7 @@
         (let
             (
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (let
                 (
@@ -3576,7 +3312,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
             )
             (P|UEV_IMC)
@@ -3682,8 +3418,8 @@
             \ membership. GAS|LATCH-FARM-TEMPLATE."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
             (with-capability (FVT|C>LATCH-FARM-TEMPLATE executor fvt-id)
@@ -3724,8 +3460,8 @@
             \ member disabled. GAS|CLEAR-FARM-TEMPLATE."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
             (with-capability (FVT|C>CLEAR-FARM-TEMPLATE executor fvt-id)
@@ -3763,8 +3499,8 @@
             \ principal."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
             (let
@@ -3811,8 +3547,8 @@
             \ disagree -- the gate approving one weight and the row recording another."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
             (let
@@ -3851,8 +3587,8 @@
             \ whose only exit is acceptance is a one-way door wearing a queue's clothes."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
             (with-capability (FVT|C>REJECT-SCORE-ENTITY executor fvt-id score-entity-id)
@@ -3879,8 +3615,8 @@
             \ to a value the caller cannot choose and owned by whoever signed."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
             (with-capability (FVT|C>WITHDRAW-SCORE-ENTITY executor fvt-id score-entity-id)
@@ -3894,8 +3630,8 @@
         @doc "Turn ScoreEntityLink.enabled on/off; farm adjusts S when toggling. GAS|TOGGLE-SCORE-ENTITY-LINK."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3931,7 +3667,7 @@
         @doc "Issue one chain-wide MultipletFamily reward ladder F|t0|t1|t2."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3969,7 +3705,7 @@
             \ to another mechanism survives that. See CT_DOM_FORBIDDEN_PREFIXES."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (n:integer (length reward-dptf-ids))
             )
             (if (not dominance-split)
@@ -4048,8 +3784,8 @@
             \ and Autostake refusals. There is no second gate further down the path."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
             ;;SHAPE IS CHECKED HERE AND NOT IN THE DEFCAP, and the reason is evaluation order.
@@ -4091,8 +3827,8 @@
         @doc "Toggle reward-enabled; ±1 enabled-reward-count on flip. GAS|TOGGLE-REWARD-LINK on owner."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -4119,8 +3855,8 @@
             \ creating one — a lane is never unprotected while its owner has not thought about it."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -4145,8 +3881,8 @@
             \ (each row sums to 1000). FVT owner; O(1) reprice (no per-delegator recompute). GAS|SET-QUALITY-SPLIT."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -4168,39 +3904,12 @@
     ;; INJECT phases 0..4 and COLLECT phases 0..5, each mapped to the UrStoa coin step it mirrors
     ;; and the FVT function that implements it. Full note: fvt-design-notes.md 13
     ;;
-    ;; INJECT FUNCTION MATRIX — C_Inject (NAIVE: the CURRENT, possibly deb-lagged divisor),
-    ;; CC_Inject (FRESH: scan URH_FvtStalePresentUsers + FIX every stale member first; HEAVY)
+    ;; INJECT FUNCTION MATRIX — there is ONE instant inject (C_Inject) and one streamed
     ;; and the MTX|2 defpact spike fallback all route through the ONE core XI_FvtInjectCore, and
     ;; all three serve all three classes. LIVE CLASS MAPPING: farm<->LP(0), vault<->TF/OF(1/2),
     ;; treasury<->SF/NF(3/4). Inject cost scales with MEMBER count, not staker count.
     ;; Full note: fvt-design-notes.md 14
     ;;
-    (defun C_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string)
-        @doc "HEAVY (`CC_`). Permanently latches this FVT as eligible to open TIME-STREAMED injects, \
-            \ after proving every enabled member is drift-locked. FVT owner; irreversible. \
-            \ \
-            \ WHAT IT BUYS. C_InjectStream refuses on an un-latched FVT. The reason is in \
-            \ FVT|C>LATCH-STREAM-ELIGIBLE: a stream divides by the stored total-deb mirror and pays \
-            \ against stored per-member deb for its whole duration, with no fix loop and no \
-            \ freshness enforce, and a mis-split is never corrected retroactively. Latching pays \
-            \ for that proof ONCE instead of at every drip. \
-            \ \
-            \ WHAT IT COSTS THE OWNER AFTERWARDS. From here on this FVT admits and re-enables only \
-            \ drift-locked members (UEV_StreamEligibleMemberOk), so a score carrying deb-boost or a \
-            \ boost class can never join it. That is the trade: a streaming aggregator gives up \
-            \ drift-capable membership permanently. \
-            \ \
-            \ Executor: PROVEN INDIRECTLY, and named. FVT|C>LATCH-STREAM-ELIGIBLE reaches \
-            \ (CAP_EnforceAccountOwnership (RPS.UR_FVT|OwnerKonto fvt-id)) -- ownership of a \
-            \ DERIVED account that names no actor, HANDOFF 4g -- and UEV_ExecutorIzFvtOwner binds \
-            \ the declared executor to that same owner. (patron/executor canon 2.2.)"
-        (P|UEV_IMC)
-        (with-capability (FVT|C>LATCH-STREAM-ELIGIBLE executor fvt-id)
-            (XI_LatchStreamEligible fvt-id)
-        )
-        (URCi_LatchStreamEligible fvt-id [fvt-id])
-    )
     (defun C_InjectStream:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
         @doc "Inject a reward DPTF as a TIME-STREAM — the DELAYED inject path (any FVT class): `amount` vests \
@@ -4219,7 +3928,7 @@
             \ (patron/executor canon 2.2, 2026-09-22.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT-STREAM patron fvt-id reward-dptf-id amount duration)
@@ -4227,284 +3936,40 @@
         )
     )
     )
-    (defun CC_Inject:object{IgnisCollectorV4.OutputCumulator}
+    (defun C_Inject:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
-        @doc "HEAVY (R3 `CC_`) enforced-FRESH inject for ANY FVT class (farm/vault/treasury) — see the INJECT \
-            \ FUNCTION MATRIX above C_Inject. Before injecting, SCAN the FVT's present users (`URH_FvtStalePresentUsers` \
-            \ — one select over the purpose-built presence table, populated for every class at stake) and FIX every \
-            \ stale member (settle-at-old-deb across all streams → refresh SCORE deb → resync via XI_FixUserFvtDeb), so \
-            \ the distribution reflects LIVE debs and is fair to every current staker. Atomic: fixing the whole scanned \
-            \ set leaves ZERO stale — NO second scan. Why farms need this too: a farm's Tier-1 denominator S is always \
-            \ fresh (ref-RPS::URC_FarmInjectDenominatorFresh), BUT its Tier-2 per-member L_i-advance divisor is the maintained \
-            \ SCR|ScoreTotalDebScore mirror, which goes deb-stale for singular / non-true-triplet members (e.g. a \
-            \ mosaic farm carrying a singular score) exactly like a vault — the fix un-stales it (true-triplet members \
-            \ no-op before 2026-10-08; true triplets are deb-based now). Same authorization as C_Inject (FVT|C>INJECT). For spike loads that exceed \
-            \ one tx, use the MTX|n|C_Inject defpact (MTX-AQP). UrStoa ≡ C_URV|Inject with a pre-fresh divisor. \
+        @doc "SHORT (`C_`) instant inject for ANY FVT class (farm/vault/treasury) -- the ONE inject \
+            \ entrypoint. Distribute `amount` of the reward DPTF across the FVT's RPS accumulators \
+            \ via the shared XE_FvtInjectCore. O(1) IN MEMBERSHIP: the cost does not grow with the \
+            \ staker count at all. \
+            \ \
+            \ IT CARRIES NO FRESHNESS PHASE, AND THAT IS THE POINT (V80). Until V80 this function \
+            \ was `CC_Inject` and opened with a SCAN -- URH_FvtStalePresentUsers over every present \
+            \ staker -- then force-fixed each stale member before injecting. That scan was measured \
+            \ at 2,115,859 of 2,140,625 gas on a 220-member farm -- 99% of the call -- and RETURNED \
+            \ ZERO. The inject became impossible at ~213 members while the distribution it guarded \
+            \ cost ~25,000. \
+            \ \
+            \ The gate is gone because the CONDITION is gone, not because the check was dropped: a \
+            \ score's deb and boost multipliers now apply only to ALLOCATED entities \
+            \ (AQP-SCORE's SCR|T|DebAllocation / SCR|T|BoostAllocation), and allocation CAPACITY is \
+            \ read live from the account's Elite tier rather than stored -- so there is no stored \
+            \ quantity that can fall out of step with a live one. See \
+            \ HANDOFFS/HANDOFF-deb-boost-allocation.md. The detector survives as the ORACLE \
+            \ (URH_FvtStalePresentUsers, asserted to return [] after every mutation in the suite); \
+            \ it is never called from a transaction. \
             \ \
             \ Executor: PROVEN INDIRECTLY, and named. FVT|C>INJECT validates the CONTEXT only. \
             \ The executor's tokens are debited by XE_FvtInjectCore, which bottoms out in \
-            \ (TFT::C_Transfer patron executor AQP|SC_NAME reward-dptf-id amount). Renamed from \
-            \ <injector>. (patron/executor canon 2.2, 2026-09-22.)"
+            \ (TFT::C_Transfer patron executor AQP|SC_NAME reward-dptf-id amount). \
+            \ (patron/executor canon 2.2.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT patron fvt-id reward-dptf-id amount)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                )
-                (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                    [
-                        ;;===>PHASE 0 (CC)=== SCAN the FVT's STALE present users + FIX every stale member
-                        ;; → fresh divisor. Atomic: fixing the whole scanned set ⟹ ZERO stale afterward
-                        ;; (scan-cut, no re-scan).
-                        ;;
-                        ;; WHO PAYS FOR THE FIX DEPENDS ON WHO CAUSED IT (owner ruling, 2026-10-23). Injecting is
-                        ;; PERMISSIONLESS, so the forced-fix count -- which the fixed user reimburses in IGNIS at
-                        ;; HIS next collect -- is recorded ONLY when the FVT's OWN OWNER is the one injecting:
-                        ;;
-                        ;;   owner injects       → XE_FixUserFvtDebPenalizedIn  (fix + record the 2e)
-                        ;;   anyone else injects → XE_FixUserFvtDeb             (fix, record NOTHING)
-                        ;;
-                        ;; NOT APPLIED to `Cp_FvtFixSlice` / `CCp_InjectFixChunk`, which are EXECUTORLESS BY DESIGN
-                        ;; and still always penalize. THE NON-OWNER BRANCH IS HEAVIER ON PURPOSE -- do not
-                        ;; "optimise" it: `XE_FixUserFvtDeb` re-derives members/reward-rows internally, and the
-                        ;; hoisted-list variant would be a new interface member and the whole AQP cascade.
-                        ;; Full note: fvt-design-notes.md 15
-                        (let
-                            (
-                                (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
-                                (reward-rows:[string] (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt-id))
-                                (iz-owner:bool (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id)))
-                            )
-                            ;; DRIP each reward lane once (checkpoint) before the fix loop → users settle at now's index
-                            (map (lambda (d:string) (ref-RPS::XE_ReleaseStream fvt-id d)) reward-rows)
-                            (let
-                                (
-                                    ;;BOUND ONCE, and it used to be read twice -- once inside each arm of the
-                                    ;;`if` below. Only one arm runs, so it cost one read either way; binding it
-                                    ;;is what makes the COUNT available to the event.
-                                    (stale:[string] (ref-RPS::URH_FvtStalePresentUsers fvt-id))
-                                )
-                                (if iz-owner
-                                    (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id u members reward-rows)) stale)
-                                    (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDeb u fvt-id)) stale)
-                                )
-                                ;;SAY WHAT PHASE 0 DID (added 2026-10-27). Every write in the fix loop goes through
-                                ;;RPS|XE>WRITE, which composes SECURE and is NOT @event, so a ~98k gas swing between two
-                                ;;injects carrying IDENTICAL events had no signal. EMITTED EVEN WHEN ZERO, deliberately:
-                                ;;"phase 0 ran and found nothing" is the answer that settles the question.
-                                ;;Full note: fvt-design-notes.md 16
-                                (emit-event (FVT|C>UNSTALED "CC_Inject" fvt-id reward-dptf-id (length stale) iz-owner))
-                            )
-                            (UC_EmptyOc)
-                        )
-                        ;;===>PHASE 1-3=== inject on the now-FRESH divisor (shared core, also driven by the defpact)
-                        (ref-RPS::XE_FvtInjectCore "AQP-FVT|CC_Inject" patron executor fvt-id reward-dptf-id amount)
-                    ]
-                    []
-                )
-            )
-        )
-    )
-    )
-    (defun Cp_FvtFixSlice:string
-        (patron:string fvt-id:string reward-dptf-id:string users:[string])
-        @doc "HYDRA FED SLICE — refresh exactly the LISTED stale members of an FVT, so a stale set \
-            \ can be cleared in PARALLEL instead of one page at a time. \
-            \ \
-            \ WHY THIS EXISTS ALONGSIDE `CCp_InjectFixChunk`: that one takes a chunk SIZE and does \
-            \ `take chunk` of the shared stale list, so two transactions sent at once take the SAME \
-            \ first N users -- duplicate work AND the 2e forced-fix penalty recorded TWICE, which \
-            \ overcharges the holder. It is safe only if you never fan it out, and nothing says so. \
-            \ \
-            \ THIS ONE TAKES THE ACCOUNTS: the caller reads `URH_FvtStalePresentUsers`, splits it into \
-            \ DISJOINT slices and sends them together. AND IT FILTERS TO CURRENTLY-STALE INSIDE THE \
-            \ TRANSACTION, which is what makes an OVERLAPPING or REPLAYED slice harmless rather than \
-            \ expensive -- a user another slice already refreshed reads fresh here and is skipped, so no \
-            \ second penalty is recorded. That filter is the whole difference between 'parallel' and \
-            \ 'parallel and safe'. \
-            \ \
-            \ THE STALENESS ITSELF IS NOT A FREEZE: a stale member only mis-states reward SHARES, never \
-            \ the base, and `CC_InjectFinalize` enforces that NO stale present user remains before any \
-            \ reward is injected. Holders are never trapped. \
-            \ \
-            \ Same capability and same price as `CCp_InjectFixChunk` -- identical work, identical \
-            \ authority, only the slice SHAPE differs. EXECUTORLESS BY DESIGN (canon 2.2): the accounts \
-            \ named are subjects of a refresh, not signatories. \
-            \ Full note: fvt-design-notes.md 27"
-        (let
-            (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-            )
-            (P|UEV_IMC)
-        (with-capability (FVT|C>INJECT-FIX patron fvt-id reward-dptf-id (length users))
-            (let
-                (
-                    ;;hoisted ONCE for the whole slice -- the per-user re-scan is what a 50-user
-                    ;;probe measured at ~2M gas (see URH_FvtStalePresentUsers)
-                    (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
-                    (reward-rows:[string] (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt-id))
-                )
-                (let
-                    (
-                        (batch:[string]
-                            (filter
-                                (lambda (u:string)
-                                    (ref-RPS::URC_FvtUserHasStaleMemberIn fvt-id u members))
-                                users))
-                    )
-                    (do
-                        ;;DRIP each reward lane once before the fix loop so every user settles
-                        ;;against the now-current index. No-op when no lane carries a stream.
-                        (map (lambda (d:string) (ref-RPS::XE_ReleaseStream fvt-id d)) reward-rows)
-                        (map
-                            (lambda (u:string)
-                                (ref-RPS::XE_FixUserFvtDebPenalizedIn
-                                    fvt-id reward-dptf-id u members reward-rows))
-                            batch)
-                        ;;SAY WHAT THE SLICE DID. `batch` is `users` FILTERED to the actually-stale,
-                        ;;so this is the refreshed count, not the listed count -- the distinction the
-                        ;;acquired FVT|C>INJECT-FIX cannot make, since it carries (length users).
-                        (emit-event (FVT|C>UNSTALED "Cp_FvtFixSlice" fvt-id reward-dptf-id (length batch) true))
-                        (format "Fix slice: refreshed {} of {} listed staker(s) ({} were already fresh). Complete when URH_FvtStalePresentUsers returns []."
-                            [(length batch) (length users) (- (length users) (length batch))])
-                    )
-                )
-            )
-        )
-        )
-    )
-    (defun CCp_InjectFixChunk:string
-        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
-        @doc "PAGE the enforced-fresh inject's FIX phase — the scalable prelude to CC_InjectFinalize, the defun+gate \
-            \ twin of the fixed 2-step MTX|2|C_Inject defpact, for stale sets exceeding one tx. Fixes up to `chunk` \
-            \ CURRENTLY-stale present users (settle at old deb + refresh to live + resync mirror, recording the 2e \
-            \ forced-fix count — same penalized fix as the single-tx CC_Inject and the defpact). No cursor: the \
-            \ stale set SHRINKS as it is fixed (fixed users read fresh, so they drop out of URH_FvtStalePresentUsers) \
-            \ — repeat until none remain, then CC_InjectFinalize. P|UEV_IMC + FVT|C>INJECT-FIX (reward context + chunk \
-            \ bound). Between-tx staleness from external Elite-DEB moves is re-caught by the next scan; finalize \
-            \ enforces zero-stale at inject."
-        (let
-            (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-            )
-            (P|UEV_IMC)
-        (with-capability (FVT|C>INJECT-FIX patron fvt-id reward-dptf-id chunk)
-            (let
-                (
-                    (stale:[string] (ref-RPS::URH_FvtStalePresentUsers fvt-id))
-                )
-                (let
-                    (
-                        (batch:[string] (take chunk stale))
-                        ;; hoist the FVT-invariant member + reward-row lists ONCE for the whole chunk (no per-user re-scan)
-                        (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
-                        (reward-rows:[string] (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt-id))
-                    )
-                    ;; DRIP each reward lane ONCE (checkpoint) before the fix loop so every user settles against the
-                    ;; now-current index (no time passes during the batch tx). No-op when no lane carries a stream.
-                    (map (lambda (d:string) (ref-RPS::XE_ReleaseStream fvt-id d)) reward-rows)
-                    ;; force-refresh this chunk of stale stakers (penalized); fixed users drop out of the stale set
-                    (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id u members reward-rows)) batch)
-                    (let
-                        (
-                            (remaining:integer (- (length stale) (length batch)))
-                        )
-                        ;;The acquired FVT|C>INJECT-FIX carries `chunk` -- the page size ASKED FOR.
-                        ;;This carries what the page actually refreshed.
-                        (emit-event (FVT|C>UNSTALED "CCp_InjectFixChunk" fvt-id reward-dptf-id (length batch) true))
-                        (format "Inject-fix: fixed {} of {} stale staker(s) — {} remain{}." [(length batch) (length stale) remaining (if (= remaining 0) " (ready to CC_InjectFinalize)" ", keep paging")])
-                    )
-                )
-            )
-        )
-    )
-    )
-    (defun CC_InjectFinalize:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
-        @doc "FINALIZE a paginated enforced-fresh inject: enforce that NO stale present user remains (the prior \
-            \ CCp_InjectFixChunk pages made the divisor live), then inject on the fresh divisor via the shared \
-            \ XI_FvtInjectCore — identical outcome to the single-tx CC_Inject and the MTX|2|C_Inject defpact terminal \
-            \ step. The zero-stale gate is the enforced-fresh guarantee at the moment of inject (a heavy scan, so it \
-            \ lives in the body, not the defcap). P|UEV_IMC + FVT|C>INJECT (same auth as any inject). \
-            \ \
-            \ Executor: PROVEN INDIRECTLY, and named. Same route as CC_Inject -- the debit is \
-            \ XE_FvtInjectCore's (TFT::C_Transfer patron executor AQP|SC_NAME ...). Renamed \
-            \ from <injector>. (patron/executor canon 2.2, 2026-09-22.)"
-        (let
-            (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-            )
-            (P|UEV_IMC)
-        (with-capability (FVT|C>INJECT patron fvt-id reward-dptf-id amount)
-            ;; enforced-fresh gate: refuse to inject while any present staker is stale (page CCp_InjectFixChunk first).
-            ;; The URH_ scan (select) MUST be computed in a let, NOT inside the enforce — Pact evaluates an enforce
-            ;; predicate in read-only/sys-only mode, where select is disallowed. Fires before XI_FvtInjectCore's
-            ;; custody transfer, so an aborted finalize moves no funds.
-            (let
-                (
-                    (stale-remaining:integer (length (ref-RPS::URH_FvtStalePresentUsers fvt-id)))
-                )
-                (enforce (= 0 stale-remaining)
-                    "Stale stakers remain — page CCp_InjectFixChunk until none remain before finalizing (or use single-tx CC_Inject)")
-                (ref-RPS::XE_FvtInjectCore "AQP-FVT|CC_InjectFinalize" patron executor fvt-id reward-dptf-id amount)
-            )
-        )
-    )
-    )
-    (defun CCp_UnstaleAll:string
-        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
-        @doc "OWNER-run mass deb-unstale: force-refresh up to `chunk` CURRENTLY-stale present stakers of `fvt-id` to \
-            \ make the entity INJECTION-READY, WITHOUT injecting — the inject's FIX phase (CCp_InjectFixChunk) decoupled \
-            \ from the inject. Same penalized fix (XI_FixUserFvtDebPenalizedIn: settle at old deb → refresh to live → \
-            \ resync mirror, recording the 2e forced-fix count on this lane, which the user reimburses in IGNIS at his \
-            \ next collect), so pre-unstaling tags stale users EXACTLY as a real inject would. No cursor: fixed users \
-            \ read fresh and drop out of URH_FvtStalePresentUsers, so the stale set SHRINKS — repeat until none remain, \
-            \ then a cheap light C_Inject (or CC_Inject) runs on the fresh divisor. When NO present staker is stale it \
-            \ is a cheap no-op reporting `all up to date`. OWNER-GATED (contrast the permissionless inject-fix). \
-            \ P|UEV_IMC + FVT|C>UNSTALE-ALL (owner + reward context + chunk bound). Not IGNIS-billed (gas-station \
-            \ subsidised like the inject-fix pages; cost is recovered from the fixed users' 2e)."
-        (let
-            (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-            )
-            (P|UEV_IMC)
-        (with-capability (FVT|C>UNSTALE-ALL patron fvt-id reward-dptf-id chunk)
-            (let
-                (
-                    (stale:[string] (ref-RPS::URH_FvtStalePresentUsers fvt-id))
-                )
-                (let
-                    (
-                        (batch:[string] (take chunk stale))
-                        ;; hoist the FVT-invariant member + reward-row lists ONCE for the whole chunk (no per-user re-scan)
-                        (members:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
-                        (reward-rows:[string] (ref-RPS::UR_FVT-RG|EnabledRewardLanes fvt-id))
-                    )
-                    ;; DRIP each reward lane ONCE (checkpoint) before the fix loop so every user settles against the
-                    ;; now-current index (no time passes during the batch tx). No-op when no lane carries a stream.
-                    (map (lambda (d:string) (ref-RPS::XE_ReleaseStream fvt-id d)) reward-rows)
-                    ;; force-refresh this chunk of stale stakers (penalized — records the 2e forced-fix count); fixed
-                    ;; users read fresh and drop out of the stale set.
-                    (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id u members reward-rows)) batch)
-                    (let
-                        (
-                            (remaining:integer (- (length stale) (length batch)))
-                        )
-                        ;;Emitted on BOTH arms, including the all-fresh one: "the owner ran
-                        ;;unstale-all and there was nothing to do" is exactly the state an operator
-                        ;;needs confirmed before injecting, and it is the arm whose cheapness would
-                        ;;otherwise look like a failure.
-                        (emit-event (FVT|C>UNSTALED "CCp_UnstaleAll" fvt-id reward-dptf-id (length batch) true))
-                        (if (= (length stale) 0)
-                            (format "Unstale-all: FVT {} lane {} — all present stakers up to date (injection-ready)." [fvt-id reward-dptf-id])
-                            (format "Unstale-all: unstaled {} of {} stale staker(s) — {} remain{}." [(length batch) (length stale) remaining (if (= remaining 0) " (injection-ready)" ", keep paging")]))
-                    )
-                )
-            )
+            (ref-RPS::XE_FvtInjectCore "AQP-FVT|C_Inject" patron executor fvt-id reward-dptf-id amount)
         )
     )
     )
@@ -4516,12 +3981,12 @@
             \ mirror), then unfreezes. Owner-initiated: the anchor owner (= the anchored-asset owner) signs; CAP_Owner \
             \ is enforced inside ANK|XE>SWEEP-REVOKE. Scans the boost-class reverse index (ANK::UR_BC|ScoreLinks) × \
             \ each score's present users — bounded by score DEFINITIONS × stakers. For staker sets exceeding one tx, \
-            \ use the paginated MTX-AQP::MTX|2|C_SweepRevokeAnchor defpact (mirrors CC_Inject → MTX|2|C_Inject). Lives in \
+            \ use the paginated MTX-AQP::MTX|2|C_SweepRevokeAnchor defpact. Lives in \
             \ AQP-FVT (earliest module that can call ANK/SCR/POOL/FVT + owns the recompute). P|UEV_IMC + \
             \ FVT|C>SWEEP-REVOKE. `patron` is retained for symmetry / future IGNIS."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>SWEEP-REVOKE patron executor anchor-id)
@@ -4575,7 +4040,7 @@
             \ owner signs; CAP_Owner enforced inside ANK|XE>SWEEP-REVOKE). P|UEV_IMC + FVT|C>SWEEP-REVOKE."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>SWEEP-REVOKE patron executor anchor-id)
@@ -4641,7 +4106,7 @@
             \ is what holds a custodial position, and the native asset is sent on to the staker."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-VST:module{VestingV5} VST)
             )
@@ -4673,7 +4138,7 @@
             \ RPS and presence bookkeeping cannot drift between the two paths."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (with-capability
@@ -4717,7 +4182,7 @@
             \ released on a fact, and the recipient is read from the tracker, not supplied."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (P|UEV_IMC)
@@ -4765,7 +4230,7 @@
             \ out, because an under-quote leaves the caller short at execution."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
             )
             (+ (ref-RPSC::URCi_OrtoFungibleStakeFlow
                    pool-id owner current-beneficiary dpof-id [nonce] false)
@@ -4800,7 +4265,7 @@
             \ Full note: fvt-design-notes.md 25"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (P|UEV_IMC)
@@ -4847,7 +4312,7 @@
             \ phase chain run twice, same shape as the orto pricer above."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
             )
             (+ (ref-RPSC::URCi_CollectableStakeFlow
                    pool-id owner current-beneficiary collectable-id son [nonce] [nonce-amount] false)
@@ -4865,7 +4330,7 @@
             \ Talos shell → AQP-FVT::CC_ReassignCollectableStakeBeneficiary."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (P|UEV_IMC)
@@ -4916,7 +4381,7 @@
             \ never happens."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
             )
             (+ (ref-RPSC::URCi_TrueFungibleStakeFlow
                    pool-id owner current-beneficiary dptf-id amount false)
@@ -4949,7 +4414,7 @@
             \ Full note: fvt-design-notes.md 24"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (P|UEV_IMC)
@@ -5027,7 +4492,7 @@
             \ size (bounded by the loose SWEEP-CHUNK-MAX backstop). P|UEV_IMC + FVT|C>SWEEP-DRAIN (active-gated)."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>SWEEP-DRAIN patron anchor-id chunk)
@@ -5082,56 +4547,6 @@
         )
     )
     )
-    (defun C_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-ids:[string])
-        @doc "User SELF-SERVICE deb-unstale: the caller refreshes THEIR OWN stale scores across `fvt-ids` — per \
-            \ FVT, XI_FixUserFvtDeb settles the caller's pending at the OLD deb, refreshes each score deb to the \
-            \ live Elite-DEB, and resyncs the FVT total-deb mirror. NON-penalized (self-service is the cheap path; \
-            \ only inject-forced fixes bill the 2e penalty). Each member already fresh (or a true triplet) no-ops, \
-            \ so passing a whole FVT only touches its stale members. Single-tx and bounded (a user's own FVT set is \
-            \ small — no pagination needed). The UI finds the list via URC_FvtUserHasStaleMember per FVT the user \
-            \ stakes. No fund movement (pending is banked, not paid). P|UEV_IMC + FVT|C>UNSTALE-MY-SCORES (owner)."
-        (let
-            (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-            )
-            (P|UEV_IMC)
-        (with-capability (FVT|C>UNSTALE-MY-SCORES executor)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-                )
-                (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                    [
-                        ;; fix ALL the caller's stale members across the listed FVTs (each fresh member no-ops)
-                        (let
-                            (
-                                ;;COUNTED BEFORE THE FIX, because afterwards there is nothing left to
-                                ;;count. `(length fvt-ids)` would be the REQUEST -- the same mistake
-                                ;;the acquired FVT|C>UNSTALE-MY-SCORES makes by carrying only the
-                                ;;caller -- so this asks which of the listed FVTs the caller was
-                                ;;genuinely stale in. One read per listed FVT, and this op is
-                                ;;documented as "single-tx and bounded (a user's own FVT set is
-                                ;;small)", which is what makes that affordable.
-                                (stale-in:[string]
-                                    (filter (lambda (f:string) (ref-RPS::URC_FvtUserHasStaleMember f patron)) fvt-ids))
-                            )
-                            (map (lambda (fvt-id:string) (ref-RPS::XE_FixUserFvtDeb patron fvt-id)) fvt-ids)
-                            ;;NON-penalized: self-service is the cheap path, only inject-forced fixes
-                            ;;bill the 2e. `subject` is the CALLER here, not an FVT -- this op is
-                            ;;scoped to a person across their FVTs, not to one entity.
-                            (emit-event (FVT|C>UNSTALED "C_UnstaleMyScores" executor BAR (length stale-in) false))
-                            (UC_EmptyOc))
-                        ;; GAS — the user pays for their own refresh
-                        (URCi_UnstaleMyScores patron [(format "{}" [(length fvt-ids)])])
-                    ]
-                    []
-                )
-            )
-        )
-    )
-    )
     ;; ═══════════════════════════════════════════════════════════════════════════
     ;; THE COLLECT CORE, EXTRACTED 2026-10-29 -- so EVICTION runs the same code
     ;; ═══════════════════════════════════════════════════════════════════════════
@@ -5170,7 +4585,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (ref-RPS::XE_ReleaseStream fvt-id reward-dptf-id)
             (if (= (ref-RPS::UR_FVT|FvtClass fvt-id) 0)
@@ -5210,8 +4625,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
                 ;;THE DEFERRED REMAINDER, BOUND BEFORE ANY WRITE RUNS -- 0.0 on every solvent
                 ;;lane, which is every lane every day.
                 ;;
@@ -5308,14 +4723,13 @@
                             (UC_EmptyOc)
                         )
                         ;;
-                        ;;===>PHASE 6=== (M3 #12 deb-staleness collect-backstop) delegate to the SHARED fix
-                        ;; XI_FixUserMemberDeb: iff deb-based & stale, settle the patron's pending at OLD deb across
-                        ;; ALL reward streams (the just-collected stream re-settles to 0 — its last-rps is already G;
-                        ;; the OTHER streams get settled here, closing the multi-reward-dptf edge), refresh the SCORE
-                        ;; deb-score(s) to live (each triplet leg at its OWN pool), and resync the FVT total-deb mirror
-                        ;; by the member delta. Runs AFTER phases 1-4 so settle-before-weight-change holds. No-op only
-                        ;; when fresh — since 2026-10-08 true triplets are deb-based and DO get fixed here.
-                        (ref-RPS::XE_FixUserMemberDeb collector fvt-id score-entity-type score-entity-id)
+                        ;;===>PHASE 6 IS GONE (V80)=== it was the deb-staleness collect-BACKSTOP:
+                        ;; (ref-RPS::XE_FixUserMemberDeb collector fvt-id ...), which force-refreshed the
+                        ;; collector's own deb-score mid-collect because an inject might have left it
+                        ;; behind. Nothing can be behind now -- deb and boost apply only to ALLOCATED
+                        ;; entities and capacity is read live, never stored -- so the backstop guarded a
+                        ;; state that cannot occur, and every collect AND every eviction leg
+                        ;; (XE_EvictPay -> XI_CollectPay -> here) paid for it.
                     (ref-RPSC::URCi_Collect fvt-id [fvt-id score-entity-id reward-dptf-id])
                 ]
                 []
@@ -5372,7 +4786,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         )
@@ -5400,29 +4814,14 @@
         @doc "Forward (AQP-EVCT): PHASES 1-6 of an eviction leg plus the billing leg -- XI_CollectPay \
             \ verbatim, so the beneficiary receives exactly what a self-collect would pay them. \
             \ \
-            \ AND IT ZEROES THE FORCED-FIX COUNT. Owner ruling, 2026-10-29: an evicted user never pays \
-            \ the inject-forced-fix penalty, because with an automaton evicting daily they might never \
-            \ self-collect -- the count would grow unpayable and a deterrent would become a trap. The \
-            \ zeroing is HERE rather than in the caller so it cannot be forgotten: no eviction path \
-            \ pays without clearing it. The penalty still bites the user who is unstaled by an inject \
-            \ and then collects for themselves, which is the behaviour the charge exists for. \
-            \ \
-            \ AFTER the payment, mirroring where PHASE 7 sits in C_Collect."
+            \ THE FORCED-FIX COUNT IS GONE (V80), and with it the zeroing that used to live here. \
+            \ There is no inject-forced fix to charge for, so there is no count to clear and no \
+            \ asymmetry between a self-collect and an eviction to maintain."
         (P|UEV_IMC)
         (with-capability (FVT|XE>EVICT-REWARD evictor fvt-id score-entity-type score-entity-id reward-dptf-id)
-            (let
-                (
-                    (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                    ;;
-                    (oc:object{IgnisCollectorV4.OutputCumulator}
-                        (XI_CollectPay patron beneficiary
-                            (URC_CollectPoolId score-entity-type score-entity-id)
-                            fvt-id score-entity-type score-entity-id reward-dptf-id)
-                    )
-                )
-                (ref-RPS::XE_FvtForcedFixCount|Zero fvt-id reward-dptf-id beneficiary)
-                oc
-            )
+            (XI_CollectPay patron beneficiary
+                (URC_CollectPoolId score-entity-type score-entity-id)
+                fvt-id score-entity-type score-entity-id reward-dptf-id)
         )
     )
     (defcap FVT|XE>EVICT-BULK-PAY (evictor:string fvt-id:string)
@@ -5448,7 +4847,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         )
@@ -5519,7 +4918,7 @@
             \ instead of being silently admitted."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (kind:string (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
             )
             (or
@@ -5559,7 +4958,7 @@
         (with-capability (FVT|XE>EVICT-REWARD evictor fvt-id score-entity-type score-entity-id reward-dptf-id)
             (let
                 (
-                    (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                     (pool-id:string (URC_CollectPoolId score-entity-type score-entity-id))
                 )
                 (let
@@ -5572,59 +4971,18 @@
                     )
                     (XI_CollectPayNoMove patron beneficiary pool-id fvt-id score-entity-type
                         score-entity-id reward-dptf-id)
-                    (ref-RPS::XE_FvtForcedFixCount|Zero fvt-id reward-dptf-id beneficiary)
                     owed
                 )
             )
         )
     )
     ;;Protection: Class 2 — SECURE
-    (defun XI_CollectForcedFixPenalty:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string collector:string fvt-id:string reward-dptf-id:string)
-        @doc "PHASE 7 of a SELF-collect only: the inject-forced-fix penalty, then the count is \
-            \ zeroed. SEPARATE from <XI_CollectPay> because the EVICTION path does not charge it. \
-            \ \
-            \ Owner ruling, 2026-10-29: eviction zeroes the count without billing it. With an automaton \
-            \ evicting daily a user might never self-collect, so an accumulating penalty would grow \
-            \ unpayable and the deterrent would become a trap. It still bites the user who IS unstaled \
-            \ by an inject and then collects for themselves."
-        (require-capability (SECURE))
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-            )
-            ;;===>PHASE 7=== (M3 #12 2e) inject-forced-fix penalty: `count × RATE` NON-discountable IGNIS,
-            ;; then zero the count. Non-discount via gross-up (price = count×RATE / patron-discount → after
-            ;; the uniform prime-time discount it lands at exactly count×RATE). The reward paid is untouched;
-            ;; self-fixing (PHASE 6) is never penalized, so it stays the cheaper path. No-op when count = 0.
-            (let
-                (
-                    (ffc:integer (ref-RPS::UR_FVT-FFC|Count fvt-id reward-dptf-id collector))
-                )
-                (if (<= ffc 0)
-                    (UC_EmptyOc)
-                    (let
-                        (
-                            (ref-DALOS:module{OuronetDalosV4} DALOS)
-                            (penalty:decimal (* (dec ffc) CT_FORCED_FIX_RATE))
-                        )
-                        (ref-RPS::XE_FvtForcedFixCount|Zero fvt-id reward-dptf-id collector)
-                        (ref-IGNIS::UDC_ConstructOutputCumulator
-                            (/ penalty (ref-DALOS::URC_IgnisGasDiscount patron)) patron trigger []
-                        )
-                    )
-                )
-            )
-        )
-    )
     (defun C_Collect:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         @doc "Collect reward DPTF — phases 0 → 5 — see canonical collect map above. UrStoa ≡ C_URV|Collect."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -5668,7 +5026,6 @@
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
                     [
                         (XI_CollectPay patron executor pool-id fvt-id score-entity-type score-entity-id reward-dptf-id)
-                        (XI_CollectForcedFixPenalty patron executor fvt-id reward-dptf-id)
                     ]
                     []
                 )
@@ -5704,7 +5061,7 @@
             \ TWICE with the asset pinned instead of carrying its own copy."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>TRUE-FUNGIBLE-STAKE-FLOW pool-id executor executee dptf-id amount direction)
@@ -5761,7 +5118,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
                     [
@@ -5830,7 +5187,7 @@
             \ name and reported this as unproven. Registered there with this route. (canon 2.2.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>ORTO-FUNGIBLE-STAKE-FLOW pool-id executor executor executee dpof-id nonces nonce-amounts direction)
@@ -6137,7 +5494,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
                     [
@@ -6210,7 +5567,7 @@
             \ reaches `CAP_StakeOwner` on it. Registered with this route. (canon 2.2.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (P|UEV_IMC)
         (with-capability
@@ -6259,7 +5616,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (ref-IGNIS::UDC_ConcatenateOutputCumulators
                 [
@@ -6318,13 +5675,13 @@
     ;;  #75 FACADE — thin delegating wrappers onto the RPS reward engine
     (defun URC_CollectClaimableRewards:decimal (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::URC_CollectClaimableRewards patron pool-id fvt-id score-entity-type score-entity-id reward-dptf-id)
         
         ))
     (defun URC_PoolEmployedScoresFvtStakeReady:bool (pool-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::URC_PoolEmployedScoresFvtStakeReady pool-id)
         
         ))
@@ -6387,85 +5744,85 @@
     )
     (defun URH_FvtEnabledScoreEntityIdsForFvt:[string] (fvt-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id)
         
         ))
     (defun URH_FvtPresentUsers:[string] (fvt-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::URH_FvtPresentUsers fvt-id)
         
         ))
     (defun URH_FvtStalePresentUsers:[string] (fvt-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::URH_FvtStalePresentUsers fvt-id)
         
         ))
     (defun UR_FVT-FFC|Count:integer (fvt-id:string dptf-id:string user-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::UR_FVT-FFC|Count fvt-id dptf-id user-id)
         
         ))
     (defun UR_FVT-MV|AvailableRewards:decimal (fvt-id:string score-entity-id:string dptf-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::UR_FVT-MV|AvailableRewards fvt-id score-entity-id dptf-id)
         
         ))
     (defun UR_FVT-RG|AvailableRewards:decimal (fvt-id:string dptf-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::UR_FVT-RG|AvailableRewards fvt-id dptf-id)
         
         ))
     (defun UR_FVT-RG|RewardEnabled:bool (fvt-id:string dptf-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::UR_FVT-RG|RewardEnabled fvt-id dptf-id)
         
         ))
     (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::UR_FVT-RG|MinInjectAmount fvt-id dptf-id)
         
         ))
     (defun UR_FVT-RG|RewardKind:string (fvt-id:string dptf-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::UR_FVT-RG|RewardKind fvt-id dptf-id)
         
         ))
     (defun UR_FVT-SEL|ScoreEntityType:integer (fvt-id:string score-entity-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::UR_FVT-SEL|ScoreEntityType fvt-id score-entity-id)
         
         ))
     (defun UR_FVT|FvtClass:integer (fvt-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::UR_FVT|FvtClass fvt-id)
         
         ))
     (defun UR_FVT|MembershipMode:string (fvt-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::UR_FVT|MembershipMode fvt-id)
         
         ))
     (defun UR_FVT|Mosaic:bool (fvt-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::UR_FVT|Mosaic fvt-id)
         
         ))
     (defun UR_FVT|OwnerKonto:string (fvt-id:string)
         @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::UR_FVT|OwnerKonto fvt-id)
         
         ))
@@ -6478,10 +5835,10 @@
     (defun REPL_BootstrapVault:string
         (fvt-id:string owner-konto:string score-id:string reward-dptf-id:string)
         @doc "REPL-only: insert class-1 vault + enabled ScoreEntityLink (type 1) + reward-enabled RPS|Global."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 )
                 (with-capability (GOV|FVT_ADMIN)
                 (let
@@ -6490,7 +5847,7 @@
                     )
                     (with-capability (SECURE)
                         (WI_Fvt fvt-id
-                            (UDC_FVT|Schema true true "|" false false fvt-id)
+                            (UDC_FVT|Schema true true "|" false fvt-id)
                         )
                         (ref-RPS::XE_FvtRewardAggregate fvt-id
                             (UDC_FVT|RewardAggregate 1 owner-konto true CT_MEMBERSHIP_MODE_BAR CT_SPLIT_MODE_NA 0.0 0.0 0.0 0.0 0 0 1 1 BAR 0 fvt-id)
@@ -6535,15 +5892,15 @@
             \ NO SCORE IS NEEDED FOR WHAT IT PROVES: an inject into a member-less lane credits \
             \ the lane and the suite reads `AvailableRewards + ZombieRewards`, which is the same \
             \ sum either way. It asserts money ARRIVED, not who can claim it."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 )
                 (with-capability (GOV|FVT_ADMIN)
                     (with-capability (SECURE)
                         (WI_Fvt fvt-id
-                            (UDC_FVT|Schema true true "|" false false fvt-id)
+                            (UDC_FVT|Schema true true "|" false fvt-id)
                         )
                         (ref-RPS::XE_FvtRewardAggregate fvt-id
                             (UDC_FVT|RewardAggregate 1 owner-konto true CT_MEMBERSHIP_MODE_BAR CT_SPLIT_MODE_NA 0.0 0.0 0.0 0.0 0 0 1 1 BAR 0 fvt-id)
@@ -6560,10 +5917,10 @@
     (defun REPL_BootstrapTreasury:string
         (fvt-id:string owner-konto:string score-id:string reward-dptf-id:string)
         @doc "REPL-only: insert class-2 treasury + enabled ScoreEntityLink (type 1) + reward-enabled RPS|Global."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 )
                 (with-capability (GOV|FVT_ADMIN)
                 (let
@@ -6572,7 +5929,7 @@
                     )
                     (with-capability (SECURE)
                         (WI_Fvt fvt-id
-                            (UDC_FVT|Schema true true "|" false false fvt-id)
+                            (UDC_FVT|Schema true true "|" false fvt-id)
                         )
                         (ref-RPS::XE_FvtRewardAggregate fvt-id
                             (UDC_FVT|RewardAggregate 2 owner-konto true CT_MEMBERSHIP_MODE_BAR CT_SPLIT_MODE_NA 0.0 0.0 0.0 0.0 0 0 1 1 BAR 0 fvt-id)

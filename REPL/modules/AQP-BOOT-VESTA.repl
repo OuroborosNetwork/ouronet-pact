@@ -71,7 +71,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
     )
     (print (format "<(issued)> => {}"
         [(ref-TS01-C1::DPTF|C_Issue patron patron
@@ -97,7 +97,7 @@
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
     )
     (let
         (
@@ -304,8 +304,8 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (vesta:string (U|DALOS.UDC_Makeid "VESTA"))
         (emission:decimal 1000000.0)
     )
@@ -380,7 +380,7 @@
 ;;    by a point read, same reasoning as <<TX-BOOT-IGNIS-DISTRIBUTOR>> [6]: these five
 ;;    literals are confirmed-live MAINNET ids and cannot exist in any local sandbox, whose
 ;;    own UDC_Makeid derives different strings under this session's own prev-block-hash
-;;  5 the MECHANISM (mint + CC_Inject) actually moves money, proven against this session's
+;;  5 the MECHANISM (mint + C_Inject) actually moves money, proven against this session's
 ;;    own local vaults via a manually-recorded day, same substitution technique as Ignis
 ;;FOUR SIGNERS -- PK_AncientHodler is NOT the same key ANHD's own STOA account is guarded
 ;;by (VESTA-FORGE-ARMING.repl's own env-sigs carry both, separately, for the same reason):
@@ -540,13 +540,13 @@
         (b-maker:decimal
             (+ (AQP-FVT.UR_FVT-RG|AvailableRewards vesta-maker primal-id)
                (RPS.UR_FVT-RG|ZombieRewards vesta-maker primal-id)))
-        (leg-1:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|VESTAMAKER false))
-        (leg-2:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|STOICISM false))
-        (leg-3:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|OUROLPFARM false))
-        (leg-4:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|SILVERSTOALPFARM false))
+        (leg-1:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|VESTAMAKER))
+        (leg-2:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|STOICISM))
+        (leg-3:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|OUROLPFARM))
+        (leg-4:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|SILVERSTOALPFARM))
         ;;UNITY DOES NOT EXIST ON THIS DAY'S ROW AT ALL -- leg 5 is a no-op, not an abort,
         ;;and it must NOT settle (there is nothing there to settle).
-        (leg-5:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|UNITY false))
+        (leg-5:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|UNITY))
         (a-maker:decimal
             (+ (AQP-FVT.UR_FVT-RG|AvailableRewards vesta-maker primal-id)
                (RPS.UR_FVT-RG|ZombieRewards vesta-maker primal-id)))
@@ -562,7 +562,7 @@
         (expect "<<TX-BOOT-VESTAMINTER>> [5] the day reads as FULLY settled at four legs"
             true (DSP.URC_VestaEmissionSettled day))
         (expect "<<TX-BOOT-VESTAMINTER>> [5] re-settling an already-settled leg is a silent no-op"
-            true (contains "already settled" (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|VESTAMAKER false)))
+            true (contains "already settled" (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|VESTAMAKER)))
         ]
     )
     ""

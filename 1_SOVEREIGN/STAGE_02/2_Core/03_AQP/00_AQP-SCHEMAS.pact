@@ -699,7 +699,7 @@
         ;; Always 0.0 on a non-delegation lane (Σ capture-weight == Σ capture-units ⇒ no shortfall).
         royalty-rewards:decimal
         ;; The lane's FLOOR on a single injection, set by the FVT owner. Added 2026-10-23 because
-        ;; `CC_Inject` runs its stale-fix loop regardless of `amount` — so without a floor, one
+        ;; the inject used to run a stale-fix loop regardless of `amount` — so without a floor, one
         ;; smallest-unit injection force-fixes an entire membership, and (when the owner is the
         ;; injector) force-BILLS it. Defaults to CT_DEFAULT_MIN_INJECT at lane creation; every row
         ;; written before this field existed was carried to the same default by
@@ -845,7 +845,7 @@
     )
     (defschema FVT|ForcedFixCount
         @doc "Key = <FVT-ID> | <DPTF-ID> | <User-ID>. M3 #12 2e penalty: how many of this user's stale scores an \
-            \ enforced inject (CC_Inject / MTX|n|C_Inject) FORCE-fixed on this reward lane since the user last \
+            \ enforced inject FORCE-fixed on this reward lane since the user last \
             \ collected it. At collect the user pays `count × RATE` NON-discountable IGNIS (a gas reimbursement — \
             \ the inject did N fixes for him; reward paid is untouched) and the count is zeroed. Self-fixing at \
             \ collect (PHASE 6 backstop) does NOT bump this — only inject-forced fixes do, so self-fixing stays \
@@ -1135,16 +1135,6 @@
         can-change-owner:bool
         common-denominator:string                               ;;[Mu]  unsafe to change after ScoreEntityLinks
         oracle-on:bool                                          ;;[M]   DSA: node/uptime oracle governs capture. Default false.
-        ;; STREAMING LATCH. One-way to true, owner-gated, HEAVY to set: latching scans every
-        ;; enabled ScoreEntityLink and requires each member score to be drift-locked. Once true,
-        ;; C_AddScoreEntity / C_ToggleScoreEntityLink refuse any member that is not drift-locked,
-        ;; so the proof cannot be invalidated afterwards. C_InjectStream refuses unless this is
-        ;; true. Defaults FALSE -- the fail-safe direction: an un-latched FVT simply cannot open
-        ;; NEW streams, while streams already running keep dripping (XI_ReleaseStream is not gated
-        ;; by the inject defcap, and halting a live vest would strand custodied tokens).
-        ;; LIVES HERE, NOT ON FVT|RewardAggregate: this is entity CONFIG, which is what this row
-        ;; holds, and it is read/written by AQP-FVT itself -- so it needs no cross-module hop.
-        stream-eligible:bool                                    ;;[.t]  May open time-streamed injects.
         ;; fvt-class, owner-konto, mosaic, membership-mode, split-mode + the reward aggregates
         ;; live in FVT|RewardAggregate (#75 B' Stage 1/2) — the reward engine reads/owns them.
         ;;Select Keys

@@ -198,7 +198,11 @@ OWNER={
  ('03_AQP.pact','C_DisablePoolStake'):dict(deter=50.0,why='owner-priced deterrent — pool-stake toggle'),
  ('03_AQP.pact','C_EnablePoolStake'):dict(deter=50.0,why='owner-priced deterrent — pool-stake toggle'),
  ('03_AQP.pact','C_RevokeScore'):dict(deter=250.0,why='owner-priced deterrent for revoking a score from a pool'),
- ('05_FVT.pact','C_UnstaleMyScores'):dict(deter=100.0,why='owner-priced deterrent — heavy unstale scan over caller\'s scores'),
+ # ('05_FVT.pact','C_UnstaleMyScores') RETIRED 2026-12-23 (V80): the function is deleted. Its
+ # successors are the ALLOCATION entrypoints below -- a user still chooses which score entities
+ # their deb and booster classes apply to, but there is nothing to unstale.
+ ('02_SCORE.pact','C_SetDebSlot'):dict(deter=10.0,why='owner-priced deterrent — DEB allocation slot write; cheap on purpose, a user re-pointing their own allocation is legitimate'),
+ ('02_SCORE.pact','C_SetBoostSlot'):dict(deter=10.0,why='owner-priced deterrent — booster-class allocation slot write; same reasoning as C_SetDebSlot'),
  ('05_FVT.pact','C_SetCommonDenominator'):dict(deter=100.0,why='owner-priced deterrent — FVT split-mode/denominator setup'),
  ('05_FVT.pact','C_SetMosaic'):dict(deter=100.0,why='owner-priced deterrent — FVT split-mode/denominator setup'),
  ('05_FVT.pact','C_SetQualitySplit'):dict(deter=100.0,why='owner-priced deterrent — FVT split-mode/denominator setup'),

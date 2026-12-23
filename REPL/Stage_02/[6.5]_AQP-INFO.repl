@@ -330,8 +330,9 @@
             (smart:decimal (ref-DALOS::UR_UsagePrice "smart"))
             (medium:decimal (ref-DALOS::UR_UsagePrice "ignis|medium"))
             (i-issue:object (AQP-INFO.INFO_AQP-FVT|Issue anhd "F" anhd 0 "OURO-x"))
-            (i-unst:object (AQP-INFO.INFO_AQP-FVT|UnstaleMyScores anhd ["FVT-x"]))
-            (i-fix:object (AQP-INFO.INFO_AQP-FVT|InjectFixChunk anhd "FVT-x" "OURO-x" 10))
+            ;;V80: INFO_AQP-FVT|UnstaleMyScores and INFO_AQP-FVT|InjectFixChunk are GONE with the
+            ;;entrypoints they priced. The allocation previews are what replaced them.
+            (i-slot:object (AQP-INFO.INFO_AQP-SCR|SetDebSlot anhd anhd 0 "SCORE-x"))
             (i-sweep:object (AQP-INFO.INFO_AQP-FVT|SweepRevokeAnchor anhd "ANK-x"))
         )
         (map print
@@ -383,12 +384,11 @@
                     (AQP-INFO.INFO_AQP-FVT|Collect anhd anhd "FVT-x" 3 "T-x" "OURO-x"))
                 ;;...and the four that do NOT touch the FVT row preview fine on the same
                 ;;placeholder, which is what makes the twelve above a defect and not the rule.
-                (expect "<<FVT>> unstale ignis-full is its GAS|UNSTALE deterrence PLUS components"
-                    true (>= (at "ignis-full" (at "ignis" i-unst)) AQP-FVT.GAS|UNSTALE))
-                (expect "<<FVT>> unstale the component surcharge is real, not a zero pass-through"
-                    true (> (at "ignis-full" (at "ignis" i-unst)) AQP-FVT.GAS|UNSTALE))
+                (expect "<<SCR>> set-deb-slot ignis-full is its deter(small) PLUS components"
+                    true (>= (at "ignis-full" (at "ignis" i-slot)) (IGNIS.UC_IgnisDeter "small")))
+                (expect "<<SCR>> set-deb-slot the component surcharge is real, not a zero pass-through"
+                    true (> (at "ignis-full" (at "ignis" i-slot)) (IGNIS.UC_IgnisDeter "small")))
                 ;; subsidised ops: zero to the patron
-                (expect "<<FVT>> CCp_InjectFixChunk subsidised (ignis 0)" 0.0 (at "ignis-full" (at "ignis" i-fix)))
                 (expect "<<FVT>> CC_SweepRevokeAnchor subsidised (ignis 0)" 0.0 (at "ignis-full" (at "ignis" i-sweep)))
             ]
         )
@@ -584,10 +584,13 @@
                     "No value found in table"
                     (AQP-INFO.INFO_AQP-POOL|ReleaseSpecialCustodial
                         anhd "OfStakePool-98c486052a51" anhd "MVST-98c486052a51" 1))
-                (expect "<<FVT>> fvt-fix-slice is gas-station subsidised — zero IGNIS and zero STOA"
-                    [0.0 0.0]
-                    [(at "ignis-full" (at "ignis" (AQP-INFO.INFO_AQP-FVT|FvtFixSlice anhd "FVT-x" ["a" "b"])))
-                     (at "stoa-need"  (at "stoa"  (AQP-INFO.INFO_AQP-FVT|FvtFixSlice anhd "FVT-x" ["a" "b"])))])
+                ;;V80: INFO_AQP-FVT|FvtFixSlice is GONE -- Cp_FvtFixSlice was the PARALLEL fed-slice
+                ;;of the inject's fix phase, and there is no fix phase. The set-boost-slot preview
+                ;;is NOT subsidised: the user chooses their own allocation and pays for it.
+                (expect "<<SCR>> set-boost-slot charges IGNIS and no STOA"
+                    [true 0.0]
+                    [(> (at "ignis-full" (at "ignis" (AQP-INFO.INFO_AQP-SCR|SetBoostSlot anhd anhd "BC-x" 0 "SCORE-x"))) 0.0)
+                     (at "stoa-need"  (at "stoa"  (AQP-INFO.INFO_AQP-SCR|SetBoostSlot anhd anhd "BC-x" 0 "SCORE-x")))])
             ]
         )
     )

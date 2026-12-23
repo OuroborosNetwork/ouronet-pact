@@ -49,7 +49,7 @@
     (
         (patron:string KST.ANHD)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let
@@ -112,7 +112,7 @@
 (let
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let

@@ -533,7 +533,7 @@
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
                     (spark-id:string (UR_SparkID))
@@ -562,7 +562,7 @@
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
                     (spark-id:string (UR_SparkID))
@@ -588,7 +588,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (spark-id:string (UR_SparkID))
                     (costs:object{DemiourgosLaunchpadV3.Costs} (URC_SparkAmountCosts sparks-amount))
                     (pid:decimal (at "pid" costs))
@@ -1815,7 +1815,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (KpayID:string (UR_KpayID))
                     (costs:object{DemiourgosLaunchpadV3.Costs} (URC_KpayAmountCosts kpay-amount 0.0))
                     (pid:decimal (at "pid" costs))
@@ -2295,7 +2295,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 (wSTOA-supply:decimal (URC_ClaimableRewards account))
                 (urSTOA-supply:decimal (dec (UR_User2 account)))
                 (wSTOA-id:string (UR_Global8))
@@ -2546,7 +2546,7 @@
                 (let
                     (
                         (ref-DALOS:module{OuronetDalosV4} DALOS)
-                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                         (dptf-ids:list 
                             (ref-TS01-C1::DPTF|C_Issue account account
                                 ["WrappedUrStoa" "VirtualIcoDollars"]
@@ -2578,7 +2578,7 @@
         (with-capability (STOAICO|INJECT account)
             (let
                 (
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (wSTOA-ID:string (UR_Global8))
                     (vault-score:decimal (UR_Global1))
                     (zombie:decimal (UR_Global12))
@@ -2612,7 +2612,7 @@
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (v-usd-id:string (UR_Global10))
                     (user-score:decimal (UR_User1 account))
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
@@ -2651,7 +2651,7 @@
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (v-usd-id:string (UR_Global10))
                     (user-score:decimal (UR_User1 account))
                     (remaining:decimal (- user-score v-usd-amount))

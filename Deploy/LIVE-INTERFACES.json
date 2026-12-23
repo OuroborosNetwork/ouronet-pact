@@ -23,15 +23,9 @@
    "live_bytes": 8672,
    "repo_bytes": 9000
   },
-  "AcquisitionFarmsVaultsTreasuriesV16": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
-   "identical": false,
-   "signatures_match": false,
-   "live_sig_hash": "6a813ddbb77a40d1",
-   "live_sig_count": 120,
-   "live_bytes": 16516,
-   "repo_bytes": 19830
+  "AcquisitionFarmsVaultsTreasuriesV17": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact"
   },
   "AcquisitionPoolBootV4": {
    "live": true,
@@ -53,35 +47,17 @@
    "live_bytes": 18168,
    "repo_bytes": 20821
   },
-  "AcquisitionRewardCostsV5": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact",
-   "identical": false,
-   "signatures_match": true,
-   "live_sig_hash": "138a89f26ddb4c92",
-   "live_sig_count": 36,
-   "live_bytes": 4448,
-   "repo_bytes": 5088
+  "AcquisitionRewardCostsV6": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact"
   },
-  "AcquisitionRewardEvictionV6": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
-   "identical": false,
-   "signatures_match": false,
-   "live_sig_hash": "7dd5acd08e3d5a9b",
-   "live_sig_count": 21,
-   "live_bytes": 2714,
-   "repo_bytes": 3354
+  "AcquisitionRewardEvictionV7": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact"
   },
-  "AcquisitionRewardPerShareV18": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact",
-   "identical": false,
-   "signatures_match": false,
-   "live_sig_hash": "09810e272771179f",
-   "live_sig_count": 215,
-   "live_bytes": 21939,
-   "repo_bytes": 21939
+  "AcquisitionRewardPerShareV19": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact"
   },
   "AcquisitionSchemasV12": {
    "live": false,
@@ -101,15 +77,9 @@
    "live_bytes": 3283,
    "repo_bytes": 3615
   },
-  "AcquisitionVacateV14": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact",
-   "identical": false,
-   "signatures_match": false,
-   "live_sig_hash": "0a2537ecbbc855be",
-   "live_sig_count": 65,
-   "live_bytes": 7556,
-   "repo_bytes": 9680
+  "AcquisitionVacateV15": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact"
   },
   "AgeOfZalmoxis": {
    "live": true,
@@ -121,15 +91,9 @@
    "live_bytes": 1286,
    "repo_bytes": 2469
   },
-  "AqpMtxV2": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "0c84de76d3883ac8",
-   "live_sig_count": 2,
-   "live_bytes": 1621,
-   "repo_bytes": 1621
+  "AqpMtxV3": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact"
   },
   "AutostakeComputerV3": {
    "live": true,
@@ -285,15 +249,9 @@
    "live_bytes": 1365,
    "repo_bytes": 1365
   },
-  "DispenserV13": {
-   "live": true,
-   "source": "2_CITIZEN/Stage_Z/03_DSP+.pact",
-   "identical": false,
-   "signatures_match": true,
-   "live_sig_hash": "b97dfba0156dbafe",
-   "live_sig_count": 84,
-   "live_bytes": 4968,
-   "repo_bytes": 7622
+  "DispenserV14": {
+   "live": false,
+   "source": "2_CITIZEN/Stage_Z/03_DSP+.pact"
   },
   "DpdcCreateV4": {
    "live": true,
@@ -933,15 +891,9 @@
    "live_bytes": 3474,
    "repo_bytes": 3474
   },
-  "TalosStageOne_ClientOneV4": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_01/3_Talos/02_TS01-C1.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "62d5796ae1a4a1d3",
-   "live_sig_count": 63,
-   "live_bytes": 8318,
-   "repo_bytes": 8318
+  "TalosStageOne_ClientOneV5": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_01/3_Talos/02_TS01-C1.pact"
   },
   "TalosStageOne_ClientPactsV6": {
    "live": true,
@@ -972,6 +924,10 @@
    "live_sig_count": 82,
    "live_bytes": 10949,
    "repo_bytes": 10949
+  },
+  "TalosStageTwo_ClientFourV1": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/3_Talos/06_TS02-C4.pact"
   },
   "TalosStageTwo_ClientOneV7": {
    "live": true,

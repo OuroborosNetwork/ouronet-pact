@@ -62,8 +62,8 @@
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-        (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
+        (ref-EVCT:module{AcquisitionRewardEvictionV7} AQP-EVCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
@@ -88,14 +88,14 @@
             ;;is exactly the state [6.2.4] leaves TfStakeVault in after its own collects. Injecting
             ;;first guarantees the priming collect has something to drain, and the checkpoint it
             ;;leaves behind is what makes rounds A and B symmetric.
-            (inj-0:string (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id amt))
+            (inj-0:string (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id ouro-id amt))
             (prime:string (ref-TS02-C3::AQP-FVT|C_Collect patron patron fvt-id 1 score-id ouro-id))
             (ffc-primed:integer (ref-FVT::UR_FVT-FFC|Count fvt-id ouro-id patron))
             (rps-primed:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
             (lastrps-primed:decimal (ouronet-ns.RPS.UR_FVT-RU|LastRps patron fvt-id score-id ouro-id))
             (pending-primed:decimal (ouronet-ns.RPS.UR_FVT-RU|PendingRewards patron fvt-id score-id ouro-id))
             ;;---- ROUND A — inject, then SELF-COLLECT ---------------------------------------
-            (inj-a:string (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id amt))
+            (inj-a:string (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id ouro-id amt))
             (claim-a:decimal (ouronet-ns.RPS.URC_LiveClaimable patron fvt-id pool-id 1 score-id ouro-id))
             (rg-a-pre:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro-id))
             (mv-a-pre:decimal (ref-FVT::UR_FVT-MV|AvailableRewards fvt-id score-id ouro-id))
@@ -110,7 +110,7 @@
             (rps-a:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
             (ffc-a:integer (ref-FVT::UR_FVT-FFC|Count fvt-id ouro-id patron))
             ;;---- ROUND B — inject the SAME amount, then EVICT ------------------------------
-            (inj-b:string (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id amt))
+            (inj-b:string (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id ouro-id amt))
             (claim-b:decimal (ouronet-ns.RPS.URC_LiveClaimable patron fvt-id pool-id 1 score-id ouro-id))
             (legs-b:integer (ref-EVCT::URHC_EvictLegCount fvt-id))
             (rg-b-pre:decimal (ref-FVT::UR_FVT-RG|AvailableRewards fvt-id ouro-id))
@@ -242,8 +242,8 @@
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-        (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
+        (ref-EVCT:module{AcquisitionRewardEvictionV7} AQP-EVCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
@@ -257,7 +257,7 @@
     (let*
         (
             ;;ROUND C -- inject the SAME amount TX-EVICT-01's rounds used, then evict ONE leg.
-            (inj:string (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id amt))
+            (inj:string (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id ouro-id amt))
             (claim:decimal (ouronet-ns.RPS.URC_LiveClaimable patron fvt-id pool-id 1 score-id ouro-id))
             ;;THE PLAN IS THE TRANSACTION LIST. One object per leg, so a client sends one call per
             ;;entry -- asserted here because it is the property the UI's fan-out rests on.
@@ -371,7 +371,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
@@ -508,7 +508,7 @@
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
@@ -517,7 +517,7 @@
         (amt:decimal 24.0)
         ;;Refill the lane: the negatives above left it at zero, and a gasless eviction of nothing
         ;;would be refused by the same claimable rule they prove.
-        (inj:string (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id amt))
+        (inj:string (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id ouro-id amt))
         (gas-pre:decimal (ref-DPTF::UR_AccountSupply gas-id patron))
         (ouro-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id patron))
         (run:string (ref-TS02-C3::AQP-EVCT|AA_FullEvictRewards patron fvt-id))
@@ -567,8 +567,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-EVCT:module{AcquisitionRewardEvictionV7} AQP-EVCT)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
     )
     (let*
         (
@@ -728,7 +728,7 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (ouro-id:string "OURO-98c486052a51")
-        (inj:string (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id 12.0))
+        (inj:string (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id ouro-id 12.0))
         (co:object (ouronet-ns.RPS.URHC_LaneCountersCoherent fvt-id ouro-id))
     )
     (map print

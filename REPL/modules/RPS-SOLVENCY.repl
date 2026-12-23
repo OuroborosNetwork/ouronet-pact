@@ -128,12 +128,12 @@
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
     )
     (let
         (
@@ -164,7 +164,7 @@
             ;;3] ANHD stakes 100 LP
             (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible patron anhd anhd pool-id lp-id 100.0)
             ;;4] ONE inject of 100 OURO — the index advances with ONLY ANHD present
-            (ref-TS02-C3::AQP-FVT|CC_Inject patron patron farm-id ouro-id 100.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject patron patron farm-id ouro-id 100.0)
             (let
                 (
                     (L1:decimal (RPS.URC_FvtTier1IndexRps farm-id triplet-id ouro-id))
@@ -205,10 +205,10 @@
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
     )
     (let
         (
@@ -281,7 +281,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
     )
@@ -298,7 +298,7 @@
                 (lp-id:string (ref-SWP::UR_TokenLP swpair))
             )
             ;;1] SECOND inject -- now BOTH stakers carry a positive index delta.
-            (ref-TS02-C3::AQP-FVT|CC_Inject patron patron farm-id ouro-id 100.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject patron patron farm-id ouro-id 100.0)
             (let
                 (
                     (av2:decimal (RPS.UR_FVT-RG|AvailableRewards farm-id ouro-id))
@@ -397,7 +397,7 @@
                 (triplet-id:string (ref-SCR::UR_SCR|ScoreTripletId silver-score))
             )
             ;;fresh accrual so there is something to evict
-            (ref-TS02-C3::AQP-FVT|CC_Inject patron patron farm-id ouro-id 100.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject patron patron farm-id ouro-id 100.0)
             (let
                 (
                     (av-pre:decimal (RPS.UR_FVT-RG|AvailableRewards farm-id ouro-id))

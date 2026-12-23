@@ -262,7 +262,7 @@
         (with-capability (GOV|CADUCEUS_ADMIN)
             (let
                 (
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                 )
                 (UEV_Ready)
                 (ref-TS01-C1::DALOS|C_DeploySmartAccount
@@ -281,7 +281,7 @@
             (with-capability (GOV|CADUCEUS_ADMIN)
                 (let
                     (
-                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                         (patron:string (UR_Patron))
                         (dptf-id:string (UR_DptfId))
@@ -320,7 +320,7 @@
         (with-capability (BRIDGE|RELAYER)
             (let
                 (
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (patron:string (UR_Patron))
                     (dptf-id:string (UR_DptfId))
                     (bridge-account:string (UR_BridgeAccount))
@@ -356,7 +356,7 @@
         (with-capability (BRIDGE|RELAYER)
             (let
                 (
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (patron:string (UR_Patron))
                     (dptf-id:string (UR_DptfId))
                     (bridge-account:string (UR_BridgeAccount))

@@ -65,7 +65,7 @@
     (
         (ref-U|G:module{OuronetGuardsV2} U|G)
         (ref-TFT:module{TrueFungibleTransferV4} TFT)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
         (ref-P|SPARK:module{OuronetPolicyV2} DEMIPAD-SPARK)
         (ref-P|SNAKES:module{OuronetPolicyV2} DEMIPAD-SNAKES)
@@ -142,7 +142,7 @@
 (print "--- [TX-01 - Initialise Movie Booster aka Spark · 02 · let / invocation] ---")
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (ref-DALOS:module{OuronetDalosV4} DALOS)
             (split-stoa:[decimal]
                 (ref-DALOS::URC_SplitSTOAPrices
@@ -281,7 +281,7 @@
         (
             (ref-VST:module{VestingV5} VST)
             (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
             (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
             (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
@@ -770,7 +770,7 @@
 (print "--- [TX-01 - Initialise Stoa Pay · 02 · let / invocation] ---")
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (ref-DALOS:module{OuronetDalosV4} DALOS)
             (split-stoa:[decimal]
                 (ref-DALOS::URC_SplitSTOAPrices
@@ -896,7 +896,7 @@
             (ref-P|TS02-DPAD:module{OuronetPolicyV2} TS02-DPAD)
             ;;
             (ref-U|G:module{OuronetGuardsV2} U|G)
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
             (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
             ;;
@@ -1963,7 +1963,7 @@
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
     )
     (let ((w:string (ref-DALOS::UR_WrappedStoaID)))
         (ref-TS01-C1::DPTF|C_Transfer KST.ANHD KST.ANHD KST.EMMA w 1000.0 true)

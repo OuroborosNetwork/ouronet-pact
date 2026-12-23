@@ -1,6 +1,6 @@
 # Tables, per module
 
-**Mode: `upgrade`.** 264 tables are defined across the modules in this plan.
+**Mode: `upgrade`.** 266 tables are defined across the modules in this plan.
 
 `(create-table X)` **fails if X already exists**, and which tables exist is a property of the chain that this repository cannot determine (see the note at the top of `REPL/tools/_deploybundle.py`). So ask the chain.
 
@@ -297,6 +297,9 @@ It returns a row per table that exists and errors on the first that does not, so
 ;; 1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
 (try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
+;; 1_SOVEREIGN/STAGE_02/3_Talos/06_TS02-C4.pact
+(try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
+(try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
 ;; 1_SOVEREIGN/STAGE_02/3_Talos/05_TS02-DPAD.pact
 (try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
@@ -420,6 +423,7 @@ It returns a row per table that exists and errors on the first that does not, so
 | `02_TS02-C2.pact` | `P|T`, `P|MT` |
 | `04_TS02-C3.pact` | `P|T`, `P|MT` |
 | `09_AQP-INFO.pact` | *none* |
+| `06_TS02-C4.pact` | `P|T`, `P|MT` |
 | `05_TS02-DPAD.pact` | `P|T`, `P|MT` |
 | `01_Spark.pact` | `P|T`, `P|MT`, `SPARK|T|Properties` |
 | `02_Snakes.pact` | `P|T`, `P|MT`, `SNAKES|T|Properties` |

@@ -541,7 +541,7 @@
                         (ref-P|RPS:module{OuronetPolicyV2} RPS)
                         (ref-P|FVT:module{OuronetPolicyV2} AQP-FVT)
                         (ref-P|VCT:module{OuronetPolicyV2} AQP-VCT)
-                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                         ;;
                         (aqp-sc:string (ref-ANK::GOV|AQP|SC_NAME))
@@ -1301,7 +1301,7 @@
         ;;
         ;; INPUT — fvt-ids from Step 8 output; score ids from Steps 4–5
         ;; REPL: see 2_CITIZEN/Stage_02/README_AQP_BOOT.md § Steps 8–12
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -1353,7 +1353,7 @@
         ;;   On chain the two core scores are already pooled by Step 7; StoicPower is not, so
         ;;   STEP 7b MUST LAND BEFORE THIS STEP. Found by the REPL fixture, which minted the three
         ;;   scores and went straight here -- the error above is verbatim from that run.
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -1408,7 +1408,7 @@
         ;;
         ;; triplet-id = T|bronze|silver|golden (deterministic from score ids)
         ;; REPL: farm-id from Step 8; ouro-id = lp-denominator; multiplet-family-id from Step 10
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -1450,7 +1450,7 @@
         ;;
         ;; INPUT — fvt-ids from Step 8; reward DPTF ids from live chain
         ;; REPL: AURYN-98c486052a51, DALOS::UR_OuroborosID, DALOS::UR_WrappedStoaID
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -1504,7 +1504,7 @@
         ;;
         ;; INPUT — fvt-ids from Step 8b; three reward DPTF ids chosen by the operator
         ;;   stoicism-reward-id — WSTOA, per the owner ruling above
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -1557,7 +1557,7 @@
         ;;   * C_DefineDelegationVault requires the FVT to exist and be class 0, owned by patron.
         ;;   * NO POOL IS ISSUED HERE since V60. Leg 8 below records why: the agency's pool is
         ;;     issued BY the agency, stamped, in Step 14.
-        (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -1977,7 +1977,7 @@
             \ \
             \ STEP 12's RULE APPLIES AND IS NOT OPTIONAL: an employed score whose FVT has no \
             \ enabled reward token makes every stake into it ABORT in the FVT pipeline."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -2034,7 +2034,7 @@
             \ \
             \ !! MAINNET: PASTE <unity-boost-class-id> FROM STEP 3's OUTPUT."
         (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
-            (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
                 (with-capability (GOV|AQP_BOOT_ADMIN)
                     (let
                         (
@@ -2139,7 +2139,7 @@
             \ basket with MORE LP supply (10,000,000 against 9,900,000) carries 0.0 and is \
             \ refused. So \"it has liquidity\" is not the test."
         (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
-            (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
                 (with-capability (GOV|AQP_BOOT_ADMIN)
                     (let
                         (
@@ -2203,7 +2203,7 @@
             \ BOTH IDS ARE PASSED IN, NOT DERIVED: they were created in earlier transactions on \
             \ chain and `UDC_Makeid` appends the block hash, so recomputing them here yields \
             \ names that do not exist and the links go nowhere, silently."
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -2250,7 +2250,7 @@
             \ <executor>'s Vesta is debited -- `XE_FvtInjectCore` moves the reward principal out \
             \ of the executor's account, five times. It must hold the full <amount>. \
             \ \
-            \ HEAVY (`CC_`): each `CC_Inject` unstales every stale present user on its FVT first."
+            \ Each leg is one short `AQP-FVT|C_Inject` -- O(1) in membership since V80."
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
@@ -2273,11 +2273,11 @@
                                 (silver:decimal
                                     (- amount (fold (+) 0.0 [unity maker stoic ouro])))
                             )
-                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor unity-vault-id vesta-id unity)
-                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor vesta-maker-id vesta-id maker)
-                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor stoicism-vault-id vesta-id stoic)
-                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor ouro-lp-farm-id vesta-id ouro)
-                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor silver-lp-farm-id vesta-id silver)
+                            (ref-TS02-C3::AQP-FVT|C_Inject patron executor unity-vault-id vesta-id unity)
+                            (ref-TS02-C3::AQP-FVT|C_Inject patron executor vesta-maker-id vesta-id maker)
+                            (ref-TS02-C3::AQP-FVT|C_Inject patron executor stoicism-vault-id vesta-id stoic)
+                            (ref-TS02-C3::AQP-FVT|C_Inject patron executor ouro-lp-farm-id vesta-id ouro)
+                            (ref-TS02-C3::AQP-FVT|C_Inject patron executor silver-lp-farm-id vesta-id silver)
                             (format "AQP-BOOT Step 20 done. vesta={} total={} split=[unity-vault={} vesta-maker={} stoicism={} ouro-lp={} silver-lp={}] (the last is the REMAINDER, so the five sum to the input exactly)."
                                 [vesta-id amount unity maker stoic ouro silver]
                             )

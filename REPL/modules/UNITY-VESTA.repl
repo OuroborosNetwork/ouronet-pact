@@ -66,7 +66,7 @@
     )
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         )
         (print (format "issued => {}"
             [(ref-TS01-C1::DPTF|C_Issue patron patron
@@ -85,7 +85,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
     )
     (let
@@ -122,7 +122,7 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
     )
     (let
         (
@@ -421,15 +421,22 @@
 
 ;;====  TX-UV · 07 · make a staker DEB-STALE, then INJECT -- the unstall path  ====
 ;;
-;;THE THIRD DOOR INTO THE CHOKE POINT, and the least obvious one. A user's deb weight depends
-;;on their Elite-DEB tier, which can move WITHOUT them touching the pool -- so a score row goes
-;;STALE on its own. `CC_Inject` unstales every stale present user before it distributes, which
-;;reaches `XE_RefreshUserScoreDeb` -> `XI_2|ApplySingularUserScoreDelta` with a zero delta.
+;;THE THIRD DOOR INTO THE CHOKE POINT, and the least obvious one. A user's deb weight depends on
+;;their Elite-DEB tier, which can move WITHOUT them touching the pool.
 ;;
-;;WHAT THE MIRROR MUST DO. While the row is stale, UNITY must agree with the STORED weight --
-;;not with the recomputed one, because the stored weight is what AQP itself is still using. Then
-;;at the refresh BOTH must move together. Asserting agreement only at the end would pass even if
-;;UNITY had been wrong throughout the stale window.
+;;REWRITTEN 2026-12-23 (V80), AND THE REWRITE IS THE WHOLE POINT. This block used to move the
+;;tier through the GENERIC `TS01-C1::DPTF|C_Transfer`, assert the score row had gone STALE, and
+;;then rely on `C_Inject` to repair it on its way past. Both halves of that are now gone: the
+;;generic wrapper REFUSES an Elite-Auryn id, and the inject carries no fix phase.
+;;
+;;The move goes through `TS02-C4::ELITE|C_Transfer`, which runs the same transfer and then
+;;resettles BOTH accounts' DEB-allocated scores in the same transaction. So the row is never
+;;stale at all -- and the assertion that used to prove the repair now proves it was never needed.
+;;
+;;WHAT THE MIRROR MUST DO. UNITY must follow the weight through the move, per user AND in total.
+;;Before V80 there was a window in which the stored weight and the recomputed one disagreed and
+;;UNITY had to track the STORED one; the window does not exist any more, which is a smaller
+;;surface for the mirror to be wrong on rather than a reason to check less.
 (begin-tx "UNITY-VESTA — go stale")
 (env-gasmodel "table")(env-gaslimit 900000000)
 (namespace "ouronet-ns")
@@ -440,7 +447,8 @@
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
+        (ref-TS02-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
     )
@@ -450,13 +458,21 @@
             (pool-id:string  (ref-U|DALOS::UDC_Makeid "UnityVestaPool"))
             (ea-id:string    (ref-DALOS::UR_EliteAurynID))
         )
-        (ref-TS01-C1::DPTF|C_Transfer a a b ea-id
+        ;;THE OLD DOOR IS SHUT, and it says so. Asserted by MESSAGE rather than by failure alone:
+        ;;a refusal that does not name TS02-C4 would leave a caller with nowhere to go.
+        (print
+            (expect-failure "<<UV-14b>> the GENERIC DPTF transfer refuses an Elite-Auryn id"
+                "use the TS02-C4 ELITE|C_* entrypoints"
+                (ref-TS01-C1::DPTF|C_Transfer a a b ea-id 1.0 false)))
+        (ref-TS02-C4::ELITE|C_Transfer a a b ea-id
             (floor (* (ref-DPTF::UR_AccountSupply ea-id a) 0.99) 4) false)
         (map print
-            [ (expect "<<UV-15>> moving the Elite tier made the staker's score row STALE"
-                  true (ref-SCR::URC_U-SCR|UserScoreDebStale a pool-id score-id))
-              ;;AND THE MIRROR STILL AGREES, because the stale row is what both sides hold.
-              (expect "<<UV-16>> ...and UNITY still agrees with the STORED weight while stale"
+            [ ;;THE ASSERTION THAT FLIPPED. It read `true` until V80 -- the tier moved and the
+              ;;score row was left behind for an inject to find. TS02-C4 resettles in the same
+              ;;transaction, so there is no window and nothing to find.
+              (expect "<<UV-15>> the Elite move RESETTLED the staker's score row -- never stale"
+                  false (ref-SCR::URC_U-SCR|UserScoreDebStale a pool-id score-id))
+              (expect "<<UV-16>> ...and UNITY agrees with the refreshed weight"
                   [ (ref-SCR::UR_U-SCR|UserScoreDebScore a pool-id score-id)
                     (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]
                   [ (ref-UVV::UR_UVV|UserScore a)
@@ -466,7 +482,7 @@
 (env-sigs [])
 (commit-tx)
 
-(begin-tx "UNITY-VESTA — inject, which unstales")
+(begin-tx "UNITY-VESTA — inject, which repairs NOTHING because nothing is behind")
 (env-gasmodel "table")(env-gaslimit 900000000)
 (namespace "ouronet-ns")
 (env-sigs [ {"key": "PK_AncientHodler", "caps": []} ])
@@ -489,13 +505,18 @@
         (map print
             [
                 (format "inject => {}"
-                    [(ref-TS02-C3::AQP-FVT|CC_Inject a a fvt-id ouro 500.0)])
-                (expect "<<UV-17>> the inject UNSTALED the row"
+                    [(ref-TS02-C3::AQP-FVT|C_Inject a a fvt-id ouro 500.0)])
+                ;;STILL FRESH AFTER THE INJECT, and that is now a statement about the INJECT:
+                ;;it distributes and touches no weight at all. Before V80 this assertion proved a
+                ;;repair had happened; it proves the opposite now, which is the same line of code
+                ;;carrying the opposite meaning -- worth saying out loud.
+                (expect "<<UV-17>> the row is STILL fresh after the inject -- it repairs nothing"
                     false (ref-SCR::URC_U-SCR|UserScoreDebStale a pool-id score-id))
-                ;;THE WEIGHT ACTUALLY MOVED -- otherwise the assertion below is satisfied by
-                ;;nothing having happened at all, which is the whole hazard of a no-op path.
-                (expect "<<UV-18>> ...and the refreshed weight DIFFERS from the stale one"
-                    true (!= (ref-UVV::UR_UVV|UserScore a) a-before))
+                ;;AND THE WEIGHT DID NOT MOVE. The resettle already happened, in the Elite
+                ;;transfer's own transaction, so an inject that moved it here would mean the
+                ;;resettle had been incomplete.
+                (expect "<<UV-18>> ...and the inject left the weight exactly where the resettle put it"
+                    true (= (ref-UVV::UR_UVV|UserScore a) a-before))
                 (expect "<<UV-19>> UNITY followed the refresh -- per user AND in total"
                     [ (ref-SCR::UR_U-SCR|UserScoreDebScore a pool-id score-id)
                       (ref-SCR::UR_U-SCR|UserScoreDebScore b pool-id score-id)
@@ -547,7 +568,7 @@
     (
         (a:string KST.ANHD) (b:string KST.EMMA) (c:string KST.FLRN)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)

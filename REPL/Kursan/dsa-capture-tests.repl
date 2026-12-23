@@ -315,7 +315,7 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
@@ -376,7 +376,7 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (let
@@ -422,7 +422,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
     )
     (let
         (
@@ -456,7 +456,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
     )
     (let
         (
@@ -546,7 +546,7 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
@@ -593,7 +593,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (let
@@ -604,7 +604,7 @@
             (gold-sid:string   (ref-U|DALOS::UDC_Makeid (concat ["P3capAgency" "Golden"])))
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bronze-sid silver-sid gold-sid)))
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 1000.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 1000.0)
             (let
                 (
                     (roy:decimal (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro))
@@ -654,7 +654,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
@@ -707,7 +707,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (let
@@ -721,7 +721,7 @@
             (let ((roy-before:decimal (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro)))
                 ;; effective capture is 0 (oracle > 25h stale) but capture-units (divisor) is still 3
                 (expect "<<TX-P3-13>> effective capture expired = 0" 0.0 (ouronet-ns.RPS.URC_MemberEffectiveCapture fvt-id triplet-id))
-                (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 200.0)
+                (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 200.0)
                 (map print
                   [ ;; whole 200 confiscated to royalty (ideal 3 − effective 0, over S=3) — NOT escrowed
                     (expect "<<TX-P3-13>> inject confiscated to royalty (+200 → 700)" (+ roy-before 200.0) (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro))
@@ -760,7 +760,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (let
@@ -775,7 +775,7 @@
                 ;; fresh oracle, 0 nodes → capture-units 0 → divisor 0
                 (ref-TS02-C3::AQP-DSA|C_OracleWrite anhd fvt-id triplet-id 0 1000)
                 (expect "<<TX-P3-14>> zero nodes → capture-units 0" 0.0 (ouronet-ns.RPS.UR_FVT-SEL|CaptureUnits fvt-id triplet-id))
-                (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 300.0)
+                (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 300.0)
                 (map print
                   [ (expect "<<TX-P3-14>> inject escrowed to zombie = 300" 300.0 (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards fvt-id ouro))
                     (expect "<<TX-P3-14>> royalty pool unchanged by escrow" roy-before (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro))
@@ -810,7 +810,7 @@
         (anhd:string KST.ANHD)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
@@ -898,7 +898,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (let
@@ -912,7 +912,7 @@
             (ref-TS02-C3::AQP-DSA|C_OracleWrite anhd fvt-id triplet-id 10 500)
             ;; the divisor is live again (capture-units 3) → this inject FLUSHES the 300 zombie from TX-P3-14:
             ;; eff = 400 + 300 = 700 ; royalty = floor(700·(3-1.5)/3) = 350 ; member = 350 ; zombie → 0.
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 400.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 400.0)
             (map print
               [ (expect "<<TX-P3-17>> royalty accrued = 350 (400 inject + 300 zombie flush, uptime-500 shortfall)" 350.0 (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro))
                 (expect "<<TX-P3-17>> zombie flushed to 0 by the live inject" 0.0 (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards fvt-id ouro)) ]))
@@ -944,7 +944,7 @@
         (anhd:string KST.ANHD)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
@@ -1009,7 +1009,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (let
@@ -1021,7 +1021,7 @@
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bronze-sid silver-sid gold-sid)))
             (ref-TS02-C3::AQP-DSA|C_OracleWrite anhd fvt-id triplet-id 10 500)
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 400.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 400.0)
             (map print
               [ (expect "<<TX-P3-19>> royalty accrued = 200 (uptime-500 shortfall)" 200.0 (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id ouro)) ]))
     )
@@ -1053,7 +1053,7 @@
         (ouro:string "OURO-98c486052a51")
         (swpair:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
@@ -1103,7 +1103,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
     )
@@ -1176,7 +1176,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (let
@@ -1230,7 +1230,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (let
@@ -1281,7 +1281,7 @@
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (let
@@ -1296,7 +1296,7 @@
             (ref-TS02-C3::AQP-FVT|C_AddRewardLink anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [gas] false "|" false)
             (ref-TS02-C3::AQP-DSA|C_OracleWrite anhd fvt-id triplet-id 10 500)
             ;; inject 400 IGNIS → member 200, royalty 200 (uptime-500 shortfall)
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id gas 400.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id gas 400.0)
             (map print
               [ (expect "<<TX-P3-24>> IGNIS royalty accrued = 200" 200.0 (ouronet-ns.RPS.UR_FVT-RG|RoyaltyRewards fvt-id gas)) ]))
     )
@@ -1329,7 +1329,7 @@
         (gas:string "GAS-98c486052a51")
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
@@ -1381,7 +1381,7 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
     )
     (let
         (

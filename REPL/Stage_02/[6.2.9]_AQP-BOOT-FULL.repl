@@ -549,7 +549,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (farm-id:string
             (let ((fid:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm")))
                 (if (try false (= (ref-FVT::UR_FVT|FvtClass fid) 0)) fid "skipped")
@@ -1120,7 +1120,7 @@
                                         (AQP-SCORE.UR_SCR|TripletSilverScoreId anhd-triplet))))
                         ])
                     (print (format "<(inject 3000 OURO)> => \"{}\""
-                        [(TS02-C3.AQP-FVT|CC_Inject patron patron fvt-id ouro 3000.0)]))
+                        [(TS02-C3.AQP-FVT|C_Inject patron patron fvt-id ouro 3000.0)]))
                     (let
                         (
                             (a0:decimal (DPTF.UR_AccountSupply ouro patron))
@@ -1312,7 +1312,7 @@
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
         (auryn:string       (ref-DALOS::UR_AurynID))
@@ -1358,19 +1358,19 @@
         (m-disp-o:decimal   (ref-DPTF::UR_AccountSupply ouro dispenser))
         (m-disp-a:decimal   (ref-DPTF::UR_AccountSupply auryn dispenser))
         ;;2]THE SEVEN LEGS, in the cronoton's settlement order: injects, transfer, FUEL LAST.
-        (r0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS false))
-        (r2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES false))
-        (r3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES false))
+        (r0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
+        (r2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES))
+        (r3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES))
         ;;ONE LEG SETTLES THE SCAN-FREE WAY, and it is this one on purpose. Every assertion
         ;;below compares the SAME expected amount for r4 as for its six siblings, so passing
         ;;proves the two inject paths pay IDENTICALLY when nothing is stale -- which is the
         ;;entire claim `fresh` rests on. Left at `false` it would never be executed at all:
         ;;this file's own manifest records `C_Step7` as a step "proven only to reject bad
         ;;input", and a second never-run happy path is not a mistake worth repeating.
-        (r4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM true))
-        (r5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY false))
-        (r1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY false))
-        (r6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE false))
+        (r4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM))
+        (r5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY))
+        (r1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY))
+        (r6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE))
         (gas-all:integer    (env-gas))
         ;;AFTER
         (a-supply:decimal   (ref-DPTF::UR_Supply ouro))
@@ -1676,24 +1676,24 @@
         ;;1]RUN ONE: mint, then settle only the first three legs -- then "the hub dies".
         (minted:[decimal]   (DSP.A_OuroMinterStageTwo_Mint))
         (day:integer        (DSP.URC_OuroEmissionLastMinted))
-        (h0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS false))
-        (h1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES false))
-        (h2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES false))
+        (h0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
+        (h1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES))
+        (h2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES))
         (owed-mid:integer   (length (DSP.URC_OuroEmissionOutstanding day)))
         (unsettled-mid:integer (DSP.URC_OuroEmissionFirstUnsettled))
         ;;2]RUN TWO begins. The mint step fires again and must NOT mint -- same day.
         (remint:[decimal]   (DSP.A_OuroMinterStageTwo_Mint))
         ;;3]...and the three settled legs fire again. Each must no-op and move nothing.
         (b-cust:decimal     (ref-DPTF::UR_AccountSupply ouro dispenser))
-        (n0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS false))
-        (n1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES false))
+        (n0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
+        (n1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES))
         (a-cust:decimal     (ref-DPTF::UR_AccountSupply ouro dispenser))
         (owed-after-noop:integer (length (DSP.URC_OuroEmissionOutstanding day)))
         ;;4]...and the four that never ran now settle.
-        (h3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM false))
-        (h4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY false))
-        (h5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY false))
-        (h6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE false))
+        (h3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM))
+        (h4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY))
+        (h5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY))
+        (h6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE))
         (owed-end:integer   (length (DSP.URC_OuroEmissionOutstanding day)))
         (end-disp-o:decimal (ref-DPTF::UR_AccountSupply ouro dispenser))
         (end-disp-a:decimal (ref-DPTF::UR_AccountSupply auryn dispenser))
@@ -1771,7 +1771,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
         ;;THE LIVE IDS, NOT RE-DERIVED ONES -- the same five constants `UDC_EmissionLegs` now
@@ -1793,23 +1793,23 @@
         (settled-0:integer  (DSP.URC_OuroEmissionLastSettled))
         (unsettled-0:integer (DSP.URC_OuroEmissionFirstUnsettled))
         ;;2]Settle ONE leg, as a single surviving cronoton step would.
-        (one:string         (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS false))
+        (one:string         (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
         (owed-1:integer     (length (DSP.URC_OuroEmissionOutstanding day)))
         (settled-1:integer  (DSP.URC_OuroEmissionLastSettled))
         ;;3]And again, the SAME leg -- the retry a blind 6-hourly trigger will produce.
         (b-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
                                    (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-cust ouro)))
-        (dup:string         (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS false))
+        (dup:string         (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
         (a-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
                                    (ouronet-ns.RPS.UR_FVT-RG|ZombieRewards f-cust ouro)))
         (owed-dup:integer   (length (DSP.URC_OuroEmissionOutstanding day)))
         ;;4]Settle the remaining four, which completes the day.
-        (r1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES false))
-        (r2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES false))
-        (r3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM false))
-        (r4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY false))
-        (r5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY false))
-        (r6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE false))
+        (r1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES))
+        (r2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES))
+        (r3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM))
+        (r4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY))
+        (r5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY))
+        (r6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE))
         (owed-2:integer     (length (DSP.URC_OuroEmissionOutstanding day)))
         (settled-2:integer  (DSP.URC_OuroEmissionLastSettled))
         (unsettled-2:integer (DSP.URC_OuroEmissionFirstUnsettled))
@@ -1880,7 +1880,7 @@
         (expect "<<TX-BOOT-S2LEDGER>> [7] with no debt left, FirstUnsettled is the 0 sentinel"
             0 unsettled-2)
         (expect "<<TX-BOOT-S2LEDGER>> [7] ...and a leg call on day 0 no-ops instead of aborting"
-            true (contains "no-op" (DSP.AA_OuroMinterStageTwoLeg 0 DSP.EMISSION-LEG|CUSTODIANS false)))
+            true (contains "no-op" (DSP.AA_OuroMinterStageTwoLeg 0 DSP.EMISSION-LEG|CUSTODIANS)))
         ]
     )
     ""
@@ -1907,7 +1907,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
@@ -1973,7 +1973,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
     )
     (let
@@ -2098,7 +2098,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
     )
     (let
         (
@@ -3145,7 +3145,7 @@
 ;;  3 a SHORT final day injects WHATEVER REMAINS (not the full daily amount) and the day
 ;;    after that is a clean no-op, not a refusal -- a refusal would paint a working
 ;;    cronoton red, same reasoning as every other no-op in this file.
-;;PK_CST IS NOT OPTIONAL. The inject moves money OUT of CST1, so CC_Inject's transfer runs
+;;PK_CST IS NOT OPTIONAL. The inject moves money OUT of CST1, so C_Inject's transfer runs
 ;;DALOS.CAP_EnforceAccountOwnership against CST1 itself -- the same requirement the owner
 ;;stated for the real cronoton (a dedicated signer, mainnet key 2e5ffa38..., "added in the
 ;;Dalos Automaton Codex"). Confirmed the hard way: the first draft of this block omitted it
@@ -3164,7 +3164,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ouro:string            (DALOS.UR_OuroborosID))
         (before:decimal         (DPTF.UR_AccountSupply ouro DSP.CST1|SC_NAME))
-        (pre-genesis:string     (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault") false))
+        (pre-genesis:string     (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
     )
     (map print
         [
@@ -3185,7 +3185,7 @@
 (env-chain-data { "block-height": 800200 })
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ouro:string (DALOS.UR_OuroborosID))
         (dispenser:string DSP.DSP1|SC_NAME)
     )
@@ -3200,7 +3200,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ouro:string    (DALOS.UR_OuroborosID))
-        (day-1:string   (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault") false))
+        (day-1:string   (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
     )
     (map print
         [
@@ -3216,7 +3216,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ouro:string  (DALOS.UR_OuroborosID))
-        (day-2:string (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault") false))
+        (day-2:string (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
     )
     (map print
         [
@@ -3236,7 +3236,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ouro:string  (DALOS.UR_OuroborosID))
-        (day-3:string (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault") false))
+        (day-3:string (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
     )
     (map print
         [
@@ -3259,7 +3259,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ouro:string     (DALOS.UR_OuroborosID))
-        (day-4:string    (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault") false))
+        (day-4:string    (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
     )
     (map print
         [
@@ -3603,12 +3603,12 @@
             (+ (AQP-FVT.UR_FVT-RG|AvailableRewards f-cust ignis-id)
                (RPS.UR_FVT-RG|ZombieRewards f-cust ignis-id)))
         (b-adex:decimal (ATS.UR_SingleRewardTokenRUR auryndex (DALOS.UR_OuroborosID) 1))
-        (leg-1:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|CUSTODIANS false))
-        (leg-2:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|SNAKES false))
-        (leg-3:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|COMPANYSHARES false))
-        (leg-4:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|FARM false))
-        (leg-5:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|SUBSIDIARY false))
-        (leg-6:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|AUTOSTAKE false))
+        (leg-1:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|CUSTODIANS))
+        (leg-2:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|SNAKES))
+        (leg-3:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|COMPANYSHARES))
+        (leg-4:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|FARM))
+        (leg-5:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|SUBSIDIARY))
+        (leg-6:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|AUTOSTAKE))
         (a-cust:decimal
             (+ (AQP-FVT.UR_FVT-RG|AvailableRewards f-cust ignis-id)
                (RPS.UR_FVT-RG|ZombieRewards f-cust ignis-id)))
@@ -3634,7 +3634,7 @@
         (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [7] FirstUnsettled still points at day 1, never settled here"
             1 (DSP.URC_IgnisDistributionFirstUnsettled))
         (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [7] re-settling an already-settled leg is a silent no-op"
-            true (contains "already settled" (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|CUSTODIANS false)))
+            true (contains "already settled" (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|CUSTODIANS)))
         ]
     )
     ""

@@ -98,6 +98,30 @@
 ;;|| NEXT                   >
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 (print "")
+(begin-tx "TX-02b [2.2b] - TS02-C4 Module (the ELITE-AURYN orchestrator)")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== TX-02b [2.2b] - TS02-C4 Module · 01 · env-sigs (caps) ==== =================================
+(print "--- [TX-02b [2.2b] - TS02-C4 Module · 01 · env-sigs (caps)] ---")
+(env-sigs
+  [{"key": "1a4e15d3c51e0b73e92644600487ba8eaae312e1a178b91801d54e13c1b350a5", "caps": []}])
+;;==== TX-02b [2.2b] - TS02-C4 Module · 02 · load module ==== =====================================
+(print "--- [TX-02b [2.2b] - TS02-C4 Module · 02 · load module] ---")
+;;LOADS AFTER TS02-C3 and therefore after every AQP module, because it calls
+;;RPS::XE_ResettleUserDebAllocation; and after TS01-C1, whose DPTF client ops it wraps. That is
+;;the whole reason it is a SEPARATE module rather than a block inside TS01-C1: the operation it
+;;orchestrates is Stage 1 and the propagation it appends is Stage 2.
+(load "../../1_SOVEREIGN/STAGE_02/3_Talos/06_TS02-C4.pact")
+;;==== TX-02b [2.2b] - TS02-C4 Module · 03 · gas echo ==== ========================================
+(print "--- [TX-02b [2.2b] - TS02-C4 Module · 03 · gas echo] ---")
+(print (format "<<<<<<<TS02-C4 Costs {} GAS>>>>>>>" [(env-gas)]))
+(print "")
+(commit-tx)
+(print "")
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
 (begin-tx "TX-03 [2.3] - TS02-DPAD Module (SOVEREIGN launchpad Talos)")
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
 (namespace "ouronet-ns")

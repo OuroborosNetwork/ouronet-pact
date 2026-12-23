@@ -157,7 +157,7 @@
         (pool-name:string "InfoGtOfPool")
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
@@ -724,7 +724,7 @@
         (score-name:string "InfoGtOfDrScore") (fvt-name:string "InfoGtOfDrVault") (pool-name:string "InfoGtOfDrPool")
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
@@ -1098,7 +1098,7 @@
 ;;cost the op actually charges.
 ;;
 ;;THE SPECIFIC SUSPICION THIS BLOCK EXISTS TO SETTLE. The preview quotes ONE leg:
-;;    (OI|UC_IfpFromOutputCumulator (RPS.URCi_Inject "AQP-FVT|CC_Inject" fvt-id []))
+;;    (OI|UC_IfpFromOutputCumulator (RPS.URCi_Inject "AQP-FVT|C_Inject" fvt-id []))
 ;;but the exec collects `XB_FvtInject` -> `XI_FvtInjectCore`, whose cumulator concatenates a CUSTODY
 ;;TRANSFER ahead of that gas leg (`04_RPS.pact:4548-4561`):
 ;;    (ref-TFT::C_Transfer reward-dptf-id patron AQP|SC_NAME amount true)   ;;PHASE 1
@@ -1137,8 +1137,8 @@
                         (AQP-INFO.INFO_AQP-FVT|Inject patron fvt-id wstoa-id 25.0))))
                 (pre-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron))
             )
-            (print (format "<(TS02-C3.AQP-FVT|CC_Inject)> => \"{}\""
-                [(ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id wstoa-id 25.0)]))
+            (print (format "<(TS02-C3.AQP-FVT|C_Inject)> => \"{}\""
+                [(ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id wstoa-id 25.0)]))
             (let
                 (
                     (real:decimal (- pre-gas (ref-DPTF::UR_AccountSupply gas-id patron)))
@@ -1344,7 +1344,7 @@
     (
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (patron:string KST.ANHD)
         (pool-id:string "InfoGtSfDrPool-98c486052a51")
         (gas-id:string "GAS-98c486052a51")
@@ -1413,7 +1413,7 @@
     (
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (patron:string KST.ANHD)
         (pool-id:string "InfoGtTfDrPool-98c486052a51")
         (gas-id:string "GAS-98c486052a51")
@@ -1812,7 +1812,7 @@
         ;;(measured in its own right at <<TX-INFO-GT-INJECT>>), and it completes before the
         ;;measurement window below opens.
         (print (format "<(setup inject)> => \"{}\""
-            [(ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id wstoa-id 25.0)]))
+            [(ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id wstoa-id 25.0)]))
         (let
             (
                 (predicted:decimal
@@ -2291,7 +2291,7 @@
     (
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
         (gas-id:string "GAS-98c486052a51")
@@ -3343,7 +3343,7 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
         (gas-id:string "GAS-98c486052a51")
@@ -4368,7 +4368,7 @@
 )
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
@@ -4441,11 +4441,11 @@
 )
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (patron:string KST.ANHD)
         (t0:string "GTM0-98c486052a51")
         (t1:string "GTM1-98c486052a51")

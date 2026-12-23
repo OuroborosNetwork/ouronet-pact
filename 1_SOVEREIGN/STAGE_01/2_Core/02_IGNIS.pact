@@ -542,7 +542,6 @@
         ;;100 -> 50 (owner, 2026-10-26). Unstaling is permissionless maintenance that makes
         ;;someone ELSE's inject cheaper, so it belongs with `sync-anchors` (50) rather than at
         ;;twice its price.
-        ,"unstale"           : 50.0
         ,"frag-enable"       : 100.0
         ;; legacy-honored flat values (owner batch did NOT reprice these — values preserved,
         ;; now sourced from here instead of module-local GAS| defconsts; substage 5 rewire):
@@ -654,18 +653,13 @@
         ,"AQP-DSA|C_SetOracleAuth"                      : 10.0
         ,"AQP-DSA|C_WithdrawRoyalty"                    : 5.0
         ,"AQP-FVT|C_Collect"                           : 57.0
-        ,"AQP-FVT|CC_Inject"                            : 21.0
-        ,"AQP-FVT|CC_InjectFinalize"                    : 7.0
+        ,"AQP-FVT|C_Inject"                            : 11.0
         ,"AQP-FVT|C_InjectStream"                      : 5.0
-        ,"AQP-FVT|C_LatchStreamEligible"               : 23.0
         ,"AQP-FVT|CC_SweepBegin"                        : 19.0
         ,"AQP-FVT|C_LatchFarmTemplate"                 : 23.0
         ,"AQP-FVT|C_RecomputeMemberCounts"             : 17.0
         ,"AQP-FVT|CC_SweepRevokeAnchor"                 : 29.0
-        ,"AQP-FVT|C_UnstaleMyScores"                   : 11.0
-        ,"AQP-FVT|CCp_InjectFixChunk"                   : 13.0
         ,"AQP-FVT|CCp_SweepRecomputeChunk"              : 17.0
-        ,"AQP-FVT|CCp_UnstaleAll"                       : 23.0
         ,"AQP-FVT|C_AddRewardLink"                      : 11.0
         ,"AQP-FVT|C_AddScoreEntity"                     : 39.0
         ,"AQP-FVT|C_AdmitScoreEntity"                   : 39.0
@@ -998,7 +992,6 @@
         ,"LQD|C_UnwrapUrStoa"                           : 17.0
         ,"LQD|C_WrapStoa"                               : 15.0
         ,"LQD|C_WrapUrStoa"                             : 15.0
-        ,"MTX-AQP|2|CC_Inject"                           : 11.0
         ,"MTX-AQP|2|CC_SweepRevokeAnchor"                : 21.0
         ,"ORBR|C_WithdrawFees"                          : 15.0
         ,"PYTHIA|C_DeployApiKey"                        : 9.0

@@ -1,13 +1,17 @@
 ;;
-;; REPL/Kursan/AQP-scale-inject.repl — ENFORCED-FRESH INJECT at large population.
-;; 50 synth staked in a deb-based vault, all made STALE (Elite-DEB raised AFTER staking),
-;; then CCp_InjectFixChunk pages the fix + CC_InjectFinalize injects. Reuses VCTGAS synth.
+;; REPL/Kursan/AQP-scale-inject.repl — THE SHORT INJECT at large population (V80).
+;; 50 synth staked in a deb-based vault, all left BEHIND (Elite-DEB raised AFTER staking),
+;; then ONE AQP-FVT|C_Inject. Reuses VCTGAS synth.
 ;;
-;; This test FOUND a quadratic scan and DROVE its fix. Originally each fix round cost
-;; ~3.96M gas (over 2M) + finalize ~2.1M — because URH_FvtStalePresentUsers re-scanned
-;; FVT|T|ScoreEntityLink ONCE PER USER (O(users x member-table)). Hoisting that scan
-;; (hoist BOTH the enabled-members list AND the reward-rows list out of the per-user loop)
-;; collapsed it: fix round 3.96M -> 277k (14x), finalize 2.1M -> 146k (14x). POST-fix numbers below.
+;; THIS TEST FOUND A QUADRATIC SCAN, DROVE ITS FIX, AND THEN OUTLIVED THE FUNCTION IT TESTED.
+;; Originally each fix round cost ~3.96M gas (over 2M) + finalize ~2.1M — because
+;; URH_FvtStalePresentUsers re-scanned FVT|T|ScoreEntityLink ONCE PER USER
+;; (O(users x member-table)). Hoisting that scan collapsed it to 277k per round and 146k for
+;; the finalize — a 14x win over a cost that should never have been paid at all. V80 removed
+;; the freshness phase entirely, so the four paging rounds and the finalize are gone and the
+;; file now measures the one inject that replaced them. The history is kept because it is the
+;; clearest record of what the gate cost, and because a 14x optimisation of the wrong thing is
+;; a lesson worth not losing.
 ;;
 (print "")
 (print "================================================================")
@@ -95,8 +99,8 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjPool"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjScore"))
@@ -137,15 +141,37 @@
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 (print "")
 (print "")
+;; ============================================================================
+;; SCALE-INJ-SHORT — THE V80 PROOF. One short inject over a 50-staker vault whose stored debs
+;; are all BEHIND the live Elite-DEB.
 ;;
+;; WHAT THIS FILE USED TO BE, AND WHY THAT MATTERS. Four `CCp_InjectFixChunk` pages of 15
+;; followed by `CC_InjectFinalize` -- five transactions to inject ten OURO, because the
+;; freshness PROOF cost more than the injection. Its own header records the quadratic it
+;; found and drove the fix for: 3.96M gas per fix round before the scan was hoisted, 277k
+;; after. 277k is still the cost of discovering something a short inject never asks.
+;;
+;; V80 DELETED EVERY ONE OF THOSE FIVE TRANSACTIONS. There is one inject, it carries no
+;; freshness phase, and `URH_FvtStalePresentUsers` survives only as the ORACLE -- read here
+;; to REPORT, never to gate.
+;;
+;; THE STALENESS IS STILL REAL AND STILL CONSTRUCTED. SCALE-INJ-01 raises Elite-DEB after the
+;; 50 stakes land, so every stored deb is behind the live one -- the exact state that made
+;; `CC_InjectFinalize` abort and `CC_Inject` cost 3.96M. The short inject does not care,
+;; because it divides by the stored mirror and pays each member their stored deb: numerator
+;; and denominator come from the SAME set, so the split is arithmetically sound. What V80
+;; changed is that nobody can REACH that state any more through an allocation-aware formula --
+;; this fixture gets there by moving Elite-DEB directly, which is why it is still worth having.
+;;
+;; THE ASSERTION THAT IS THE POINT: the inject costs a tiny fraction of what the old PROOF
+;; cost, with the same 50 stakers in the vault. The bound is deliberately generous (250k) --
+;; it is testing an order of magnitude, not pinning a gas figure that a re-pricing would move.
 ;; ============================================================================
-;; SCALE-INJ-FIX — page the deb-fix over the shrinking stale set (CCp_InjectFixChunk 15/round).
-;; ============================================================================
-(begin-tx "SCALE-INJ-R1 - CCp_InjectFixChunk 15")
+(begin-tx "SCALE-INJ-SHORT - C_Inject over 50 stakers, no freshness phase")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 900000000)(env-gas 0)
-;;==== SCALE-INJ-R1 - CCp_InjectFixChunk 15 · 01 · env-sigs (caps) ==== ===========================
-(print "--- [SCALE-INJ-R1 - CCp_InjectFixChunk 15 · 01 · env-sigs (caps)] ---")
+;;==== SCALE-INJ-SHORT · 01 · env-sigs (caps) ==== ================================================
+(print "--- [SCALE-INJ-SHORT · 01 · env-sigs (caps)] ---")
 (env-sigs
     [
         { "key": "PK_AncientHodler", "caps": [] }
@@ -155,246 +181,56 @@
         }
     ]
 )
-(print "--- [SCALE-INJ-R1 · fix chunk 15] ---")
-;;==== SCALE-INJ-R1 - CCp_InjectFixChunk 15 · 02 · let / invocation ==== ==========================
-(print "--- [SCALE-INJ-R1 - CCp_InjectFixChunk 15 · 02 · let / invocation] ---")
+;;==== SCALE-INJ-SHORT · 02 · let / invocation ==== ===============================================
+(print "--- [SCALE-INJ-SHORT · 02 · let / invocation] ---")
 (let
     (
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjFvt"))
     )
-    (env-gas 0)
-    (ref-TS02-C3::AQP-FVT|CCp_InjectFixChunk patron fvt-id ouro-id 15)
     (let
         (
-            (g:integer (env-gas))
-            (remain:integer (length (ref-FVT::URH_FvtStalePresentUsers fvt-id)))
+            (stale-pre:integer (length (ref-FVT::URH_FvtStalePresentUsers fvt-id)))
+            (g-pre:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
         )
-        (map print
-            [
-                (format "<<SCALE-INJ-R1>> gas={} stale-remaining={} fits-2M={}" [g remain (<= g 2000000)])
-                (expect (format "<<SCALE-INJ-R1>> round fits 2M gas={}" [g]) true (<= g 2000000))
-                ;;THE SLOPE, PINNED (2026-09-20). "Fits 2M" caught the original quadratic scan --
-                ;;3.96M per round -- but it would sail straight past a 2x regression, because
-                ;;558k still fits. The per-user cost is what the STAGE TWO EMISSION's ceiling is
-                ;;computed from: this round fixes 15 users, and (279,084 - 226,301)/10 = 5,278 gas
-                ;;per stale user is the number that says the daily emission stops fitting a block
-                ;;at ~52 stale stakers per vault. If that coefficient moves, the emission's
-                ;;headroom moves with it and nothing else would notice.
-                ;;A BAND, not an exact pin: chain state shifts these figures a few percent, the
-                ;;same reason <<TX-BOOT-S2GAS>> is a band. The LOWER bound matters as much as the
-                ;;upper -- a round that suddenly costs far less has probably stopped fixing.
-                (expect (format "<<SCALE-INJ-R1>> 15-user round stays in band gas={}" [g])
-                    true (and (> g 200000) (< g 400000)))
-                (expect (format "<<SCALE-INJ-R1>> stale-remaining={}" [remain]) 35 remain)
-            ]
-        )
-    )
-)
-(env-sigs [])
-(commit-tx)
-;;||>>>>>>>>>>>>>>>>>>>>>>>>>
-;;|| NEXT                   >
-;;||>>>>>>>>>>>>>>>>>>>>>>>>>
-(print "")
-(print "")
-(begin-tx "SCALE-INJ-R2 - CCp_InjectFixChunk 15")
-(namespace "ouronet-ns")
-(env-gasmodel "table")(env-gaslimit 900000000)(env-gas 0)
-;;==== SCALE-INJ-R2 - CCp_InjectFixChunk 15 · 01 · env-sigs (caps) ==== ===========================
-(print "--- [SCALE-INJ-R2 - CCp_InjectFixChunk 15 · 01 · env-sigs (caps)] ---")
-(env-sigs
-    [
-        { "key": "PK_AncientHodler", "caps": [] }
-        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
-          "caps":
-            []
-        }
-    ]
-)
-(print "--- [SCALE-INJ-R2 · fix chunk 15] ---")
-;;==== SCALE-INJ-R2 - CCp_InjectFixChunk 15 · 02 · let / invocation ==== ==========================
-(print "--- [SCALE-INJ-R2 - CCp_InjectFixChunk 15 · 02 · let / invocation] ---")
-(let
-    (
-        (patron:string KST.ANHD)
-        (ouro-id:string "OURO-98c486052a51")
-        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (fvt-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjFvt"))
-    )
-    (env-gas 0)
-    (ref-TS02-C3::AQP-FVT|CCp_InjectFixChunk patron fvt-id ouro-id 15)
-    (let
-        (
-            (g:integer (env-gas))
-            (remain:integer (length (ref-FVT::URH_FvtStalePresentUsers fvt-id)))
-        )
-        (map print
-            [
-                (format "<<SCALE-INJ-R2>> gas={} stale-remaining={} fits-2M={}" [g remain (<= g 2000000)])
-                (expect (format "<<SCALE-INJ-R2>> round fits 2M gas={}" [g]) true (<= g 2000000))
-                (expect (format "<<SCALE-INJ-R2>> stale-remaining={}" [remain]) 20 remain)
-            ]
-        )
-    )
-)
-(env-sigs [])
-(commit-tx)
-;;||>>>>>>>>>>>>>>>>>>>>>>>>>
-;;|| NEXT                   >
-;;||>>>>>>>>>>>>>>>>>>>>>>>>>
-(print "")
-(print "")
-(begin-tx "SCALE-INJ-R3 - CCp_InjectFixChunk 15")
-(namespace "ouronet-ns")
-(env-gasmodel "table")(env-gaslimit 900000000)(env-gas 0)
-;;==== SCALE-INJ-R3 - CCp_InjectFixChunk 15 · 01 · env-sigs (caps) ==== ===========================
-(print "--- [SCALE-INJ-R3 - CCp_InjectFixChunk 15 · 01 · env-sigs (caps)] ---")
-(env-sigs
-    [
-        { "key": "PK_AncientHodler", "caps": [] }
-        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
-          "caps":
-            []
-        }
-    ]
-)
-(print "--- [SCALE-INJ-R3 · fix chunk 15] ---")
-;;==== SCALE-INJ-R3 - CCp_InjectFixChunk 15 · 02 · let / invocation ==== ==========================
-(print "--- [SCALE-INJ-R3 - CCp_InjectFixChunk 15 · 02 · let / invocation] ---")
-(let
-    (
-        (patron:string KST.ANHD)
-        (ouro-id:string "OURO-98c486052a51")
-        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (fvt-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjFvt"))
-    )
-    (env-gas 0)
-    (ref-TS02-C3::AQP-FVT|CCp_InjectFixChunk patron fvt-id ouro-id 15)
-    (let
-        (
-            (g:integer (env-gas))
-            (remain:integer (length (ref-FVT::URH_FvtStalePresentUsers fvt-id)))
-        )
-        (map print
-            [
-                (format "<<SCALE-INJ-R3>> gas={} stale-remaining={} fits-2M={}" [g remain (<= g 2000000)])
-                (expect (format "<<SCALE-INJ-R3>> round fits 2M gas={}" [g]) true (<= g 2000000))
-                (expect (format "<<SCALE-INJ-R3>> stale-remaining={}" [remain]) 5 remain)
-            ]
-        )
-    )
-)
-(env-sigs [])
-(commit-tx)
-;;||>>>>>>>>>>>>>>>>>>>>>>>>>
-;;|| NEXT                   >
-;;||>>>>>>>>>>>>>>>>>>>>>>>>>
-(print "")
-(print "")
-(begin-tx "SCALE-INJ-R4 - CCp_InjectFixChunk 15")
-(namespace "ouronet-ns")
-(env-gasmodel "table")(env-gaslimit 900000000)(env-gas 0)
-;;==== SCALE-INJ-R4 - CCp_InjectFixChunk 15 · 01 · env-sigs (caps) ==== ===========================
-(print "--- [SCALE-INJ-R4 - CCp_InjectFixChunk 15 · 01 · env-sigs (caps)] ---")
-(env-sigs
-    [
-        { "key": "PK_AncientHodler", "caps": [] }
-        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
-          "caps":
-            []
-        }
-    ]
-)
-(print "--- [SCALE-INJ-R4 · fix chunk 15] ---")
-;;==== SCALE-INJ-R4 - CCp_InjectFixChunk 15 · 02 · let / invocation ==== ==========================
-(print "--- [SCALE-INJ-R4 - CCp_InjectFixChunk 15 · 02 · let / invocation] ---")
-(let
-    (
-        (patron:string KST.ANHD)
-        (ouro-id:string "OURO-98c486052a51")
-        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (fvt-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjFvt"))
-    )
-    (env-gas 0)
-    (ref-TS02-C3::AQP-FVT|CCp_InjectFixChunk patron fvt-id ouro-id 15)
-    (let
-        (
-            (g:integer (env-gas))
-            (remain:integer (length (ref-FVT::URH_FvtStalePresentUsers fvt-id)))
-        )
-        (map print
-            [
-                (format "<<SCALE-INJ-R4>> gas={} stale-remaining={} fits-2M={}" [g remain (<= g 2000000)])
-                (expect (format "<<SCALE-INJ-R4>> round fits 2M gas={}" [g]) true (<= g 2000000))
-                (expect (format "<<SCALE-INJ-R4>> stale-remaining={}" [remain]) 0 remain)
-            ]
-        )
-    )
-)
-(env-sigs [])
-(commit-tx)
-;;||>>>>>>>>>>>>>>>>>>>>>>>>>
-;;|| NEXT                   >
-;;||>>>>>>>>>>>>>>>>>>>>>>>>>
-(print "")
-(print "")
-;; SCALE-INJ-FINALIZE — 0 stale remain: the enforced-fresh gate passes; inject on the fresh divisor.
-(begin-tx "SCALE-INJ-FINALIZE - CC_InjectFinalize (inject 10 OURO on the fresh divisor)")
-(namespace "ouronet-ns")
-(env-gasmodel "table")(env-gaslimit 900000000)(env-gas 0)
-;;==== SCALE-INJ-FINALIZE - CC_InjectFinalize (inject 10 OURO on the fresh divisor) · 01 · env-sigs (caps) ==== 
-(print "--- [SCALE-INJ-FINALIZE - CC_InjectFinalize (inject 10 OURO on the fresh divisor) · 01 · env-sigs (caps)] ---")
-(env-sigs
-    [
-        { "key": "PK_AncientHodler", "caps": [] }
-        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
-          "caps":
-            []
-        }
-    ]
-)
-(print "--- [SCALE-INJ-FINALIZE · CC_InjectFinalize] ---")
-;;==== SCALE-INJ-FINALIZE - CC_InjectFinalize (inject 10 OURO on the fresh divisor) · 02 · let / invocation ==== 
-(print "--- [SCALE-INJ-FINALIZE - CC_InjectFinalize (inject 10 OURO on the fresh divisor) · 02 · let / invocation] ---")
-(let
-    (
-        (patron:string KST.ANHD)
-        (ouro-id:string "OURO-98c486052a51")
-        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (fvt-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjFvt"))
-        (g-pre:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
-    )
-    (expect "<<SCALE-INJ-FINALIZE>> pre: zero stale (gate may proceed)" 0 (length (ref-FVT::URH_FvtStalePresentUsers fvt-id)))
-    (env-gas 0)
-    (ref-TS02-C3::AQP-FVT|CC_InjectFinalize patron patron fvt-id ouro-id 10.0)
-    (let
-        (
-            (g:integer (env-gas))
-            (g-post:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
-        )
-        (map print
-            [
-                (format "<<SCALE-INJ-FINALIZE>> gas={} G {}->{} fits-2M={}" [g g-pre g-post (<= g 2000000)])
-                (expect (format "<<SCALE-INJ-FINALIZE>> finalize fits 2M gas={}" [g]) true (<= g 2000000))
-                (expect (format "<<SCALE-INJ-FINALIZE>> finalize advanced G on the fresh divisor {}->{}" [g-pre g-post]) true (> g-post g-pre))
-            ]
+        ;;THE ORACLE, READ AS A REPORT. A non-zero count here is what used to make this vault
+        ;;un-injectable; it is now a fact about the fixture and nothing refuses on it.
+        (print (format "<(URH_FvtStalePresentUsers)> pre => {} staler(s)" [stale-pre]))
+        (expect (format "<<SCALE-INJ-SHORT>> the fixture really is stale (pre={})" [stale-pre])
+            true (> stale-pre 0))
+        (env-gas 0)
+        (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id ouro-id 10.0)
+        (let
+            (
+                (g:integer (env-gas))
+                (g-post:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
+            )
+            (map print
+                [
+                    (format "<<SCALE-INJ-SHORT>> gas={} G {}->{} (50 stakers, {} stale)"
+                        [g g-pre g-post stale-pre])
+                    ;;THE V80 CLAIM, AS A NUMBER. The deleted paging rounds cost 277,000 gas EACH
+                    ;;after their hoist fix and 3,960,000 before it, and there were four of them
+                    ;;plus a finalize. One short inject does the distribution for a fraction.
+                    (expect (format "<<SCALE-INJ-SHORT>> the short inject is cheap: gas={} < 250000" [g])
+                        true (< g 250000))
+                    (expect (format "<<SCALE-INJ-SHORT>> ...and it advanced G {}->{}" [g-pre g-post])
+                        true (> g-post g-pre))
+                    ;;AND NOTHING WAS REPAIRED ON THE WAY THROUGH. The old inject's phase 0 would
+                    ;;have driven this to zero; a short inject leaves the oracle exactly as it
+                    ;;found it, which is the structural difference stated as an assertion.
+                    (expect (format "<<SCALE-INJ-SHORT>> the inject fixed NOTHING -- still {} stale" [stale-pre])
+                        stale-pre (length (ref-FVT::URH_FvtStalePresentUsers fvt-id)))
+                ]
+            )
         )
     )
 )
 (env-sigs [])
 (commit-tx)
 (print "")
-(print "=== END AQP-scale-inject.repl — 50-user enforced-fresh inject fix batch + gas ===")
+(print "=== END AQP-scale-inject.repl — 50-staker SHORT inject + gas ===")

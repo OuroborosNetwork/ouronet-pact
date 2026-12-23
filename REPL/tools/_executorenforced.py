@@ -291,8 +291,10 @@ INDIRECT = {
     "05b_STAKE.pact::C_StakeNonFungibleCollectable": "CAP_StakeOwner",
     "05b_STAKE.pact::C_UnstakeNonFungibleCollectable": "CAP_StakeOwner",
     "05_FVT.pact::C_InjectStream":    "XE_FvtAddStream",
-    "05_FVT.pact::CC_Inject":          "XE_FvtInjectCore",
-    "05_FVT.pact::CC_InjectFinalize":  "XE_FvtInjectCore",
+    # RENAMED 2026-12-23 (V80): CC_Inject became the short C_Inject when its freshness phase was
+    # deleted, and CC_InjectFinalize went with the phase. The ROUTE is unchanged -- the debit is
+    # still XE_FvtInjectCore bottoming out in (TFT::C_Transfer patron executor AQP|SC_NAME ...).
+    "05_FVT.pact::C_Inject":           "XE_FvtInjectCore",
     # 07_MTX-AQP (2026-09-22). A THIRD reason the matcher cannot see a real forward, and the
     # newest one: the hop is a DEFPACT STEP. C_2|Inject acquires its capability and then runs the
     # MTX|2|C_Inject defpact, whose step 0 calls AQP-FVT::XB_FvtInject -- so the entrypoint's own

@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 17 of 18
 ;; This is STEP 17 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-16 must have run first, including the init steps between deploys.
-;; 1 source file(s), 0 gas measured in the REPL gas model, 72,932 bytes
+;; 1 source file(s), 0 gas measured in the REPL gas model, 72,927 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact
@@ -114,7 +114,7 @@
                         (ref-P|RPS:module{OuronetPolicyV2} RPS)
                         (ref-P|FVT:module{OuronetPolicyV2} AQP-FVT)
                         (ref-P|VCT:module{OuronetPolicyV2} AQP-VCT)
-                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                         (aqp-sc:string (ref-ANK::GOV|AQP|SC_NAME))
                     )
@@ -507,7 +507,7 @@
     )
     (defun C_Step9_AddFvtScoreEntities:string
         (patron:string sub-treasury-id:string coding-treasury-id:string snakes-treasury-id:string shares-treasury-id:string bloodshed-treasury-id:string subsidiary-score-ids:[string] coding-score-id:string snakes-score-id:string shares-score-id:string bloodshed-score-id:string)
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -534,7 +534,7 @@
         ))
     (defun C_Step9b_AddLateFvtScoreEntities:string
         (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string core-nosferatu-score-id:string core-wondercoach-score-id:string stoic-power-score-id:string)
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -578,7 +578,7 @@
     )
     (defun C_Step11_WireFarmTriplet:string
         (patron:string farm-id:string bronze-score-id:string silver-score-id:string golden-score-id:string ouro-id:string multiplet-family-id:string)
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -612,7 +612,7 @@
         ))
     (defun C_Step12_AddFvtRewardLinks:string
         (patron:string sub-treasury-id:string coding-treasury-id:string snakes-treasury-id:string shares-treasury-id:string bloodshed-treasury-id:string reward-auryn-id:string reward-ouroboros-id:string reward-wstoa-id:string)
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -638,7 +638,7 @@
         ))
     (defun C_Step12b_AddLateFvtRewardLinks:string
         (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string nosferatu-reward-id:string wondercoach-reward-id:string stoicism-reward-id:string)
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -667,7 +667,7 @@
         ))
     (defun C_Step13_CreateCustodiansVault:string
         (patron:string owner-konto:string custodians-dpsf-id:string ouro-id:string multiplet-family-id:string)
-        (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -820,7 +820,7 @@
         ))
     (defun C_Step16_CreateVestaVaults:string
         (patron:string owner-konto:string unified-mining-score-id:string vesta-power-score-id:string vesta-id:string wstoa-id:string)
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -859,7 +859,7 @@
     (defun C_Step17_CreateUnityVault:string
         (patron:string owner-konto:string unity-dptf-id:string unity-boost-class-id:string vesta-id:string)
         (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
-            (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
                 (with-capability (GOV|AQP_BOOT_ADMIN)
                     (let
                         (
@@ -902,7 +902,7 @@
     (defun C_Step18_CreateSilverStoaLpFarm:string
         (patron:string owner-konto:string sstoa-lp-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string)
         (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
-            (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
                 (with-capability (GOV|AQP_BOOT_ADMIN)
                     (let
                         (
@@ -945,7 +945,7 @@
         ))
     (defun C_Step19_AddLegacyVestaLanes:string
         (patron:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-id:string unity-dptf-id:string)
-        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT))
             (with-capability (GOV|AQP_BOOT_ADMIN)
                 (let
                     (
@@ -992,11 +992,11 @@
                                 (silver:decimal
                                     (- amount (fold (+) 0.0 [unity maker stoic ouro])))
                             )
-                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor unity-vault-id vesta-id unity)
-                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor vesta-maker-id vesta-id maker)
-                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor stoicism-vault-id vesta-id stoic)
-                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor ouro-lp-farm-id vesta-id ouro)
-                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor silver-lp-farm-id vesta-id silver)
+                            (ref-TS02-C3::AQP-FVT|C_Inject patron executor unity-vault-id vesta-id unity)
+                            (ref-TS02-C3::AQP-FVT|C_Inject patron executor vesta-maker-id vesta-id maker)
+                            (ref-TS02-C3::AQP-FVT|C_Inject patron executor stoicism-vault-id vesta-id stoic)
+                            (ref-TS02-C3::AQP-FVT|C_Inject patron executor ouro-lp-farm-id vesta-id ouro)
+                            (ref-TS02-C3::AQP-FVT|C_Inject patron executor silver-lp-farm-id vesta-id silver)
                             (format "AQP-BOOT Step 20 done. vesta={} total={} split=[unity-vault={} vesta-maker={} stoicism={} ouro-lp={} silver-lp={}] (the last is the REMAINDER, so the five sum to the input exactly)."
                                 [vesta-id amount unity maker stoic ouro silver]
                             )

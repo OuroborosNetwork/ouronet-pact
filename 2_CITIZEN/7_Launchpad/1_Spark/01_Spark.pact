@@ -657,7 +657,7 @@
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
                     ;;
@@ -696,7 +696,7 @@
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
                     ;;
@@ -738,7 +738,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     ;;
                     (spark-id:string (UR_SparkID))
                     (costs:object{DemiourgosLaunchpadV3.Costs} (URC_SparkAmountCosts sparks-amount))

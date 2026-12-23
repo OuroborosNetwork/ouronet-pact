@@ -34,7 +34,7 @@
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (score:string "TheCodingDivision-98c486052a51")
         (fvt:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
     )
@@ -133,8 +133,8 @@
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (score:string "TheCodingDivision-98c486052a51")
         (fvt:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
     )
@@ -179,9 +179,15 @@
             (expect "<<TX-AQPP-002>> AQP-FVT|C_IssueMultipletFamily == deter(issue-multiplet) + components"
                 (ref-IGNIS::UC_IgnisPrice "AQP-FVT|C_IssueMultipletFamily" "issue-multiplet")
                 (at "ignis" (at 0 (at "cumulator-chain" (ref-FVT::URCi_IssueMultipletFamily KST.ANHD [])))))
-            (expect "<<TX-AQPP-002>> AQP-FVT|C_UnstaleMyScores == deter(unstale) + components"
-                (ref-IGNIS::UC_IgnisPrice "AQP-FVT|C_UnstaleMyScores" "unstale")
-                (at "ignis" (at 0 (at "cumulator-chain" (ref-FVT::URCi_UnstaleMyScores KST.ANHD [])))))
+            ;;AQP-FVT|C_UnstaleMyScores IS GONE (V80). Its two successors are the ALLOCATION
+            ;;entrypoints -- nothing can go stale, so nothing needs unstaling, but a user does
+            ;;need to choose WHICH score entities their deb and their booster classes apply to.
+            (expect "<<TX-AQPP-002>> AQP-SCR|C_SetDebSlot == deter(small) + components"
+                (ref-IGNIS::UC_IgnisPrice "AQP-SCR|C_SetDebSlot" "small")
+                (at "ignis" (at 0 (at "cumulator-chain" (ref-SCR::URCi_SetDebSlot KST.ANHD [])))))
+            (expect "<<TX-AQPP-002>> AQP-SCR|C_SetBoostSlot == deter(small) + components"
+                (ref-IGNIS::UC_IgnisPrice "AQP-SCR|C_SetBoostSlot" "small")
+                (at "ignis" (at 0 (at "cumulator-chain" (ref-SCR::URCi_SetBoostSlot KST.ANHD [])))))
             (expect "<<TX-AQPP-002>> AQP-FVT|C_SetCommonDenominator == deter(fvt-split-setup) + components"
                 (ref-IGNIS::UC_IgnisPrice "AQP-FVT|C_SetCommonDenominator" "fvt-split-setup")
                 (at "ignis" (at 0 (at "cumulator-chain" (AQP-RPSC.URCi_SetCommonDenominator fvt [])))))

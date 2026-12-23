@@ -42,7 +42,7 @@
 ;; is reached by modref rather than by dot call.
 ;; ==============================================================================
 
-(interface AcquisitionRewardCostsV5
+(interface AcquisitionRewardCostsV6
     @doc "The cost-preview and client surface for the AQP reward engine: every URCi_* IGNIS \
         \ reader, the collect ladder's cost mirrors and amount preview, and the stake-flow cost \
         \ readers. Split out of AcquisitionRewardPerShareV4 on 2026-10-29 for deploy-size \
@@ -80,7 +80,6 @@
     (defun URC_HeterogeneousLaneRouteIgnis:decimal (collector:string fvt-id:string reward-dptf-id:string mf-id:string amt-b:decimal amt-s:decimal amt-g:decimal prec:integer))
     (defun URC_CollectLadderPreview:object (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
     (defun URC_CollectTransferLegIgnis:decimal (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun URC_CollectForcedFixIgnis:decimal (patron:string collector:string fvt-id:string reward-dptf-id:string))
     (defun URCi_CollectFull:decimal (patron:string collector:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
     (defun URCi_TrueFungibleStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool))
     (defun URCi_OrtoFungibleStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer] direction:bool))
@@ -108,7 +107,7 @@
 
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
-    (implements AcquisitionRewardCostsV5)
+    (implements AcquisitionRewardCostsV6)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -142,7 +141,6 @@
     ;;instead of trusted -- the REPL suite asserts RPS, FVT and AQP-RPSC agree on every
     ;;one. A constant duplicated three ways and checked nowhere is how a reward kind
     ;;silently stops matching.
-    (defconst CT_FORCED_FIX_RATE:decimal                10.0)
     (defconst CT_SCORE_ENTITY_TRIPLET                   3)
     (defconst CT_REWARD_KIND_MULTIPLET_BASE             "MULTIPLET_BASE")
     (defconst CT_REWARD_MODE_HETEROGENEOUS              "HETEROGENEOUS")
@@ -195,7 +193,7 @@
     (defun URCi_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string)
         @doc "Cost preview for AQP-FVT|C_RotateOwnership on the (pre-rotate) FVT owner \
             \ — deter(auth) + components, like every other module's RotateOwnership."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -208,7 +206,7 @@
     (defun URCi_Control:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string)
         @doc "Cost preview for AQP-FVT|C_Control on the FVT owner — deter(setup) + components, \
             \ like every other module's Control."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -219,7 +217,7 @@
             )
         ))
     (defun URCi_SetCommonDenominator:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -230,7 +228,7 @@
             )
         ))
     (defun URCi_SetMosaic:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -241,7 +239,7 @@
             )
         ))
     (defun URCi_SetSplitMode:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -252,7 +250,7 @@
             )
         ))
     (defun URCi_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -267,7 +265,7 @@
             \ stranger fixing somebody's counters should not pay for the privilege, and the \
             \ owner is the party whose farm is unblocked by it. Same reasoning as the DSA \
             \ recompute."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -278,7 +276,7 @@
             )
         ))
     (defun URCi_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -289,7 +287,7 @@
             )
         ))
     (defun URCi_ClearFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -310,7 +308,7 @@
                 registrant (r::URC_IsVirtualGasZero) output)
         ))
     (defun URCi_AdmitScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -332,7 +330,7 @@
             \ \
             \ FEE-SHARE INTERACTOR = the FVT owner, as for every other FVT op. The PAYER is the \
             \ `patron` XE_CollectIgnis debits, not this account."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -349,7 +347,7 @@
             \ cheaper exit the one callers reach for regardless of which of them is entitled \
             \ to it, and only one party can take each. See URCi_RejectScoreEntity above for \
             \ why the deterrence tier is `usage`."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -360,7 +358,7 @@
             )
         ))
     (defun URCi_ToggleScoreEntityLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -371,7 +369,7 @@
             )
         ))
     (defun URCi_AddRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -382,7 +380,7 @@
             )
         ))
     (defun URCi_ToggleRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -393,7 +391,7 @@
             )
         ))
     (defun URCi_SetQualitySplit:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -414,7 +412,7 @@
             \ <URCi_CollectFull> and <URCi_TrueFungibleStakeFlow> leg 1.1, both of which already \
             \ count their transfer legs this way; the inject family was the only one that did not. \
             \ Module-only, like <URCi_Inject> itself -- the INFO module reaches it dotted."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let ((ref-TFT:module{TrueFungibleTransferV4} TFT))
                 (let
                     (
@@ -433,7 +431,7 @@
         ))
     (defun URCi_Collect:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
         @doc "GAS|COLLECT gas leg (konto = FVT owner); exec concats it with the forced-fix penalty leg and (triplet) the ATS ladder legs."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (r:module{IgnisCollectorV4} IGNIS)
@@ -447,7 +445,7 @@
         @doc "Read-only IGNIS ifp of the custody move in XE_WithdrawRoyalty: IGNIS-normalize leg (compress the \
             \ IGNIS royalty to OURO when reward-dptf is IGNIS, else none) + a TFT transfer of the normalized live \
             \ royalty balance from AQP|SC_NAME to <destination>."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let*
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -469,7 +467,7 @@
     (defun URCi_BurnRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string)
         @doc "Read-only IGNIS ifp of the custody burn in XE_BurnRoyalty: IGNIS-normalize leg (compress when the \
             \ reward-dptf is IGNIS, else none) + a DPTF burn of the normalized live royalty balance from AQP|SC_NAME."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let*
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -489,7 +487,7 @@
         @doc "Read-only IGNIS ifp of the custody fuel in XE_FuelRoyalty: IGNIS-normalize leg (compress when the \
             \ reward-dptf is IGNIS, else none) + an SWPLC fuel of the normalized live royalty balance from AQP|SC_NAME \
             \ into <swpair> (amount in the normalized token's slot, 0 elsewhere; direct)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let*
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -529,7 +527,7 @@
         @doc "IGNIS ifp mirror of XI_1|HeterogeneousLaneRoute: ONE token-0 pre-fund of the whole payout + \
             \ Coil(total-t1+total-t2) on ats-01 + Coil(remainder) on ats-12. Mirrors the exec leg for leg; \
             \ the leg list here and the leg list there are the same three branches."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -601,8 +599,8 @@
         @doc "Read-only lane stream summary for the UI (the 7x7 view): active-count (live positions 1..stream-count), \
             \ total-rate (Σ rate over streams NOT yet finished), earliest-finish (soonest a stream ends; STREAM_EPOCH \
             \ when none), unreleased (custodied-but-not-yet-dripped). Reads positions 1..stream-count."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let
                     (
                         (count:integer (ref-RPS::UR_FVT-RG|StreamCount fvt-id dptf-id))
@@ -670,7 +668,7 @@
 
     (defun URC_TierBiggest:decimal ()
         @doc "IGNIS tier 'ignis|biggest' behind the virtual-gas toggle."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -682,7 +680,7 @@
 
     (defun URC_TierFixed:decimal (gas-cost:decimal)
         @doc "A FIXED IGNIS gas cost behind the virtual-gas toggle."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -694,7 +692,7 @@
 
     (defun URC_TierMedium:decimal ()
         @doc "IGNIS tier 'ignis|medium' behind the virtual-gas toggle."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -709,7 +707,7 @@
             \ MOVED OUT OF RPS, and only because RPS had no bytes left -- it is a one-line \
             \ wrapper over RPS.URC_FvtHasScoreEntityLinks with no caller inside RPS, which is \
             \ what made it movable at zero cascade. See HANDOFF-vesta-dominance-lane §19."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (ref-RPS::URC_FvtHasScoreEntityLinks fvt-id)
         
         ))
@@ -718,8 +716,8 @@
         @doc "Count of the user's deb-stale members in the FVT (the 2e forced-fix increment). \
             \ Single-user convenience; bulk callers use RPS.URC_FvtUserStaleMemberCountIn, which \
             \ STAYS in RPS because a stayer calls it. MOVED for the reason above."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (ref-RPS::URC_FvtUserStaleMemberCountIn fvt-id user-id
                     (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
             
@@ -772,8 +770,8 @@
             \ must already reach URC_CollectLadderPreview. \
             \ LIVES HERE AND NOT IN RPS for the reason this whole module exists: RPS is ~2,000 \
             \ bytes from its deploy cap and ~26,000 from being undeployable by any means."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let*
                     (
                         (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
@@ -848,8 +846,8 @@
             \ must already reach URC_ComputeTripletLanes. Pinned against real balance deltas by \
             \ REPL/Stage_02/[6.4]_AQP-LADDER-PREVIEW.repl -- a preview nothing compares to \
             \ execution is a fourth copy of the ladder waiting to drift."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let
                     (
                         (ref-ATS:module{AutostakeV4} ATS)
@@ -947,8 +945,8 @@
     (defun URC_CollectTransferLegIgnis:decimal
         (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
         @doc "IGNIS ifp mirror of XI_TransferRewardDptfFromVault (PHASE 1.1 collect payout leg)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1021,29 +1019,11 @@
                 )
             )
         ))
-    (defun URC_CollectForcedFixIgnis:decimal
-        (patron:string collector:string fvt-id:string reward-dptf-id:string)
-        @doc "IGNIS ifp mirror of C_Collect PHASE 7 forced-fix penalty: (ffc x CT_FORCED_FIX_RATE / patron-discount) \
-            \ gated by the virtual-gas toggle; 0 when ffc<=0. \
-            \ TOOK A SECOND PARAMETER rather than a rename: the COUNT is the collector's (the exec reads \
-            \ it for <executor>) while the DISCOUNT dividing it is the patron's, who actually pays."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ffc:integer (ref-RPS::UR_FVT-FFC|Count fvt-id reward-dptf-id collector))
-                )
-                (if (<= ffc 0)
-                    0.0
-                    (ref-RPS::UC_GasPrice (/ (* (dec ffc) CT_FORCED_FIX_RATE) (ref-DALOS::URC_IgnisGasDiscount patron))
-                                 (ref-IGNIS::URC_IsVirtualGasZero)))
-            )
-        ))
     (defun URCi_CollectFull:decimal
         (patron:string collector:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
-        @doc "FULL reconstructed IGNIS ifp of C_Collect = reward-payout leg (URC_CollectTransferLegIgnis) + Phase-7 \
-            \ forced-fix penalty (URC_CollectForcedFixIgnis) + the URCi_Collect leg. Residual: the payout is read pre-drip, so \
+        @doc "FULL reconstructed IGNIS ifp of C_Collect = reward-payout leg (URC_CollectTransferLegIgnis) \
+            \ + the URCi_Collect leg. The PHASE-7 forced-fix penalty leg is gone (V80): there is no \
+            \ inject-forced deb fix to reimburse, because nothing can go stale. Residual: the payout is read pre-drip, so \
             \ a lane carrying a LIVE stream (whose exec drip vests extra reward before payout) can shift the transfer \
             \ tier — exact only for un-streamed / already-settled lanes."
         (let
@@ -1063,12 +1043,11 @@
             ;;its own cascade round.
             ;;
             ;;<collector> is the REWARD SUBJECT: its claimable is computed, its triplet lane split
-            ;;is read from ITS deb scores, the transfer class depends on IT as receiver, and the
-            ;;forced-fix count is ITS count. <patron> only supplies the IGNIS discount. A sponsored
-            ;;collect now quotes the right account; before, it quoted the sponsor's figures.
+            ;;is read from ITS deb scores, and the transfer class depends on IT as receiver.
+            ;;<patron> only supplies the IGNIS discount. A sponsored collect now quotes the right
+            ;;account; before, it quoted the sponsor's figures.
             (fold (+) 0.0
                 [ (URC_CollectTransferLegIgnis collector pool-id fvt-id score-entity-type score-entity-id reward-dptf-id)
-                  (URC_CollectForcedFixIgnis patron collector fvt-id reward-dptf-id)
                   (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (URCi_Collect fvt-id [fvt-id score-entity-id reward-dptf-id]))
                 ])
         ))
@@ -1077,8 +1056,8 @@
         @doc "Toggled total IGNIS IFP of CC_TrueFungibleStakeFlow. Legs: transfer + tracker + rollup \
             \ + RPS-settle + anchor-refresh(ANK per-unit + XB flat) + score-delta + book + checkpoint. \
             \ direction=true stake (owner→vault), false unstake (vault→owner)."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
                 (let*
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1112,8 +1091,8 @@
         @doc "Toggled total IGNIS IFP of CC_OrtoFungibleStakeFlow. Legs: transfer(DPOF, direction- \
             \ INDEPENDENT) + tracker(medium × |nonces|) + RPS-settle + score-delta(class ∈ {0,2}) + \
             \ book + checkpoint. NO 1.3 rollup, NO anchor leg."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let*
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1141,8 +1120,8 @@
             \ class-4). Legs: transfer(DPDC-T, direction-dependent) + tracker(medium × |nonces|) + \
             \ rollup(medium × |nonces|) + RPS-settle + anchor(FLAT medium + biggest) + score-delta \
             \ (class == son?3:4) + book + checkpoint. nonce-amounts is caller-supplied."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
-            (let ((ref-DPDC-T:module{DpdcTransferV3} DPDC-T) (ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
+            (let ((ref-DPDC-T:module{DpdcTransferV3} DPDC-T) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
                 (let*
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)

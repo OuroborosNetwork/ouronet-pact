@@ -290,7 +290,14 @@ STOA; the constants-only conversion (65 table reads lifted); the `define-set` / 
 
 ## What is open
 
-**494** Talos client functions carry a price; **15** carry no row, and the sheet now says which:
+**494** Talos client functions carry a price; **18** carry no row
+*(2026-12-23, V80: eight AQP-FVT entrypoints and the MTX inject defpact starter were DELETED with the deb-staleness subsystem, and two allocation entrypoints added -- so the census falls by seven. The deleted set is `CC_Inject` (which became the short `C_Inject`), `C_InjectCurrent`, `CC_InjectFinalize`, `CCp_InjectFixChunk`, `CCp_UnstaleAll`, `Cp_FvtFixSlice`, `C_UnstaleMyScores`, `C_LatchStreamEligible` and `MTX-AQP|2|CC_Inject`; the added pair is `AQP-SCR|C_SetDebSlot` / `AQP-SCR|C_SetBoostSlot`. The whole `"unstale"` deterrence category went with them. Then
+**TS02-C4** added nine: the eight `ELITE|C_*` orchestrated true-fungible ops that can change an
+account's Elite-Auryn TOTAL, plus `ELITE|C_ResettleScores`. The eight quote the SAME figures as
+their generic TS01-C1 twins -- they are the same operation, transplanted shell and all, with a
+bounded score-resettle appended -- and `ELITE|C_ResettleScores` is deliberately FREE, the second
+such op in the tree after `PYTHIA|C_Link`, for the reason given in its `@doc`: it is bounded
+rather than cheap, and the usual caller is the account repairing its own state.)*, and the sheet now says which:
 *(2026-12-21, +11: the `AQP-STAKE|C_*` SHORT twins -- three reassigns and the eight
 stake/unstakes. They add no PRICE -- each quotes the
 same figure through the same `URCi_` as its `AQP-POOL|CC_` sibling, because IGNIS is a protocol
@@ -349,7 +356,7 @@ that a price classification driven by prose will move when prose moves, so a flo
 fixed charge should be confirmed against the cumulator rather than trusted.)*
 
 ```
-234 exact  ·  192 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  17 unpriced
+238 exact  ·  191 floor  ·  2 STOA-only  ·  63 exempt  ·  5 unresolved  ·  18 unpriced
 ```
 
 **NEW OP, 2026-12-14: `AQP-FVT|C_InjectCurrent`.** UNPRICED, taking the tally from 16 to 17, and it is

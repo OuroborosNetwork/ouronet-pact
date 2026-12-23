@@ -90,7 +90,7 @@
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (score-id:string (ref-U|DALOS::UDC_Makeid "StreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
@@ -143,7 +143,7 @@
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "StreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
@@ -476,7 +476,7 @@
     ;;between them is the drip. A plain (non-streamed) inject gives the baseline something to
     ;;collect while leaving stream-count at 0.
     (print "--- [T-STREAM-05 · baseline collect (no stream)] ---")
-    (ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id ouro-id 10.0)
+    (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id ouro-id 10.0)
     ;;AND THE BASELINE'S PREMISE IS NOW CHECKED RATHER THAN ASSUMED. The old drain existed to
     ;;guarantee stream-count = 0; asserting it is strictly better than performing an operation
     ;;that was supposed to achieve it.
@@ -533,7 +533,7 @@
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid "FarmStreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "FarmStreamFvt"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "FarmStreamPool"))

@@ -93,7 +93,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
     )
     (print (format "<(issued)> => {}"
         [(ref-TS01-C1::DPTF|C_Issue patron patron
@@ -129,7 +129,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
@@ -877,7 +877,7 @@
 ;;actually prone to.
 (let*
     (
-        (ref-DSP:module{DispenserV13} DSP)
+        (ref-DSP:module{DispenserV14} DSP)
         (raw-burned:decimal (ref-DSP::UR_VestaRawBurned))
         (cond-burned:decimal (ref-DSP::UR_VestaCondensedBurned))
         (plain:decimal (ref-DSP::UR_VestaPlainMinted))

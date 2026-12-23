@@ -8176,50 +8176,6 @@
     "type": "string"
    }
   ],
-  "TS02-C3.AQP-FVT|CC_Inject": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executor",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "amount",
-    "type": "decimal"
-   }
-  ],
-  "TS02-C3.AQP-FVT|CC_InjectFinalize": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executor",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "amount",
-    "type": "decimal"
-   }
-  ],
   "TS02-C3.AQP-FVT|CC_SweepBegin": [
    {
     "name": "patron",
@@ -8248,24 +8204,6 @@
     "type": "string"
    }
   ],
-  "TS02-C3.AQP-FVT|CCp_InjectFixChunk": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "chunk",
-    "type": "integer"
-   }
-  ],
   "TS02-C3.AQP-FVT|CCp_SweepRecomputeChunk": [
    {
     "name": "patron",
@@ -8273,24 +8211,6 @@
    },
    {
     "name": "anchor-id",
-    "type": "string"
-   },
-   {
-    "name": "chunk",
-    "type": "integer"
-   }
-  ],
-  "TS02-C3.AQP-FVT|CCp_UnstaleAll": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
     "type": "string"
    },
    {
@@ -8430,7 +8350,7 @@
     "type": "bool"
    }
   ],
-  "TS02-C3.AQP-FVT|C_InjectCurrent": [
+  "TS02-C3.AQP-FVT|C_Inject": [
    {
     "name": "patron",
     "type": "string"
@@ -8567,20 +8487,6 @@
    }
   ],
   "TS02-C3.AQP-FVT|C_LatchFarmTemplate": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executor",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   }
-  ],
-  "TS02-C3.AQP-FVT|C_LatchStreamEligible": [
    {
     "name": "patron",
     "type": "string"
@@ -8820,20 +8726,6 @@
     "type": "bool"
    }
   ],
-  "TS02-C3.AQP-FVT|C_UnstaleMyScores": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executor",
-    "type": "string"
-   },
-   {
-    "name": "fvt-ids",
-    "type": "[string]"
-   }
-  ],
   "TS02-C3.AQP-FVT|C_WithdrawScoreEntity": [
    {
     "name": "patron",
@@ -8850,24 +8742,6 @@
    {
     "name": "score-entity-id",
     "type": "string"
-   }
-  ],
-  "TS02-C3.AQP-FVT|Cp_FvtFixSlice": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "users",
-    "type": "[string]"
    }
   ],
   "TS02-C3.AQP-POOL|CC_FinalizeScoreRevoke": [
@@ -10424,28 +10298,6 @@
     "type": "decimal"
    }
   ],
-  "TS02-C3.MTX-AQP|2|CC_Inject": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "executor",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "amount",
-    "type": "decimal"
-   }
-  ],
   "TS02-C3.MTX-AQP|2|CC_SweepRevokeAnchor": [
    {
     "name": "patron",
@@ -10458,6 +10310,168 @@
    {
     "name": "anchor-id",
     "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_BulkTransfer": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee-lst",
+    "type": "[string]"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "transfer-amount-lst",
+    "type": "[decimal]"
+   }
+  ],
+  "TS02-C4.ELITE|C_Burn": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|C_Mint": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   },
+   {
+    "name": "origin",
+    "type": "bool"
+   }
+  ],
+  "TS02-C4.ELITE|C_ResettleScores": [
+   {
+    "name": "ouronet-account",
+    "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_Transfer": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "transfer-amount",
+    "type": "decimal"
+   },
+   {
+    "name": "method",
+    "type": "bool"
+   }
+  ],
+  "TS02-C4.ELITE|C_Transmute": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "transmute-amount",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|C_UpdateEliteAccount": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "account",
+    "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_Wipe": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_WipeSlim": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "amtbw",
+    "type": "decimal"
    }
   ],
   "TS02-CPAD.CUSTODIANS|C_Acquire": [
@@ -11482,20 +11496,6 @@
     "type": "bool"
    }
   ],
-  "AQP-INFO.INFO_AQP-FVT|FvtFixSlice": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "accounts",
-    "type": "[string]"
-   }
-  ],
   "AQP-INFO.INFO_AQP-FVT|Inject": [
    {
     "name": "patron",
@@ -11512,60 +11512,6 @@
    {
     "name": "amount",
     "type": "decimal"
-   }
-  ],
-  "AQP-INFO.INFO_AQP-FVT|InjectCurrent": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "amount",
-    "type": "decimal"
-   }
-  ],
-  "AQP-INFO.INFO_AQP-FVT|InjectFinalize": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "amount",
-    "type": "decimal"
-   }
-  ],
-  "AQP-INFO.INFO_AQP-FVT|InjectFixChunk": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "chunk",
-    "type": "integer"
    }
   ],
   "AQP-INFO.INFO_AQP-FVT|InjectStream": [
@@ -11661,16 +11607,6 @@
    }
   ],
   "AQP-INFO.INFO_AQP-FVT|LatchFarmTemplate": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   }
-  ],
-  "AQP-INFO.INFO_AQP-FVT|LatchStreamEligible": [
    {
     "name": "patron",
     "type": "string"
@@ -11908,34 +11844,6 @@
     "type": "bool"
    }
   ],
-  "AQP-INFO.INFO_AQP-FVT|UnstaleAll": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "chunk",
-    "type": "integer"
-   }
-  ],
-  "AQP-INFO.INFO_AQP-FVT|UnstaleMyScores": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "fvt-ids",
-    "type": "[string]"
-   }
-  ],
   "AQP-INFO.INFO_AQP-FVT|WithdrawScoreEntity": [
    {
     "name": "patron",
@@ -11952,24 +11860,6 @@
    {
     "name": "score-entity-id",
     "type": "string"
-   }
-  ],
-  "AQP-INFO.INFO_AQP-MTX|2Inject": [
-   {
-    "name": "patron",
-    "type": "string"
-   },
-   {
-    "name": "fvt-id",
-    "type": "string"
-   },
-   {
-    "name": "reward-dptf-id",
-    "type": "string"
-   },
-   {
-    "name": "amount",
-    "type": "decimal"
    }
   ],
   "AQP-INFO.INFO_AQP-MTX|2SweepRevokeAnchor": [
@@ -20844,26 +20734,21 @@
   "TS02-C3.AQP-EVCT|C_EvictSingleReward": "AQP-INFO.INFO_AQP-EVCT|EvictSingleReward",
   "TS02-C3.AQP-EVCT|Cp_EvictMultiRewards": "AQP-INFO.INFO_AQP-EVCT|EvictMultiRewards",
   "TS02-C3.AQP-FVT|CC_ClearPoolSweep": "AQP-INFO.INFO_AQP-FVT|ClearPoolSweep",
-  "TS02-C3.AQP-FVT|CC_Inject": "AQP-INFO.INFO_AQP-FVT|Inject",
-  "TS02-C3.AQP-FVT|CC_InjectFinalize": "AQP-INFO.INFO_AQP-FVT|InjectFinalize",
   "TS02-C3.AQP-FVT|CC_SweepBegin": "AQP-INFO.INFO_AQP-FVT|SweepBegin",
   "TS02-C3.AQP-FVT|CC_SweepRevokeAnchor": "AQP-INFO.INFO_AQP-FVT|SweepRevokeAnchor",
-  "TS02-C3.AQP-FVT|CCp_InjectFixChunk": "AQP-INFO.INFO_AQP-FVT|InjectFixChunk",
   "TS02-C3.AQP-FVT|CCp_SweepRecomputeChunk": "AQP-INFO.INFO_AQP-FVT|SweepRecomputeChunk",
-  "TS02-C3.AQP-FVT|CCp_UnstaleAll": "AQP-INFO.INFO_AQP-FVT|UnstaleAll",
   "TS02-C3.AQP-FVT|C_AddRewardLink": "AQP-INFO.INFO_AQP-FVT|AddRewardLink",
   "TS02-C3.AQP-FVT|C_AddScoreEntity": "AQP-INFO.INFO_AQP-FVT|AddScoreEntity",
   "TS02-C3.AQP-FVT|C_AdmitScoreEntity": "AQP-INFO.INFO_AQP-FVT|AdmitScoreEntity",
   "TS02-C3.AQP-FVT|C_ClearFarmTemplate": "AQP-INFO.INFO_AQP-FVT|ClearFarmTemplate",
   "TS02-C3.AQP-FVT|C_Collect": "AQP-INFO.INFO_AQP-FVT|Collect",
   "TS02-C3.AQP-FVT|C_Control": "AQP-INFO.INFO_AQP-FVT|Control",
-  "TS02-C3.AQP-FVT|C_InjectCurrent": "AQP-INFO.INFO_AQP-FVT|InjectCurrent",
+  "TS02-C3.AQP-FVT|C_Inject": "AQP-INFO.INFO_AQP-FVT|Inject",
   "TS02-C3.AQP-FVT|C_InjectStream": "AQP-INFO.INFO_AQP-FVT|InjectStream",
   "TS02-C3.AQP-FVT|C_Issue": "AQP-INFO.INFO_AQP-FVT|Issue",
   "TS02-C3.AQP-FVT|C_IssueGenericEarningVault": "AQP-INFO.INFO_AQP-FVT|IssueGenericEarningVault",
   "TS02-C3.AQP-FVT|C_IssueMultipletFamily": "AQP-INFO.INFO_AQP-FVT|IssueMultipletFamily",
   "TS02-C3.AQP-FVT|C_LatchFarmTemplate": "AQP-INFO.INFO_AQP-FVT|LatchFarmTemplate",
-  "TS02-C3.AQP-FVT|C_LatchStreamEligible": "AQP-INFO.INFO_AQP-FVT|LatchStreamEligible",
   "TS02-C3.AQP-FVT|C_RecomputeMemberCounts": "AQP-INFO.INFO_AQP-FVT|RecomputeMemberCounts",
   "TS02-C3.AQP-FVT|C_RegisterScoreEntity": "AQP-INFO.INFO_AQP-FVT|RegisterScoreEntity",
   "TS02-C3.AQP-FVT|C_RejectScoreEntity": "AQP-INFO.INFO_AQP-FVT|RejectScoreEntity",
@@ -20875,9 +20760,7 @@
   "TS02-C3.AQP-FVT|C_SetSplitMode": "AQP-INFO.INFO_AQP-FVT|SetSplitMode",
   "TS02-C3.AQP-FVT|C_ToggleRewardLink": "AQP-INFO.INFO_AQP-FVT|ToggleRewardLink",
   "TS02-C3.AQP-FVT|C_ToggleScoreEntityLink": "AQP-INFO.INFO_AQP-FVT|ToggleScoreEntityLink",
-  "TS02-C3.AQP-FVT|C_UnstaleMyScores": "AQP-INFO.INFO_AQP-FVT|UnstaleMyScores",
   "TS02-C3.AQP-FVT|C_WithdrawScoreEntity": "AQP-INFO.INFO_AQP-FVT|WithdrawScoreEntity",
-  "TS02-C3.AQP-FVT|Cp_FvtFixSlice": "AQP-INFO.INFO_AQP-FVT|FvtFixSlice",
   "TS02-C3.AQP-POOL|CC_FinalizeScoreRevoke": "AQP-INFO.INFO_AQP-POOL|FinalizeScoreRevoke",
   "TS02-C3.AQP-POOL|CC_FullVacate": "AQP-INFO.INFO_AQP-POOL|FullVacate",
   "TS02-C3.AQP-POOL|CC_ReassignCollectableStakeBeneficiary": "AQP-INFO.INFO_AQP-POOL|ReassignCollectableStakeBeneficiary",
@@ -20956,5 +20839,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "a8eee53232287808"
+ "surfaceHash": "8c88f1d43cee1af1"
 }

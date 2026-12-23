@@ -520,7 +520,7 @@
             \ it the instant the template bound. `member-link-count` is the exact question and it is already \
             \ maintained for `C_SetMosaic`, so this costs one point read rather than a membership scan."
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
@@ -606,7 +606,7 @@
             \ FVT is a DSA vault + the score entity is a delegation member. Composes P|SECURE-CALLER for the FVT \
             \ XE_SetMemberCapture write."
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
             (enforce (ref-RPS::UR_FVT-SEL|Delegation fvt-id score-entity-id) "Score entity is not a delegation member")
             (compose-capability (P|SECURE-CALLER))
@@ -616,7 +616,7 @@
         @doc "Authorize the delegated oracle key for a DSA vault + arm the FVT oracle-on expiry. Owner-gated \
             \ (patron IS the FVT owner + signs). Composes P|SECURE-CALLER for the FVT XE_SetFvtOracleOn write."
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
@@ -634,7 +634,7 @@
             \ live DSA vault + patron IS the FVT owner (+ signs). Composes P|SECURE-CALLER so DSA's registered IMC \
             \ guard is active for the FVT XE_WithdrawRoyalty custody call."
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
@@ -652,7 +652,7 @@
             \ patron IS the FVT owner (+ signs). Composes P|SECURE-CALLER so DSA's registered IMC guard is active \
             \ for the FVT XE_BurnRoyalty custody-burn call."
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
@@ -670,7 +670,7 @@
             \ Enforces the vault is a live DSA vault + patron IS the FVT owner (+ signs). Composes P|SECURE-CALLER \
             \ so DSA's registered IMC guard is active for the FVT XE_FuelRoyalty custody-fuel call."
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
@@ -701,7 +701,7 @@
             \ sentinel DSA|Agency.display-name already uses for `unset`, so there is one \
             \ spelling of that idea in this module and not two."
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
@@ -845,7 +845,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
                 ;;THE VAULT OWNER, because the REPAIR is his and only his -- owner ruling,
                 ;;2026-12-06: *"i as FVT admin, would only be allowed to repair. he is allowed
@@ -996,7 +996,7 @@
             \ (DSA|OracleAuth), the score entity is a delegation member, nodes non-negative, uptime in \
             \ [DSA_UPTIME_MIN, DSA_UPTIME_FULL]. Composes P|SECURE-CALLER for the recompute + FVT capture write."
         @event
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (enforce-guard (UR_DSA-ORA|Guard fvt-id))
             (enforce (ref-RPS::UR_FVT-SEL|Delegation fvt-id score-entity-id) "Score entity is not a delegation member")
             (enforce (fold (and) true
@@ -1448,7 +1448,7 @@
             \ \
             \ IT CAN SIT BELOW THE CURRENT TOTAL and that is legal: lowering a slot-limit, \
             \ dropping a topup or losing Elite tier BLOCKS new stake and evicts nobody."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (unit:decimal (dec (UR_DSA-TMP|UnitScore fvt-id)))
@@ -1513,7 +1513,7 @@
             \ unstake or an oracle write. An agency that opened before this fix keeps its \
             \ stale 0 until one of those happens -- or until anyone calls the permissionless \
             \ `C_RecomputeCapture`, which exists for exactly this."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (raw:integer (floor (/ (URC_AgencyQuintessence score-entity-id) (dec (UR_DSA-TMP|UnitScore fvt-id)))))
@@ -1729,10 +1729,10 @@
         @doc "FULL reconstructed IGNIS ifp of C_WithdrawRoyalty: GAS|WITHDRAW-ROYALTY gas leg + the FVT custody-move \
             \ leg (FVT::URCi_WithdrawRoyaltyCustody mirroring XE_WithdrawRoyalty to the FVT owner). Read-only mirror \
             \ of the exec's UDC_ConcatenateOutputCumulators [gas custody]."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 )
                 (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (URCi_WithdrawRoyalty patron [fvt-id]))
@@ -1744,7 +1744,7 @@
             \ (FVT::URCi_BurnRoyaltyCustody mirroring XE_BurnRoyalty). Read-only mirror of the exec's concat."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (URCi_BurnRoyalty patron [fvt-id]))
@@ -1755,7 +1755,7 @@
             \ (FVT::URCi_FuelRoyaltyCustody mirroring XE_FuelRoyalty into <swpair>). Read-only mirror of the exec's concat."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (URCi_FuelRoyalty patron [fvt-id]))
@@ -1959,7 +1959,7 @@
             \ \
             \ ZEROES ANSWER 0.0 RATHER THAN DIVIDING. An agency with no score has no dilution \
             \ to report, and an operator with no stake of their own has no rate to quote."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let*
                 (
                     (unit:decimal (dec (UR_DSA-TMP|UnitScore fvt-id)))
@@ -2235,7 +2235,7 @@
             \ (XE_SetMemberCapture), stamping the given oracle-ts. Callers hold P|SECURE-CALLER (⇒ SECURE + the \
             \ DSA IMC guard the FVT XE_ requires); a stake recompute passes the PRESERVED oracle-ts, an oracle \
             \ write passes NOW."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (require-capability (SECURE))
             (let
                 (
@@ -2271,7 +2271,7 @@
             \ against it. The matcher looks for the enforce applied to `executor`; here it is \
             \ applied to the name `executor` was just proven equal to. \
             \ (patron/executor canon 2.2, 2026-09-22.)"
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>DEFINE-VAULT patron executor fvt-id model-id unit-score multiplet-family-id)
                 (let
@@ -2311,7 +2311,7 @@
         (with-capability (DSA|C>SET-ORACLE-AUTH patron executor fvt-id)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                 )
@@ -2362,7 +2362,7 @@
             \ SINGULAR AND GLOBAL, so the audit trail for WHICH keyholder flipped it matters \
             \ more here than for a per-entity admin op, not less. Same treatment as DEMIPAD's \
             \ four admin ops and LIQUID::A_MigrateLiquidFunds."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-DALOS-X:module{OuronetDalosV4} DALOS)
@@ -2388,7 +2388,7 @@
             \ SINGULAR AND GLOBAL, so the audit trail for WHICH keyholder flipped it matters \
             \ more here than for a per-entity admin op, not less. Same treatment as DEMIPAD's \
             \ four admin ops and LIQUID::A_MigrateLiquidFunds."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
                     (ref-DALOS-X:module{OuronetDalosV4} DALOS)
@@ -2417,7 +2417,7 @@
             \ against it. The matcher looks for the enforce applied to `executor`; here it is \
             \ applied to the name `executor` was just proven equal to. \
             \ (patron/executor canon 2.2, 2026-09-22.)"
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>WITHDRAW-ROYALTY patron executor fvt-id)
                 (let
@@ -2445,7 +2445,7 @@
             \ against it. The matcher looks for the enforce applied to `executor`; here it is \
             \ applied to the name `executor` was just proven equal to. \
             \ (patron/executor canon 2.2, 2026-09-22.)"
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>BURN-ROYALTY patron executor fvt-id)
                 (let
@@ -2473,7 +2473,7 @@
             \ against it. The matcher looks for the enforce applied to `executor`; here it is \
             \ applied to the name `executor` was just proven equal to. \
             \ (patron/executor canon 2.2, 2026-09-22.)"
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>FUEL-ROYALTY patron executor fvt-id swpair)
                 (let
@@ -2550,7 +2550,7 @@
             \ against it. The matcher looks for the enforce applied to `executor`; here it is \
             \ applied to the name `executor` was just proven equal to. \
             \ (patron/executor canon 2.2, 2026-09-22.)"
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>SET-AGENCY-FEE patron executor fvt-id score-entity-id fee-per-mille)
                 (let
@@ -2600,7 +2600,7 @@
             \ looks for the enforce applied to `executor`; here it is applied to the name \
             \ `executor` was just proven equal to -- the identical shape C_SetAgencyFee uses. \
             \ (patron/executor canon 2.2, 2026-09-22.)"
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>CLOSE-AGENCY patron executor fvt-id score-entity-id)
                 (let
@@ -2644,7 +2644,7 @@
             \ looks for the enforce applied to `executor`; here it is applied to the name \
             \ `executor` was just proven equal to -- the identical shape C_SetAgencyFee uses. \
             \ (patron/executor canon 2.2, 2026-09-22.)"
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>REOPEN-AGENCY patron executor fvt-id score-entity-id fee-per-mille)
                 (let
@@ -2681,7 +2681,7 @@
             \ downstream in FVT|XE>ADMIT-DELEGATION, which its own @doc already said. Stated \
             \ here too, because the canon requires the route to be written in the FUNCTION. \
             \ (patron/executor canon 2.2, 2026-09-22.)"
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>OPEN-AGENCY patron executor fvt-id score-entity-id fee-per-mille)
                 (let
@@ -2755,7 +2755,7 @@
             \ Permissionless: recompute an agency's capture from its CURRENT quintessence (after a delegator \
             \ stake/unstake changed Q), PRESERVING the stored oracle-ts (a stake must not refresh oracle freshness). \
             \ P|UEV_IMC + DSA|C>RECOMPUTE-CAPTURE. Bills GAS|RECOMPUTE-CAPTURE."
-        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (P|UEV_IMC)
             (with-capability (DSA|C>RECOMPUTE-CAPTURE patron fvt-id score-entity-id)
                 (let

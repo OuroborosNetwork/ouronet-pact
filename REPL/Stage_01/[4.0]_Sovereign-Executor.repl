@@ -421,7 +421,7 @@
         (ref-ORBR:module{OuroborosV4} OUROBOROS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         ;;
         (patron:string KST.ANHD)
         (dalos-sc:string (ref-DALOS::GOV|DALOS|SC_NAME))
@@ -596,7 +596,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         ;;
         (patron:string KST.ANHD)
         (info:string (ref-DALOS::CT_Info))
@@ -961,7 +961,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         ;;
         (patron:string KST.ANHD)
         (ouro-amount:decimal 2000000.0)     ;;Main-Net Value Different
@@ -1049,7 +1049,7 @@
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         ;;
         (patron:string KST.ANHD)
         (AurynID:string (ref-DALOS::UR_AurynID))
@@ -1378,7 +1378,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         ;;
         (patron:string KST.ANHD)
         (ouro-id:string (ref-DALOS::UR_OuroborosID))
@@ -1418,7 +1418,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (OuroID:string (ref-DALOS::UR_OuroborosID))
         ;;
         (patron:string KST.ANHD)
@@ -1483,7 +1483,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;;
         (patron:string KST.ANHD)
@@ -1629,7 +1629,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         ;;
         (patron:string KST.ANHD)
@@ -1743,7 +1743,7 @@
             (ref-coin:module{stoa-ns.fungible-v1} coin)
 
             (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
             (ref-ATS:module{AutostakeV4} ATS)
             ;;

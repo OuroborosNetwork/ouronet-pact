@@ -33,7 +33,7 @@
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
         (bunnies-pool:string (ref-U|DALOS::UDC_Makeid "DHBunnies"))
@@ -165,7 +165,7 @@
                     (expect (format "<<TX-AQP-CL03>> farm ghost S>0 got={}" [ghost-s]) true (> ghost-s 0.0))
                     (expect (format "<<TX-AQP-CL03>> inject denom>0 got={}" [denom]) true (> denom 0.0))
                     (print (format "<(C_Inject OURO farm {})> => \"{}\"" [inject-amt
-                        (ref-TS02-C3::AQP-FVT|CC_Inject patron patron farm-id ouro-id inject-amt)
+                        (ref-TS02-C3::AQP-FVT|C_Inject patron patron farm-id ouro-id inject-amt)
                     ]))
                     (let
                         (
@@ -246,10 +246,10 @@
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
         (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
@@ -372,7 +372,7 @@
                 )
                 (print "--- [TX-AQP-CL04 · 03 · inject + both collect] ---")
                 (print (format "<(C_Inject OURO farm {})> => \"{}\"" [inject-amt
-                    (ref-TS02-C3::AQP-FVT|CC_Inject patron patron farm-id ouro-id inject-amt)
+                    (ref-TS02-C3::AQP-FVT|C_Inject patron patron farm-id ouro-id inject-amt)
                 ]))
                 (let
                     (
@@ -482,7 +482,7 @@
                         ;;injection puts the lane back in funds, and because EMMA has exited with no
                         ;;pending she is neither earning nor dormant, so the restore sets the count
                         ;;to exactly 1 -- ANHD alone. That is the state the EMMA guard exists for.
-                        (ref-TS02-C3::AQP-FVT|CC_Inject patron patron farm-id ouro-id 11.0)
+                        (ref-TS02-C3::AQP-FVT|C_Inject patron patron farm-id ouro-id 11.0)
                         (let
                             (
                                 (ar-now:decimal (ref-FVT::UR_FVT-RG|AvailableRewards farm-id ouro-id))
@@ -626,7 +626,7 @@
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-        (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
         (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
         (lp-id:string (ref-SWP::UR_TokenLP swpair))

@@ -35,7 +35,7 @@
 ;; ================================================================
 (load "Stage00_Sanboxes.repl")
 (load "Stage01_Tester.repl")
-;;#P2 REPAIR: same drift as the deb-staleness-* drivers. This hand-rolled Stage-2 block predates
+;;#P2 REPAIR: same drift as the deb-staleness-* drivers (most RETIRED in V80). This hand-rolled Stage-2 block predates
 ;;deploy-stage02.repl and no longer deploys KBN, which [5.4]_PopulateBunnies stopped deploying
 ;;itself once deploy-stage02 took it over -- so the run died at "Module KBN has no such member:
 ;;A_Step01". deploy-stage02.repl IS this block plus [Z]_Reads, KBN, AQP-BOOT and Step0.
@@ -107,10 +107,6 @@
 ;;
 ;; Until then these run as separate boots via run-aqp-audit.sh. Uncomment + isolate one at a
 ;; time (freshen -> drain -> retire order) as each is made hermetic:
-;;   (load "Stage_02/[6.2.8c]_AQP-INJECT-CC.repl")        ; freshen
-;;   (load "Stage_02/[6.2.8b]_AQP-UNSTALE.repl")          ; freshen
-;;   (load "Stage_02/[6.2.8d]_AQP-UNSTALE-ALL-CC.repl")   ; freshen
-;;   (load "Stage_02/[6.2.7]_AQP-DEB-MTX.repl")           ; deb/mtx defpacts
 ;;   (load "Stage_02/[6.4]_AQP-TRIPLET-COLLECT.repl")     ; triplet dual-stream vacate
 ;;   (load "Stage_02/[6.2.5]_AQP-VCT.repl")               ; vacate (drains pools)
 ;;   (load "Stage_02/[6.2.8]_AQP-SWEEP-CC.repl")          ; retire AurynRain (LAST)

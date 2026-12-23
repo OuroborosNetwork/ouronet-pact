@@ -292,7 +292,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (anhd:string KST.ANHD)
     )
@@ -649,7 +649,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (let
@@ -664,7 +664,7 @@
             ;; transfer, so the exact two-track fee amounts are assertable while the hetero branch is exercised.
             (ref-TS02-C3::AQP-FVT|C_SetQualitySplit anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id ouro "HETEROGENEOUS" [1000 0 0] [1000 0 0] [1000 0 0])
             (expect "<<GT-05>> mode is HETEROGENEOUS on the agency reward" "HETEROGENEOUS" (ouronet-ns.RPS.UR_FVT-QS|Mode fvt-id ouro))
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 5000.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 5000.0)
             ;; OPERATOR collects FIRST, independently of any delegator
             (let ((op0:decimal (ref-DPTF::UR_AccountSupply ouro anhd)))
                 (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 3 triplet-id ouro)
@@ -725,7 +725,7 @@
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid)))
             (ref-TS02-C3::AQP-FVT|C_SetQualitySplit anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id ouro "HETEROGENEOUS" [0 1000 0] [0 1000 0] [0 1000 0])
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 5000.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 5000.0)
             (let
                 (
                     (op-o0:decimal (ref-DPTF::UR_AccountSupply ouro anhd)) (op-a0:decimal (ref-DPTF::UR_AccountSupply auryn anhd))
@@ -795,7 +795,7 @@
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid)))
             (ref-TS02-C3::AQP-FVT|C_SetQualitySplit anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id ouro "HETEROGENEOUS" [1000 0 0] [1000 0 0] [1000 0 0])
             (ref-TS02-C3::AQP-DSA|C_SetAgencyFee anhd anhd fvt-id triplet-id 200)
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 5000.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 5000.0)
             (let ((op0:decimal (ref-DPTF::UR_AccountSupply ouro anhd)))
                 (ref-TS02-C3::AQP-FVT|C_Collect anhd anhd fvt-id 3 triplet-id ouro)
                 (let ((op-got:decimal (- (ref-DPTF::UR_AccountSupply ouro anhd) op0)) (em0:decimal (ref-DPTF::UR_AccountSupply ouro emma)))
@@ -833,7 +833,7 @@
 (print "--- [GT-08 - global GOV oracle switches (Talos) · 02 · let / invocation] ---")
 (let
     (
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (ref-TS02-C3::AQP-DSA|A_SetOracleValidity KST.ANHD KST.ANHD 90000)
@@ -1778,7 +1778,7 @@
             ;;precondition: the fee is the 20% GT-07 left behind
             (print (format "<(fee before)> => {}" [(ref-DSA::UR_DSA-AGN|FeePerMille fvt-id triplet-id)]))
             ;;1] inject 5000 while the fee is 20%
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 5000.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 5000.0)
             ;;2] NOW raise the fee to 40%, with the 5000 already injected and uncollected
             (ref-TS02-C3::AQP-DSA|C_SetAgencyFee anhd anhd fvt-id triplet-id 400)
             (map print
@@ -1856,7 +1856,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-SWP:module{SwapperV5} SWP)
         (ouro:string "OURO-98c486052a51")
     )
@@ -2274,7 +2274,7 @@
                             (RPS.URC_LiveClaimable u fvt-id
                                 (AQP-FVT.URC_CollectPoolId 3 tid) 3 tid ouro))
                           [anhd emma lumy]))) ])
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 1000.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 1000.0)
             (let
                 (
                     (after:decimal
@@ -2390,7 +2390,7 @@
             ;;incentive to fix it, and i might forget or never realise there a fee that is
             ;;stale."*
             ;;
-            ;;A STALE SCORE is force-fixed by PHASE 0 of the inject: `CC_Inject` scans
+            ;;A STALE SCORE is force-fixed by PHASE 0 of the inject: `C_Inject` scans
             ;;`URH_FvtStalePresentUsers` and maps `XE_FixUserFvtDeb*` over it before injecting,
             ;;nobody asked and nothing signed. PHASE 0b of `XI_FvtInjectCore` now does the same
             ;;for the fee. So what this block must prove is that NO REPAIR TRANSACTION IS SENT:
@@ -2403,7 +2403,7 @@
                     1 (RPS.UR_FVT-AF|FeePerMille fvt-id tid))
                 (expect "<<GT-FEEAUTO>> ...and 1 really is BELOW this operator's floor, so it IS stale"
                     true (< 1 floor-pm)) ])
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 100.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 100.0)
             (map print
               [ (expect "<<GT-FEEAUTO>> the inject ALONE unstaled the fee -- clamped up to the floor"
                     floor-pm (RPS.UR_FVT-AF|FeePerMille fvt-id tid))
@@ -2414,14 +2414,14 @@
             ;;would be a far worse bug than the one it fixes.
             (write ouronet-ns.RPS.FVT|T|AgencyFee (RPS.UCk_ScoreEntityLink fvt-id tid)
                 {"operator-konto": op, "fee-per-mille": (+ floor-pm 20)})
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 100.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 100.0)
             (map print
               [ (expect "<<GT-FEEAUTO>> a fee ABOVE its floor survives the inject UNTOUCHED"
                     (+ floor-pm 20) (RPS.UR_FVT-AF|FeePerMille fvt-id tid)) ])
             ;;AND THE CEILING, from the same sweep.
             (write ouronet-ns.RPS.FVT|T|AgencyFee (RPS.UCk_ScoreEntityLink fvt-id tid)
                 {"operator-konto": op, "fee-per-mille": 900})
-            (ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro 100.0)
+            (ref-TS02-C3::AQP-FVT|C_Inject anhd anhd fvt-id ouro 100.0)
             (map print
               [ (expect "<<GT-FEEAUTO>> a fee ABOVE the protocol ceiling is clamped DOWN to 500"
                     500 (RPS.UR_FVT-AF|FeePerMille fvt-id tid)) ])
