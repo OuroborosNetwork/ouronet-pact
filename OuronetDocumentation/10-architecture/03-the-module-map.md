@@ -68,7 +68,7 @@ is*; that section answers *what it does and why*.
 | `BRD` | `STAGE_01/2_Core/04_BRD.pact` | 656 | 34 | 7 | 3/3 | BRD — the branding core for all Ouronet entities (DPTF, DPOF, ATS pairs, SWP pairs and future ones), implementing BrandingV2. |
 | `DPTF` | `STAGE_01/2_Core/05_DPTF.pact` | 3,548 | 208 | 40 | 2/5 | DPTF — the True-Fungible token core, implementing DemiourgosPactTrueFungibleV2 and the primary branding interface. |
 | `DPOF` | `STAGE_01/2_Core/06_DPOF.pact` | 3,504 | 199 | 39 | 7/6 | DPOF — the OrtoFungible token core, the modern successor to DPMF for metadata-rich, NFT-like fungibles; |
-| `ELITE` | `STAGE_01/2_Core/07_ELITE.pact` | 461 | 18 | 5 | 1/3 | ELITE — the Elite-account helper core, implementing EliteV2. |
+| `ELITE` | `STAGE_01/2_Core/07_ELITE.pact` | 461 | 18 | 5 | 1/3 | ELITE — the Elite-account helper core, implementing EliteV3. |
 | `ATS` | `STAGE_01/2_Core/08_ATS.pact` | 3,455 | 201 | 39 | 9/4 | ATS — the autostake pool core, implementing AutostakeV3, AutostakeComputerV2 and branding. |
 | `TFT` | `STAGE_01/2_Core/09_TFT.pact` | 2,149 | 74 | 26 | 1/2 | TFT — the True-Fungible transfer core, the movement layer over DPTF, implementing TrueFungibleTransferV2. |
 | `ATSU` | `STAGE_01/2_Core/10_ATSU.pact` | 2,494 | 55 | 27 | 0/2 | ATSU — the Autostake usage core, performing the token-moving operations on ATS pools; |

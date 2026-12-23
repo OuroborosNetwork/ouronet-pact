@@ -475,6 +475,12 @@
         (e-auryn:string "ELITEAURYN-98c486052a51")
     )
     ;(format "Ouro FeePromile is {}" [id-fee])
+    ;;THE GENERIC TRANSFER, AND IT IS STILL CORRECT HERE. Since V80 an Elite-Auryn transfer
+    ;;belongs on TS02-C4, which resettles the mover's DEB-allocated scores -- but TS02-C4 is a
+    ;;Stage-2 module and this is a Stage-1 fixture, so it is not loaded yet. The guard that
+    ;;would refuse this is armed by `ELITE.A_SetOrchestrationLive`, which the STAGE-2 executor
+    ;;throws; in a Stage-1-only run it is false and the generic door is open, exactly as it was.
+    ;;That is the whole reason the guard is a switch rather than an unconditional enforce.
     (ref-TS01-C1::DPTF|C_Transfer patron patron emma e-auryn 1.0 false)
 )
 

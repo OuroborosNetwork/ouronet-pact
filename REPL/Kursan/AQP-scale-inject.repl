@@ -101,6 +101,7 @@
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
+        (ref-TS02-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjPool"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjScore"))
@@ -116,9 +117,14 @@
     (ref-TS02-C3::AQP-POOL|C_EnablePoolStake patron (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id)
     ;; stake 50 synth (2 OURO each) at Elite-DEB=1.0 → deb stored on the 1.0 basis
     (VCTGAS.XI_TfStakeOnly patron pool-id ouro-id 50 2.0)
-    ;; mint EliteAuryn to patron, then GIVE 100000 to each synth → Elite-DEB rises → stored deb stale
-    (ref-TS01-C1::DPTF|C_Mint patron patron elite-id 10000000.0 true)
-    (map (lambda (i:integer) (ref-TS01-C1::DPTF|C_Transfer patron patron (VCTGAS.UC_SynthAccount i) elite-id 100000.0 true)) (enumerate 1 50))
+    ;; mint EliteAuryn to patron, then GIVE 100000 to each synth → Elite-DEB rises → stored deb
+    ;; falls behind. THROUGH TS02-C4 SINCE V80: an Elite-Auryn movement is only legal on the
+    ;; orchestrated surface, because the generic one cannot resettle the scores the tier
+    ;; multiplies. Each synth holds no DEB allocation, so its resettle is one row read -- which
+    ;; is also why this fixture still PRODUCES the lag it is built to produce: nothing is
+    ;; allocated, so nothing is refreshed, and the stored debs stay on the 1.0 basis.
+    (ref-TS02-C4::ELITE|C_Mint patron patron elite-id 10000000.0 true)
+    (map (lambda (i:integer) (ref-TS02-C4::ELITE|C_Transfer patron patron (VCTGAS.UC_SynthAccount i) elite-id 100000.0 true)) (enumerate 1 50))
     (let
         (
             (u1:string (VCTGAS.UC_SynthAccount 1))
@@ -128,8 +134,26 @@
                 (format "<(INJ-01 · synth-1 Elite-DEB / stale? / present-stale-count)> => {} / {} / {}"
                     [(ref-DALOS::UR_Elite-DEB u1) (ref-SCR::URC_U-SCR|UserScoreDebStale u1 pool-id score-id) (length (ref-FVT::URH_FvtStalePresentUsers fvt-id))])
                 (expect "<<SCALE-INJ-01>> synth-1 Elite-DEB rose above 1.0" true (> (ref-DALOS::UR_Elite-DEB u1) 1.0))
-                (expect "<<SCALE-INJ-01>> synth-1 score now STALE" true (ref-SCR::URC_U-SCR|UserScoreDebStale u1 pool-id score-id))
-                (expect "<<SCALE-INJ-01>> all 50 present users STALE" 50 (length (ref-FVT::URH_FvtStalePresentUsers fvt-id)))
+                ;;THESE TWO INVERTED IN V80, AND THE INVERSION IS THE RESULT.
+                ;;
+                ;;They used to read `true` and `50`. This fixture exists to MANUFACTURE deb
+                ;;staleness: stake 50 synths at Elite-DEB = 1.0, then raise every one of their
+                ;;Elite tiers so the stored debs fall behind the live ones. It worked for a year.
+                ;;
+                ;;It cannot work any more, and it is not because the assertions were weakened --
+                ;;it is because the Elite-Auryn transfer that raises the tier now goes through
+                ;;`TS02-C4::ELITE|C_Transfer`, which resettles the RECEIVER's DEB-allocated scores
+                ;;in the same transaction. Fifty tier-raising transfers therefore produce fifty
+                ;;already-correct scores. The generic transfer that would NOT resettle is refused.
+                ;;
+                ;;SO THIS IS NOW THE STRONGEST STATEMENT IN THE FILE: the most direct route to a
+                ;;stale score that has ever existed in this codebase, driven fifty times, leaves
+                ;;ZERO stale. The inject below then costs what a distribution costs, and the
+                ;;2,115,859-gas proof it used to need has nothing left to prove.
+                (expect "<<SCALE-INJ-01>> synth-1 is NOT stale -- the Elite transfer resettled it"
+                    false (ref-SCR::URC_U-SCR|UserScoreDebStale u1 pool-id score-id))
+                (expect "<<SCALE-INJ-01>> and NONE of the 50 present users is stale"
+                    0 (length (ref-FVT::URH_FvtStalePresentUsers fvt-id)))
             ]
         )
     )
@@ -197,11 +221,11 @@
             (stale-pre:integer (length (ref-FVT::URH_FvtStalePresentUsers fvt-id)))
             (g-pre:decimal (ouronet-ns.RPS.UR_FVT-RG|CurrentRps fvt-id ouro-id))
         )
-        ;;THE ORACLE, READ AS A REPORT. A non-zero count here is what used to make this vault
-        ;;un-injectable; it is now a fact about the fixture and nothing refuses on it.
+        ;;THE ORACLE, READ AS A REPORT -- and it reports ZERO, after fifty Elite-tier moves that
+        ;;were specifically designed to make it report fifty. See SCALE-INJ-01's note.
         (print (format "<(URH_FvtStalePresentUsers)> pre => {} staler(s)" [stale-pre]))
-        (expect (format "<<SCALE-INJ-SHORT>> the fixture really is stale (pre={})" [stale-pre])
-            true (> stale-pre 0))
+        (expect (format "<<SCALE-INJ-SHORT>> the fixture CANNOT be made stale any more (pre={})" [stale-pre])
+            0 stale-pre)
         (env-gas 0)
         (ref-TS02-C3::AQP-FVT|C_Inject patron patron fvt-id ouro-id 10.0)
         (let
@@ -220,9 +244,9 @@
                         true (< g 250000))
                     (expect (format "<<SCALE-INJ-SHORT>> ...and it advanced G {}->{}" [g-pre g-post])
                         true (> g-post g-pre))
-                    ;;AND NOTHING WAS REPAIRED ON THE WAY THROUGH. The old inject's phase 0 would
-                    ;;have driven this to zero; a short inject leaves the oracle exactly as it
-                    ;;found it, which is the structural difference stated as an assertion.
+                    ;;AND THE ORACLE IS UNTOUCHED BY THE INJECT. It was already zero, so this is a
+                    ;;weaker case than it was before V80 -- kept because it is the one assertion
+                    ;;that would catch the inject acquiring a repair phase again.
                     (expect (format "<<SCALE-INJ-SHORT>> the inject fixed NOTHING -- still {} stale" [stale-pre])
                         stale-pre (length (ref-FVT::URH_FvtStalePresentUsers fvt-id)))
                 ]

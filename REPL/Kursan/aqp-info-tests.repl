@@ -472,9 +472,10 @@
                 ;;equality assertions were only ever true while components were zero. They were
                 ;;written pre-#76, this suite was orphaned, and so the re-pricing could not fail
                 ;;them. Restated as the relationship the model actually guarantees.
-                (expect-failure "<<MTX>> FINDING: the 2-step inject preview aborts on an unknown FVT"
-                    "No value found in table"
-                    (AQP-INFO.INFO_AQP-MTX|2Inject anhd "FVT-x" "OURO-x" 100.0))
+                ;;V80: INFO_AQP-MTX|2Inject is GONE with the MTX|2|C_Inject defpact it priced --
+                ;;the 2-step enforced-fresh inject existed only because the freshness SCAN could
+                ;;not fit beside the injection, and there is no scan. The equivalent probe on the
+                ;;surviving defpact is the sweep preview asserted on the next line.
                 (expect "<<MTX>> 2-sweep subsidised (ignis 0)" 0.0 (at "ignis-full" (at "ignis" i-mtxsweep)))
                 ;;FUNCTION COVERAGE (G6) — the ZERO half of `INFO_AQP-POOL|AbortVacate`.
                 ;;This preview quotes "Costs you nothing" for an op that visibly calls

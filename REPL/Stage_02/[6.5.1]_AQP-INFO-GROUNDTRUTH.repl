@@ -1680,46 +1680,16 @@
 ;;(`URCi_AddScore []`), so it is the exec, not the quote, that is unreachable.
 ;;|| NEXT >
 ;;
-(begin-tx "TX-INFO-GT-UNSTALEMINE — INFO_AQP-FVT|UnstaleMyScores quote vs measured charge")
-(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
-(namespace "ouronet-ns")
-(print "--- [TX-INFO-GT-UNSTALEMINE · 01 · refresh my own stale scores] ---")
-;;FUNCTION COVERAGE (G6) — `INFO_AQP-FVT|UnstaleMyScores`, per the owner's spec.
-;;State-independent preview (`URCi_UnstaleMyScores patron []`) against a heavy exec — the caller-side
-;;half of the deb-staleness machinery, priced flat.
-(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
-(let
-    (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (patron:string KST.ANHD)
-        (gas-id:string "GAS-98c486052a51")
-    )
-    (let
-        (
-            (predicted:decimal (at "ignis-need" (at "ignis" (AQP-INFO.INFO_AQP-FVT|UnstaleMyScores patron ["CodingDivisionTreasury-98c486052a51"]))))
-            (pre-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron))
-        )
-        (print (format "<(AQP-FVT|C_UnstaleMyScores)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|C_UnstaleMyScores patron patron ["CodingDivisionTreasury-98c486052a51"])]))
-        (let
-            (
-                (real:decimal (- pre-gas (ref-DPTF::UR_AccountSupply gas-id patron)))
-            )
-            (map print
-                [
-                    (format "<<TX-INFO-GT-UNSTALEMINE>> predicted={} real={}" [predicted real])
-                    (expect "<<TX-INFO-GT-UNSTALEMINE>> the quote equals what the op actually charged"
-                        real predicted)
-                    (expect "<<TX-INFO-GT-UNSTALEMINE>> ...and it is a real, non-zero charge"
-                        true (> real 0.0))
-                ]
-            )
-        )
-    )
-    ""
-)
-(env-sigs [])
-(rollback-tx)
+;; TX-INFO-GT-UNSTALEMINE IS GONE (V80). It measured `INFO_AQP-FVT|UnstaleMyScores`'s quote
+;; against what `AQP-FVT|C_UnstaleMyScores` actually charged -- a user refreshing their own
+;; stale scores. Nothing can go stale any more, so both the preview and the entrypoint are
+;; deleted and there is no charge left to compare.
+;;
+;; THE PROCEDURE THIS BLOCK SATISFIED IS NOT ABANDONED. Its successors are the allocation
+;; previews, `INFO_AQP-SCR|SetDebSlot` / `SetBoostSlot`, whose quote-versus-charge equality is
+;; asserted in `[6.2.16]_AQP-PRICE-SWEEP.repl <<TX-AQPP-002>>` against the same `URCi_` readers.
+;; A ground-truth block of their own is worth adding when a fixture exists that allocates a
+;; slot on a score it does not otherwise need -- the setup, not the measurement, is the work.
 
 ;;|| NEXT >
 ;;
@@ -1894,100 +1864,19 @@
 
 ;;|| NEXT >
 ;;
-(begin-tx "TX-INFO-GT-STREAM-PRE — latch CodingDivisionTreasury stream-eligible")
-(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
-(namespace "ouronet-ns")
-(print "--- [TX-INFO-GT-STREAM-PRE · 01 · the two latches C_InjectStream now requires] ---")
-;;WHY THIS TRANSACTION EXISTS. `C_InjectStream` is gated on `FVT|StreamEligible`, a one-way owner
-;;latch that in turn requires every ENABLED member score to be `drift-locked`. The boot fixture
-;;leaves both false, so the groundtruth block below cannot even reach its price comparison without
-;;establishing them first. `C_Step9_AddFvtScoreEntities` gives this treasury exactly ONE member --
-;;`score-entities=[sub=5 coding=1 snakes=1 shares=1]`, `04_AQP-BOOT.pact:1101` -- so one score
-;;lock suffices, and `TheCodingDivision` is never boosted anywhere in the tree, which is why it
-;;satisfies the "already provably drift-free" precondition without reconfiguration.
+;; TX-INFO-GT-STREAM-PRE IS GONE (V80), AND ITS ABSENCE IS THE POINT. It latched
+;; `CodingDivisionTreasury` stream-eligible -- two one-way latches -- because `C_InjectStream`
+;; refused an un-latched FVT, and it measured `INFO_AQP-FVT|LatchStreamEligible`'s quote against
+;; the charge on the way past.
 ;;
-;;IT IS COMMITTED, NOT ROLLED BACK, AND THAT IS DELIBERATE. A latch is irreversible, so committing
-;;one in a shared fixture is only safe where nothing downstream needs the property it forbids.
-;;[6.5.1] is the LAST load in `AQP-FULL.repl:128`, and the three boost/deb groundtruth blocks that
-;;follow (`TX-INFO-GT-SCRBOOST` / `SCRDEB` / `SCRBCLINK`) all operate on a `fresh` score of their
-;;own rather than on this one. Both halves of that have to stay true if this file ever moves.
+;; The latch bought a freshness proof ONCE instead of at every drip. That proof is free and
+;; permanent for every FVT now, so the gate, the entrypoint, its preview and this setup
+;; transaction are all deleted -- and the streamed-inject measurement below runs on an FVT that
+;; was never latched, which is a stronger statement than the one this block used to make.
 ;;
-;;THE COST STAYS OUT OF THE MEASUREMENT. Both latches bill IGNIS (`AQP-FVT|C_LatchStreamEligible`
-;;23.0, `AQP-SCR|C_LockScoreDrift` 13.0), and the block below differences the patron's GAS balance
-;;across `C_InjectStream` alone. Paying for them in a separate transaction is what keeps the
-;;quote-versus-charged comparison measuring the streamed inject and nothing else.
-(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
-;;FUNCTION COVERAGE (G6) — `INFO_AQP-SCR|LockScoreDrift` and `INFO_AQP-FVT|LatchStreamEligible`.
-;;
-;;THE AQP-INFO PROCEDURE HAS TWO HALVES AND THIS BLOCK IS THE SECOND.
-;;`modules/aqp/info-module-procedure.md` is not only about WRITING a preview — it is "for PROVING
-;;each info function reports the same cost the execution function actually bills". Both previews
-;;here satisfy the golden rule STRUCTURALLY (each derives its ifp from the very `URCi_` that its
-;;`C_` returns, rather than reimplementing the cost), but structural correctness is an ARGUMENT,
-;;and the procedure asks for a MEASUREMENT. This is the measurement.
-;;
-;;ONE SHOT, BY CONSTRUCTION. Both latches are one-way, so neither call can be repeated and neither
-;;cost can be re-measured. That is also why this cannot be a `rollback-tx`: the streamed-inject
-;;groundtruth below NEEDS the latched state to survive.
-(let
-    (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (patron:string KST.ANHD)
-        (gas-id:string "GAS-98c486052a51")
-        (fvt-id:string "CodingDivisionTreasury-98c486052a51")
-        (score-id:string "TheCodingDivision-98c486052a51")
-    )
-    ;; 1. the member first -- the vault latch SCANS members and refuses while any is unlocked.
-    (let
-        (
-            (predicted:decimal (at "ignis-need" (at "ignis"
-                (AQP-INFO.INFO_AQP-SCR|LockScoreDrift patron score-id))))
-            (pre-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron))
-        )
-        (print (format "<(AQP-SCR|C_LockScoreDrift)> => \"{}\""
-            [(ref-TS02-C3::AQP-SCR|C_LockScoreDrift patron (AQP-SCORE.UR_SCR|ScoreOwnerKonto score-id) score-id)]))
-        (let ((real:decimal (- pre-gas (ref-DPTF::UR_AccountSupply gas-id patron))))
-            (map print
-                [
-                    (format "<<TX-INFO-GT-LOCKDRIFT>> predicted={} real={}" [predicted real])
-                    (expect "<<TX-INFO-GT-LOCKDRIFT>> the quote equals what the drift lock charged"
-                        real predicted)
-                    (expect "<<TX-INFO-GT-LOCKDRIFT>> ...and it is a real, non-zero charge"
-                        true (> real 0.0))
-                    (expect "<<TX-INFO-GT-LOCKDRIFT>> ...and the member score is drift-locked"
-                        true (AQP-SCORE.UR_SCR|ScoreDriftLocked score-id))
-                ]
-            )
-        )
-    )
-    ;; 2. then the vault. HEAVY — it scans every enabled member, and the preview must still agree.
-    (let
-        (
-            (predicted:decimal (at "ignis-need" (at "ignis"
-                (AQP-INFO.INFO_AQP-FVT|LatchStreamEligible patron fvt-id))))
-            (pre-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron))
-        )
-        (print (format "<(AQP-FVT|C_LatchStreamEligible)> => \"{}\""
-            [(ref-TS02-C3::AQP-FVT|C_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id)]))
-        (let ((real:decimal (- pre-gas (ref-DPTF::UR_AccountSupply gas-id patron))))
-            (map print
-                [
-                    (format "<<TX-INFO-GT-LATCH>> predicted={} real={}" [predicted real])
-                    (expect "<<TX-INFO-GT-LATCH>> the quote equals what the stream latch charged"
-                        real predicted)
-                    (expect "<<TX-INFO-GT-LATCH>> ...and it is a real, non-zero charge"
-                        true (> real 0.0))
-                    (expect "<<TX-INFO-GT-LATCH>> ...and the treasury is stream-eligible"
-                        true (AQP-FVT.UR_FVT|StreamEligible fvt-id))
-                ]
-            )
-        )
-    )
-    ""
-)
-(env-sigs [])
-(commit-tx)
+;; The old note here warned that the latch was committed deliberately and that nothing
+;; downstream must need the property it forbids. That constraint is lifted: there is no
+;; irreversible state left in this file.
 
 ;;|| NEXT >
 ;;

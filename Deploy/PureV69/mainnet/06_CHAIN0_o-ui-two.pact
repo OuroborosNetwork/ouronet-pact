@@ -174,7 +174,7 @@
             ( (ref-U|CT:module{OuronetConstantsV2} U|CT)
               (ref-DALOS:module{OuronetDalosV4} DALOS)
               (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-              (ref-ELITE:module{EliteV2} ELITE)
+              (ref-ELITE:module{EliteV3} ELITE)
               (id:string (ref-DALOS::UR_EliteAurynID))
               (p:decimal (at 3 (URC_Prices)))
               (held:decimal (ref-DPTF::UR_AccountSupply id account))

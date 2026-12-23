@@ -106,18 +106,22 @@
     (ref-TS02-C3::AQP-FVT|C_Issue patron patron "StreamVault" 1 "|")
     (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [ouro-id] false (ref-U|CT::CT_BAR) false)
     (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id 1 score-id)
-    ;; 4. STREAM ELIGIBILITY — a prerequisite of C_InjectStream, not a nicety. A stream vests
-    ;;over up to 365 days and neither fixes nor requires DEB freshness, so a member score whose
-    ;;boost configuration can still drift would let the vesting schedule and the weights it pays
-    ;;against diverge mid-stream. The score latch must come FIRST: the vault latch SCANS every
-    ;;enabled member and refuses while any one of them is still unlocked.
+    ;; 4. NO STREAM ELIGIBILITY STEP ANY MORE (V80), and its removal is a behaviour change worth
+    ;;naming where it used to be. A stream vests over up to 365 days and neither fixes nor
+    ;;requires DEB freshness, so until V80 the owner had to prove -- once, irreversibly -- that
+    ;;every enabled member score was drift-locked, or the vesting schedule and the weights it
+    ;;paid against could diverge mid-stream. `C_LatchStreamEligible` was that proof.
+    ;;
+    ;;Nothing can diverge now: deb and boost apply only to ALLOCATED entities, capacity is read
+    ;;live rather than stored, and every path that moves either input resettles eagerly. So the
+    ;;proof is free and permanent for EVERY FVT, the latch is deleted, and a streaming aggregator
+    ;;no longer gives up drift-capable membership to get there. The score lock survives as a
+    ;;published promise and is still exercised here -- it is just no longer a prerequisite.
     (ref-TS02-C3::AQP-SCR|C_LockScoreDrift patron (AQP-SCORE.UR_SCR|ScoreOwnerKonto score-id) score-id)
-    (ref-TS02-C3::AQP-FVT|C_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id)
     (map print
         [ (format "<(vault stake-ready)> => {}" [(ref-FVT::URC_PoolEmployedScoresFvtStakeReady pool-id)])
           (expect "<<T-STREAM-FIXTURE>> vault stake-ready" true (ref-FVT::URC_PoolEmployedScoresFvtStakeReady pool-id))
-          (expect "<<T-STREAM-FIXTURE>> member score is drift-locked" true (AQP-SCORE.UR_SCR|ScoreDriftLocked score-id))
-          (expect "<<T-STREAM-FIXTURE>> vault is stream-eligible" true (ref-FVT::UR_FVT|StreamEligible fvt-id)) ]))
+          (expect "<<T-STREAM-FIXTURE>> member score is drift-locked" true (AQP-SCORE.UR_SCR|ScoreDriftLocked score-id)) ]))
 (env-sigs [])
 (commit-tx)
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -556,10 +560,9 @@
         (ref-TS02-C3::AQP-FVT|C_Issue patron patron "FarmStreamFvt" 0 ouro-id)
         (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [ouro-id] false (ref-U|CT::CT_BAR) false)
         (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id 1 score-id)
-        ;; stream eligibility, member-first — same prerequisite as the vault at <<T-STREAM-FIXTURE>>,
-        ;;and it applies to a class-0 FARM identically: the gate is on the FVT, not on its class.
+        ;; NO LATCH (V80) -- see <<T-STREAM-FIXTURE>>. This farm streams with nothing proven about
+        ;;its membership, which is the behaviour the deletion buys and was impossible before.
         (ref-TS02-C3::AQP-SCR|C_LockScoreDrift patron (AQP-SCORE.UR_SCR|ScoreOwnerKonto score-id) score-id)
-        (ref-TS02-C3::AQP-FVT|C_LatchStreamEligible patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id)
         (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible patron anhd anhd pool-id lp-id 1.0)
         ;;==== T-STREAM-06 · 02 · @t6: stream 240 OURO / 24h into the farm ====
         (print "--- [T-STREAM-06 · 02 · C_InjectStream 240/24h into farm] ---")

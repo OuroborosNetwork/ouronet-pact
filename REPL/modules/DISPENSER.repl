@@ -29,7 +29,32 @@
 ;;first. This is the THIRD file needing that edit after the move (ZALL and [5.2] were the others);
 ;;the coupling between a module's deploy position and its test position is real and unenforced.
 (load "../deploy-stage02.repl")
+
+;;|| ELITE-AURYN: SWITCH OFF FOR THE DISPENSER FIXTURE, THEN BACK ON.
+;;|| `[6.8]_Dispenser.repl` is a STAGE-1 fixture -- it seeds a 1.0 Elite-Auryn transfer before any
+;;|| score exists -- and since V80 an Elite-Auryn movement belongs on TS02-C4, which resettles the
+;;|| mover's DEB-allocated scores. In a Stage-1-only run TS02-C4 is not loaded and the switch is
+;;|| false, so the generic transfer is correct and the fixture passes untouched. Here Stage 2 has
+;;|| already run its executor, which throws the switch, so the same line is refused.
+;;||
+;;|| THE FIXTURE IS NOT WRONG AND IS NOT REWRITTEN. Flipping the switch off around it states the
+;;|| ordering fact out loud: this file predates the orchestrator. Rewriting it to call TS02-C4
+;;|| would make it unloadable in the Stage-1-only runs that are its normal home.
+(begin-tx)
+(namespace "ouronet-ns")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(ouronet-ns.ELITE.A_SetOrchestrationLive false)
+(env-sigs [])
+(commit-tx)
 (load "../Stage_01/[6.8]_Dispenser.repl")
+;;|| ...AND BACK ON, so everything after this point is held to the V80 rule again.
+(begin-tx)
+(namespace "ouronet-ns")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(ouronet-ns.ELITE.A_SetOrchestrationLive true)
+(env-sigs [])
+(commit-tx)
+
 
 ;;|| NEXT >
 ;;
