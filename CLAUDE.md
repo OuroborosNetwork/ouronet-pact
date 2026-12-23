@@ -375,6 +375,34 @@ property — that it runs as ONE DIRECT TRANSACTION and can be pasted into Execu
 fetched first. That is a convenience of invocation, not a capability: **there is no question a
 long function can answer that the short pair cannot.** Fan-out is orthogonal to all three.
 
+**V80 IS CUT AND GATE-GREEN, AND IT DELETES A SUBSYSTEM.** Three documents, in this order:
+[`HANDOFFS/HANDOFF-deb-boost-allocation.md`](OuronetInformational/HANDOFFS/HANDOFF-deb-boost-allocation.md)
+(the design and every measurement),
+[`HANDOFFS/HANDOFF-v80-cronoton-impact.md`](OuronetInformational/HANDOFFS/HANDOFF-v80-cronoton-impact.md)
+(what the Hub must re-point), and
+[`HANDOFFS/HANDOFF-v80-ui-rewire.md`](OuronetInformational/HANDOFFS/HANDOFF-v80-ui-rewire.md)
+(what OuronetUI must delete and build).
+
+The one sentence: **the inject was impossible, not slow.** On OuroLpFarm the freshness proof
+measured **2,115,859 of 2,140,625 gas — 99% of the call — and returned ZERO**, and every door was
+behind it, including `CCp_InjectFixChunk`, the door that exists to page the work. V80 removes the
+CONDITION rather than the check — deb and boost multipliers apply only to **allocated** score
+entities, allocation capacity is read **live** from the Elite tier instead of stored, and the two
+inputs that can move are propagated eagerly by the transaction that moves them. Measured after:
+**29,222 gas over 50 stakers**, O(1) in membership.
+
+**The new module is `TS02-C4`**, and the reason it must exist is the layer cake: the Elite-DEB
+tier lives in Stage 1 and the scores it multiplies live in Stage 2, so "refresh when the tier
+moves" cannot be a hook inside DPTF or DALOS — that is a call in the forbidden direction. Talos
+sits above both, which makes an orchestrated leg the one legal shape. `TS01-C1`'s generic
+true-fungible ops refuse an Elite-Auryn id and name it, **behind a switch** (`ELITE|T|Orchestration`)
+because the guard necessarily lands before its replacement exists.
+
+**Nine entrypoints deleted with no replacement**, including `C_UnstaleMyScores`, `Cp_FvtFixSlice`
+and the whole streaming latch — so `C_InjectStream` now works on EVERY FVT, and the irreversible
+trade an owner had to make to unlock streams ceases to exist. `URH_FvtStalePresentUsers` survives
+as the **oracle**: read in the suite, never from a transaction.
+
 **BEFORE V76 IS SENT, THE HUB AGENT MUST READ
 [`OuronetInformational/HANDOFFS/HANDOFF-v76-cronoton-impact.md`](OuronetInformational/HANDOFFS/HANDOFF-v76-cronoton-impact.md).**
 Short version: **ONE CRONOTON LEG IS RENAMED AND WILL BREAK.**
