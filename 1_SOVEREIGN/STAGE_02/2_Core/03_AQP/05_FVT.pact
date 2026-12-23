@@ -250,17 +250,17 @@
     (defun CC_ReassignCollectableStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
          current-beneficiary:string new-beneficiary:string))
     (defun XE_ReassignOrtoBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dpof-id:string nonce:integer
-         current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+         current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV12.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
     (defun XE_ReassignTrueFungibleBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
-         current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+         current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV12.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
     (defun XE_ReassignCollectableBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
-         current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+         current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV12.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
     (defun XE_TrueFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dptf-id:string
-         amount:decimal direction:bool settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+         amount:decimal direction:bool settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
     (defun XE_OrtoFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dpof-id:string
-         nonces:[integer] nonce-amounts:[decimal] direction:bool settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+         nonces:[integer] nonce-amounts:[decimal] direction:bool settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
     (defun XE_CollectableStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string collectable-id:string
-         son:bool nonces:[integer] nonce-amounts:[integer] direction:bool settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+         son:bool nonces:[integer] nonce-amounts:[integer] direction:bool settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
     (defun CC_ReassignOrtoStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dpof-id:string nonce:integer
          current-beneficiary:string new-beneficiary:string))
     (defun CC_ReassignTrueFungibleStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
@@ -682,7 +682,7 @@
     ;; duplicate copies of moved schemas (structural types referenced by staying FVT — #75 B' Stage 3)
     ;;{3.3}  tables
     ;;
-    (deftable FVT|T:{AcquisitionSchemasV11.FVT|Schema})                               ;; Key = <FVT-ID>
+    (deftable FVT|T:{AcquisitionSchemasV12.FVT|Schema})                               ;; Key = <FVT-ID>
       ;; Key = <FVT-ID>  (#75 B' Stage 1)
       ;; Key = <FVT-ID> | <Score-Entity-ID>
       ;; Key = <Multiplet-Family-ID>
@@ -716,8 +716,8 @@
     ;;modules; this schema is module-local and named by one, so the round pays for AQP-SCORE and
     ;;AQP-FVT and nothing else.
     ;;
-    (deftable FVT|T|VacateFreeze:{AcquisitionSchemasV11.FVT|VacateFreeze})            ;; Key = <FVT-ID>
-    (deftable FVT|T|SweepProgress:{AcquisitionSchemasV11.FVT|SweepProgress})          ;; Key = <Anchor-ID>
+    (deftable FVT|T|VacateFreeze:{AcquisitionSchemasV12.FVT|VacateFreeze})            ;; Key = <FVT-ID>
+    (deftable FVT|T|SweepProgress:{AcquisitionSchemasV12.FVT|SweepProgress})          ;; Key = <Anchor-ID>
       ;; Key = FVT|DSA-ORACLE-KEY (single global row)
                   ;; Key = <FVT-ID> | <Score-Entity-ID>
             ;; Key = <FVT-ID> | <DPTF-ID>
@@ -1738,7 +1738,7 @@
             (let
             (
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 ;;
                 ;;THE TWO HALVES OF THE CUSTODY RULE -- HISTORICAL; custody is retired, see 4.
                 ;;`mx-earning` = a `Z|` sleeping leg whose multiplier is scaled by the term still to run.
@@ -1900,7 +1900,7 @@
     ;;
     ;;
     ;; Early UDC: constructors required before UR_* with-default-read default objects.
-    (defun UDC_FVT|Schema:object{AcquisitionSchemasV11.FVT|Schema}
+    (defun UDC_FVT|Schema:object{AcquisitionSchemasV12.FVT|Schema}
         (
             can-upgrade:bool
             can-change-owner:bool
@@ -1909,7 +1909,7 @@
             stream-eligible:bool
             fvt-id:string
         )
-        @doc "Core constructor for object{AcquisitionSchemasV11.FVT|Schema} (identity/config). oracle-on (DSA toggle) passes through. \
+        @doc "Core constructor for object{AcquisitionSchemasV12.FVT|Schema} (identity/config). oracle-on (DSA toggle) passes through. \
             \ owner-konto/mosaic/membership-mode/split-mode moved to FVT|RewardAggregate (#75 B' Stage 2b)."
         {"can-upgrade"              : can-upgrade
         ,"can-change-owner"         : can-change-owner
@@ -1918,7 +1918,7 @@
         ,"stream-eligible"          : stream-eligible
         ,"fvt-id"                   : fvt-id}
     )
-    (defun UDC_FVT|RewardAggregate:object{AcquisitionSchemasV11.FVT|RewardAggregate}
+    (defun UDC_FVT|RewardAggregate:object{AcquisitionSchemasV12.FVT|RewardAggregate}
         (
             fvt-class:integer
             owner-konto:string
@@ -1937,7 +1937,7 @@
             dsa-unit-score:integer
             fvt-id:string
         )
-        @doc "Constructor for object{AcquisitionSchemasV11.FVT|RewardAggregate} — fvt-class + entity config the reward engine owns + reward aggregates (#75 B' Stage 1/2). \
+        @doc "Constructor for object{AcquisitionSchemasV12.FVT|RewardAggregate} — fvt-class + entity config the reward engine owns + reward aggregates (#75 B' Stage 1/2). \
             \ `dsa-family-id` is the PureV39 DSA lane pin: BAR for an ordinary aggregator, the \
             \ multiplet family every lane on a delegation vault must use."
         {"fvt-class"                : fvt-class
@@ -1997,7 +1997,7 @@
     ;;
     ;; Reads follow schema order: (1) FVT|Schema (2) ScoreEntityLink (3) MultipletFamily (4) RPS|Global (5) RPS|Member (6) RPS|User
     ;;
-    (defun UR_FVT|Fvt:object{AcquisitionSchemasV11.FVT|Schema} (fvt-id:string)
+    (defun UR_FVT|Fvt:object{AcquisitionSchemasV12.FVT|Schema} (fvt-id:string)
         @doc "Reads full FVT definition row from FVT|T."
         (read FVT|T fvt-id)
     )
@@ -2017,7 +2017,7 @@
             frozen
         )
     )
-    (defun UR_FVT|SweepProgress:object{AcquisitionSchemasV11.FVT|SweepProgress} (anchor-id:string)
+    (defun UR_FVT|SweepProgress:object{AcquisitionSchemasV12.FVT|SweepProgress} (anchor-id:string)
         @doc "The paginated re-score sweep cursor for anchor-id; defaults to an inactive empty cursor when no \
             \ sweep is open. Module-only (returns a module schema)."
         (with-default-read FVT|T|SweepProgress anchor-id
@@ -2087,7 +2087,7 @@
         (let
             (
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-SWP:module{SwapperV5} SWP)
                 (sentinel:string "|")
                 (pool-score-id:string
@@ -2118,7 +2118,7 @@
         @doc "Pool id for collect/settle SCR reads: score pool or triplet silver pool."
         (let 
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_SCORE)
                 (ref-SCR::UR_SCR|ScoreAqpoolLink score-entity-id)
@@ -2174,7 +2174,7 @@
             \ owner."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             ;;DISPATCHED BY EXISTENCE, NOT BY THE TYPE ARGUMENT. `URC_ScoreEntityMemberIds`
             ;;answers [bronze silver golden] for an ISSUED triplet and [id] for anything else --
@@ -2306,7 +2306,7 @@
             \ the whole member. See AQP-SCORE's SCR|C>LOCK-SCORE-DRIFT for what the latch proves."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (enforce
@@ -2536,7 +2536,7 @@
             )
             (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (fvt-class:integer (ref-RPS::UR_FVT|FvtClass fvt-id))
                 (score-owner:string (ref-SCR::UR_SCR|ScoreOwnerKonto score-id))
                 (score-class:integer (ref-SCR::UR_SCR|ScoreClass score-id))
@@ -2590,7 +2590,7 @@
         ;;eagerly, so a triplet that does not exist aborted on "row not found" and the guard was
         ;;unreachable for EVERY input. URC_TripletExists is a with-default-read written precisely
         ;;to answer for a missing row -- it simply never got the chance. Hoisted here.
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (enforce (ref-SCR::URC_TripletExists triplet-id) "Triplet must be issued in AQP-SCORE"))
         (let
             (
@@ -2598,7 +2598,7 @@
             )
             (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (fvt-class:integer (ref-RPS::UR_FVT|FvtClass fvt-id))
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
@@ -2790,7 +2790,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (reward-kind:string (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
                 ;; the score's employing pool (triplet ⇒ silver leg's pool — mirrors C_Collect's resolution)
@@ -2874,7 +2874,7 @@
     ;; WU lists every schema field: defun when used; comment when [.], select key, or mutates via WW_*.
     ;;
     (defun WI_Fvt:string
-        (fvt-id:string row:object{AcquisitionSchemasV11.FVT|Schema})
+        (fvt-id:string row:object{AcquisitionSchemasV12.FVT|Schema})
         @doc "Insert FVT|T full row (issue only)."
         (require-capability (SECURE))
         (insert FVT|T fvt-id row)
@@ -3072,7 +3072,7 @@
             (let
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (score-ids:[string]
                         (ref-ANK::UR_BC|ScoreLinks (ref-ANK::UR_ANK|BoostClassId anchor-id)))
@@ -3096,7 +3096,7 @@
             (let
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (score-ids:[string]
                         (ref-ANK::UR_BC|ScoreLinks (ref-ANK::UR_ANK|BoostClassId anchor-id)))
@@ -3383,7 +3383,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
@@ -3476,7 +3476,7 @@
             \ boost-link is BAR -- the rung the others point at. A single score has none."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
             (let
@@ -3575,7 +3575,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
             )
@@ -3817,7 +3817,7 @@
             (P|UEV_IMC)
             (let
                 (
-                    (pending:object{AcquisitionSchemasV11.FVT|PendingMember}
+                    (pending:object{AcquisitionSchemasV12.FVT|PendingMember}
                         (ref-RPS::UR_FVT-PND|Pending fvt-id score-entity-id))
                 )
                 (let
@@ -4528,7 +4528,7 @@
             (let
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     ;;
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
@@ -4583,7 +4583,7 @@
             (let
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     ;;
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
@@ -5034,10 +5034,10 @@
             (let
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     ;;
-                    (cursor:object{AcquisitionSchemasV11.FVT|SweepProgress} (UR_FVT|SweepProgress anchor-id))
+                    (cursor:object{AcquisitionSchemasV12.FVT|SweepProgress} (UR_FVT|SweepProgress anchor-id))
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
                 )
                 (let
@@ -5148,7 +5148,7 @@
             \ always used. Lifted out of <C_Collect>'s let so the evict path derives it identically."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (ref-SCR::UR_SCR|ScoreAqpoolLink (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
@@ -5714,7 +5714,7 @@
                     ;;`XI_TrueFungibleStakePhases`; binding them here as well would resolve three
                     ;;module references for nothing, exactly as for `CC_OrtoFungibleStakeFlow` beside it.
                     (settle-beneficiary:string executee)
-                    (settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}
+                    (settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}
                         (ref-RPS::URHC_BuildStakeSettleBundle pool-id settle-beneficiary)
                     )
                 )
@@ -5737,7 +5737,7 @@
             direction:bool
             move-asset:bool
             settle-beneficiary:string
-            settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}
+            settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}
         )
         @doc "The TF stake/unstake phase chain, extracted so the ordinary flow and \
             \ `CC_ReassignTrueFungibleStakeBeneficiary` run the same code instead of two copies \
@@ -5760,7 +5760,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
@@ -5845,7 +5845,7 @@
                     ;; the real beneficiary on unstake too, so the exact (owner, beneficiary) tracker row is settled —
                     ;; no self-key derivation (which stranded non-self stakes). Sufficiency is enforced in the cap.
                     (settle-beneficiary:string executee)
-                    (settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}
+                    (settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}
                         (ref-RPS::URHC_BuildStakeSettleBundle pool-id settle-beneficiary)
                     )
                 )
@@ -5860,8 +5860,8 @@
     (defun XE_ReassignOrtoBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator}
         (patron:string owner:string pool-id:string dpof-id:string nonce:integer
          current-beneficiary:string new-beneficiary:string
-         bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}
-         bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+         bundle-out:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}
+         bundle-in:object{AcquisitionSchemasV12.FVT|StakeSettleBundle})
         @doc "The Orto beneficiary reassignment, with BOTH settle bundles SUPPLIED by the \
             \ caller instead of built here. Identical in every other respect to \
             \ `CC_ReassignOrtoStakeBeneficiary`, which stays and still builds its own. \
@@ -5918,8 +5918,8 @@
     (defun XE_ReassignTrueFungibleBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator}
         (patron:string owner:string pool-id:string dptf-id:string amount:decimal
          current-beneficiary:string new-beneficiary:string
-         bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}
-         bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+         bundle-out:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}
+         bundle-in:object{AcquisitionSchemasV12.FVT|StakeSettleBundle})
         @doc "Beneficiary reassignment with BOTH settle bundles SUPPLIED by the caller \
             \ instead of built here -- see `XE_ReassignOrtoBeneficiaryWithBundles` for the \
             \ full rationale. The authorisation, the capability and the two phase legs are \
@@ -5963,8 +5963,8 @@
     (defun XE_ReassignCollectableBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator}
         (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
          current-beneficiary:string new-beneficiary:string
-         bundle-out:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}
-         bundle-in:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+         bundle-out:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}
+         bundle-in:object{AcquisitionSchemasV12.FVT|StakeSettleBundle})
         @doc "Beneficiary reassignment with BOTH settle bundles SUPPLIED by the caller \
             \ instead of built here -- see `XE_ReassignOrtoBeneficiaryWithBundles` for the \
             \ full rationale. The authorisation, the capability and the two phase legs are \
@@ -6035,7 +6035,7 @@
     (defun XE_TrueFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string executee:string pool-id:string dptf-id:string
          amount:decimal direction:bool
-         settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+         settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle})
         @doc "The TrueFungible stake/unstake recipe with its settle bundle SUPPLIED by the \
             \ caller instead of built here. Identical in every other respect to \
             \ `CC_TrueFungibleStakeFlow`, which stays and still builds its own. \
@@ -6064,7 +6064,7 @@
     (defun XE_OrtoFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string executee:string pool-id:string dpof-id:string
          nonces:[integer] nonce-amounts:[decimal] direction:bool
-         settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+         settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle})
         @doc "The OrtoFungible stake/unstake recipe with its settle bundle SUPPLIED by the \
             \ caller -- see `XE_TrueFungibleStakeFlowWithBundle` for why the bundle is a \
             \ parameter and why the authorisation stays here. `direction` carries stake and \
@@ -6083,7 +6083,7 @@
     (defun XE_CollectableStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string executee:string pool-id:string collectable-id:string
          son:bool nonces:[integer] nonce-amounts:[integer] direction:bool
-         settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+         settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle})
         @doc "The DPDC collectable stake/unstake recipe with its settle bundle SUPPLIED by the \
             \ caller -- see `XE_TrueFungibleStakeFlowWithBundle` for why the bundle is a \
             \ parameter and why the authorisation stays here. \
@@ -6114,7 +6114,7 @@
             direction:bool
             move-asset:bool
             settle-beneficiary:string
-            settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}
+            settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}
         )
         @doc "The ORTO stake/unstake phase chain, extracted so the ordinary flow and the CUSTODIAL \
             \ recipes run the same code instead of three copies of it. \
@@ -6136,7 +6136,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
@@ -6220,7 +6220,7 @@
             (let
                 (
                     (settle-beneficiary:string executee)
-                    (settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}
+                    (settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}
                         (ref-RPS::URHC_BuildStakeSettleBundle pool-id settle-beneficiary)
                     )
                 )
@@ -6246,7 +6246,7 @@
             direction:bool
             move-asset:bool
             settle-beneficiary:string
-            settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}
+            settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}
         )
         @doc "Extracted from `CC_CollectableStakeFlow`, mirroring `XI_OrtoStakePhases` exactly: \
             \ the ordinary flow passes `tracker-owner = transfer-sender = executor`; \
@@ -6258,7 +6258,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
             (ref-IGNIS::UDC_ConcatenateOutputCumulators
@@ -6346,7 +6346,7 @@
         (let
             (
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (> (length
                    (filter
@@ -6486,7 +6486,7 @@
                 (with-capability (GOV|FVT_ADMIN)
                 (let
                     (
-                        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     )
                     (with-capability (SECURE)
                         (WI_Fvt fvt-id
@@ -6568,7 +6568,7 @@
                 (with-capability (GOV|FVT_ADMIN)
                 (let
                     (
-                        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     )
                     (with-capability (SECURE)
                         (WI_Fvt fvt-id

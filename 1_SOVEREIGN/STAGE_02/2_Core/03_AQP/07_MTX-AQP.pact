@@ -334,7 +334,7 @@
             \ recompute-set size. Read-only; sweep-in-progress keeps it fixed across defpact steps."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
             )
             (fold (+) 0
@@ -359,7 +359,7 @@
                 (lambda (acc:object sid:string)
                     (let
                         (
-                            (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                            (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                             (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
                             (seen-before:integer (at "seen" acc))
                             (fvt:string (ref-SCR::UR_SCR|ScoreFvtLink sid))

@@ -480,10 +480,10 @@
     )
     ;;
     ;;{3.3}  tables
-    (deftable DSA|T|Template:{AcquisitionSchemasV11.DSA|Template})                    ;; Key = <FVT-ID>
-    (deftable DSA|T|Agency:{AcquisitionSchemasV11.DSA|Agency})                        ;; Key = <FVT-ID> | <Score-Entity-ID>
-    (deftable DSA|T|OracleAuth:{AcquisitionSchemasV11.DSA|OracleAuth})                ;; Key = <FVT-ID>
-    (deftable DSA|T|OperatorAgency:{AcquisitionSchemasV11.DSA|OperatorAgency})        ;; Key = <FVT-ID> | <operator-konto>
+    (deftable DSA|T|Template:{AcquisitionSchemasV12.DSA|Template})                    ;; Key = <FVT-ID>
+    (deftable DSA|T|Agency:{AcquisitionSchemasV12.DSA|Agency})                        ;; Key = <FVT-ID> | <Score-Entity-ID>
+    (deftable DSA|T|OracleAuth:{AcquisitionSchemasV12.DSA|OracleAuth})                ;; Key = <FVT-ID>
+    (deftable DSA|T|OperatorAgency:{AcquisitionSchemasV12.DSA|OperatorAgency})        ;; Key = <FVT-ID> | <operator-konto>
     (deftable DSA|T|AgencyAdmin:{DSA|AgencyAdmin})              ;; Key = <FVT-ID> | <Score-Entity-ID>
 
     ;;<=========================================================================>
@@ -524,7 +524,7 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
                 (enforce (= (ref-RPS::UR_FVT|FvtClass fvt-id) 0) "DSA vault must be a class-0 FVT")
@@ -1029,17 +1029,17 @@
     )
     ;;
     ;; [UDC] construct
-    (defun UDC_DSA|Template:object{AcquisitionSchemasV11.DSA|Template}
+    (defun UDC_DSA|Template:object{AcquisitionSchemasV12.DSA|Template}
         (model-id:string unit-score:integer active:bool fvt-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV11.DSA|Template}."
+        @doc "Core constructor for object{AcquisitionSchemasV12.DSA|Template}."
         {"model-id"            : model-id
         ,"unit-score"          : unit-score
         ,"active"              : active
         ,"fvt-id"              : fvt-id}
     )
-    (defun UDC_DSA|Agency:object{AcquisitionSchemasV11.DSA|Agency}
+    (defun UDC_DSA|Agency:object{AcquisitionSchemasV12.DSA|Agency}
         (operator-konto:string fee-per-mille:integer nodes:integer uptime:integer fvt-id:string score-entity-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV11.DSA|Agency}."
+        @doc "Core constructor for object{AcquisitionSchemasV12.DSA|Agency}."
         {"operator-konto" : operator-konto
         ,"fee-per-mille"  : fee-per-mille
         ,"nodes"          : nodes
@@ -1052,18 +1052,18 @@
         ,"fvt-id"         : fvt-id
         ,"score-entity-id": score-entity-id}
     )
-    (defun UDC_DSA|OperatorAgency:object{AcquisitionSchemasV11.DSA|OperatorAgency}
+    (defun UDC_DSA|OperatorAgency:object{AcquisitionSchemasV12.DSA|OperatorAgency}
         (score-entity-id:string pool-id:string fvt-id:string operator-konto:string)
-        @doc "Core constructor for object{AcquisitionSchemasV11.DSA|OperatorAgency} — the reuse \
+        @doc "Core constructor for object{AcquisitionSchemasV12.DSA|OperatorAgency} — the reuse \
             \ index a reopen reads to find the triplet and pool it must pick back up."
         {"score-entity-id" : score-entity-id
         ,"pool-id"         : pool-id
         ,"fvt-id"          : fvt-id
         ,"operator-konto"  : operator-konto}
     )
-    (defun UDC_DSA|OracleAuth:object{AcquisitionSchemasV11.DSA|OracleAuth}
+    (defun UDC_DSA|OracleAuth:object{AcquisitionSchemasV12.DSA|OracleAuth}
         (oracle-guard:guard fvt-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV11.DSA|OracleAuth}."
+        @doc "Core constructor for object{AcquisitionSchemasV12.DSA|OracleAuth}."
         {"oracle-guard" : oracle-guard
         ,"fvt-id"       : fvt-id}
     )
@@ -1132,7 +1132,7 @@
     )
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     ;; [UR]  read
-    (defun UR_DSA-TMP|Template:object{AcquisitionSchemasV11.DSA|Template} (fvt-id:string)
+    (defun UR_DSA-TMP|Template:object{AcquisitionSchemasV12.DSA|Template} (fvt-id:string)
         @doc "Reads the full DSA template row for a vault."
         (read DSA|T|Template fvt-id)
     )
@@ -1148,7 +1148,7 @@
         @doc "Reads whether a DSA vault template is active."
         (at "active" (read DSA|T|Template fvt-id ["active"]))
     )
-    (defun UR_DSA-AGN|Agency:object{AcquisitionSchemasV11.DSA|Agency} (fvt-id:string score-entity-id:string)
+    (defun UR_DSA-AGN|Agency:object{AcquisitionSchemasV12.DSA|Agency} (fvt-id:string score-entity-id:string)
         @doc "Reads the full agency row (absent ⇒ defaults: no operator, min fee, no nodes, full uptime)."
         (with-default-read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)
             {"operator-konto": "", "fee-per-mille": DSA_FEE_MIN, "nodes": 0, "uptime": DSA_UPTIME_FULL
@@ -1238,7 +1238,7 @@
             \ noise than signal."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (fold (+) 0.0
                 (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreTotalBaseScore sid))
@@ -1409,7 +1409,7 @@
         ;;would show as a silent zero for two of three rungs.
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
             )
             (fold (+) 0.0
@@ -1657,7 +1657,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
             )
             (ref-IGNIS::UDC_ConcatenateOutputCumulators
@@ -1900,7 +1900,7 @@
             \ that, which is exactly why it earns more without occupying another slot."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (fold (+) 0.0
                 (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreTotalDebScore sid))
@@ -1915,7 +1915,7 @@
             \ pools they are separately employed by rather than one shared id."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
             )
             (fold (+) 0.0
@@ -2066,7 +2066,7 @@
             \ has exactly three named slots."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (model-id:string (UR_DSA-TMP|ModelId fvt-id))
             )
@@ -2160,18 +2160,18 @@
     )
     ;;{5.5}  Write [W]
     ;; [W]   write
-    (defun WI_Template:string (fvt-id:string row:object{AcquisitionSchemasV11.DSA|Template})
+    (defun WI_Template:string (fvt-id:string row:object{AcquisitionSchemasV12.DSA|Template})
         @doc "Insert a DSA vault template row. require SECURE."
         (require-capability (SECURE))
         (insert DSA|T|Template fvt-id row)
     )
-    (defun WI_Agency:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV11.DSA|Agency})
+    (defun WI_Agency:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV12.DSA|Agency})
         @doc "Insert a DSA agency row. require SECURE."
         (require-capability (SECURE))
         (insert DSA|T|Agency (UCk_Agency fvt-id score-entity-id) row)
     )
     (defun WI_OperatorAgency:string
-        (fvt-id:string operator-konto:string row:object{AcquisitionSchemasV11.DSA|OperatorAgency})
+        (fvt-id:string operator-konto:string row:object{AcquisitionSchemasV12.DSA|OperatorAgency})
         @doc "Insert the (vault, operator) reuse index. INSERT, not write -- a second insert on \
             \ the same key aborts, which is a second line of defence behind the explicit \
             \ URC_DsaOperatorHasAgency enforce in C_AdmitAgency. require SECURE."
@@ -2222,7 +2222,7 @@
             , "score-entity-id" : score-entity-id })
     )
 
-    (defun WI_OracleAuth:string (fvt-id:string row:object{AcquisitionSchemasV11.DSA|OracleAuth})
+    (defun WI_OracleAuth:string (fvt-id:string row:object{AcquisitionSchemasV12.DSA|OracleAuth})
         @doc "Write (set / rotate) a DSA vault's oracle authority row. require SECURE."
         (require-capability (SECURE))
         (write DSA|T|OracleAuth fvt-id row)
@@ -2729,7 +2729,7 @@
                     ;;MODREF, NOT A DOT CALL. A dot call pins the callee's code at THIS module's
                     ;;deploy time -- `_dotpin.py` caught exactly that here. The modref binds through
                     ;;the interface instead, so AQP-SCORE can be redeployed without stranding DSA.
-                    (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+                    (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
                         (WI_OperatorAgency fvt-id executor
                             (UDC_DSA|OperatorAgency score-entity-id
                                 (ref-SCR::UR_SCR|ScoreAqpoolLink

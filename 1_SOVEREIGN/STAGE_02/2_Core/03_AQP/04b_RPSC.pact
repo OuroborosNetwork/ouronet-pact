@@ -617,7 +617,7 @@
                                         (lambda (acc:object idx:integer)
                                             (let
                                                 (
-                                                    (s:object{AcquisitionSchemasV11.FVT|RPS|Stream} (ref-RPS::UR_FVT-RS|Stream fvt-id dptf-id idx))
+                                                    (s:object{AcquisitionSchemasV12.FVT|RPS|Stream} (ref-RPS::UR_FVT-RS|Stream fvt-id dptf-id idx))
                                                 )
                                                 {
                                                 "rate"
@@ -658,8 +658,8 @@
         @doc "Class-matched phase-4 leg (OF/SF/NF): Σ SCORE.URC_StakeScoreDeltaIgnisUnit over the pool's \
             \ employed scores whose SCORE.UR_SCR|ScoreClass ∈ classes — mirrors XE_Apply{OrtoFungible, \
             \ Collectable}StakeDelta, which emit 0.0 for non-matching classes (OF: {0,2}; SF: {3}; NF: {4})."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
-            (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
                 (fold (+) 0.0
                     (map (lambda (sid:string) (ref-SCR::URC_StakeScoreDeltaIgnisUnit sid))
                          (filter (lambda (sid:string) (contains (ref-SCR::UR_SCR|ScoreClass sid) classes))
@@ -1049,7 +1049,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 ;;
                 (pool-id:string
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)

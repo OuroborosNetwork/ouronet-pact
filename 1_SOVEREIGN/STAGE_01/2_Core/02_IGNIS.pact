@@ -638,6 +638,8 @@
         ,"AQP-ANK|C_RevokeAnchor"                       : 67.0
         ,"AQP-ANK|C_RevokeBoostClass"                   : 10.0
         ,"AQP-DSA|C_BurnRoyalty"                        : 5.0
+        ,"AQP-SCR|C_SetBoostSlot"                       : 8.0
+        ,"AQP-SCR|C_SetDebSlot"                         : 8.0
         ,"AQP-DSA|C_DefineDelegationVault"              : 11.0
         ,"AQP-DSA|C_FuelRoyalty"                        : 5.0
         ,"AQP-DSA|CC_OpenAgency"                         : 11.0

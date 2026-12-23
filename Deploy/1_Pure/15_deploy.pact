@@ -1,55 +1,27 @@
 ;; ---------------------------------------------------------------------------
-;; OURONET DEPLOY -- file 15 of 17
-;; This is STEP 15 of 18 in the full sequence (see Deploy/MANIFEST.md).
+;; OURONET DEPLOY -- file 15 of 18
+;; This is STEP 15 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-14 must have run first, including the init steps between deploys.
-;; 8 source file(s), 229,029 gas measured in the REPL gas model, 208,416 bytes
+;; 3 source file(s), 300,666 gas measured in the REPL gas model, 320,527 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
-;;   2_CITIZEN/7_Launchpad/1_Spark/01_Spark.pact
-;;   2_CITIZEN/7_Launchpad/2_Snakes/02_Snakes.pact
-;;   2_CITIZEN/7_Launchpad/3_Custodians/03_Custodians.pact
-;;   2_CITIZEN/7_Launchpad/4_StoicPay/04_STOICPAY.pact
-;;   2_CITIZEN/7_Launchpad/5_StoicIco/05_STOAICO.pact
-;;   2_CITIZEN/7_Launchpad/99_TS02-CPAD.pact
-;;   1_SOVEREIGN/STAGE_02/Z_Reads/01_INFO-TWO.pact
-;;   2_CITIZEN/4_BunniesMinter/02_KBunnies.pact
+;;   1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
+;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact
+;;   1_SOVEREIGN/STAGE_02/3_Talos/05_TS02-DPAD.pact
 ;;
-;; TOTAL: 0 interface(s), 8 module(s), 18 table(s)
+;; TOTAL: 1 interface(s), 3 module(s), 4 table(s)
 ;; What it DEPLOYS, in load order:
-;;   -- 2_CITIZEN/7_Launchpad/1_Spark/01_Spark.pact
-;;      module     DEMIPAD-SPARK
+;;   -- 1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
+;;      interface  TalosStageTwo_ClientThreeV22
+;;      module     TS02-C3
 ;;      table      P|T
 ;;      table      P|MT
-;;      table      SPARK|T|Properties
-;;   -- 2_CITIZEN/7_Launchpad/2_Snakes/02_Snakes.pact
-;;      module     DEMIPAD-SNAKES
+;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact
+;;      module     AQP-INFO
+;;   -- 1_SOVEREIGN/STAGE_02/3_Talos/05_TS02-DPAD.pact
+;;      module     TS02-DPAD
 ;;      table      P|T
 ;;      table      P|MT
-;;      table      SNAKES|T|Properties
-;;   -- 2_CITIZEN/7_Launchpad/3_Custodians/03_Custodians.pact
-;;      module     DEMIPAD-CUSTODIANS
-;;      table      P|T
-;;      table      P|MT
-;;      table      CUSTODIANS|T|Properties
-;;   -- 2_CITIZEN/7_Launchpad/4_StoicPay/04_STOICPAY.pact
-;;      module     DEMIPAD-STOICPAY
-;;      table      P|T
-;;      table      P|MT
-;;      table      KPAY|T|Properties
-;;   -- 2_CITIZEN/7_Launchpad/5_StoicIco/05_STOAICO.pact
-;;      module     STOAICO
-;;      table      P|T
-;;      table      P|MT
-;;      table      STOAICO|T|User
-;;      table      STOAICO|T|General
-;;   -- 2_CITIZEN/7_Launchpad/99_TS02-CPAD.pact
-;;      module     TS02-CPAD
-;;      table      P|T
-;;      table      P|MT
-;;   -- 1_SOVEREIGN/STAGE_02/Z_Reads/01_INFO-TWO.pact
-;;      module     INFO-TWO
-;;   -- 2_CITIZEN/4_BunniesMinter/02_KBunnies.pact
-;;      module     KBN
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
 ;; and the `ouronet-ns` namespace, which the first line sets.
@@ -57,2682 +29,483 @@
 
 (namespace "ouronet-ns")
 
-;; ===== 2_CITIZEN/7_Launchpad/1_Spark/01_Spark.pact =================
-;; SparksV4: already deployed and unchanged -- see LIVE_INTERFACES
-
-(module DEMIPAD-SPARK GOV
-    (implements OuronetPolicyV2)
-    (implements SparksV4)
-    (defconst GOV|MD_SPARK                              (keyset-ref-guard (GOV|Demiurgoi)))
-    (defcap GOV ()                                      (compose-capability (GOV|SPARK_ADMIN)))
-    (defcap GOV|SPARK_ADMIN ()                          (enforce-guard GOV|MD_SPARK))
-    (defun GOV|Demiurgoi ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::GOV|Demiurgoi)
+;; ===== 1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact ================
+(interface TalosStageTwo_ClientThreeV22
+    @doc "Exposes Stage Two Third Batch of Client Functions: \
+        \ the AcquisitionPools Client Functions"
+    (defun URCi_IssueGenericEarningVault:object{IgnisCollectorV4.OutputCumulator}
+        (owner-konto:string vault-name:string stake-dptf-id:string reward-dptf-id:string)
+    )
+    (defun AQP-POOL|CC_VacateTrueFungible:string (patron:string executor:string pool-id:string))
+    (defun AQP-POOL|CC_VacateOrtoFungible:string (patron:string executor:string pool-id:string dpof-id:string))
+    (defun AQP-POOL|CC_VacateSemiFungible:string (patron:string executor:string pool-id:string dpsf-id:string))
+    (defun AQP-POOL|CC_VacateNonFungible:string (patron:string executor:string pool-id:string dpnf-id:string))
+    (defun AQP-ANK|C_RevokeBoostClass:string (patron:string executor:string boost-class-id:string))
+    (defun AQP-ANK|C_IssueTrueFungibleAnchor:string
+        (patron:string executor:string anchor-name:string dptf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dptf-amount:decimal)
+    )
+    (defun AQP-ANK|C_IssueSemiFungibleAnchor:string
+        (patron:string executor:string anchor-name:string dpsf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpsf-nonce:integer)
+    )
+    (defun AQP-ANK|C_IssueNonFungibleAnchor:string
+        (patron:string executor:string anchor-name:string dpnf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpnf-trait-key:string dpnf-trait-value:string)
+    )
+    (defun AQP-ANK|C_IssueNonFungibleSetAnchor:string
+        (patron:string executor:string anchor-name:string dpnf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpnf-nonce-class:integer)
+    )
+    (defun AQP-ANK|C_RevokeAnchor:string (patron:string executor:string anchor-id:string))
+    (defun AQP-SCR|C_SetDebSlot:string
+        (patron:string executor:string position:integer score-entity-id:string))
+    (defun AQP-SCR|C_SetBoostSlot:string
+        (patron:string executor:string boost-class-id:string position:integer score-entity-id:string))
+    (defun AQP-SCR|C_IssueLiquidityScore:string
+        (patron:string executor:string score-name:string precision:integer lp-denominator:string mx-frozen:decimal mx-sleeping:decimal)
+    )
+    (defun AQP-SCR|C_IssueTrueFungibleScore:string
+        (patron:string executor:string score-name:string precision:integer mx-frozen:decimal)
+    )
+    (defun AQP-SCR|C_IssueOrtoFungibleScore:string
+        (patron:string executor:string score-name:string precision:integer mx-sleeping:decimal mx-hibernated:decimal)
+    )
+    (defun AQP-SCR|C_IssueSemiFungibleScore:string
+        (patron:string executor:string score-name:string precision:integer sft-equality:bool)
+    )
+    (defun AQP-SCR|C_IssueNonFungibleScore:string
+        (patron:string executor:string score-name:string precision:integer nft-score-model:integer)
+    )
+    (defun AQP-SCR|C_RotateScoreOwnership:string (patron:string executor:string executee:string score-id:string))
+    (defun AQP-SCR|C_ControlScore:string (patron:string executor:string score-id:string new-can-upgrade:bool new-can-change-owner:bool))
+    (defun AQP-SCR|C_CreateScoreBoostClassLink:string (patron:string executor:string score-id:string boost-class-id:string))
+    (defun AQP-SCR|C_CreateScoreBoostLink:string (patron:string executor:string score-id:string boost-score-id:string))
+    (defun AQP-SCR|C_EnableDebBoost:string (patron:string executor:string score-id:string))
+    (defun AQP-SCR|C_SetSingleShareWeight:string (patron:string executor:string score-id:string flag:bool))
+    (defun AQP-SCR|C_LockScoreDrift:string (patron:string executor:string score-id:string))
+    (defun AQP-FVT|C_LatchStreamEligible:string (patron:string executor:string fvt-id:string))
+    (defun AQP-FVT|C_RecomputeMemberCounts:string (patron:string fvt-id:string))
+    (defun AQP-FVT|C_IssueScoreFromLatchedTemplate:[string] (patron:string executor:string fvt-id:string))
+    (defun AQP-FVT|C_LatchFarmTemplate:string (patron:string executor:string fvt-id:string))
+    (defun AQP-FVT|C_ClearFarmTemplate:string (patron:string executor:string fvt-id:string))
+    (defun AQP-FVT|C_RegisterScoreEntity:string (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string))
+    (defun AQP-FVT|C_AdmitScoreEntity:string (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun AQP-FVT|C_RejectScoreEntity:string (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun AQP-FVT|C_WithdrawScoreEntity:string (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun AQP-SCR|C_IssueTriplet:string
+        (patron:string executor:string bronze-score-id:string silver-score-id:string golden-score-id:string)
+    )
+    (defun AQP-SCR|C_IssueSingleScoreModel:string
+        (patron:string executor:string model-name:string score-class:integer collectable-id:string precision:integer nonces:[integer] nonce-score-values:[decimal] boost-class-id:string)
+    )
+    (defun AQP-SCR|C_CombineTripletScoreModel:string
+        (patron:string executor:string model-name:string bronze-model-id:string silver-model-id:string golden-model-id:string)
+    )
+    (defun AQP-SCR|C_IssueScoreFromModel:string (patron:string executor:string model-id:string agency-name:string))
+    (defun AQP-SCR|C_IssueSemiFungibleScoreDefinition:string
+        (patron:string executor:string score-id:string dpsf-id:string nonces:[integer] nonce-score-values:[decimal])
+    )
+    (defun AQP-SCR|C_IssueNonFungibleScoreDefinition:string
+        (patron:string executor:string score-id:string dpnf-id:string trait-keys:[string] trait-values:[string] trait-score-values:[decimal])
+    )
+    (defun AQP-SCR|C_IssueNonFungibleSetScoreDefinition:string
+        (patron:string executor:string score-id:string dpnf-id:string dpnf-nonce-classes:[integer] class-score-values:[decimal])
+    )
+    (defun AQP-POOL|C_Issue:string
+        (patron:string executor:string pool-name:string asset-id:string aqp-class:integer)
+    )
+    (defun AQP-POOL|C_AddScore:string
+        (patron:string executor:string pool-id:string score-id:string)
+    )
+    (defun AQP-POOL|C_RevokeScore:string
+        (patron:string executor:string pool-id:string score-id:string)
+    )
+    (defun AQP-POOL|C_DisablePoolStake:string
+        (patron:string executor:string pool-id:string)
+    )
+    (defun AQP-POOL|C_EnablePoolStake:string
+        (patron:string executor:string pool-id:string)
+    )
+    (defun AQP-POOL|CC_StakeSemiFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
         )
     )
-    (defun GOV|DEMIPAD|SC_NAME ()
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-            )
-            (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME)
+    (defun AQP-POOL|CC_UnstakeSemiFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
         )
     )
-    (defconst P|I                                       (P|Info))
-    (deftable P|T:{OuronetPolicyV2.P|S})
-    (deftable P|MT:{OuronetPolicyV2.P|MS})
-    (defcap P|SPARK|CALLER ()
-        true
-    )
-    (defcap P|PAD-SPARK|REMOTE-GOV ()
-        true
-    )
-    (defcap P|SECURE-CALLER ()
-        (compose-capability (P|SPARK|CALLER))
-        (compose-capability (SECURE))
-    )
-    (defun P|Info ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::P|Info)
+    (defun AQP-POOL|CC_StakeNonFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
         )
     )
-    (defun P|UR:guard (policy-name:string)
-        (at "policy" (read P|T policy-name ["policy"]))
-    )
-    (defun P|UR_IMP:[guard] ()
-        (with-default-read P|MT P|I
-            {"m-policies" : [(create-capability-guard (SECURE))]}
-            {"m-policies" := mp}
-            mp
+    (defun AQP-POOL|CC_UnstakeNonFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
         )
     )
-    (defun P|UEV_IMC ()
-        (let
-            (
-                (ref-U|G:module{OuronetGuardsV2} U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_IMP))
+    (defun AQP-POOL|CC_StakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal)
+    )
+    (defun AQP-POOL|CC_UnstakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal)
+    )
+    (defun AQP-POOL|CC_StakeOrtoFungible:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
         )
     )
-    (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|SPARK_ADMIN)
-            (write P|T policy-name
-                {"policy" : policy-guard}
-            )
+    (defun AQP-POOL|CC_UnstakeOrtoFungible:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
         )
     )
-    (defun P|A_AddIMP (policy-guard:guard)
-        (with-capability (GOV|SPARK_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" :
-                            (if (contains policy-guard mp)
-                                mp
-                                (ref-U|LST::UC_AppL mp policy-guard)
-                            )
-                        }
-                    )
-                )
-            )
+    (defun AQP-POOL|C_SyncTrueFungibleAnchors:string
+        (patron:string executee:string dptf-id:string)
+    )
+    (defun AQP-POOL|CC_SyncSemiFungibleAnchors:string
+        (patron:string executee:string dpsf-id:string)
+    )
+    (defun AQP-POOL|CC_SyncNonFungibleAnchors:string
+        (patron:string executee:string dpnf-id:string)
+    )
+    (defun AQP-POOL|C_AbortVacate:string
+        (patron:string executor:string pool-id:string)
+    )
+    (defun AQP-POOL|A_FinalizeVacate:string (pool-id:string))
+    (defun AQP-POOL|CC_FullVacate:string (patron:string executor:string pool-id:string))
+    (defun AQP-POOL|Cp_BatchVacateTrueFungible:string
+        (patron:string pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
+    (defun AQP-POOL|Cp_BatchVacateOrtoFungible:string
+        (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
+    (defun AQP-POOL|Cp_BatchVacateCollectables:string
+        (patron:string pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
+    (defun AQP-POOL|AAp_BatchDrainTrueFungible:string
+        (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
+    (defun AQP-POOL|Ap_BatchDrainOrtoFungible:string
+        (pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
+    (defun AQP-POOL|Ap_BatchDrainCollectable:string
+        (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
+    (defun AQP-FVT|C_Issue:string
+        (patron:string executor:string fvt-name:string fvt-class:integer common-denominator:string)
+    )
+    (defun AQP-FVT|C_IssueMultipletFamily:string
+        (
+            patron:string
+            executor:string
+            token-0-id:string
+            token-1-id:string
+            token-2-id:string
+            ats-0-1-id:string
+            ats-1-2-id:string
         )
     )
-    (defun P|A_RemoveIMP (policy-guard:guard)
-        (with-capability (GOV|SPARK_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
-                    )
-                )
-            )
-        )
+    (defun AQP-FVT|C_AddScoreEntity:string
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
     )
-    (defun P|A_SetIMP (policy-guards:[guard])
-        (with-capability (GOV|SPARK_ADMIN)
-            (let
-                (
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
-                (write P|MT P|I
-                    {"m-policies" : (distinct policy-guards)}
-                )
-            )
-        )
+    (defun AQP-FVT|C_AddRewardLink:string
+        (patron:string executor:string fvt-id:string reward-dptf-ids:[string] segmentation:bool multiplet-family-id:string dominance-split:bool)
     )
-    (defun P|A_Define ()
-        (let
-            (
-                (ref-P|DPTF:module{OuronetPolicyV2} DPTF)
-                (ref-P|TFT:module{OuronetPolicyV2} TFT)
-                (ref-P|VST:module{OuronetPolicyV2} VST)
-                (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
-                (mg:guard (create-capability-guard (P|SPARK|CALLER)))
-            )
-            (ref-P|DPAD::P|A_Add
-                "SPARK|RemoteGov"
-                (create-capability-guard (P|PAD-SPARK|REMOTE-GOV))
-            )
-            (ref-P|DPTF::P|A_AddIMP mg)
-            (ref-P|TFT::P|A_AddIMP mg)
-            (ref-P|VST::P|A_AddIMP mg)
-            (ref-P|DPAD::P|A_AddIMP mg)
-        )
+    (defun AQP-FVT|C_ToggleScoreEntityLink:string
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string enabled:bool)
     )
-    (defconst DEMIPAD|SC_NAME                           (GOV|DEMIPAD|SC_NAME))
-    (defconst SPARK|INFO                                (CT_Info))
-    (defconst BAR                                       (CT_Bar))
-    (defschema SPARK|PropertiesSchema
-        spark-id:string
+    (defun AQP-FVT|C_ToggleRewardLink:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string enabled:bool)
     )
-    (deftable SPARK|T|Properties:{SPARK|PropertiesSchema})
-    (defcap SECURE ()
-        true
+    (defun AQP-FVT|C_SetMinInjectAmount:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
     )
-    (defcap SPARK|C>BUY (sparks-amount:integer)
-        @event
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (spark-id:string (UR_SparkID))
-                (remaining-supply:decimal (ref-DPTF::UR_AccountSupply spark-id DEMIPAD|SC_NAME))
-                (amount:decimal (dec sparks-amount))
-            )
-            (enforce (<= amount remaining-supply) "Remaining Amount surpassed!")
-            (compose-capability (P|PAD-SPARK|REMOTE-GOV))
-            (compose-capability (P|SECURE-CALLER))
-        )
+    (defun AQP-FVT|C_SetQualitySplit:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer])
     )
-    (defcap SPARK|C>REEDEM-ALL (account-to-redeem:string)
-        @event
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (spark-id:string (UR_SparkID))
-                (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
-            )
-            (compose-capability (SPARK|C>X_REEDEM account-to-redeem supply))
-        )
+    (defun AQP-FVT|C_Control:string
+        (patron:string executor:string fvt-id:string new-can-upgrade:bool new-can-change-owner:bool)
     )
-    (defcap SPARK|C>REEDEM-FEW (account-to-redeem:string redemption-quantity:decimal)
-        @event
-        (compose-capability (SPARK|C>X_REEDEM account-to-redeem redemption-quantity))
+    (defun AQP-FVT|C_RotateOwnership:string
+        (patron:string executor:string executee:string fvt-id:string)
     )
-    (defcap SPARK|C>X_REEDEM (account-to-redeem:string redemption-quantity:decimal)
-        (compose-capability (GOV|SPARK_ADMIN))
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (spark-id:string (UR_SparkID))
-                (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
-            )
-            (ref-DPTF::CAP_Owner spark-id)
-            (enforce 
-                (and
-                    (> redemption-quantity 0.0)
-                    (<= redemption-quantity supply)
-                )
-                "Invalid Redemmption Amount"
-            )
-            (compose-capability (P|SECURE-CALLER))
-            (compose-capability (P|PAD-SPARK|REMOTE-GOV))
-        )
+    (defun AQP-FVT|C_SetCommonDenominator:string
+        (patron:string executor:string fvt-id:string common-denominator:string)
     )
-    (defun CT_Info ()                                   (at 0 ["spark-data-key"]))
-    (defun CT_Bar ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_BAR)
-        )
+    (defun AQP-FVT|C_SetMosaic:string
+        (patron:string executor:string fvt-id:string mosaic:bool)
     )
-    (defun UR_SparkID:string ()
-        (at "spark-id" (read SPARK|T|Properties SPARK|INFO ["spark-id"]))
+    (defun AQP-FVT|C_SetSplitMode:string
+        (patron:string executor:string fvt-id:string split-mode:string)
     )
-    (defun UR_BoostPromille:decimal ()
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-            )
-            (at "boost" (ref-DEMIPAD::UR_Price (UR_SparkID)))
-        )
+    (defun AQP-FVT|C_IssueGenericEarningVault:string
+        (patron:string executor:string vault-name:string stake-dptf-id:string reward-dptf-id:string)
     )
-    (defun UR_IzOpenForBusiness:bool ()
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-            )
-            (ref-DEMIPAD::UR_OpenForBusiness (UR_SparkID))
-        )
+    (defun AQP-FVT|C_InjectStream:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
     )
-    (defun UR_FrozenSparkID:string ()
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-            )
-            (ref-DPTF::UR_Frozen (UR_SparkID))
-        )
+    (defun AQP-FVT|C_InjectCurrent:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
     )
-    (defun UR_Sparks (account:string)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (spark-id:string (UR_SparkID))
-                (f-spark-id:string (UR_FrozenSparkID))
-            )
-            {"spark-id"         : spark-id
-            ,"f-spark-id"       : f-spark-id
-            ,"spark-supply"     : (ref-DPTF::UR_AccountSupply spark-id account)
-            ,"f-spark-supply"   : (ref-DPTF::UR_AccountSupply f-spark-id account)
-            ,"iz-sale"          : (UR_IzOpenForBusiness)
-            ,"boost-promile"    : (UR_BoostPromille)
-            ,"left-for-sale"    : (ref-DPTF::UR_AccountSupply spark-id DEMIPAD|SC_NAME)
-            ,"sparks-supply"    : (ref-DPTF::UR_Supply spark-id)
-            ,"f-sparks-supply"  : (ref-DPTF::UR_Supply f-spark-id)
-            ,"stoa-spark-cost"   : (URC_SparkCost)
-            ,"redemption-value" : (URC_SparkRedemptionCost)
-            ,"native-max"       : (URC_GetMaxBuy account true)
-            ,"wstoa-max"         : (URC_GetMaxBuy account false)
-            ,"account-ignis"    : (ref-DPTF::UR_AccountSupply (ref-DALOS::UR_IgnisID) account)
-            ,"ignis-collection" : (ref-DALOS::UR_VirtualToggle)}
-        )
+    (defun AQP-FVT|CC_Inject:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
     )
-    (defun URC_GetMaxBuy:integer (account:string native:bool)
-        (let
-            (
-                (ref-coin:module{stoa-ns.fungible-v1} coin)
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
-                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                (k-account:string (ref-DALOS::UR_AccountStoa account))
-                (wstoa:string (ref-DALOS::UR_WrappedStoaID))
-                (spark-id:string (UR_SparkID))
-                (spark-price:decimal (at "pid" (ref-DEMIPAD::UR_Price spark-id)))
-                (still-for-sale:decimal (ref-DPTF::UR_AccountSupply spark-id DEMIPAD|SC_NAME))
-                (client-stoa-supply:decimal
-                    (if native
-                        (ref-coin::get-balance k-account)
-                        (ref-DPTF::UR_AccountSupply wstoa account)
-                    )
-                )
-                (client-stoa-value-in-dollarz:decimal (floor (* client-stoa-supply stoa-pid) 2))
-                (can-buy-with-client-supply:decimal (floor (/ client-stoa-value-in-dollarz spark-price)))
-            )
-            (floor
-                (if (<= can-buy-with-client-supply still-for-sale)
-                    can-buy-with-client-supply
-                    still-for-sale
-                )
-            )
-        )
+    (defun AQP-FVT|CCp_InjectFixChunk:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
     )
-    (defun URC_SparkCost:decimal ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
-                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                (spark-id:string (UR_SparkID))
-                (spark-price:decimal (at "pid" (ref-DEMIPAD::UR_Price spark-id)))
-            )
-            (floor (/ spark-price stoa-pid) stoa-prec)
-        )
+    (defun AQP-FVT|CC_InjectFinalize:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
     )
-    (defun URC_SparkRedemptionCost:decimal ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
-                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                (boost:decimal (UR_BoostPromille))
-            )
-            (floor (/ (+ 1.0 (/ boost 1000.0)) stoa-pid) stoa-prec)
-        )
+    (defun AQP-FVT|CCp_UnstaleAll:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
     )
-    (defun URC_CustomSparkRedemptionCost:decimal (custom-stoa-pid:decimal)
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
-                (boost:decimal (UR_BoostPromille))
-            )
-            (floor (/ (+ 1.0 (/ boost 1000.0)) custom-stoa-pid) stoa-prec)
-        )
+    (defun MTX-AQP|2|CC_Inject:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
     )
-    (defun URC_AccountRedemptionAmount:decimal (account:string)
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (spark-id:string (UR_SparkID))
-                (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account))
-                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
-                (rc:decimal (URC_SparkRedemptionCost))
-            )
-            (floor (* supply rc) stoa-prec)
-        )
+    (defun MTX-AQP|2|CC_SweepRevokeAnchor:string
+        (patron:string executor:string anchor-id:string)
     )
-    (defun URC_SparkAmountCosts:object{DemiourgosLaunchpadV3.Costs} (amount:integer)
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
-                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                (spark-id:string (UR_SparkID))
-                (spark-price:decimal (at "pid" (ref-DEMIPAD::UR_Price spark-id)))
-            )
-            (ref-DEMIPAD::UDC_Costs
-                (* (dec amount) spark-price)
-                (floor (* (/ spark-price stoa-pid) (dec amount)) stoa-prec)
-            )
-        )
+    (defun AQP-FVT|CC_SweepRevokeAnchor:string
+        (patron:string executor:string anchor-id:string)
     )
-    (defun URCi_BuySparks:decimal (buyer:string sparks-amount:integer iz-native:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (spark-id:string (UR_SparkID))
-                (pid:decimal (at "pid" (URC_SparkAmountCosts sparks-amount)))
-                (type:integer (if iz-native 0 1))
-            )
-            (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                   (ref-DEMIPAD::URCi_Deposit buyer spark-id pid type false))
-               (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                   (ref-TFT::URCi_Transfer spark-id DEMIPAD|SC_NAME buyer (dec sparks-amount))))
-        )
+    (defun AQP-FVT|CC_SweepBegin:string
+        (patron:string executor:string anchor-id:string)
     )
-    (defun INFO_BuySparks:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string sparks-amount:integer iz-native:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (spark-id:string (UR_SparkID))
-                (costs:object{DemiourgosLaunchpadV3.Costs} (URC_SparkAmountCosts sparks-amount))
-                (pid:decimal (at "pid" costs))
-                (wstoa:decimal (at "wstoa" costs))
-                (pay:string (if iz-native "Native STOA" "OWS (Wrapped STOA)"))
-                (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [ (format "Operation: Buy {} {} Sparks for {} (pure-citizen, Sigma-billed)." [sparks-amount spark-id sb])
-                  (format "Acquisition cost: {} $ paid as {} {} (not a protocol fee)." [pid wstoa pay])
-                  "Executes via TS02-CPAD.SPARK|C_BuySparks (the sole gas-funded path)." ]
-                [ (format "Acquired {} {} Sparks." [sparks-amount spark-id]) ]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (URCi_BuySparks buyer sparks-amount iz-native))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts)
-                []
-            )
-        )
+    (defun AQP-FVT|CCp_SweepRecomputeChunk:string
+        (patron:string anchor-id:string chunk:integer)
     )
-    (defun URCi_RedeemSparks:decimal (redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (ref-VST:module{VestingV5} VST)
-                (spark-id:string (UR_SparkID))
-                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                (redemption-value:decimal (floor (* (URC_SparkRedemptionCost) redemption-quantity) 12))
-            )
-            (fold (+) 0.0
-                [ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                      (ref-TFT::URCi_Transfer wstoa-id redemption-payer account-to-redeem redemption-value))
-                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPTF::URCi_ToggleFreezeAccount spark-id))
-                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPTF::URCi_WipeSlim spark-id))
-                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPTF::URCi_ToggleFreezeAccount spark-id))
-                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPTF::URCi_Mint spark-id DEMIPAD|SC_NAME false))
-                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                      (ref-VST::URCi_Freeze DEMIPAD|SC_NAME account-to-redeem spark-id redemption-quantity)) ])
-        )
+    (defun AQP-FVT|C_UnstaleMyScores:string
+        (patron:string executor:string fvt-ids:[string])
     )
-    (defun INFO_RedeemSparks:object{OuronetInfoV4.ClientInfo} (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (spark-id:string (UR_SparkID))
-                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                (redemption-value:decimal (floor (* (URC_SparkRedemptionCost) redemption-quantity) 12))
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount account-to-redeem))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [ (format "Operation: Redeem {} {} from {} (pure-citizen, Sigma-billed)." [redemption-quantity spark-id sa])
-                  (format "Returns {} {} to the account (a refund, not a cost)." [redemption-value wstoa-id]) ]
-                [ (format "Redeemed {} {} for {} {}." [redemption-quantity spark-id redemption-value wstoa-id]) ]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (URCi_RedeemSparks redemption-payer account-to-redeem redemption-quantity))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts)
-                []
-            )
-        )
+    (defun AQP-FVT|C_Collect:string
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
     )
-    (defun URC_Acquire:[string]
-        (buyer:string amount:integer iz-native:bool slippage:decimal)
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (asset-id:string (UR_SparkID))
-                (type:integer (if iz-native 0 1))
-                (pid:decimal (at "pid" (URC_SparkAmountCosts amount)))
-            )
-            (ref-DEMIPAD::URC_Acquire buyer asset-id pid type slippage)
-        )
+    (defun AQP-EVCT|Cp_EvictMultiRewards:string
+        (patron:string executor:string fvt-id:string beneficiaries:[string]
+         score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
     )
-    (defun CAP_Acquire
-        (buyer:string amount:integer iz-native:bool)
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (asset-id:string (UR_SparkID))
-                (type:integer (if iz-native 0 1))
-                (pid:decimal (at "pid" (URC_SparkAmountCosts amount)))
-            )
-            (ref-DEMIPAD::CAP_Acquire buyer asset-id pid type)
-        )
+    (defun AQP-EVCT|Ap_EvictMultiRewards:string
+        (executor:string fvt-id:string beneficiaries:[string]
+         score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
     )
-    (defun XI_RedeemSparks 
-        (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
-        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF))
-            (require-capability (SECURE))
-            (let
-                (
-                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                    (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
-                    (spark-id:string (UR_SparkID))
-                    (spark-redemption-cost:decimal (URC_SparkRedemptionCost))
-                    (redemption-value:decimal (floor (* spark-redemption-cost redemption-quantity) stoa-prec))
-                    (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                    (sa-atr:string (ref-I|OURONET::OI|UC_ShortAccount account-to-redeem))
-                )
-                (ref-TS01-C1::DPTF|C_Transfer patron redemption-payer account-to-redeem wstoa-id redemption-value true)
-                (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (ref-DPTF::UR_Konto spark-id) account-to-redeem spark-id true)
-                (ref-TS01-C1::DPTF|C_WipeSlim patron (ref-DPTF::UR_Konto spark-id) account-to-redeem spark-id redemption-quantity)
-                (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (ref-DPTF::UR_Konto spark-id) account-to-redeem spark-id false)
-                (ref-TS01-C1::DPTF|C_Mint patron DEMIPAD|SC_NAME spark-id redemption-quantity false)
-                (ref-TS01-C2::VST|C_Freeze patron DEMIPAD|SC_NAME account-to-redeem spark-id redemption-quantity)
-                (format "Succesfully Redeemed {} {} for {} {} on Account {}"
-                    [redemption-quantity spark-id redemption-value wstoa-id sa-atr]
-                )
-            )
+    (defun AQP-EVCT|C_EvictSingleReward:string
+        (patron:string executor:string fvt-id:string beneficiary:string
+         score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+    )
+    (defun AQP-EVCT|A_EvictSingleReward:string
+        (executor:string fvt-id:string beneficiary:string
+         score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+    )
+    (defun AQP-EVCT|CC_FullEvictRewards:string
+        (patron:string executor:string fvt-id:string)
+    )
+    (defun AQP-EVCT|AA_FullEvictRewards:string
+        (executor:string fvt-id:string)
+    )
+    (defun AQP-DSA|C_DefineDelegationVault:string
+        (patron:string executor:string fvt-id:string model-id:string unit-score:integer
+         multiplet-family-id:string)
+    )
+    (defun AQP-DSA|CC_OpenAgency:string
+        (patron:string executor:string fvt-id:string pool-id:string score-entity-id:string fee-per-mille:integer
+         collectable-id:string stake-nonces:[integer] stake-amounts:[integer])
+    )
+    (defun AQP-DSA|CC_IssueAgency:string
+        (patron:string executor:string fvt-id:string agency-name:string fee-per-mille:integer
+         stake-nonces:[integer] stake-amounts:[integer])
+    )
+    (defun AQP-DSA|C_CloseAgency:string
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+    )
+    (defun AQP-DSA|CC_ReopenAgency:string
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer
+         display-name:string stake-nonces:[integer] stake-amounts:[integer])
+    )
+    (defun AQP-DSA|C_RecomputeCapture:string
+        (patron:string fvt-id:string score-entity-id:string)
+    )
+    (defun AQP-DSA|C_SetOracleAuth:string
+        (patron:string executor:string fvt-id:string oracle-guard:guard)
+    )
+    (defun AQP-DSA|C_OracleWrite:string
+        (patron:string fvt-id:string score-entity-id:string nodes:integer uptime:integer)
+    )
+    (defun AQP-DSA|C_WithdrawRoyalty:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string)
+    )
+    (defun AQP-DSA|C_BurnRoyalty:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string)
+    )
+    (defun AQP-DSA|C_FuelRoyalty:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string swpair:string)
+    )
+    (defun AQP-DSA|C_SetAgencyFee:string
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
+    )
+    (defun AQP-DSA|C_SetAgencyAdminName:string
+        (patron:string executor:string fvt-id:string score-entity-id:string admin-name:string)
+    )
+    (defun AQP-DSA|C_SetAgencySlots:string
+        (patron:string executor:string fvt-id:string score-entity-id:string slot-limit:integer topup-pct:integer)
+    )
+    (defun AQP-DSA|A_ToggleExternalOracle:string (patron:string executor:string on:bool))
+    (defun AQP-DSA|A_SetOracleValidity:string (patron:string executor:string seconds:integer))
+    (defun AQP-FVT|CC_ClearPoolSweep:string (patron:string pool-id:string))
+    (defun AQP-FVT|Cp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
+    (defun AQP-POOL|CC_FinalizeScoreRevoke:string (patron:string executor:string pool-id:string score-id:string))
+    (defun AQP-POOL|CC_ReassignCollectableStakeBeneficiary:string (
+            patron:string
+            owner:string
+            pool-id:string
+            collectable-id:string
+            son:bool
+            nonce:integer
+            current-beneficiary:string
+            new-beneficiary:string
         ))
-    (defun XI_CustomRedeemSparks 
-        (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal custom-stoa-pid:decimal)
-        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF))
-            (require-capability (SECURE))
-            (let
-                (
-                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                    (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
-                    (spark-id:string (UR_SparkID))
-                    (spark-redemption-cost:decimal (URC_CustomSparkRedemptionCost custom-stoa-pid))
-                    (redemption-value:decimal (floor (* spark-redemption-cost redemption-quantity) stoa-prec))
-                    (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                    (sa-atr:string (ref-I|OURONET::OI|UC_ShortAccount account-to-redeem))
-                )
-                (ref-TS01-C1::DPTF|C_Transfer patron redemption-payer account-to-redeem wstoa-id redemption-value true)
-                (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (ref-DPTF::UR_Konto spark-id) account-to-redeem spark-id true)
-                (ref-TS01-C1::DPTF|C_WipeSlim patron (ref-DPTF::UR_Konto spark-id) account-to-redeem spark-id redemption-quantity)
-                (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (ref-DPTF::UR_Konto spark-id) account-to-redeem spark-id false)
-                (ref-TS01-C1::DPTF|C_Mint patron DEMIPAD|SC_NAME spark-id redemption-quantity false)
-                (ref-TS01-C2::VST|C_Freeze patron DEMIPAD|SC_NAME account-to-redeem spark-id redemption-quantity)
-                (format "Succesfully Redeemed {} {} for {} {} on Account {}"
-                    [redemption-quantity spark-id redemption-value wstoa-id sa-atr]
-                )
-            )
+    (defun AQP-STAKE|C_ReassignOrtoStakeBeneficiary:string (
+            patron:string
+            owner:string
+            pool-id:string
+            dpof-id:string
+            nonce:integer
+            current-beneficiary:string
+            new-beneficiary:string
         ))
-    (defun C_BuySparks (patron:string buyer:string sparks-amount:integer iz-native:bool max-cost:decimal)
-        (with-capability (SPARK|C>BUY sparks-amount)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (spark-id:string (UR_SparkID))
-                    (costs:object{DemiourgosLaunchpadV3.Costs} (URC_SparkAmountCosts sparks-amount))
-                    (pid:decimal (at "pid" costs))
-                    (type:integer (if iz-native 0 1))
-                    (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
-                )
-                (ref-TS02-DPAD::DEMIPAD|C_Deposit patron buyer spark-id pid type false max-cost)
-                (ref-TS01-C1::DPTF|C_Transfer patron DEMIPAD|SC_NAME buyer spark-id (dec sparks-amount) true)
-                (format "User {} succesfuly acquired {} {} Tokens" [sb sparks-amount spark-id])
-            )
-        )
-    )
-    (defun C_RedemAllSparks (patron:string redemption-payer:string account-to-redeem:string)
-        (with-capability (SPARK|C>REEDEM-ALL account-to-redeem)
-            (let
-                (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (spark-id:string (UR_SparkID))
-                    (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
-                )
-                (XI_RedeemSparks patron redemption-payer account-to-redeem supply)
-            )
-        )
-    )
-    (defun C_CustomRedemAllSparks (patron:string redemption-payer:string account-to-redeem:string custom-stoa-pid:decimal)
-        (with-capability (SPARK|C>REEDEM-ALL account-to-redeem)
-            (let
-                (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (spark-id:string (UR_SparkID))
-                    (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
-                )
-                (XI_CustomRedeemSparks patron redemption-payer account-to-redeem supply custom-stoa-pid)
-            )
-        )
-    )
-    (defun C_RedemFewSparks (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
-        (with-capability (SPARK|C>REEDEM-FEW account-to-redeem redemption-quantity)
-            (XI_RedeemSparks patron redemption-payer account-to-redeem redemption-quantity)
-        )
-    )
-    (defun C_CustomRedemFewSparks (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal custom-stoa-pid:decimal)
-        (with-capability (SPARK|C>REEDEM-FEW account-to-redeem redemption-quantity)
-            (XI_CustomRedeemSparks patron redemption-payer account-to-redeem redemption-quantity custom-stoa-pid)
-        )
-    )
-)
-
-
-;; --- tables for 01_Spark.pact (3 defined) ---
-;; UPGRADE MODE: this module is assumed already deployed, so its
-;; tables already exist and (create-table) would ABORT the whole
-;; transaction. They are listed here, commented, for reference.
-;; If any of these is NEW since the last deploy, uncomment JUST it.
-;; (create-table P|T)
-;; (create-table P|MT)
-;; (create-table SPARK|T|Properties)
-
-;; ===== 2_CITIZEN/7_Launchpad/2_Snakes/02_Snakes.pact ===============
-;; SaleSnakesV4: already deployed and unchanged -- see LIVE_INTERFACES
-
-(module DEMIPAD-SNAKES GOV
-    (implements OuronetPolicyV2)
-    (implements SaleSnakesV4)
-    (defconst GOV|MD_SNAKES                             (keyset-ref-guard (GOV|Demiurgoi)))
-    (defcap GOV ()                                      (compose-capability (GOV|SNAKES_ADMIN)))
-    (defcap GOV|SNAKES_ADMIN ()                         (enforce-guard GOV|MD_SNAKES))
-    (defun GOV|Demiurgoi ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::GOV|Demiurgoi)
-        )
-    )
-    (defun GOV|DEMIPAD|SC_NAME ()
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-            )
-            (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME)
-        )
-    )
-    (defconst P|I                                       (P|Info))
-    (deftable P|T:{OuronetPolicyV2.P|S})
-    (deftable P|MT:{OuronetPolicyV2.P|MS})
-    (defcap P|SNAKES|CALLER ()
-        true
-    )
-    (defcap P|SNAKES|REMOTE-GOV ()
-        true
-    )
-    (defcap P|SECURE-CALLER ()
-        (compose-capability (P|SNAKES|CALLER))
-        (compose-capability (SECURE))
-    )
-    (defun P|Info ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::P|Info)
-        )
-    )
-    (defun P|UR:guard (policy-name:string)
-        (at "policy" (read P|T policy-name ["policy"]))
-    )
-    (defun P|UR_IMP:[guard] ()
-        (with-default-read P|MT P|I
-            {"m-policies" : [(create-capability-guard (SECURE))]}
-            {"m-policies" := mp}
-            mp
-        )
-    )
-    (defun P|UEV_IMC ()
-        (let
-            (
-                (ref-U|G:module{OuronetGuardsV2} U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_IMP))
-        )
-    )
-    (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|SNAKES_ADMIN)
-            (write P|T policy-name
-                {"policy" : policy-guard}
-            )
-        )
-    )
-    (defun P|A_AddIMP (policy-guard:guard)
-        (with-capability (GOV|SNAKES_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" :
-                            (if (contains policy-guard mp)
-                                mp
-                                (ref-U|LST::UC_AppL mp policy-guard)
-                            )
-                        }
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_RemoveIMP (policy-guard:guard)
-        (with-capability (GOV|SNAKES_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_SetIMP (policy-guards:[guard])
-        (with-capability (GOV|SNAKES_ADMIN)
-            (let
-                (
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
-                (write P|MT P|I
-                    {"m-policies" : (distinct policy-guards)}
-                )
-            )
-        )
-    )
-    (defun P|A_Define ()
-        (let
-            (
-                (ref-P|DPDC-T:module{OuronetPolicyV2} DPDC-T)
-                (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
-                (mg:guard (create-capability-guard (P|SNAKES|CALLER)))
-            )
-            (ref-P|DPAD::P|A_Add
-                "SNAKES|RemoteGov"
-                (create-capability-guard (P|SNAKES|REMOTE-GOV))
-            )
-            (ref-P|DPDC-T::P|A_AddIMP mg)
-            (ref-P|DPAD::P|A_AddIMP mg)
-        )
-    )
-    (defconst DEMIPAD|SC_NAME                           (GOV|DEMIPAD|SC_NAME))
-    (defconst SNAKES|INFO                               (CT_Info))
-    (defconst BAR                                       (CT_Bar))
-    (defschema SNAKES|PropertiesSchema
-        asset-id:string
-    )
-    (deftable SNAKES|T|Properties:{SNAKES|PropertiesSchema})
-    (defcap SECURE ()
-        true
-    )
-    (defcap SNAKES|C>INITIALISE ()
-        @event
-        (compose-capability (GOV|SNAKES_ADMIN))
-    )
-    (defcap SNAKES|ACQUIRE (nonce:integer amount:integer)
-        @event
-        (let
-            (
-                (available-supply-to-acquire:integer (UR_NonceSaleAvailability nonce))
-            )
-            (UEV_AcquisitionNonce nonce)
-            (enforce (<= amount available-supply-to-acquire) "Insufficient Assets for Acquisiton!")
-            (compose-capability (P|SNAKES|CALLER))
-            (compose-capability (P|SNAKES|REMOTE-GOV))
-        )
-    )
-    (defun CT_Info ()                                   (at 0 ["Shareholders"]))
-    (defun CT_Bar ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_BAR)
-        )
-    )
-    (defun UR_AssetID ()
-        (at "asset-id" (read SNAKES|T|Properties SNAKES|INFO ["asset-id"]))
-    )
-    (defun UR_DollarSharePrice:decimal ()
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-            )
-            (at "price-per-share-in-dollars" (ref-DEMIPAD::UR_Price (UR_AssetID)))
-        )
-    )
-    (defun UR_NonceSaleAvailability:integer (nonce:integer)
-        (let
-            (
-                (ref-DPDC:module{DpdcV4} DPDC)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
-                (asset:string (UR_AssetID))
-            )
-            (ref-DPDC::UR_AccountNonceSupply lpad asset true nonce)
-        )
-    )
-    (defun URC_NonceValueInShares:integer (nonce:integer)
-        (if (= nonce 1)
-            1
-            (let
-                (
-                    (ref-EQUITY:module{EquityV7} EQUITY)
-                    (asset:string (UR_AssetID))
-                    (tier:integer (- nonce 1))
-                )
-                (ref-EQUITY::URC_SingleSharePerMillions asset tier)
-            )
-        )
-    )
-    (defun URC_ShareCosts:object{DemiourgosLaunchpadV3.Costs} ()
-        (let
-            (
-                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (share-pid:decimal (UR_DollarSharePrice))
-                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                (wstoa-prec:integer (ref-DPTF::UR_Decimals wstoa-id))
-            )
-            (ref-DEMIPAD::UDC_Costs
-                share-pid
-                (floor (/ share-pid stoa-pid) wstoa-prec)
-            )
-        )
-    )
-    (defun URC_NonceCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (share-costs:object{DemiourgosLaunchpadV3.Costs} (URC_ShareCosts))
-                (nonce-value-in-shares:integer (URC_NonceValueInShares nonce))
-                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                (wstoa-prec:integer (ref-DPTF::UR_Decimals wstoa-id))
-            )
-            (ref-DEMIPAD::UDC_Costs
-                (floor (* (at "pid" share-costs) (dec nonce-value-in-shares)) 2)
-                (floor (* (at "wstoa" share-costs) (dec nonce-value-in-shares)) wstoa-prec)
-            )
-        )
-    )
-    (defun URC_NonceAmountCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer amount:integer)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (nonce-costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceCosts nonce))
-                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                (wstoa-prec:integer (ref-DPTF::UR_Decimals wstoa-id))
-            )
-            (ref-DEMIPAD::UDC_Costs
-                (floor (* (at "pid" nonce-costs) (dec amount)) 2)
-                (floor (* (at "wstoa" nonce-costs) (dec amount)) wstoa-prec)
-            )
-        )
-    )
-    (defun URCi_Acquire:decimal (buyer:string nonce:integer amount:integer iz-native:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
-                (asset:string (UR_AssetID))
-                (pid:decimal (at "pid" (URC_NonceAmountCosts nonce amount)))
-                (type:integer (if iz-native 0 1))
-            )
-            (+ (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                      (ref-DEMIPAD::URCi_Deposit buyer asset pid type false))
-                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                      (ref-DPDC-T::URCi_MultiTransferCumulator [asset] [true] DEMIPAD|SC_NAME buyer [[nonce]] [[amount]])))
-               (if (ref-IGNIS::URC_IsVirtualGasZero)
-                   0.0
-                   (ref-DPDC-T::URC_SummedIgnisRoyalty DEMIPAD|SC_NAME asset true [nonce] [amount])))
-        )
-    )
-    (defun INFO_Acquire:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string nonce:integer amount:integer iz-native:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (asset:string (UR_AssetID))
-                (costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceAmountCosts nonce amount))
-                (pid:decimal (at "pid" costs))
-                (wstoa:decimal (at "wstoa" costs))
-                (pay:string (if iz-native "Native STOA" "OWS (Wrapped STOA)"))
-                (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [ (format "Operation: Acquire {} of {} nonce {} for {} (pure-citizen, Sigma-billed)." [amount asset nonce sb])
-                  (format "Acquisition cost: {} $ paid as {} {} (not a protocol fee)." [pid wstoa pay])
-                  "Executes via TS02-CPAD.SNAKES|C_Acquire (the sole gas-funded path)." ]
-                [ (format "Acquired {} of {} nonce {}." [amount asset nonce]) ]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (URCi_Acquire buyer nonce amount iz-native))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts)
-                []
-            )
-        )
-    )
-    (defun URC_Acquire:[string]
-        (buyer:string nonce:integer amount:integer iz-native:bool slippage:decimal)
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (asset-id:string (UR_AssetID))
-                (type:integer (if iz-native 0 1))
-                (pid:decimal (at "pid" (URC_NonceAmountCosts nonce amount)))
-            )
-            (ref-DEMIPAD::URC_Acquire buyer asset-id pid type slippage)
-        )
-    )
-    (defun UEV_AcquisitionNonce (nonce:integer)
-        (let
-            (
-                (acquisition-nonces:[integer] (enumerate 1 8))
-                (iz-acquisition-nonce:bool (contains nonce acquisition-nonces))
-            )
-            (enforce iz-acquisition-nonce "Invalid Snakes Acquisition Nonce")
-        )
-    )
-    (defun CAP_Acquire
-        (buyer:string nonce:integer amount:integer iz-native:bool)
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (asset-id:string (UR_AssetID))
-                (type:integer (if iz-native 0 1))
-                (pid:decimal (at "pid" (URC_NonceAmountCosts nonce amount)))
-            )
-            (ref-DEMIPAD::CAP_Acquire buyer asset-id pid type)
-        )
-    )
-    (defun A_UpdateSharePrice (patron:string executor:string price:decimal)
-        (with-capability (P|SECURE-CALLER)
-            (let
-                (
-                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                    (asset:string (UR_AssetID))
-                )
-                (ref-DEMIPAD::A_DefinePrice patron executor asset
-                    {"price-per-share-in-dollars" : price}
-                )
-            )
-        )
-    )
-    (defun C_Acquire (patron:string buyer:string nonce:integer amount:integer iz-native:bool max-cost:decimal)
-        (with-capability (SNAKES|ACQUIRE nonce amount)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-                    (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
-                    (asset:string (UR_AssetID))
-                    (costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceAmountCosts nonce amount))
-                    (pid:decimal (at "pid" costs))
-                    (type:integer (if iz-native 0 1))
-                    (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
-                )
-                (ref-TS02-DPAD::DEMIPAD|C_Deposit patron buyer asset pid type false max-cost)
-                (ref-TS02-C1::DPDC|C_MultiTransfer patron DEMIPAD|SC_NAME buyer [asset] [true] [[nonce]] [[amount]] true)
-                (format "User {} succesfuly acquired {} Nonce {} {} SFTs" [sb amount nonce asset])
-            )
-        )
-    )
-)
-
-
-;; --- tables for 02_Snakes.pact (3 defined) ---
-;; UPGRADE MODE: this module is assumed already deployed, so its
-;; tables already exist and (create-table) would ABORT the whole
-;; transaction. They are listed here, commented, for reference.
-;; If any of these is NEW since the last deploy, uncomment JUST it.
-;; (create-table P|T)
-;; (create-table P|MT)
-;; (create-table SNAKES|T|Properties)
-
-;; ===== 2_CITIZEN/7_Launchpad/3_Custodians/03_Custodians.pact =======
-;; SaleCustodiansV4: already deployed and unchanged -- see LIVE_INTERFACES
-
-(module DEMIPAD-CUSTODIANS GOV
-    (implements OuronetPolicyV2)
-    (implements SaleCustodiansV4)
-    (defconst GOV|MD_CUSTODIANS                         (keyset-ref-guard (GOV|Demiurgoi)))
-    (defcap GOV ()                                      (compose-capability (GOV|CUSTODIANS_ADMIN)))
-    (defcap GOV|CUSTODIANS_ADMIN ()                     (enforce-guard GOV|MD_CUSTODIANS))
-    (defun GOV|Demiurgoi ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::GOV|Demiurgoi)
-        )
-    )
-    (defun GOV|DEMIPAD|SC_NAME ()
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-            )
-            (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME)
-        )
-    )
-    (defconst P|I                                       (P|Info))
-    (deftable P|T:{OuronetPolicyV2.P|S})
-    (deftable P|MT:{OuronetPolicyV2.P|MS})
-    (defcap P|CUSTODIANS|CALLER ()
-        true
-    )
-    (defcap P|CUSTODIANS|REMOTE-GOV ()
-        true
-    )
-    (defcap P|SECURE-CALLER ()
-        (compose-capability (P|CUSTODIANS|CALLER))
-        (compose-capability (SECURE))
-    )
-    (defun P|Info ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::P|Info)
-        )
-    )
-    (defun P|UR:guard (policy-name:string)
-        (at "policy" (read P|T policy-name ["policy"]))
-    )
-    (defun P|UR_IMP:[guard] ()
-        (with-default-read P|MT P|I
-            {"m-policies" : [(create-capability-guard (SECURE))]}
-            {"m-policies" := mp}
-            mp
-        )
-    )
-    (defun P|UEV_IMC ()
-        (let
-            (
-                (ref-U|G:module{OuronetGuardsV2} U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_IMP))
-        )
-    )
-    (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|CUSTODIANS_ADMIN)
-            (write P|T policy-name
-                {"policy" : policy-guard}
-            )
-        )
-    )
-    (defun P|A_AddIMP (policy-guard:guard)
-        (with-capability (GOV|CUSTODIANS_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" :
-                            (if (contains policy-guard mp)
-                                mp
-                                (ref-U|LST::UC_AppL mp policy-guard)
-                            )
-                        }
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_RemoveIMP (policy-guard:guard)
-        (with-capability (GOV|CUSTODIANS_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_SetIMP (policy-guards:[guard])
-        (with-capability (GOV|CUSTODIANS_ADMIN)
-            (let
-                (
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
-                (write P|MT P|I
-                    {"m-policies" : (distinct policy-guards)}
-                )
-            )
-        )
-    )
-    (defun P|A_Define ()
-        (let
-            (
-                (ref-P|DPDC-T:module{OuronetPolicyV2} DPDC-T)
-                (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
-                (mg:guard (create-capability-guard (P|CUSTODIANS|CALLER)))
-            )
-            (ref-P|DPAD::P|A_Add
-                "CUSTODIANS|RemoteGov"
-                (create-capability-guard (P|CUSTODIANS|REMOTE-GOV))
-            )
-            (ref-P|DPDC-T::P|A_AddIMP mg)
-            (ref-P|DPAD::P|A_AddIMP mg)
-        )
-    )
-    (defconst DEMIPAD|SC_NAME                           (GOV|DEMIPAD|SC_NAME))
-    (defconst CUSTODIANS|INFO                           (CT_Info))
-    (defconst BAR                                       (CT_Bar))
-    (defschema CUSTODIANS|PropertiesSchema
-        asset-id:string
-    )
-    (deftable CUSTODIANS|T|Properties:{CUSTODIANS|PropertiesSchema})
-    (defcap SECURE ()
-        true
-    )
-    (defcap CUSTODIANS|C>INITIALISE ()
-        @event
-        (compose-capability (GOV|CUSTODIANS_ADMIN))
-    )
-    (defcap CUSTODIANS|ACQUIRE (nonce:integer amount:integer)
-        @event
-        (UEV_AcquisitionNonce nonce)
-        (let
-            (
-                (available-supply-to-acquire:integer (UR_NonceSaleAvailability nonce))
-            )
-            (enforce (<= amount available-supply-to-acquire) "Insufficient Assets for Acquisiton!")
-            (compose-capability (P|CUSTODIANS|CALLER))
-            (compose-capability (P|CUSTODIANS|REMOTE-GOV))
-        )
-    )
-    (defun CT_Info ()                                   (at 0 ["Custodians"]))
-    (defun CT_Bar ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_BAR)
-        )
-    )
-    (defun UC_NonceQuintessence:integer (nonce:integer)
-        (if (= nonce -1)
-            1
-            (if (= nonce -2)
-                10
-                100
-            )
-        )
-    )
-    (defun UR_AssetID ()
-        (at "asset-id" (read CUSTODIANS|T|Properties CUSTODIANS|INFO ["asset-id"]))
-    )
-    (defun UR_QuitessencePrice:decimal ()
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-            )
-            (at "quintessence-price" (ref-DEMIPAD::UR_Price (UR_AssetID)))
-        )
-    )
-    (defun UR_NonceSaleAvailability:integer (nonce:integer)
-        (let
-            (
-                (ref-DPDC:module{DpdcV4} DPDC)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
-                (asset:string (UR_AssetID))
-            )
-            (ref-DPDC::UR_AccountNonceSupply lpad asset true nonce)
-        )
-    )
-    (defun URC_QuintessenceCosts:object{DemiourgosLaunchpadV3.Costs} ()
-        (let
-            (
-                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (q-pid:decimal (UR_QuitessencePrice))
-                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                (wstoa-prec:integer (ref-DPTF::UR_Decimals wstoa-id))
-            )
-            (ref-DEMIPAD::UDC_Costs
-                q-pid
-                (floor (/ q-pid stoa-pid) wstoa-prec)
-            )
-        )
-    )
-    (defun URC_NonceCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (q-costs:object{DemiourgosLaunchpadV3.Costs} (URC_QuintessenceCosts))
-                (nonce-value-in-quintessence:integer (UC_NonceQuintessence nonce))
-                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                (wstoa-prec:integer (ref-DPTF::UR_Decimals wstoa-id))
-            )
-            (ref-DEMIPAD::UDC_Costs
-                (floor (* (at "pid" q-costs) (dec nonce-value-in-quintessence)) 2)
-                (floor (* (at "wstoa" q-costs) (dec nonce-value-in-quintessence)) wstoa-prec)
-            )
-        )
-    )
-    (defun URC_NonceAmountCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer amount:integer)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (nonce-costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceCosts nonce))
-                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                (wstoa-prec:integer (ref-DPTF::UR_Decimals wstoa-id))
-            )
-            (ref-DEMIPAD::UDC_Costs
-                (floor (* (at "pid" nonce-costs) (dec amount)) 2)
-                (floor (* (at "wstoa" nonce-costs) (dec amount)) wstoa-prec)
-            )
-        )
-    )
-    (defun URCi_Acquire:decimal (buyer:string nonce:integer amount:integer iz-native:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
-                (asset:string (UR_AssetID))
-                (pid:decimal (at "pid" (URC_NonceAmountCosts nonce amount)))
-                (type:integer (if iz-native 0 1))
-            )
-            (+ (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                      (ref-DEMIPAD::URCi_Deposit buyer asset pid type false))
-                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                      (ref-DPDC-T::URCi_MultiTransferCumulator [asset] [true] DEMIPAD|SC_NAME buyer [[nonce]] [[amount]])))
-               (if (ref-IGNIS::URC_IsVirtualGasZero)
-                   0.0
-                   (ref-DPDC-T::URC_SummedIgnisRoyalty DEMIPAD|SC_NAME asset true [nonce] [amount])))
-        )
-    )
-    (defun INFO_Acquire:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string nonce:integer amount:integer iz-native:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (asset:string (UR_AssetID))
-                (costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceAmountCosts nonce amount))
-                (pid:decimal (at "pid" costs))
-                (wstoa:decimal (at "wstoa" costs))
-                (pay:string (if iz-native "Native STOA" "OWS (Wrapped STOA)"))
-                (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [ (format "Operation: Acquire {} of {} nonce {} for {} (pure-citizen, Sigma-billed)." [amount asset nonce sb])
-                  (format "Acquisition cost: {} $ paid as {} {} (not a protocol fee)." [pid wstoa pay])
-                  "Executes via TS02-CPAD.CUSTODIANS|C_Acquire (the sole gas-funded path)." ]
-                [ (format "Acquired {} of {} nonce {}." [amount asset nonce]) ]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (URCi_Acquire buyer nonce amount iz-native))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts)
-                []
-            )
-        )
-    )
-    (defun URC_Acquire:[string]
-        (buyer:string nonce:integer amount:integer iz-native:bool slippage:decimal)
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (asset-id:string (UR_AssetID))
-                (type:integer (if iz-native 0 1))
-                (pid:decimal (at "pid" (URC_NonceAmountCosts nonce amount)))
-            )
-            (ref-DEMIPAD::URC_Acquire buyer asset-id pid type slippage)
-        )
-    )
-    (defun CAP_Acquire
-        (buyer:string nonce:integer amount:integer iz-native:bool)
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (asset-id:string (UR_AssetID))
-                (type:integer (if iz-native 0 1))
-                (pid:decimal (at "pid" (URC_NonceAmountCosts nonce amount)))
-            )
-            (ref-DEMIPAD::CAP_Acquire buyer asset-id pid type)
-        )
-    )
-    (defun UEV_AcquisitionNonce (nonce:integer)
-        (let
-            (
-                (acquisition-nonces:[integer] [-3 -2 -1])
-                (iz-acquisition-nonce:bool (contains nonce acquisition-nonces))
-            )
-            (enforce iz-acquisition-nonce "Invalid Custodian Acquisition Nonce")
-        )
-    )
-    (defun XI_I|AssetId (asset-id:string)
-        (require-capability (GOV|CUSTODIANS_ADMIN))
-        (insert CUSTODIANS|T|Properties CUSTODIANS|INFO
-            {"asset-id"     : asset-id}
-        )
-    )
-    (defun A_UpdateQuintessencePrice (patron:string executor:string price:decimal)
-        (with-capability (P|SECURE-CALLER)
-            (let
-                (
-                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                    (asset:string (UR_AssetID))
-                )
-                (ref-DEMIPAD::A_DefinePrice patron executor asset
-                    {"quintessence-price" : price}
-                )
-            )
-        )
-    )
-    (defun C_Acquire (patron:string buyer:string nonce:integer amount:integer iz-native:bool max-cost:decimal)
-        (with-capability (CUSTODIANS|ACQUIRE nonce amount)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-                    (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
-                    (asset:string (UR_AssetID))
-                    (costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceAmountCosts nonce amount))
-                    (pid:decimal (at "pid" costs))
-                    (type:integer (if iz-native 0 1))
-                    (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
-                )
-                (ref-TS02-DPAD::DEMIPAD|C_Deposit patron buyer asset pid type false max-cost)
-                (ref-TS02-C1::DPDC|C_MultiTransfer patron DEMIPAD|SC_NAME buyer [asset] [true] [[nonce]] [[amount]] true)
-                (format "User {} succesfuly acquired {} Nonce {} {} SFTs" [sb amount nonce asset])
-            )
-        )
-    )
-)
-
-
-;; --- tables for 03_Custodians.pact (3 defined) ---
-;; UPGRADE MODE: this module is assumed already deployed, so its
-;; tables already exist and (create-table) would ABORT the whole
-;; transaction. They are listed here, commented, for reference.
-;; If any of these is NEW since the last deploy, uncomment JUST it.
-;; (create-table P|T)
-;; (create-table P|MT)
-;; (create-table CUSTODIANS|T|Properties)
-
-;; ===== 2_CITIZEN/7_Launchpad/4_StoicPay/04_STOICPAY.pact ===========
-;; StoicPayV5: already deployed and unchanged -- see LIVE_INTERFACES
-
-(module DEMIPAD-STOICPAY GOV
-    (implements OuronetPolicyV2)
-    (implements StoicPayV5)
-    (defconst GOV|MD_KPAY                               (keyset-ref-guard (GOV|Demiurgoi)))
-    (defcap GOV ()                                      (compose-capability (GOV|KPAY_ADMIN)))
-    (defcap GOV|KPAY_ADMIN ()                           (enforce-guard GOV|MD_KPAY))
-    (defun GOV|Demiurgoi ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::GOV|Demiurgoi)
-        )
-    )
-    (defun GOV|DEMIPAD|SC_NAME ()
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-            )
-            (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME)
-        )
-    )
-    (defun GOV|COMPANY ()                               (at 0 ["Ѻ.ъΦĞρλξäFφVПÉЫÍЬÙGěЭыц¥ĄïsKзŤ8£ΞδĚãlÍŃÝþáΩĘΞȘĎĄЛδůÖîĎĄΠДÈrЪqyςkѺδKłĄρțØänÀŚxчtÍςÃΩ₳9ť7ÇяŠΛδÓdťЗΞŻÛπΩ∇цжuлiØłÛáYπOкæáYoùχmŒуŞËЛΞьPĘáÛÝaBÑБžя₳țςhrĚë₱dÑLÞЛεñeîÓУłëΦ"]))
-    (defun GOV|VENTURE1 ()                              (at 0 ["Ѻ.CЭΞŸNGúůρhãmИΘÛ¢₳šШдìAÚwŚGýηЗПAÊУÔȘřŽÍζЗηmΔφDmcдΛъ₳tĂýăŮsПÞ$öœGθeBŽvąαÃfçл¢ĎĆď$şbsЦэΘNÄëÍĂνуãöž¥àZjÆůšÁœôñχŽâЩåτâн4μфAOçĎΓuЗŮnøЙãĚè6Дżîþż$цÑûρψŻïZÉλûæřΨeèÎígςeL"]))
-    (defun GOV|VENTURE2 ()                              (at 0 ["Ѻ.ĄÀтмωωàŹČлďÜhÍηЛνÙνûĘõțЫåÒÛHážNÍЧψξïžŹЬΛξП¥ЮςĄEйNĄЧ9óпиÃЗ2äÔвœ₿£ČóΩÞдréě7νшDÅЬXтBørŸĂBςąЙęìvÆлμЛáΩγĘЗôåУțτжéδÚνpÍżȘĘï4ąŹȘkφNθþÀωΞÀWžIи5ь€ÊOôΣëñэÔÿνÜw1юÔzźцξńѺfś"]))
-    (defun GOV|VENTURE3 ()                              (at 0 ["Ѻ.ìѺďΘčμЮÚşŁì92lźřWмPòíFùЛgßCÊȚδğďŘTπΠrπмЮ6ŁYŘэHóęÀSăλьПO€ЮrØòш2ΓεîțůOÂŁŻДÍ¥ôWxí4ïçдå₿ЙÒεЗzÝăÚÆπБцìcÕyьΘæěЖù₱фщđÝKÚßzUÉÍЬŒΠYvVŻUЫýčWŘвůćCČΦú2ãбşèуÓçË€ïmôrýмúüÄЬáó"]))
-    (defun GOV|VENTURE4 ()                              (at 0 ["Ѻ.BPΩÉ5eønDMRзΣÛł4áÃÄПNΩFзÌõãBЙĞńŒμЗŽτЯÈЙÓDд5țσÆďΔÂиĂqtVŒ3ЦтòȚиåâ8юđhýZNтě∇ŹÀĂkÖѺζEğOüбĆ6мθÈSoш∇ŠmHŒДiÖĎďнÈèTuĎSжğĎЫěIťčç$ÇíżùàĐZξÁτÞFxPÎÎπÿWÖàыДŤγEψàýÔу€эjĆ2ĎżÃς"]))
-    (defconst P|I                                       (P|Info))
-    (deftable P|T:{OuronetPolicyV2.P|S})
-    (deftable P|MT:{OuronetPolicyV2.P|MS})
-    (defcap P|KPAY|CALLER ()
-        true
-    )
-    (defcap P|PAD-KPAY|REMOTE-GOV ()
-        true
-    )
-    (defcap P|SECURE-CALLER ()
-        (compose-capability (P|KPAY|CALLER))
-        (compose-capability (SECURE))
-    )
-    (defun P|Info ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::P|Info)
-        )
-    )
-    (defun P|UR:guard (policy-name:string)
-        (at "policy" (read P|T policy-name ["policy"]))
-    )
-    (defun P|UR_IMP:[guard] ()
-        (with-default-read P|MT P|I
-            {"m-policies" : [(create-capability-guard (SECURE))]}
-            {"m-policies" := mp}
-            mp
-        )
-    )
-    (defun P|UEV_IMC ()
-        (let
-            (
-                (ref-U|G:module{OuronetGuardsV2} U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_IMP))
-        )
-    )
-    (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|KPAY_ADMIN)
-            (write P|T policy-name
-                {"policy" : policy-guard}
-            )
-        )
-    )
-    (defun P|A_AddIMP (policy-guard:guard)
-        (with-capability (GOV|KPAY_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" :
-                            (if (contains policy-guard mp)
-                                mp
-                                (ref-U|LST::UC_AppL mp policy-guard)
-                            )
-                        }
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_RemoveIMP (policy-guard:guard)
-        (with-capability (GOV|KPAY_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_SetIMP (policy-guards:[guard])
-        (with-capability (GOV|KPAY_ADMIN)
-            (let
-                (
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
-                (write P|MT P|I
-                    {"m-policies" : (distinct policy-guards)}
-                )
-            )
-        )
-    )
-    (defun P|A_Define ()
-        (let
-            (
-                (ref-P|TFT:module{OuronetPolicyV2} TFT)
-                (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
-                (mg:guard (create-capability-guard (P|KPAY|CALLER)))
-            )
-            (ref-P|DPAD::P|A_Add
-                "KPAY|RemoteGov"
-                (create-capability-guard (P|PAD-KPAY|REMOTE-GOV))
-            )
-            (ref-P|TFT::P|A_AddIMP mg)
-            (ref-P|DPAD::P|A_AddIMP mg)
-        )
-    )
-    (defconst DEMIPAD|SC_NAME                           (GOV|DEMIPAD|SC_NAME))
-    (defconst KPAY|INFO                                 (CT_Info))
-    (defconst BAR                                       (CT_Bar))
-    (defschema KPAY|PropertiesSchema
-        asset-id:string
-    )
-    (deftable KPAY|T|Properties:{KPAY|PropertiesSchema})
-    (defcap SECURE ()
-        true
-    )
-    (defcap KPAY|C>BUY (kpay-amount:integer)
-        @event
-        (let
-            (
-                (KpayID:string (UR_KpayID))
-                (remaining-supply:decimal (UR_KpayLeft))
-                (amount:decimal (dec kpay-amount))
-                (future-ten-minute-price:decimal (UR_KpayPID 600.0))
-                (kpay-price:decimal
-                    (if (= future-ten-minute-price -1.0)
-                        (UR_KpayPID 0.0)
-                        (UR_KpayPID 600.0)
-                    )
-                )
-            )
-            (enforce (<= amount remaining-supply) "Remaining Amount surpassed!")
-            (enforce (> kpay-price 0.0) "Kpay Sale has Concluded!")
-            (compose-capability (P|PAD-KPAY|REMOTE-GOV))
-            (compose-capability (P|KPAY|CALLER))
-        )
-    )
-    (defun CT_Info ()                                   (at 0 ["StoicPayV3"]))
-    (defun CT_Bar ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_BAR)
-        )
-    )
-    (defun UR_KpayID:string ()
-        (at "asset-id" (read KPAY|T|Properties KPAY|INFO ["asset-id"]))
-    )
-    (defun UR_GetPeriod:integer ()
-        (let
-            (
-                (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (KpayID:string (UR_KpayID))
-                (starting-tm:time (at "starting-time" (ref-DPAD::UR_Price KpayID)))
-                (present-tm:time (at "block-time" (chain-data)))
-                (three-years:decimal 94608000.0)
-                (period-length:decimal (/ three-years 25.0))  
-                (elapsed:decimal (diff-time present-tm starting-tm))  
-            )
-            (if (< elapsed 0.0)
-                -1 
-                (if (>= elapsed three-years)
-                    0 
-                    (if (= elapsed 0.0)
-                        1
-                        (let
-                            (
-                                (p:integer (ceiling (/ elapsed period-length)))
-                            )
-                            (if (> p 25)
-                                25
-                                p
-                            )
-                        )
-                    )
-                )
-            )
-        )
-    )
-    (defun URv_PeriodAllocation:decimal (period:integer)
-        (enforce (and (>= period -1) (<= period 25)) "Invalid Period")
-        (if (or (= period -1) (= period 0))
-            0.0
-            (let
-                (
-                    (a1:decimal 4.4)
-                    (ak:decimal (- 4.5 (* 0.1 (dec period))))
-                    (sk:decimal (* (/ (dec period) 2.0)(+ a1 ak)))
-                )
-                (+ 20000000 (* sk 1000000.0))
-            )
-        )
-    )
-    (defun UR_KpayLeft:decimal ()
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (KpayID:string (UR_KpayID))
-                (resident-amount:decimal (ref-DPTF::UR_AccountSupply KpayID DEMIPAD|SC_NAME))
-                (left-for-sale:decimal (* 0.4 resident-amount))
-                (sold:decimal (- 100000000.0 left-for-sale))
-                (period:integer (UR_GetPeriod))
-                (period-allocation:decimal (URv_PeriodAllocation period))
-            )
-            (if (or (= period -1)(= period 0))
-                0.0
-                (- period-allocation sold)
-            )
-        )
-    )
-    (defun UR_KpayPID:decimal (offset:decimal)
-        (let
-            (
-                (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (KpayID:string (UR_KpayID))
-                (starting-tm:time (at "starting-time" (ref-DPAD::UR_Price KpayID)))
-                (present-tm:time (add-time (at "block-time" (chain-data)) offset))
-                (elapsed-tm:decimal (diff-time present-tm starting-tm))
-                (three-years:decimal 94608000.0)
-            )
-            (if (<= elapsed-tm 0.0)
-                0.01
-                (if (> elapsed-tm three-years)
-                    1.0
-                    (floor (+ 0.01 (* 0.99 (/ elapsed-tm three-years))) 24)
-                )
-            )
-        )
-    )
-    (defun UR_PAD_LEDGER_ACCOUNT:string ()
-        DEMIPAD|SC_NAME
-    )
-    (defun URC_KpayAmountCosts:object{DemiourgosLaunchpadV3.Costs} (amount:integer offset:decimal)
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
-                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                (KpayID:string (UR_KpayID))
-                (Kpay-price:decimal (UR_KpayPID offset))
-            )
-            (ref-DEMIPAD::UDC_Costs
-                (* (dec amount) Kpay-price)
-                (floor (* (/ Kpay-price stoa-pid) (dec amount)) stoa-prec)
-            )
-        )
-    )
-    (defun URC_Acquire:[string]
-        (buyer:string amount:integer iz-native:bool slippage:decimal)
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (KpayID:string (UR_KpayID))
-                (type:integer (if iz-native 0 1))
-                (pid:decimal (at "pid" (URC_KpayAmountCosts amount 900.0)))
-            )
-            (ref-DEMIPAD::URC_Acquire buyer KpayID pid type slippage)
-        )
-    )
-    (defun URC_GetMaxBuy:integer (account:string native:bool)
-        (let
-            (
-                (ref-coin:module{stoa-ns.fungible-v1} coin)
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
-                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                (k-account:string (ref-DALOS::UR_AccountStoa account))
-                (wstoa:string (ref-DALOS::UR_WrappedStoaID))
-                (KpayID:string (UR_KpayID))
-                (future-ten-minute-price:decimal (UR_KpayPID 600.0))
-                (present-price:decimal (UR_KpayPID 0.0))
-                (kpay-price:decimal
-                    (if (= present-price future-ten-minute-price)
-                        present-price
-                        future-ten-minute-price
-                    )
-                )
-                (still-for-sale:integer (floor (UR_KpayLeft)))
-                (client-stoa-supply:decimal
-                    (if native
-                        (ref-coin::get-balance k-account)
-                        (ref-DPTF::UR_AccountSupply wstoa account)
-                    )
-                )
-                (client-stoa-value-in-dollarz:decimal (floor (* client-stoa-supply stoa-pid) 2))
-                (can-buy-with-client-supply:integer 
-                    (if (= kpay-price -1.0)
-                        0
-                        (floor (/ client-stoa-value-in-dollarz kpay-price))
-                    )
-                )
-                (period:integer (UR_GetPeriod))
-            )
-            (if (or (= period -1) (= period 0))
-                0
-                (if (<= can-buy-with-client-supply still-for-sale)
-                    can-buy-with-client-supply
-                    still-for-sale
-                )
-            )
-        )
-    )
-    (defun URCi_BuyStoicPay:decimal (buyer:string kpay-amount:integer iz-native:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (KpayID:string (UR_KpayID))
-                (pid:decimal (at "pid" (URC_KpayAmountCosts kpay-amount 0.0)))
-                (type:integer (if iz-native 0 1))
-                (ten-p:decimal (* 0.25 (dec kpay-amount)))
-                (twenty-p:decimal (* 0.5 (dec kpay-amount)))
-            )
-            (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                   (ref-DEMIPAD::URCi_Deposit buyer KpayID pid type false))
-               (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                      (ref-TFT::URCi_Transfer KpayID DEMIPAD|SC_NAME buyer (dec kpay-amount)))
-                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                      (ref-TFT::URCi_MultiBulkTransferCumulator [KpayID] DEMIPAD|SC_NAME
-                          [[(GOV|COMPANY) (GOV|VENTURE1) (GOV|VENTURE2) (GOV|VENTURE3) (GOV|VENTURE4)]]
-                          [[twenty-p ten-p ten-p ten-p ten-p]]))))
-        )
-    )
-    (defun INFO_BuyStoicPay:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string kpay-amount:integer iz-native:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (KpayID:string (UR_KpayID))
-                (costs:object{DemiourgosLaunchpadV3.Costs} (URC_KpayAmountCosts kpay-amount 0.0))
-                (pid:decimal (at "pid" costs))
-                (wstoa:decimal (at "wstoa" costs))
-                (pay:string (if iz-native "Native STOA" "OWS (Wrapped STOA)"))
-                (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [ (format "Operation: Buy {} {} StoicPay for {} (pure-citizen, Sigma-billed)." [kpay-amount KpayID sb])
-                  (format "Acquisition cost: {} $ paid as {} {} (not a protocol fee)." [pid wstoa pay])
-                  "Executes via TS02-CPAD.KPAY|C_BuyStoicPay (the sole gas-funded path)." ]
-                [ (format "Acquired {} {} StoicPay." [kpay-amount KpayID]) ]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (URCi_BuyStoicPay buyer kpay-amount iz-native))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts)
-                []
-            )
-        )
-    )
-    (defun CAP_Acquire
-        (buyer:string amount:integer iz-native:bool)
-        (let
-            (
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (KpayID:string (UR_KpayID))
-                (type:integer (if iz-native 0 1))
-                (pid:decimal (at "pid" (URC_KpayAmountCosts amount 900.0)))
-            )
-            (ref-DEMIPAD::CAP_Acquire buyer KpayID pid type)
-        )
-    )
-    (defun C_BuyStoicPay (patron:string buyer:string kpay-amount:integer iz-native:bool max-cost:decimal)
-        (with-capability (KPAY|C>BUY kpay-amount)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (KpayID:string (UR_KpayID))
-                    (costs:object{DemiourgosLaunchpadV3.Costs} (URC_KpayAmountCosts kpay-amount 0.0))
-                    (pid:decimal (at "pid" costs))
-                    (type:integer (if iz-native 0 1))
-                    (ten-p:decimal (* 0.25 (dec kpay-amount)))
-                    (twenty-p:decimal (* 0.5 (dec kpay-amount)))
-                    (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
-                    (present-kpay-price:decimal (UR_KpayPID 0.0))
-                    (paid:decimal (at "wstoa" costs))
-                )
-                (ref-TS02-DPAD::DEMIPAD|C_Deposit patron buyer KpayID pid type false max-cost)
-                (ref-TS01-C1::DPTF|C_Transfer patron DEMIPAD|SC_NAME buyer KpayID (dec kpay-amount) true)
-                (ref-TS01-C1::DPTF|C_MultiBulkTransfer patron DEMIPAD|SC_NAME [[(GOV|COMPANY) (GOV|VENTURE1) (GOV|VENTURE2) (GOV|VENTURE3) (GOV|VENTURE4)]] [KpayID] [[twenty-p ten-p ten-p ten-p ten-p]])
-                (if iz-native
-                    (format "Account {} succesfully acquired {} STOICPAY at {} $ per Unit with {} Native STOA"
-                        [sb kpay-amount present-kpay-price paid]
-                    )
-                    (format "Account {} succesfully acquired {} STOICPAY at {} $ per Unit with {} OWS"
-                        [sb kpay-amount present-kpay-price paid]
-                    )
-                )
-            )
-        )
-    )
-)
-
-
-;; --- tables for 04_STOICPAY.pact (3 defined) ---
-;; UPGRADE MODE: this module is assumed already deployed, so its
-;; tables already exist and (create-table) would ABORT the whole
-;; transaction. They are listed here, commented, for reference.
-;; If any of these is NEW since the last deploy, uncomment JUST it.
-;; (create-table P|T)
-;; (create-table P|MT)
-;; (create-table KPAY|T|Properties)
-
-;; ===== 2_CITIZEN/7_Launchpad/5_StoicIco/05_STOAICO.pact ============
-;; StoicIcoV1: already deployed and unchanged -- see LIVE_INTERFACES
-
-(module STOAICO GOV
-    (implements OuronetPolicyV2)
-    (implements StoicIcoV1)
-    (defconst GOV|MD_STOAICO                            (keyset-ref-guard (GOV|Demiurgoi)))
-    (defcap GOV ()                                      (compose-capability (GOV|STOAICO_ADMIN)))
-    (defcap GOV|STOAICO_ADMIN ()                        (enforce-guard GOV|MD_STOAICO))
-    (defun GOV|Demiurgoi ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::GOV|Demiurgoi)
-        )
-    )
-    (defun GOV|LaunchpadKey ()                          (+ (CT_Namespace) ".dh_sc_mb-keyset"))
-    (defun GOV|DEMIPAD|SC_NAME ()                       (at 0 ["Σ.Îäć$ЬчýφVεÎÿůпΨÖůηüηŞйnюŽXΣşpЩß5ςĂκ£RäbE₳èËłŹŘYшÆgлoюýRαѺÑÏρζt∇ŹÏýжIŒațэVÞÛщŹЭδźvëȘĂтPЖÃÇЭiërđÈÝДÖšжzČđзUĚĂsкιnãñOÔIKпŞΛI₳zÄû$ρśθ6ΨЬпYпĞHöÝйÏюşí2ćщÞΔΔŻTж€₿ŞhTțŽ"]))
-    (defun GOV|DEMIPAD|PBL ()                           (at 0 ["9F.gGCkuc2wMAnFAjuFphikftLdl6qFqBD4yfeMEe9u65yMqf4r340Jd6dphh1d7E1cE20btMwl4HJ2cBEMvp209GA1eD4syB96hu4nmpFbB7dKnJEMz4p8fGLcmhvrBCfDmM0axnGin8qedl5vDtwbgL3l1aK5BsmjkEEJartqCH8qG8ialtjxwCcIMf50t2lkeww6Dct5LlmmLG25FmfpcgnwMMnkJl4Gfn9gwoA6vm0jKebjhodeJLjxnh9L11ss8f26866dqv1tEphxFFqutGetH4Itj3rHkrcrGsnlqpf4gfJp94b0gBwIBe4vCj6ha8jm6kd3f8B6pEaJtkJ3fbs6rCcGibltz1BAMn0vvKME5ddFyGBnzssk1s2s0vFzwxs6vjC61Ma2l1xDxqdg1thAk2u01hDiGndLhzK73HAfgtk7bxscn0qKhymG6JAqnEFt282pyHAq5nIthK9bA8nH76x7FEpLz4eK9tLIBsyjb8M5DxaeEei6pEnLxFCAg7ulacgtjjpjMiAaqhpmM1jEHqjt4G85q4L33zrME7whgIkIpIgwnF2qKd4"]))
-    (defconst P|I                                       (P|Info))
-    (deftable P|T:{OuronetPolicyV2.P|S})
-    (deftable P|MT:{OuronetPolicyV2.P|MS})
-    (defcap P|STOAICO|CALLER ()
-        true
-    )
-    (defcap P|PAD-STOAICO|REMOTE-GOV ()
-        true
-    )
-    (defcap P|SECURE-CALLER ()
-        (compose-capability (P|STOAICO|CALLER))
-        (compose-capability (SECURE))
-    )
-    (defun P|Info ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::P|Info)
-        )
-    )
-    (defun P|UR:guard (policy-name:string)
-        (at "policy" (read P|T policy-name ["policy"]))
-    )
-    (defun P|UR_IMP:[guard] ()
-        (with-default-read P|MT P|I
-            {"m-policies" : [(create-capability-guard (SECURE))]}
-            {"m-policies" := mp}
-            mp
-        )
-    )
-    (defun P|UEV_IMC ()
-        (let
-            (
-                (ref-U|G:module{OuronetGuardsV2} U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_IMP))
-        )
-    )
-    (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|STOAICO_ADMIN)
-            (write P|T policy-name
-                {"policy" : policy-guard}
-            )
-        )
-    )
-    (defun P|A_AddIMP (policy-guard:guard)
-        (with-capability (GOV|STOAICO_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" :
-                            (if (contains policy-guard mp)
-                                mp
-                                (ref-U|LST::UC_AppL mp policy-guard)
-                            )
-                        }
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_RemoveIMP (policy-guard:guard)
-        (with-capability (GOV|STOAICO_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_SetIMP (policy-guards:[guard])
-        (with-capability (GOV|STOAICO_ADMIN)
-            (let
-                (
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
-                (write P|MT P|I
-                    {"m-policies" : (distinct policy-guards)}
-                )
-            )
-        )
-    )
-    (defun P|A_Define ()
-        (let
-            (
-                (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
-                (mg:guard (create-capability-guard (P|STOAICO|CALLER)))
-            )
-            (ref-P|DPAD::P|A_Add
-                "STOAICO|RemoteGov"
-                (create-capability-guard (P|PAD-STOAICO|REMOTE-GOV))
-            )
-            (ref-P|DPAD::P|A_AddIMP mg)
-        )
-    )
-    (defconst DEMIPAD|SC_NAME                           (GOV|DEMIPAD|SC_NAME))
-    (defconst BAR                                       (CT_Bar))
-    (defconst STOAICO|INFO                              (CT_Info))
-    (defconst STOA_PREC                                 12)
-    (defschema UserContributionSchema
-        dollarz:decimal             
-        urstoa-earned:integer       
-        last-rps:decimal            
-        pending-rewards:decimal     
-        last-collected-round:integer 
-        owner-id:string             
-    )
-    (defschema GeneralContributionSchema
-        dollarz:decimal             
-        urstoa-left:integer         
-        users:integer               
-        wstoa-supply:decimal        
-        nzs-count:integer           
-        current-rps:decimal         
-        unclaimed-count:integer     
-        distribution-round:integer  
-        zombie-rewards:decimal      
-        wstoa:string
-        wurstoa:string
-        vusd:string
-    )
-    (deftable STOAICO|T|User:{UserContributionSchema})          
-    (deftable STOAICO|T|General:{GeneralContributionSchema})    
-    (defcap SECURE ()
-        true
-    )
-    (defcap INIT-ICO-DISTRIBUTION ()
-        @event
-        (compose-capability (SECURE))
-        (compose-capability (GOV))
-    )
-    (defcap STOAICO|INJECT (account:string)
-        @event
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership account)
-            (compose-capability (STOAICO|ADMIN))
-        )
-    )
-    (defcap STOAICO|ADD-CONTRIBUTION (account:string v-usd-amount:decimal)
-        @event
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (v-usd-id:string (UR_Global10))
-            )
-            (ref-DALOS::UEV_EnforceAccountExists account)
-            (ref-DPTF::UEV_Amount v-usd-id v-usd-amount)
-            (compose-capability (STOAICO|ADMIN))
-        )
-    )
-    (defcap STOAICO|REMOVE-CONTRIBUTION (account:string v-usd-amount:decimal)
-        @event
-        (compose-capability (STOAICO|ADMIN))
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (v-usd-id:string (UR_Global10))
-                (user-score:decimal (UR_User1 account))
-            )
-            (ref-DPTF::UEV_Amount v-usd-id v-usd-amount)
-            (enforce 
-                (<= v-usd-amount user-score) 
-                (format "Removing {} from Account {} exceeds its existing balance" [v-usd-amount account])
-            )
-        )
-    )
-    (defcap STOAICO|REDEEM-CONTRIBUTION (account:string)
-        @event
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (iz-account:bool (UR_IzAccount account))
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership account)
-            (enforce iz-account (format "Account {} cannot be redeemed" [account]))
-            (enforce
-                (< (UR_User5 account) (UR_Global11))
-                (format "Account {} has already collected this distribution round" [account]))
-            (compose-capability (SECURE))
-            (compose-capability (P|PAD-STOAICO|REMOTE-GOV))
-        )
-    )
-    (defcap STOAICO|ADMIN ()
-        (compose-capability (GOV))
-        (compose-capability (SECURE))
-        (compose-capability (P|PAD-STOAICO|REMOTE-GOV))
-    )
-    (defcap STOAICO|FLUSH ()
-        @event
-        (compose-capability (STOAICO|ADMIN))
-    )
-    (defun CT_Namespace ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_NS_USE)
-        )
-    )
-    (defun CT_Bar ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_BAR)
-        )
-    )
-    (defun CT_Info ()                                   (at 0 ["StoaIcoInformation"]))
-    (defun UDC_UserData:object{UserContributionSchema}
-        (a:decimal b:integer c:decimal d:decimal f:integer e:string)
-        {"dollarz"              : a
-        ,"urstoa-earned"        : b
-        ,"last-rps"             : c
-        ,"pending-rewards"      : d
-        ,"last-collected-round" : f
-        ,"owner-id"             : e}
-    )
-    (defun UR_User0:object{UserContributionSchema} (account:string)
-        (let
-            (
-                (current-rps:decimal (UR_Global6))
-            )
-            (with-default-read STOAICO|T|User account
-                (UDC_UserData 0.0 0 current-rps 0.0 0 account)
-                {"dollarz":= d, "urstoa-earned" := ue, "last-rps" := lrps, "pending-rewards" := pr, "last-collected-round" := lcr, "owner-id" := id}
-                (UDC_UserData d ue lrps pr lcr id)
-            )
-        )   
-    )
-    (defun UR_User1:decimal (account:string)
-        (with-default-read STOAICO|T|User account
-            {"dollarz" : 0.0}
-            {"dollarz" := d}
-            d
-        )
-    )
-    (defun UR_User2:integer (account:string)
-        (with-default-read STOAICO|T|User account
-            {"urstoa-earned" : 0}
-            {"urstoa-earned" := ue}
-            ue
-        )
-    )
-    (defun UR_User3:decimal (account:string)
-        (let
-            (
-                (current-rps:decimal (UR_Global6))
-            )
-            (with-default-read STOAICO|T|User account
-                {"last-rps" : current-rps}
-                {"last-rps" := l-rps}
-                l-rps
-            )
-        )
-    )
-    (defun UR_User4:decimal (account:string)
-        (with-default-read STOAICO|T|User account
-            {"pending-rewards" : 0.0}
-            {"pending-rewards" := pr}
-            pr
-        )
-    )
-    (defun UR_User5:integer (account:string)
-        (with-default-read STOAICO|T|User account
-            {"last-collected-round" : 0}
-            {"last-collected-round" := lcr}
-            lcr
-        )
-    )
-    (defun UR_Global0:object{GeneralContributionSchema} ()
-        (read STOAICO|T|General STOAICO|INFO)
-    )
-    (defun UR_Global1:decimal ()
-        (at "dollarz" (read STOAICO|T|General STOAICO|INFO ["dollarz"]))
-    )
-    (defun UR_Global2:integer ()
-        (at "urstoa-left" (read STOAICO|T|General STOAICO|INFO ["urstoa-left"]))
-    )
-    (defun UR_Global3:integer ()
-        (at "users" (read STOAICO|T|General STOAICO|INFO ["users"]))
-    )
-    (defun UR_Global4:decimal ()
-        (at "wstoa-supply" (read STOAICO|T|General STOAICO|INFO ["wstoa-supply"]))
-    )
-    (defun UR_Global5:integer ()
-        (at "nzs-count" (read STOAICO|T|General STOAICO|INFO ["nzs-count"]))
-    )
-    (defun UR_Global6:decimal ()
-        (at "current-rps" (read STOAICO|T|General STOAICO|INFO ["current-rps"]))
-    )
-    (defun UR_Global7:integer ()
-        (at "unclaimed-count" (read STOAICO|T|General STOAICO|INFO ["unclaimed-count"]))
-    )
-    (defun UR_Global8:string ()
-        (at "wstoa" (read STOAICO|T|General STOAICO|INFO ["wstoa"]))
-    )
-    (defun UR_Global9:string ()
-        (at "wurstoa" (read STOAICO|T|General STOAICO|INFO ["wurstoa"]))
-    )
-    (defun UR_Global10:string ()
-        (at "vusd" (read STOAICO|T|General STOAICO|INFO ["vusd"]))
-    )
-    (defun UR_Global11:integer ()
-        (at "distribution-round" (read STOAICO|T|General STOAICO|INFO ["distribution-round"]))
-    )
-    (defun UR_Global12:decimal ()
-        (at "zombie-rewards" (read STOAICO|T|General STOAICO|INFO ["zombie-rewards"]))
-    )
-    (defun UR_IzAccount:bool (account:string)
-        (let
-            (
-                (trial (try false (read STOAICO|T|User account)))
-            )
-            (if (= (typeof trial) "bool") false true)
-        )
-    )
-    (defun URC_IzDustSweepClaimant:bool (account:string)
-        (fold (and) true
-            [
-                (= (UR_Global7) 1)
-                (> (UR_User1 account) 0.0)
-                (< (UR_User5 account) (UR_Global11))
-            ]
-        )
-    )
-    (defun URC_ClaimableRewards (account:string)
-        (if (URC_IzDustSweepClaimant account)
-            (UR_Global4)
-            (URC_AvailableRewards account)
-        )
-    )
-    (defun URC_AvailableRewards (account:string)
-        (let
-            (
-                (current-pending-rewards:decimal (UR_User4 account))
-                (current-score:decimal (UR_User1 account))
-                (last-rps:decimal (UR_User3 account))
-                (current-rps:decimal (UR_Global6))
-                (diff-rps:decimal (- current-rps last-rps))
-                (gained-pending-rewards:decimal (floor (* current-score diff-rps) STOA_PREC))
-            )
-            (+ current-pending-rewards gained-pending-rewards)
-        )
-    )
-    (defun URH_UncollectedAccounts:[string] ()
-        (let
-            (
-                (cur-round:integer (UR_Global11))
-            )
-            (map
-                (lambda (row:object{UserContributionSchema}) (at "owner-id" row))
-                (select STOAICO|T|User
-                    (and?
-                        (where "last-collected-round" (> cur-round))
-                        (where "dollarz" (< 0.0))
-                    )
-                )
-            )
-        )
-    )
-    (defun URCi_Collect:decimal (account:string)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (wSTOA-supply:decimal (URC_ClaimableRewards account))
-                (urSTOA-supply:decimal (dec (UR_User2 account)))
-                (wSTOA-id:string (UR_Global8))
-                (urSTOA-id:string (UR_Global9))
-            )
-            (if (!= urSTOA-supply 0.0)
-                (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPTF::URCi_Mint urSTOA-id DEMIPAD|SC_NAME false))
-                   (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                       (ref-TFT::URCi_MultiTransferCumulator [wSTOA-id urSTOA-id] DEMIPAD|SC_NAME account [wSTOA-supply urSTOA-supply])))
-                (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                    (ref-TFT::URCi_Transfer wSTOA-id DEMIPAD|SC_NAME account wSTOA-supply)))
-        )
-    )
-    (defun INFO_Collect:object{OuronetInfoV4.ClientInfo} (patron:string account:string)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (wSTOA-supply:decimal (URC_ClaimableRewards account))
-                (urSTOA-supply:decimal (dec (UR_User2 account)))
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [ (format "Operation: Collect distribution rewards for {} (pure-citizen, Sigma-billed)." [sa])
-                  (format "Delivers {} wSTOA + {} urSTOA to the account (a payout, not a cost)." [wSTOA-supply urSTOA-supply]) ]
-                [ (format "Collected {} wSTOA + {} urSTOA." [wSTOA-supply urSTOA-supply]) ]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (URCi_Collect account))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts)
-                []
-            )
-        )
-    )
-    (defun XI_CollectFor:string (patron:string account:string)
-        (require-capability (SECURE))
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                (wSTOA-supply:decimal (URC_ClaimableRewards account))
-                (urSTOA-supply:decimal (dec (UR_User2 account)))
-                (wSTOA-id:string (UR_Global8))
-                (urSTOA-id:string (UR_Global9))
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
-            )
-            (if (!= urSTOA-supply 0.0)
-                (do
-                    (ref-TS01-C1::DPTF|C_Mint patron DEMIPAD|SC_NAME urSTOA-id urSTOA-supply false)
-                    (if (!= wSTOA-supply 0.0)
-                        (ref-TS01-C1::DPTF|C_MultiTransfer patron DEMIPAD|SC_NAME account [wSTOA-id urSTOA-id] [wSTOA-supply urSTOA-supply] true)
-                        (ref-TS01-C1::DPTF|C_Transfer patron DEMIPAD|SC_NAME account urSTOA-id urSTOA-supply true)
-                    )
-                )
-                (if (!= wSTOA-supply 0.0)
-                    (ref-TS01-C1::DPTF|C_Transfer patron DEMIPAD|SC_NAME account wSTOA-id wSTOA-supply true)
-                    "STOAICO: nothing owed this round -- settle-only, no delivery"
-                )
-            )
-            (XI_ResetPendingRewards account)
-            (XI_UpdateUnclaimedCount false)
-            (XI_UpdateUserRPS account (UR_Global6))
-            (XI_UpdateVaultSupply wSTOA-supply false)
-            (XI_ResetUrstoaEarned account)
-            (XI_MarkCollected account)
-            (if (!= urSTOA-supply 0.0)
-                (format
-                    "Account {} succesfully claimed {} {} and {} {}"
-                    [sa wSTOA-supply wSTOA-id urSTOA-supply urSTOA-id]
-                )
-                (format
-                    "Account {} succesfully claimed {} {} and no {}"
-                    [sa wSTOA-supply wSTOA-id urSTOA-id]
-                )
-            )
-        )
-    )
-    (defun XI_ResetPendingRewards (account:string)
-        (require-capability (SECURE))
-        (update STOAICO|T|User account
-            {"pending-rewards" : 0.0}
-        )
-    )
-    (defun XI_UpdateUnclaimedCount (direction:bool)
-        (require-capability (SECURE))
-        (let
-            (
-                (uc:integer (UR_Global7))
-                (new-uc:integer
-                    (if direction
-                        (+ uc 1)
-                        (- uc 1)
-                    )
-                )
-            )
-            (update STOAICO|T|General STOAICO|INFO
-                {"unclaimed-count" : new-uc}
-            )
-        )
-    )
-    (defun XI_InitialiseDistributionVault (dptf-ids:[string])
-        (require-capability (SECURE))
-        (insert STOAICO|T|General STOAICO|INFO
-            {"dollarz"          : 0.0
-            ,"urstoa-left"      : 250000
-            ,"users"            : 0
-            ,"wstoa-supply"     : 0.0
-            ,"nzs-count"        : 0
-            ,"current-rps"      : 0.0
-            ,"unclaimed-count"  : 0
-            ,"distribution-round" : 0
-            ,"zombie-rewards"   : 0.0
-            ,"wstoa"            : (at 0 dptf-ids)
-            ,"wurstoa"          : (at 1 dptf-ids)
-            ,"vusd"             : (at 2 dptf-ids)
-            }
-        )
-    )
-    (defun XI_UpdateUserScore (account:string amount:decimal direction:bool)
-        (require-capability (SECURE))
-        (let
-            (
-                (user-score:decimal (UR_User1 account))
-                (new-user-score:decimal
-                    (if direction
-                        (+ user-score amount)
-                        (- user-score amount)
-                    )
-                )
-            )
-            (update STOAICO|T|User account
-                {"dollarz" : new-user-score}
-            )
-        )
-    )
-    (defun XI_UpdateUserRPS (account:string new-rps:decimal)
-        (require-capability (SECURE))
-        (update STOAICO|T|User account
-            {"last-rps" : new-rps}
-        )
-    )
-    (defun XI_MarkCollected (account:string)
-        (require-capability (SECURE))
-        (update STOAICO|T|User account
-            {"last-collected-round" : (UR_Global11)}
-        )
-    )
-    (defun XI_UpdatePendingRewards (account:string)
-        (require-capability (SECURE))
-        (update STOAICO|T|User account
-            {"pending-rewards" : (URC_AvailableRewards account)}
-        )
-    )
-    (defun XI_UpdateVaultScore (amount:decimal direction:bool)
-        (require-capability (SECURE))
-        (let
-            (
-                (vault-score:decimal (UR_Global1))
-                (new-vault-score:decimal
-                    (if direction
-                        (+ vault-score amount)
-                        (- vault-score amount)
-                    )
-                )
-            )
-            (update STOAICO|T|General STOAICO|INFO
-                {"dollarz" : new-vault-score}
-            )
-        )
-    )
-    (defun XI_UpdateVaultSupply (amount:decimal direction:bool)
-        (require-capability (SECURE))
-        (let
-            (
-                (vault-supply:decimal (UR_Global4))
-                (new-vault-supply:decimal
-                    (if direction
-                        (+ vault-supply amount)
-                        (- vault-supply amount)
-                    )
-                )
-            )
-            (update STOAICO|T|General STOAICO|INFO
-                {"wstoa-supply" : new-vault-supply}
-            )
-        )
-    )
-    (defun XI_UpdateNZS (direction:bool)
-        (require-capability (SECURE))
-        (let
-            (
-                (nzs:integer (UR_Global5))
-                (new-nzs:integer
-                    (if direction
-                        (+ nzs 1)
-                        (- nzs 1)
-                    )
-                )
-            )
-            (update STOAICO|T|General STOAICO|INFO
-                {"nzs-count" : new-nzs}
-            )
-        )
-    )
-    (defun XI_UpdateVaultRPS (new-rps:decimal)
-        (require-capability (SECURE))
-        (update STOAICO|T|General STOAICO|INFO
-            {"current-rps" : new-rps}
-        )
-    )
-    (defun XI_ResetUnclaimedCount ()
-        (require-capability (SECURE))
-        (update STOAICO|T|General STOAICO|INFO
-            {"unclaimed-count" : (UR_Global5)}
-        )
-    )
-    (defun XI_IncrementDistributionRound ()
-        (require-capability (SECURE))
-        (update STOAICO|T|General STOAICO|INFO
-            {"distribution-round" : (+ 1 (UR_Global11))}
-        )
-    )
-    (defun XI_SetZombieRewards (amount:decimal)
-        (require-capability (SECURE))
-        (update STOAICO|T|General STOAICO|INFO
-            {"zombie-rewards" : amount}
-        )
-    )
-    (defun XI_ResetUrstoaEarned (account:string)
-        (require-capability (SECURE))
-        (update STOAICO|T|User account
-            {"urstoa-earned"    : 0}
-        )
-    )
-    (defun XI_UpdateUrstoaEarned (account:string v-usd-amount:decimal direction:bool)
-        (require-capability (SECURE))
-        (let
-            (
-                (user-score:decimal (UR_User1 account))
-                (new-user-score:decimal
-                    (if direction
-                        (+ user-score v-usd-amount)
-                        (- user-score v-usd-amount)
-                    )
-                )
-                (vault-score:decimal (UR_Global1))
-                (new-vault-score:decimal
-                    (if direction
-                        (+ vault-score v-usd-amount)
-                        (- vault-score v-usd-amount)
-                    )
-                )
-                (urstoa-left:integer (UR_Global2))
-                (present-urstoa-earned:integer (UR_User2 account))
-                (new-urstoa-earned:integer (floor (/ new-user-score 5.0)))
-                (diff-urstoa:integer (- new-urstoa-earned present-urstoa-earned))
-            )
-            (if (= diff-urstoa 0)
-                true
-                (let
-                    (
-                        (final-urstoa-earned:integer
-                            (if (< urstoa-left diff-urstoa)
-                                (+ present-urstoa-earned urstoa-left)
-                                new-urstoa-earned
-                            )
-                        )
-                        (final-urstoa-left:integer
-                            (if (< urstoa-left diff-urstoa)
-                                0
-                                (- urstoa-left diff-urstoa)
-                            )
-                        )
-                    )
-                    (update STOAICO|T|User account
-                        {"urstoa-earned"    : final-urstoa-earned}
-                    )
-                    (update STOAICO|T|General STOAICO|INFO
-                        {"urstoa-left"      : final-urstoa-left}
-                    )
-                )
-            )
-        )
-    )
-    (defun A_InitialiseDistributionVault (account:string)
-        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF))
-            (with-capability (INIT-ICO-DISTRIBUTION)
-                (let
-                    (
-                        (ref-DALOS:module{OuronetDalosV4} DALOS)
-                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                        (dptf-ids:list 
-                            (ref-TS01-C1::DPTF|C_Issue account account
-                                ["WrappedUrStoa" "VirtualIcoDollars"]
-                                ["WURSTOA" "VUSDC"]
-                                [3 2]
-                                [true true]
-                                [true true]
-                                [true true]
-                                [false false]
-                                [false false]
-                                [false false]
-                            )
-                        )
-                        (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
-                        (wurstoa-id:string (at 0 dptf-ids))
-                        (vusd-id:string (at 1 dptf-ids))
-                    )
-                    (ref-TS01-C1::DPTF|C_ToggleMintRole account (ref-DPTF::UR_Konto vusd-id) DEMIPAD|SC_NAME vusd-id true)
-                    (ref-TS01-C1::DPTF|C_ToggleBurnRole account (ref-DPTF::UR_Konto vusd-id) DEMIPAD|SC_NAME vusd-id true)
-                    (ref-TS01-C1::DPTF|C_ToggleMintRole account (ref-DPTF::UR_Konto wstoa-id) account wstoa-id true)
-                    (ref-TS01-C1::DPTF|C_ToggleMintRole account (ref-DPTF::UR_Konto wurstoa-id) DEMIPAD|SC_NAME wurstoa-id true)
-                    (ref-TS01-C1::DPTF|C_Mint account account wstoa-id 10000000.0 true)
-                    (XI_InitialiseDistributionVault [wstoa-id wurstoa-id vusd-id])
-                    [wurstoa-id vusd-id]
-                )
-            )
+    (defun AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiary:string (
+            patron:string
+            owner:string
+            pool-id:string
+            dptf-id:string
+            amount:decimal
+            current-beneficiary:string
+            new-beneficiary:string
         ))
-    (defun A_Inject (patron:string account:string wstoa-amount:decimal)
-        (with-capability (STOAICO|INJECT account)
-            (let
-                (
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (wSTOA-ID:string (UR_Global8))
-                    (vault-score:decimal (UR_Global1))
-                    (zombie:decimal (UR_Global12))
-                )
-                (if (> vault-score 0.0)
-                    (let
-                        (
-                            (eff:decimal (+ wstoa-amount zombie))
-                        )
-                        (enforce
-                            (= (UR_Global7) 0)
-                            "STOAICO: previous distribution-round not fully collected — flush the stragglers (or wait for collections) before injecting again")
-                        (ref-TS01-C1::DPTF|C_Transfer patron account DEMIPAD|SC_NAME wSTOA-ID wstoa-amount true)
-                        (XI_UpdateVaultSupply wstoa-amount true)
-                        (XI_UpdateVaultRPS (+ (UR_Global6) (floor (/ eff vault-score) STOA_PREC)))
-                        (if (> zombie 0.0) (XI_SetZombieRewards 0.0) true)
-                        (XI_ResetUnclaimedCount)
-                        (XI_IncrementDistributionRound)
-                    )
-                    (do
-                        (ref-TS01-C1::DPTF|C_Transfer patron account DEMIPAD|SC_NAME wSTOA-ID wstoa-amount true)
-                        (XI_UpdateVaultSupply wstoa-amount true)
-                        (XI_SetZombieRewards (+ zombie wstoa-amount))
-                    )
-                )
-            )
-        )
-    )
-    (defun A_Stake (patron:string account:string v-usd-amount:decimal)
-        (with-capability (STOAICO|ADD-CONTRIBUTION account v-usd-amount)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (v-usd-id:string (UR_Global10))
-                    (user-score:decimal (UR_User1 account))
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
-                )
-                (ref-TS01-C1::DPTF|C_Mint patron DEMIPAD|SC_NAME v-usd-id v-usd-amount false)
-                (if (not (UR_IzAccount account))
-                    (do
-                        (insert STOAICO|T|User account
-                            (UDC_UserData 0.0 0 (UR_Global6) 0.0 (UR_Global11) account)
-                        )
-                        (update STOAICO|T|General STOAICO|INFO
-                            {"users" : (+ 1 (UR_Global3))}
-                        )
-                    )                
-                    true
-                )
-                (XI_UpdatePendingRewards account)
-                (if (= user-score 0.0)
-                    (XI_UpdateNZS true)
-                    true
-                )
-                (XI_UpdateUserRPS account (UR_Global6))
-                (if (= (UR_Global11) 0)
-                    (XI_UpdateUrstoaEarned account v-usd-amount true)
-                    true)
-                (XI_UpdateVaultScore v-usd-amount true)
-                (XI_UpdateUserScore account v-usd-amount true)
-                (format "Succesfully contributed {} $ for Ouronet Account {}"
-                    [v-usd-amount sa]
-                )
-            )
-        )
-    )
-    (defun A_Unstake (patron:string account:string v-usd-amount:decimal)
-        (with-capability (STOAICO|REMOVE-CONTRIBUTION account v-usd-amount)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (v-usd-id:string (UR_Global10))
-                    (user-score:decimal (UR_User1 account))
-                    (remaining:decimal (- user-score v-usd-amount))
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
-                )
-                (ref-TS01-C1::DPTF|C_Burn patron DEMIPAD|SC_NAME v-usd-id v-usd-amount)
-                (XI_UpdatePendingRewards account)
-                (if (= remaining 0.0)
-                    (XI_UpdateNZS false)
-                    true
-                )
-                (XI_UpdateUserRPS account (UR_Global6))
-                (if (= (UR_Global11) 0)
-                    (XI_UpdateUrstoaEarned account v-usd-amount false)
-                    true)
-                (XI_UpdateVaultScore v-usd-amount false)
-                (XI_UpdateUserScore account v-usd-amount false)
-                (format "Succesfully uncontributed {} $ for Ouronet Account {}"
-                    [v-usd-amount sa]
-                )
-            )
-        )
-    )
-    (defun Ap_FlushUncollectedSlice:string (patron:string accounts:[string])
-        (with-capability (STOAICO|FLUSH)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (cur-round:integer (UR_Global11))
-                )
-                (map
-                    (lambda (account:string)
-                        (if (< (UR_User5 account) cur-round)
-                            (XI_CollectFor patron account)
-                            (format "Account {} already collected — skipped" [(ref-I|OURONET::OI|UC_ShortAccount account)])
-                        )
-                    )
-                    accounts
-                )
-                (format "Flush slice processed {} account(s)" [(length accounts)])
-            )
-        )
-    )
-    (defun AA_FlushUncollected:string (patron:string)
-        (with-capability (STOAICO|FLUSH)
-            (let
-                (
-                    (accounts:[string] (URH_UncollectedAccounts))
-                )
-                (map (lambda (account:string) (XI_CollectFor patron account)) accounts)
-                (format "Flushed {} uncollected account(s)" [(length accounts)])
-            )
-        )
-    )
-    (defun C_Collect (patron:string account:string)
-        (with-capability (STOAICO|REDEEM-CONTRIBUTION account)
-            (XI_CollectFor patron account)
-        )
-    )
+    (defun AQP-STAKE|C_ReassignCollectableStakeBeneficiary:string (
+            patron:string
+            owner:string
+            pool-id:string
+            collectable-id:string
+            son:bool
+            nonce:integer
+            current-beneficiary:string
+            new-beneficiary:string
+        ))
+    (defun AQP-STAKE|C_StakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal))
+    (defun AQP-STAKE|C_UnstakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal))
+    (defun AQP-STAKE|C_StakeOrtoFungible:string
+        (patron:string executor:string executee:string pool-id:string dpof-id:string nonces:[integer]))
+    (defun AQP-STAKE|C_UnstakeOrtoFungible:string
+        (patron:string executor:string executee:string pool-id:string dpof-id:string nonces:[integer]))
+    (defun AQP-STAKE|C_StakeSemiFungibleCollectable:string
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
+    (defun AQP-STAKE|C_UnstakeSemiFungibleCollectable:string
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
+    (defun AQP-STAKE|C_StakeNonFungibleCollectable:string
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer]))
+    (defun AQP-STAKE|C_UnstakeNonFungibleCollectable:string
+        (patron:string executor:string executee:string pool-id:string collectable-id:string
+         nonces:[integer] nonce-amounts:[integer]))
+    (defun AQP-POOL|CC_ReassignOrtoStakeBeneficiary:string (
+            patron:string
+            owner:string
+            pool-id:string
+            dpof-id:string
+            nonce:integer
+            current-beneficiary:string
+            new-beneficiary:string
+        ))
+    (defun AQP-POOL|CC_ReassignTrueFungibleStakeBeneficiary:string (
+            patron:string
+            owner:string
+            pool-id:string
+            dptf-id:string
+            amount:decimal
+            current-beneficiary:string
+            new-beneficiary:string
+        ))
+    (defun AQP-POOL|CC_UpdateScoreMultipliers:string (patron:string executor:string score-id:string
+         mx-frozen:decimal mx-sleeping:decimal mx-hibernated:decimal))
+    (defun AQP-POOL|CCp_BackfillScoreSlice:string (patron:string pool-id:string score-id:string beneficiaries:[string]))
+    (defun AQP-POOL|CCp_ReleaseSpecialCustodial:string (patron:string pool-id:string executee:string dpof-id:string nonce:integer))
+    (defun AQP-POOL|CCp_StakeSpecialCustodial:string (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
+        ))
+    (defun AQP-POOL|C_BeginScoreRevoke:string (patron:string executor:string pool-id:string score-id:string))
+    (defun AQP-POOL|Cp_DrainScoreSlice:string (patron:string pool-id:string score-id:string accounts:[string]))
+    (defun UC_FormatStakeCollectableResult:string (
+            pool-id:string
+            owner-id:string
+            beneficiary-id:string
+            collectable-id:string
+            son:bool
+            nonce-count:integer
+        ))
+    (defun UC_FormatStakeOrtoFungibleResult:string (pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonce-count:integer))
+    (defun UC_FormatStakeTrueFungibleResult:string (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal))
+    (defun UC_FormatUnstakeCollectableResult:string (pool-id:string owner-id:string collectable-id:string son:bool nonce-count:integer))
+    (defun UC_FormatUnstakeOrtoFungibleResult:string (pool-id:string owner-id:string dpof-id:string nonce-count:integer))
+    (defun UC_FormatUnstakeTrueFungibleResult:string (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal))
+    (defun UC_FormatVacateCollectableResult:string (
+            pool-id:string
+            owner-id:string
+            beneficiary-id:string
+            collectable-id:string
+            son:bool
+            nonce-count:integer
+        ))
+    (defun UC_ShortAccount:string (account:string))
+    (defun AQP-SCR|A_MakeScoreCritical:string (executor:string score-id:string))
 )
-
-
-;; --- tables for 05_STOAICO.pact (4 defined) ---
-;; UPGRADE MODE: this module is assumed already deployed, so its
-;; tables already exist and (create-table) would ABORT the whole
-;; transaction. They are listed here, commented, for reference.
-;; If any of these is NEW since the last deploy, uncomment JUST it.
-;; (create-table P|T)
-;; (create-table P|MT)
-;; (create-table STOAICO|T|User)
-;; (create-table STOAICO|T|General)
-
-;; ===== 2_CITIZEN/7_Launchpad/99_TS02-CPAD.pact =====================
-;; CitizenLaunchpadTalosV1: already deployed and unchanged -- see LIVE_INTERFACES
-
-(module TS02-CPAD GOV
+(module TS02-C3 GOV
     (implements OuronetPolicyV2)
-    (implements CitizenLaunchpadTalosV1)
-    (defconst GOV|MD_TS02-CPAD                          (keyset-ref-guard (GOV|Demiurgoi)))
-    (defcap GOV ()                                      (compose-capability (GOV|TS02-CPAD_ADMIN)))
-    (defcap GOV|TS02-CPAD_ADMIN ()                      (enforce-guard GOV|MD_TS02-CPAD))
+    (implements TalosStageTwo_ClientThreeV22)
+    (defconst GV|PRECISION:integer                      6)
+    (defconst GV|MX_FROZEN:decimal                      2.0)
+    (defconst GV|POOL_CLASS_TF:integer                  1)      
+    (defconst GV|FVT_CLASS_VAULT:integer                1)      
+    (defconst GV|SCORE_ENTITY_SCORE:integer             1)
+    (defconst GV|COMMON_BAR:string                      "|")
+    (defconst GOV|MD_TS02-C3                            (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                                      (compose-capability (GOV|TS02-C3_ADMIN)))
+    (defcap GOV|TS02-C3_ADMIN ()                        (enforce-guard GOV|MD_TS02-C3))
     (defun GOV|Demiurgoi ()
         (let
             (
@@ -2751,6 +524,5573 @@
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
+            (compose-capability (P|TALOS-SUMMONER))
+        )
+    )
+    (defcap P|TALOS-SUMMONER ()
+        true
+    )
+    (defcap P|ADMINISTRATIVE-SUMMONER ()
+        (compose-capability (P|TS))
+        (compose-capability (GOV|TS02-C3_ADMIN))
+    )
+    (defun P|Info ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+            )
+            (ref-DALOS::P|Info)
+        )
+    )
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    (defun P|UEV_IMC ()
+        (let
+            (
+                (ref-U|G:module{OuronetGuardsV2} U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_IMP))
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        (with-capability (GOV|TS02-C3_ADMIN)
+            (write P|T policy-name
+                {"policy" : policy-guard}
+            )
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        (with-capability (GOV|TS02-C3_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" :
+                            (if (contains policy-guard mp)
+                                mp
+                                (ref-U|LST::UC_AppL mp policy-guard)
+                            )
+                        }
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        (with-capability (GOV|TS02-C3_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        (with-capability (GOV|TS02-C3_ADMIN)
+            (let
+                (
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
+                (write P|MT P|I
+                    {"m-policies" : (distinct policy-guards)}
+                )
+            )
+        )
+    )
+    (defun P|A_Define ()
+        (let
+            (
+                (ref-P|TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                (ref-P|ANK:module{OuronetPolicyV2} AQP-ANK)
+                (ref-P|SCR:module{OuronetPolicyV2} AQP-SCORE)
+                (ref-P|AQP:module{OuronetPolicyV2} AQP-POOL)
+                (ref-P|FVT:module{OuronetPolicyV2} AQP-FVT)
+                (ref-P|VCT:module{OuronetPolicyV2} AQP-VCT)
+                (ref-P|ATSU:module{OuronetPolicyV2} ATSU)
+                (ref-P|MTX-AQP:module{OuronetPolicyV2} MTX-AQP)
+                (ref-P|DSA:module{OuronetPolicyV2} AQP-DSA)
+                (ref-P|EVCT:module{OuronetPolicyV2} AQP-EVCT)
+                (ref-P|STAKE:module{OuronetPolicyV2} AQP-STAKE)
+                (ref-P|IGNIS:module{OuronetPolicyV2} IGNIS)
+                (mg:guard (create-capability-guard (P|TALOS-SUMMONER)))
+            )
+            (ref-P|TS01-A::P|A_AddIMP mg)
+            (ref-P|ANK::P|A_AddIMP mg)
+            (ref-P|SCR::P|A_AddIMP mg)
+            (ref-P|AQP::P|A_AddIMP mg)
+            (ref-P|FVT::P|A_AddIMP mg)
+            (ref-P|VCT::P|A_AddIMP mg)
+            (ref-P|ATSU::P|A_AddIMP mg)
+            (ref-P|MTX-AQP::P|A_AddIMP mg)
+            (ref-P|DSA::P|A_AddIMP mg)
+            (ref-P|EVCT::P|A_AddIMP mg)
+            (ref-P|STAKE::P|A_AddIMP mg)
+            (ref-P|IGNIS::P|A_AddIMP mg)
+        )
+    )
+    (defun P|A_DefineUnity ()
+        (let
+            (
+                (ref-P|UNITY:module{stoa-ns.StoaPolicyV1} stoa-ns.UNITY)
+                (mg:guard (create-capability-guard (P|TALOS-SUMMONER)))
+            )
+            (ref-P|UNITY::P|A_AddIMP mg)
+        )
+    )
+    (defconst BAR                                       (CT_Bar))
+    (defcap SECURE ()
+        true
+    )
+    (defcap AQP|C>STAKE-TRUE-FUNGIBLE
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal)
+        @event
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>UNSTAKE-TRUE-FUNGIBLE
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal)
+        @event
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>STAKE-SPECIAL-CUSTODIAL
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal])
+        @event
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>RELEASE-SPECIAL-CUSTODIAL
+        (patron:string pool-id:string beneficiary-id:string dpof-id:string nonce:integer)
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>STAKE-ORTO-FUNGIBLE
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer] nonce-amounts:[decimal])
+        @event
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>UNSTAKE-ORTO-FUNGIBLE
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer] nonce-amounts:[decimal])
+        @event
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>STAKE-SEMI-FUNGIBLE-COLLECTABLE
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer] nonce-amounts:[integer])
+        @event
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>UNSTAKE-SEMI-FUNGIBLE-COLLECTABLE
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer] nonce-amounts:[integer])
+        @event
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>STAKE-NON-FUNGIBLE-COLLECTABLE
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer] nonce-amounts:[integer])
+        @event
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>UNSTAKE-NON-FUNGIBLE-COLLECTABLE
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer] nonce-amounts:[integer])
+        @event
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|A>MAKE-SCORE-CRITICAL (executor:string score-id:string)
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+            )
+            (compose-capability (P|ADMINISTRATIVE-SUMMONER))
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+            (let
+                (
+                    (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
+                )
+                (enforce
+                    (fold (and) true
+                        [ (= 1 (ref-SCR::UR_SCR|ScoreClass score-id))
+                          (!= pool-id GV|COMMON_BAR)
+                          (= 0 (ref-SCR::UR_SCR|ScoreNzsCount score-id))
+                          (= 0.0 (ref-SCR::UR_SCR|ScoreTotalDebScore score-id)) ])
+                    (format
+                        "Score {} cannot be made critical: needs score-class 1 (TRUE FUNGIBLE, got {}), employment by a pool (aqpool-link {}), and no stakers (nzs {}, deb weight {})"
+                        [ score-id
+                          (ref-SCR::UR_SCR|ScoreClass score-id)
+                          pool-id
+                          (ref-SCR::UR_SCR|ScoreNzsCount score-id)
+                          (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]))
+            )
+        )
+    )
+    (defcap AQP|C>UPDATE-SCORE-MULTIPLIERS
+        (patron:string executor:string score-id:string
+         mx-frozen:decimal mx-sleeping:decimal mx-hibernated:decimal)
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>BEGIN-SCORE-REVOKE
+        (patron:string executor:string pool-id:string score-id:string slot-index:integer)
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>DRAIN-SCORE-SLICE
+        (patron:string pool-id:string score-id:string accounts:[string])
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>FINALIZE-SCORE-REVOKE
+        (patron:string executor:string pool-id:string score-id:string)
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>REASSIGN-ORTO-BENEFICIARY
+        (patron:string owner:string pool-id:string dpof-id:string nonce:integer
+         current-beneficiary:string new-beneficiary:string)
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>REASSIGN-COLLECTABLE-BENEFICIARY
+        (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
+         current-beneficiary:string new-beneficiary:string)
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>REASSIGN-TRUE-FUNGIBLE-BENEFICIARY
+        (patron:string owner:string pool-id:string dptf-id:string amount:decimal
+         current-beneficiary:string new-beneficiary:string)
+        (compose-capability (P|TS))
+    )
+    (defcap FVT|C>CLEAR-POOL-SWEEP
+        (patron:string pool-id:string)
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>BACKFILL-SCORE-SLICE
+        (patron:string pool-id:string score-id:string beneficiaries:[string])
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>SYNC-TF-ANCHORS
+        (patron:string beneficiary-id:string dptf-id:string)
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>SYNC-SEMI-FUNGIBLE-ANCHORS
+        (patron:string beneficiary-id:string dpsf-id:string)
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>SYNC-NON-FUNGIBLE-ANCHORS
+        (patron:string beneficiary-id:string dpnf-id:string)
+        (compose-capability (P|TS))
+    )
+    (defcap AQP|C>ABORT-VACATE
+        (patron:string pool-id:string)
+        (compose-capability (P|TS))
+    )
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun UC_ShortAccount:string (account:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UC_ShortAccount account)
+        )
+    )
+    (defun UC_FormatStakeTrueFungibleResult:string
+        (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal)
+        (if (= owner-id beneficiary-id)
+            (format "Successfully staked TrueFungible {} amount {} into Pool {} (self-stake, {}). "
+                [dptf-id amount pool-id (UC_ShortAccount owner-id)]
+            )
+            (format "Successfully staked TrueFungible {} amount {} into Pool {} for beneficiary {} (owner {}). "
+                [dptf-id amount pool-id (UC_ShortAccount beneficiary-id) (UC_ShortAccount owner-id)]
+            )
+        )
+    )
+    (defun UC_FormatUnstakeTrueFungibleResult:string
+        (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal)
+        (if (= owner-id beneficiary-id)
+            (format "Successfully unstaked TrueFungible {} amount {} from Pool {} (self-stake, {}). "
+                [dptf-id amount pool-id (UC_ShortAccount owner-id)]
+            )
+            (format "Successfully unstaked TrueFungible {} amount {} from Pool {} for beneficiary {} (owner {}). "
+                [dptf-id amount pool-id (UC_ShortAccount beneficiary-id) (UC_ShortAccount owner-id)]
+            )
+        )
+    )
+    (defun UC_FormatStakeOrtoFungibleResult:string
+        (pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonce-count:integer)
+        (if (= owner-id beneficiary-id)
+            (format "Successfully staked OrtoFungible {} ({} whole nonces) into Pool {} (self-stake, {}). "
+                [
+                    dpof-id
+                    nonce-count
+                    pool-id
+                    (UC_ShortAccount owner-id)
+                ]
+            )
+            (format "Successfully staked OrtoFungible {} ({} whole nonces) into Pool {} for beneficiary {} (owner {}). "
+                [
+                    dpof-id
+                    nonce-count
+                    pool-id
+                    (UC_ShortAccount beneficiary-id)
+                    (UC_ShortAccount owner-id)
+                ]
+            )
+        )
+    )
+    (defun UC_FormatUnstakeOrtoFungibleResult:string
+        (pool-id:string owner-id:string dpof-id:string nonce-count:integer)
+        (format "Successfully unstaked OrtoFungible {} ({} whole nonces) from Pool {} (owner {}). "
+            [
+                dpof-id
+                nonce-count
+                pool-id
+                (UC_ShortAccount owner-id)
+            ]
+        )
+    )
+    (defun UC_FormatStakeCollectableResult:string
+        (
+            pool-id:string
+            owner-id:string
+            beneficiary-id:string
+            collectable-id:string
+            son:bool
+            nonce-count:integer
+        )
+        (if (= owner-id beneficiary-id)
+            (format "Successfully staked {} {} ({} nonces) into Pool {} (self-stake, {}). "
+                [
+                    (if son "DPSF" "DPNF")
+                    collectable-id
+                    nonce-count
+                    pool-id
+                    (UC_ShortAccount owner-id)
+                ]
+            )
+            (format "Successfully staked {} {} ({} nonces) into Pool {} for beneficiary {} (owner {}). "
+                [
+                    (if son "DPSF" "DPNF")
+                    collectable-id
+                    nonce-count
+                    pool-id
+                    (UC_ShortAccount beneficiary-id)
+                    (UC_ShortAccount owner-id)
+                ]
+            )
+        )
+    )
+    (defun UC_FormatUnstakeCollectableResult:string
+        (pool-id:string owner-id:string collectable-id:string son:bool nonce-count:integer)
+        (format "Successfully unstaked {} {} ({} nonces) from Pool {} (owner {}). "
+            [
+                (if son "DPSF" "DPNF")
+                collectable-id
+                nonce-count
+                pool-id
+                (UC_ShortAccount owner-id)
+            ]
+        )
+    )
+    (defun UC_FormatVacateCollectableResult:string
+        (
+            pool-id:string
+            owner-id:string
+            beneficiary-id:string
+            collectable-id:string
+            son:bool
+            nonce-count:integer
+        )
+        (format "Successfully vacated {} {} ({} nonces) from Pool {} (owner {} → beneficiary {}). "
+            [
+                (if son "DPSF" "DPNF")
+                collectable-id
+                nonce-count
+                pool-id
+                (UC_ShortAccount owner-id)
+                (UC_ShortAccount beneficiary-id)
+            ]
+        )
+    )
+    (defun URCi_IssueGenericEarningVault:object{IgnisCollectorV4.OutputCumulator}
+        (owner-konto:string vault-name:string stake-dptf-id:string reward-dptf-id:string)
+        (let*
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                (score-name:string (concat [vault-name "Score"]))
+                (pool-name:string (concat [vault-name "Pool"]))
+                (fvt-name:string (concat [vault-name "Vault"]))
+                (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
+                (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
+                (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
+            )
+            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                [
+                    (ref-SCR::URCi_IssueScore owner-konto [score-id])
+                    (ref-AQP::URCi_Issue [pool-id])
+                    (ref-AQP::URCi_AddScore [pool-id score-id])
+                    (ref-FVT::URCi_Issue owner-konto [fvt-id])
+                    (ref-IGNIS::UDC_ConstructOutputCumulator
+                        (ref-IGNIS::UC_IgnisPrice "AQP-FVT|C_AddScoreEntity" "add-score-entity")
+                        owner-konto (ref-IGNIS::URC_IsVirtualGasZero) [fvt-id score-id])
+                    (ref-IGNIS::UDC_ConstructOutputCumulator
+                        (ref-IGNIS::UC_IgnisPrice "AQP-FVT|C_AddRewardLink" "add-reward-link")
+                        owner-konto (ref-IGNIS::URC_IsVirtualGasZero)
+                        [fvt-id reward-dptf-id GV|COMMON_BAR])
+                ]
+                []
+            )
+        )
+    )
+    (defun AQP-POOL|CC_VacateTrueFungible:string
+        (patron:string executor:string pool-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateTrueFungible executor pool-id))
+                (format "Successfully vacated the TrueFungible leg of Pool {}." [pool-id])
+            )
+        )
+    )
+    (defun AQP-POOL|CC_VacateOrtoFungible:string
+        (patron:string executor:string pool-id:string dpof-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateOrtoFungible patron executor pool-id dpof-id))
+                (format "Successfully vacated OrtoFungible {} of Pool {}." [dpof-id pool-id])
+            )
+        )
+    )
+    (defun AQP-POOL|CC_VacateSemiFungible:string
+        (patron:string executor:string pool-id:string dpsf-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateSemiFungible executor pool-id dpsf-id))
+                (format "Successfully vacated SemiFungible {} of Pool {}." [dpsf-id pool-id])
+            )
+        )
+    )
+    (defun AQP-POOL|CC_VacateNonFungible:string
+        (patron:string executor:string pool-id:string dpnf-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateNonFungible executor pool-id dpnf-id))
+                (format "Successfully vacated NonFungible {} of Pool {}." [dpnf-id pool-id])
+            )
+        )
+    )
+    (defun AQP-DSA|C_DefineDelegationVault:string
+        (patron:string executor:string fvt-id:string model-id:string unit-score:integer
+         multiplet-family-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-DSA::C_DefineDelegationVault patron executor fvt-id model-id unit-score
+                            multiplet-family-id)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "DSA vault defined on FVT {} (model {}, unit-score {}, ladder family {})."
+                    [fvt-id model-id unit-score multiplet-family-id])
+            )
+        )
+    )
+    (defun AQP-DSA|C_SetOracleAuth:string
+        (patron:string executor:string fvt-id:string oracle-guard:guard)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-DSA::C_SetOracleAuth patron executor fvt-id oracle-guard)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Oracle authority set + oracle-on armed on FVT {}." [fvt-id])
+            )
+        )
+    )
+    (defun AQP-DSA|C_OracleWrite:string
+        (patron:string fvt-id:string score-entity-id:string nodes:integer uptime:integer)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-DSA::C_OracleWrite patron fvt-id score-entity-id nodes uptime)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Oracle wrote nodes {} / uptime {}‰ for agency {}." [nodes uptime score-entity-id])
+            )
+        )
+    )
+    (defun AQP-DSA|C_WithdrawRoyalty:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-DSA::C_WithdrawRoyalty patron executor fvt-id reward-dptf-id)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Royalty pool of {} on FVT {} withdrawn to the owner." [reward-dptf-id fvt-id])
+            )
+        )
+    )
+    (defun AQP-DSA|C_BurnRoyalty:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-DSA::C_BurnRoyalty patron executor fvt-id reward-dptf-id)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Royalty pool of {} on FVT {} burned." [reward-dptf-id fvt-id])
+            )
+        )
+    )
+    (defun AQP-DSA|C_FuelRoyalty:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string swpair:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-DSA::C_FuelRoyalty patron executor fvt-id reward-dptf-id swpair)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Royalty pool of {} on FVT {} fueled into swpair {}." [reward-dptf-id fvt-id swpair])
+            )
+        )
+    )
+    (defun AQP-DSA|C_SetAgencyFee:string
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-DSA::C_SetAgencyFee patron executor fvt-id score-entity-id fee-per-mille)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Agency {} fee set to {} per-mille." [score-entity-id fee-per-mille])
+            )
+        )
+    )
+    (defun AQP-DSA|C_SetAgencyAdminName:string
+        (patron:string executor:string fvt-id:string score-entity-id:string admin-name:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-DSA::C_SetAgencyAdminName patron executor fvt-id score-entity-id admin-name)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (if (= admin-name BAR)
+                    (format "Agency {} administrative name cleared -- its operator's own name shows again." [score-entity-id])
+                    (format "Agency {} now displays as {} on this vault." [score-entity-id admin-name])
+                )
+            )
+        )
+    )
+    (defun AQP-DSA|C_SetAgencySlots:string
+        (patron:string executor:string fvt-id:string score-entity-id:string
+         slot-limit:integer topup-pct:integer)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-DSA::C_SetAgencySlots patron executor fvt-id score-entity-id slot-limit topup-pct)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (if (= slot-limit 0)
+                    (format "Agency {} admission limit cleared -- it now admits freely." [score-entity-id])
+                    (format "Agency {} admits up to {} base score ({} units + {}% of one unit)."
+                        [score-entity-id
+                         (+ (* (dec slot-limit) (dec (ref-DSA::UR_DSA-TMP|UnitScore fvt-id)))
+                            (/ (* (dec topup-pct) (dec (ref-DSA::UR_DSA-TMP|UnitScore fvt-id))) 100.0))
+                         slot-limit topup-pct])
+                )
+            )
+        )
+    )
+    (defun AQP-DSA|A_ToggleExternalOracle:string (patron:string executor:string on:bool)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                )
+                (ref-DSA::A_ToggleExternalOracle patron executor on)
+                (format "Global external-oracle switch set to {}." [on])
+            )
+        )
+    )
+    (defun AQP-DSA|A_SetOracleValidity:string (patron:string executor:string seconds:integer)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                )
+                (ref-DSA::A_SetOracleValidity patron executor seconds)
+                (format "Global oracle-validity window set to {} seconds." [seconds])
+            )
+        )
+    )
+    (defun AQP-ANK|C_RevokeBoostClass:string
+        (patron:string executor:string boost-class-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-ANK::C_RevokeBoostClass patron executor boost-class-id)
+                )
+                (format "Successfully revoked BoostClass {}." [boost-class-id])
+            )
+        )
+    )
+    (defun AQP-ANK|C_IssueTrueFungibleAnchor:string
+        (patron:string executor:string anchor-name:string dptf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dptf-amount:decimal)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-ANK::C_IssueTrueFungibleAnchor 
+                            patron executor anchor-name dptf-id acnoi boost-class-name-or-id anchor-precision anchor-promile dptf-amount
+                        )
+                    )
+                    (out:[string] (at "output" ico))
+                    (anchor-id:string (at 0 out))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (if acnoi
+                    (format "Successfully issued TrueFungible Anchor {} (new BoostClass {}) for {}." [anchor-id (at 1 out) dptf-id])
+                    (format "Successfully issued TrueFungible Anchor {} for {}." [anchor-id dptf-id])
+                )
+            )
+        )
+    )
+    (defun AQP-ANK|C_IssueSemiFungibleAnchor:string
+        (patron:string executor:string anchor-name:string dpsf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpsf-nonce:integer)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-ANK::C_IssueSemiFungibleAnchor 
+                            patron executor anchor-name dpsf-id acnoi boost-class-name-or-id anchor-precision anchor-promile dpsf-nonce
+                        )
+                    )
+                    (out:[string] (at "output" ico))
+                    (anchor-id:string (at 0 out))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (if acnoi
+                    (format "Successfully issued SemiFungible Anchor {} (new BoostClass {}) for {}." [anchor-id (at 1 out) dpsf-id])
+                    (format "Successfully issued SemiFungible Anchor {} for {}." [anchor-id dpsf-id])
+                )
+            )
+        )
+    )
+    (defun AQP-ANK|C_IssueNonFungibleAnchor:string
+        (patron:string executor:string anchor-name:string dpnf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpnf-trait-key:string dpnf-trait-value:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-ANK::C_IssueNonFungibleAnchor 
+                            patron executor anchor-name dpnf-id acnoi boost-class-name-or-id anchor-precision anchor-promile dpnf-trait-key dpnf-trait-value
+                        )
+                    )
+                    (out:[string] (at "output" ico))
+                    (anchor-id:string (at 0 out))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (if acnoi
+                    (format "Successfully issued NonFungible Anchor {} (new BoostClass {}) for {}." [anchor-id (at 1 out) dpnf-id])
+                    (format "Successfully issued NonFungible Anchor {} for {}." [anchor-id dpnf-id])
+                )
+            )
+        )
+    )
+    (defun AQP-ANK|C_IssueNonFungibleSetAnchor:string
+        (patron:string executor:string anchor-name:string dpnf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpnf-nonce-class:integer)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-ANK::C_IssueNonFungibleSetAnchor
+                            patron executor anchor-name dpnf-id acnoi boost-class-name-or-id anchor-precision anchor-promile dpnf-nonce-class
+                        )
+                    )
+                    (out:[string] (at "output" ico))
+                    (anchor-id:string (at 0 out))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (if acnoi
+                    (format "Successfully issued NonFungible Set Anchor {} (new BoostClass {}) for {}." [anchor-id (at 1 out) dpnf-id])
+                    (format "Successfully issued NonFungible Set Anchor {} for {}." [anchor-id dpnf-id])
+                )
+            )
+        )
+    )
+    (defun AQP-ANK|C_RevokeAnchor:string (patron:string executor:string anchor-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron 
+                    (ref-ANK::C_RevokeAnchor patron executor anchor-id)
+                )
+                (format "Successfully revoked Anchor {}." [anchor-id])
+            )
+        )
+    )
+    (defun AQP-SCR|C_SetDebSlot:string
+        (patron:string executor:string position:integer score-entity-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-SCR::C_SetDebSlot patron executor position score-entity-id)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "DEB slot {} of {} now holds {} ({} of {} slots in use)."
+                    [ position
+                      (ref-I|OURONET::OI|UC_ShortAccount executor)
+                      score-entity-id
+                      (at "active" (ref-SCR::UR_DebAllocation executor))
+                      (ref-SCR::URC_DebSlotCapacityOf executor) ])
+            )
+        )
+    )
+    (defun AQP-SCR|C_SetBoostSlot:string
+        (patron:string executor:string boost-class-id:string position:integer
+         score-entity-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-SCR::C_SetBoostSlot patron executor boost-class-id position score-entity-id)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Boost slot {} of class {} for {} now holds {} ({} of 7 in use)."
+                    [ position boost-class-id
+                      (ref-I|OURONET::OI|UC_ShortAccount executor)
+                      score-entity-id
+                      (at "active" (ref-SCR::UR_BoostAllocation executor boost-class-id)) ])
+            )
+        )
+    )
+    (defun AQP-SCR|C_IssueLiquidityScore:string
+        (patron:string executor:string score-name:string precision:integer lp-denominator:string mx-frozen:decimal mx-sleeping:decimal)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-SCR::C_IssueLiquidityScore patron executor score-name precision lp-denominator mx-frozen mx-sleeping)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Successfully issued Liquidity Score {} for owner {}." [(at 0 (at "output" ico)) (ref-I|OURONET::OI|UC_ShortAccount executor)])
+            )
+        )
+    )
+    (defun AQP-SCR|C_IssueTrueFungibleScore:string
+        (patron:string executor:string score-name:string precision:integer mx-frozen:decimal)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-SCR::C_IssueTrueFungibleScore patron executor score-name precision mx-frozen)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Successfully issued TrueFungible Score {} for owner {}." [(at 0 (at "output" ico)) (ref-I|OURONET::OI|UC_ShortAccount executor)])
+            )
+        )
+    )
+    (defun AQP-SCR|C_IssueOrtoFungibleScore:string
+        (patron:string executor:string score-name:string precision:integer mx-sleeping:decimal mx-hibernated:decimal)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-SCR::C_IssueOrtoFungibleScore patron executor score-name precision mx-sleeping mx-hibernated)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Successfully issued OrtoFungible Score {} for owner {}." [(at 0 (at "output" ico)) (ref-I|OURONET::OI|UC_ShortAccount executor)])
+            )
+        )
+    )
+    (defun AQP-SCR|C_IssueSemiFungibleScore:string
+        (patron:string executor:string score-name:string precision:integer sft-equality:bool)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-SCR::C_IssueSemiFungibleScore patron executor score-name precision sft-equality)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Successfully issued SemiFungible Score {} for owner {}." [(at 0 (at "output" ico)) (ref-I|OURONET::OI|UC_ShortAccount executor)])
+            )
+        )
+    )
+    (defun AQP-SCR|C_IssueNonFungibleScore:string
+        (patron:string executor:string score-name:string precision:integer nft-score-model:integer)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-SCR::C_IssueNonFungibleScore patron executor score-name precision nft-score-model)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Successfully issued NonFungible Score {} for owner {}." [(at 0 (at "output" ico)) (ref-I|OURONET::OI|UC_ShortAccount executor)])
+            )
+        )
+    )
+    (defun AQP-SCR|C_RotateScoreOwnership:string (patron:string executor:string executee:string score-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_RotateOwnership patron executor executee score-id))
+                (format "Successfully rotated ownership for score {} to {}." [score-id (ref-I|OURONET::OI|UC_ShortAccount executee)])
+            )
+        )
+    )
+    (defun AQP-SCR|C_ControlScore:string (patron:string executor:string score-id:string new-can-upgrade:bool new-can-change-owner:bool)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-SCR::C_Control patron executor score-id new-can-upgrade new-can-change-owner)
+                )
+                (format "Successfully updated control flags for score {}." [score-id])
+            )
+        )
+    )
+    (defun AQP-SCR|C_CreateScoreBoostClassLink:string (patron:string executor:string score-id:string boost-class-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_CreateBoostClassLink patron executor score-id boost-class-id))
+                (format "Successfully linked score {} to BoostClass {}." [score-id boost-class-id])
+            )
+        )
+    )
+    (defun AQP-SCR|C_CreateScoreBoostLink:string (patron:string executor:string score-id:string boost-score-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_CreateBoostLink patron executor score-id boost-score-id))
+                (format "Successfully linked score {} to boost score {}." [score-id boost-score-id])
+            )
+        )
+    )
+    (defun AQP-SCR|C_SetSingleShareWeight:string
+        (patron:string executor:string score-id:string flag:bool)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_SetSingleShareWeight patron executor score-id flag))
+                (format "Score {} now weighs a raw single share: {}." [score-id flag])
+            )
+        )
+    )
+    (defun AQP-SCR|C_EnableDebBoost:string (patron:string executor:string score-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_EnableDebBoost patron executor score-id))
+                (format "Successfully enabled DEB boost for score {}." [score-id])
+            )
+        )
+    )
+    (defun AQP-SCR|C_LockScoreDrift:string (patron:string executor:string score-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_LockScoreDrift patron executor score-id))
+                (format "Score {} is now permanently drift-locked." [score-id])
+            )
+        )
+    )
+    (defun AQP-SCR|A_MakeScoreCritical:string (executor:string score-id:string)
+        (with-capability (AQP|A>MAKE-SCORE-CRITICAL executor score-id)
+            (let
+                (
+                    (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-UVV::XE_UVV|LinkScore score-id)
+                (format "Score {} is now CRITICAL -- the Unity Vesta Vault pays out against it, employed by pool {}. Executed by {}."
+                    [score-id (ref-SCR::UR_SCR|ScoreAqpoolLink score-id)
+                     (ref-I|OURONET::OI|UC_ShortAccount executor)])
+            )
+        )
+    )
+    (defun AQP-FVT|C_RecomputeMemberCounts:string (patron:string fvt-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::C_RecomputeMemberCounts patron fvt-id))
+                (format "FVT {} member counters recomputed from its membership." [fvt-id])
+            )
+        )
+    )
+    (defun AQP-FVT|C_IssueScoreFromLatchedTemplate:[string]
+        (patron:string executor:string fvt-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-FVT::C_IssueScoreFromLatchedTemplate patron executor fvt-id))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (at "output" ico)
+            )
+        )
+    )
+    (defun AQP-FVT|C_LatchFarmTemplate:string (patron:string executor:string fvt-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::C_LatchFarmTemplate patron executor fvt-id))
+                (format "Farm {} is latched to the shape of its current member." [fvt-id])
+            )
+        )
+    )
+    (defun AQP-FVT|C_ClearFarmTemplate:string (patron:string executor:string fvt-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::C_ClearFarmTemplate patron executor fvt-id))
+                (format "Farm {} template cleared; it is unlatched." [fvt-id])
+            )
+        )
+    )
+    (defun AQP-FVT|C_RegisterScoreEntity:string
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_RegisterScoreEntity patron executor fvt-id score-entity-type score-entity-id))
+                (if (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                    (format "Score {} admitted to farm {} -- you own it, so no approval was needed." [score-entity-id fvt-id])
+                    (format "Score {} registered with farm {}; awaiting the farm owner's admission." [score-entity-id fvt-id]))
+            )
+        )
+    )
+    (defun AQP-FVT|C_AdmitScoreEntity:string
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_AdmitScoreEntity patron executor fvt-id score-entity-id))
+                (format "Score {} admitted to farm {}." [score-entity-id fvt-id])
+            )
+        )
+    )
+    (defun AQP-FVT|C_RejectScoreEntity:string
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_RejectScoreEntity patron executor fvt-id score-entity-id))
+                (format "Registration of score {} with farm {} declined; the pending row is cleared and the score may be offered again."
+                    [score-entity-id fvt-id])
+            )
+        )
+    )
+    (defun AQP-FVT|C_WithdrawScoreEntity:string
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_WithdrawScoreEntity patron executor fvt-id score-entity-id))
+                (format "Your registration of score {} with farm {} is withdrawn; you may register it again, here or elsewhere."
+                    [score-entity-id fvt-id])
+            )
+        )
+    )
+    (defun AQP-FVT|C_LatchStreamEligible:string (patron:string executor:string fvt-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::C_LatchStreamEligible patron executor fvt-id))
+                (format "FVT {} is now stream-eligible; its membership is permanently drift-locked." [fvt-id])
+            )
+        )
+    )
+    (defun AQP-SCR|C_IssueTriplet:string
+        (patron:string executor:string bronze-score-id:string silver-score-id:string golden-score-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-SCR::C_IssueTriplet patron executor bronze-score-id silver-score-id golden-score-id)
+                    )
+                    (out:[string] (at "output" ico))
+                    (triplet-id:string (at 0 out))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Successfully issued triplet {}." [triplet-id])
+            )
+        )
+    )
+    (defun AQP-SCR|C_IssueSingleScoreModel:string
+        (patron:string executor:string model-name:string score-class:integer collectable-id:string precision:integer nonces:[integer] nonce-score-values:[decimal] boost-class-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-SCR::C_IssueSingleScoreModel patron executor model-name score-class collectable-id precision nonces nonce-score-values boost-class-id)
+                    )
+                    (model-id:string (at 0 (at "output" ico)))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Successfully defined single score-entity model {}." [model-id])
+            )
+        )
+    )
+    (defun AQP-SCR|C_CombineTripletScoreModel:string
+        (patron:string executor:string model-name:string bronze-model-id:string silver-model-id:string golden-model-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-SCR::C_CombineTripletScoreModel patron executor model-name bronze-model-id silver-model-id golden-model-id)
+                    )
+                    (model-id:string (at 0 (at "output" ico)))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Successfully combined triplet score-entity model {}." [model-id])
+            )
+        )
+    )
+    (defun AQP-SCR|C_IssueScoreFromModel:string (patron:string executor:string model-id:string agency-name:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-SCR::C_IssueScoreFromModel patron executor model-id agency-name)
+                    )
+                    (entity-id:string (at 0 (at "output" ico)))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Successfully issued score entity {} from model {}." [entity-id model-id])
+            )
+        )
+    )
+    (defun AQP-SCR|C_IssueSemiFungibleScoreDefinition:string
+        (patron:string executor:string score-id:string dpsf-id:string nonces:[integer] nonce-score-values:[decimal])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-AQP::UEV_ScoreDefinitionTargetMatchesPool score-id dpsf-id)
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-SCR::C_IssueSemiFungibleScoreDefinition patron executor score-id dpsf-id nonces nonce-score-values)
+                )
+                (format "Successfully issued SemiFungible score definitions for score {} and dpsf-id {}." [score-id dpsf-id])
+            )
+        )
+    )
+    (defun AQP-SCR|C_IssueNonFungibleScoreDefinition:string
+        (patron:string executor:string score-id:string dpnf-id:string trait-keys:[string] trait-values:[string] trait-score-values:[decimal])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-AQP::UEV_ScoreDefinitionTargetMatchesPool score-id dpnf-id)
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-SCR::C_IssueNonFungibleScoreDefinition patron executor score-id dpnf-id trait-keys trait-values trait-score-values)
+                )
+                (format "Successfully issued NonFungible score definitions for score {} and dpnf-id {}." [score-id dpnf-id])
+            )
+        )
+    )
+    (defun AQP-SCR|C_IssueNonFungibleSetScoreDefinition:string
+        (patron:string executor:string score-id:string dpnf-id:string dpnf-nonce-classes:[integer] class-score-values:[decimal])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-AQP::UEV_ScoreDefinitionTargetMatchesPool score-id dpnf-id)
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-SCR::C_IssueNonFungibleSetScoreDefinition patron executor score-id dpnf-id dpnf-nonce-classes class-score-values)
+                )
+                (format "Successfully issued NonFungible set score definitions for score {} and dpnf-id {}." [score-id dpnf-id])
+            )
+        )
+    )
+    (defun AQP-POOL|C_Issue:string
+        (patron:string executor:string pool-name:string asset-id:string aqp-class:integer)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-AQP::C_Issue patron executor pool-name asset-id aqp-class)
+                    )
+                    (out:[string] (at "output" ico))
+                    (pool-id:string (at 0 out))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format "Successfully issued Acquisition Pool {} (class {} for asset {})." [pool-id aqp-class asset-id])
+            )
+        )
+    )
+    (defun AQP-POOL|C_AddScore:string
+        (patron:string executor:string pool-id:string score-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-AQP::C_AddScore patron executor pool-id score-id)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format "Successfully assigned Score {} to Pool {}." [score-id pool-id])
+            )
+        )
+    )
+    (defun AQP-POOL|C_RevokeScore:string
+        (patron:string executor:string pool-id:string score-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-AQP::C_RevokeScore patron executor pool-id score-id)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format "Successfully revoked Score {} from Pool {}." [score-id pool-id])
+            )
+        )
+    )
+    (defun AQP-POOL|C_DisablePoolStake:string
+        (patron:string executor:string pool-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-AQP::C_DisablePoolStake patron executor pool-id)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format "Successfully disabled staking on Pool {}." [pool-id])
+            )
+        )
+    )
+    (defun AQP-POOL|C_EnablePoolStake:string
+        (patron:string executor:string pool-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-AQP::C_EnablePoolStake patron executor pool-id)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format "Successfully enabled staking on Pool {}." [pool-id])
+            )
+        )
+    )
+    (defun AQP-POOL|CC_StakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal)
+        (with-capability (AQP|C>STAKE-TRUE-FUNGIBLE patron pool-id executor executee dptf-id amount)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::CC_TrueFungibleStakeFlow patron executor executee pool-id dptf-id amount true)
+                )
+                (ref-DSA::UEV_PoolAdmission pool-id)
+                (UC_FormatStakeTrueFungibleResult pool-id executor executee dptf-id amount)
+            )
+        )
+    )
+    (defun AQP-POOL|CC_UnstakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal)
+        (with-capability (AQP|C>UNSTAKE-TRUE-FUNGIBLE patron pool-id executor executee dptf-id amount)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::CC_TrueFungibleStakeFlow patron executor executee pool-id dptf-id amount false)
+                )
+                (UC_FormatUnstakeTrueFungibleResult pool-id executor executee dptf-id amount)
+            )
+        )
+    )
+    (defun AQP-POOL|CCp_StakeSpecialCustodial:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
+        )
+        (let
+            (
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+                (nonce-count:integer (length nonces))
+                (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
+            )
+            (with-capability
+                (AQP|C>STAKE-SPECIAL-CUSTODIAL patron pool-id executor executee dpof-id nonces nonce-amounts)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-FVT::CCp_StakeSpecialCustodial
+                            patron executor executee pool-id dpof-id nonces nonce-amounts
+                        )
+                    )
+                    (format "Staked {} sleeping nonce(s) of {} into pool {} under POOL CUSTODY for {}. Releasable only at maturity."
+                        [nonce-count dpof-id pool-id (UC_ShortAccount executee)]
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|CCp_ReleaseSpecialCustodial:string
+        (patron:string pool-id:string executee:string dpof-id:string nonce:integer)
+        (with-capability
+            (AQP|C>RELEASE-SPECIAL-CUSTODIAL patron pool-id executee dpof-id nonce)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::CCp_ReleaseSpecialCustodial patron pool-id executee dpof-id nonce)
+                )
+                (format "Released sleeping nonce {} of {} from pool {}: batch dissolved, native sent to {}."
+                    [nonce dpof-id pool-id (UC_ShortAccount executee)]
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|CC_ReassignOrtoStakeBeneficiary:string
+        (
+            patron:string
+            owner:string
+            pool-id:string
+            dpof-id:string
+            nonce:integer
+            current-beneficiary:string
+            new-beneficiary:string
+        )
+        (with-capability
+            (AQP|C>REASSIGN-ORTO-BENEFICIARY
+                patron owner pool-id dpof-id nonce current-beneficiary new-beneficiary)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::CC_ReassignOrtoStakeBeneficiary
+                        patron owner pool-id dpof-id nonce current-beneficiary new-beneficiary
+                    )
+                )
+                (format "Nonce {} of {} in pool {} now earns for {} instead of {}; owner {} and the position are unchanged."
+                    [nonce dpof-id pool-id (UC_ShortAccount new-beneficiary)
+                     (UC_ShortAccount current-beneficiary) (UC_ShortAccount owner)]
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_ReassignOrtoStakeBeneficiary:string
+        (
+            patron:string
+            owner:string
+            pool-id:string
+            dpof-id:string
+            nonce:integer
+            current-beneficiary:string
+            new-beneficiary:string
+        )
+        (with-capability
+            (AQP|C>REASSIGN-ORTO-BENEFICIARY
+                patron owner pool-id dpof-id nonce current-beneficiary new-beneficiary)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-STAKE::C_ReassignOrtoStakeBeneficiary
+                        patron owner pool-id dpof-id nonce current-beneficiary new-beneficiary
+                    )
+                )
+                (format "Nonce {} of {} in pool {} now earns for {} instead of {}; owner {} and the position are unchanged. (SHORT path.)"
+                    [nonce dpof-id pool-id (UC_ShortAccount new-beneficiary)
+                     (UC_ShortAccount current-beneficiary) (UC_ShortAccount owner)]
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiary:string
+        (
+            patron:string
+            owner:string
+            pool-id:string
+            dptf-id:string
+            amount:decimal
+            current-beneficiary:string
+            new-beneficiary:string
+        )
+        (with-capability
+            (AQP|C>REASSIGN-TRUE-FUNGIBLE-BENEFICIARY
+                patron owner pool-id dptf-id amount current-beneficiary new-beneficiary)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-STAKE::C_ReassignTrueFungibleStakeBeneficiary
+                        patron owner pool-id dptf-id amount current-beneficiary new-beneficiary
+                    )
+                )
+                (format "{} of {} in pool {} now earns for {} instead of {}; owner {} keeps the position. (SHORT path.)"
+                    [amount dptf-id pool-id (UC_ShortAccount new-beneficiary)
+                     (UC_ShortAccount current-beneficiary) (UC_ShortAccount owner)]
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_ReassignCollectableStakeBeneficiary:string
+        (
+            patron:string
+            owner:string
+            pool-id:string
+            collectable-id:string
+            son:bool
+            nonce:integer
+            current-beneficiary:string
+            new-beneficiary:string
+        )
+        (with-capability
+            (AQP|C>REASSIGN-COLLECTABLE-BENEFICIARY
+                patron owner pool-id collectable-id son nonce current-beneficiary new-beneficiary)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-STAKE::C_ReassignCollectableStakeBeneficiary
+                        patron owner pool-id collectable-id son nonce current-beneficiary new-beneficiary
+                    )
+                )
+                (format "Nonce {} of {} in pool {} now earns for {} instead of {}; owner {} keeps the position. (SHORT path.)"
+                    [nonce collectable-id pool-id (UC_ShortAccount new-beneficiary)
+                     (UC_ShortAccount current-beneficiary) (UC_ShortAccount owner)]
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_StakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal)
+        (with-capability (AQP|C>STAKE-TRUE-FUNGIBLE patron pool-id executor executee dptf-id amount)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-STAKE::C_StakeTrueFungible patron executor executee pool-id dptf-id amount)
+                )
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                (UC_FormatStakeTrueFungibleResult pool-id executor executee dptf-id amount)
+            )
+        )
+    )
+    (defun AQP-STAKE|C_UnstakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal)
+        (with-capability (AQP|C>UNSTAKE-TRUE-FUNGIBLE patron pool-id executor executee dptf-id amount)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-STAKE::C_UnstakeTrueFungible patron executor executee pool-id dptf-id amount)
+                )
+                (UC_FormatUnstakeTrueFungibleResult pool-id executor executee dptf-id amount)
+            )
+        )
+    )
+    (defun AQP-STAKE|C_StakeOrtoFungible:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
+        )
+        (let
+            (
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+                (nonce-count:integer (length nonces))
+                (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
+            )
+            (with-capability (AQP|C>STAKE-ORTO-FUNGIBLE patron pool-id executor executee dpof-id nonces nonce-amounts)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_StakeOrtoFungible
+                            patron executor executee pool-id dpof-id nonces nonce-amounts
+                        )
+                    )
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                    (UC_FormatStakeOrtoFungibleResult pool-id executor executee dpof-id nonce-count)
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_UnstakeOrtoFungible:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
+        )
+        (let
+            (
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+                (nonce-count:integer (length nonces))
+                (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
+            )
+            (with-capability (AQP|C>UNSTAKE-ORTO-FUNGIBLE patron pool-id executor executee dpof-id nonces nonce-amounts)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_UnstakeOrtoFungible
+                            patron executor executee pool-id dpof-id nonces nonce-amounts
+                        )
+                    )
+                    (UC_FormatUnstakeOrtoFungibleResult pool-id executor dpof-id nonce-count)
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_StakeSemiFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+        (let
+            (
+                (nonce-count:integer (length nonces))
+            )
+            (with-capability
+                (AQP|C>STAKE-SEMI-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_StakeSemiFungibleCollectable
+                            patron executor executee pool-id collectable-id nonces nonce-amounts
+                        )
+                    )
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                    (UC_FormatStakeCollectableResult
+                        pool-id executor executee collectable-id true nonce-count
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_UnstakeSemiFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+        (let
+            (
+                (nonce-count:integer (length nonces))
+            )
+            (with-capability
+                (AQP|C>UNSTAKE-SEMI-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_UnstakeSemiFungibleCollectable
+                            patron executor executee pool-id collectable-id nonces nonce-amounts
+                        )
+                    )
+                    (UC_FormatUnstakeCollectableResult
+                        pool-id executor collectable-id true nonce-count
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_StakeNonFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+        )
+        (let
+            (
+                (ref-DPDC:module{DpdcV4} DPDC)
+                (nonce-count:integer (length nonces))
+                (nonce-amounts:[integer]
+                    (ref-DPDC::UR_AccountNoncesSupplies executor collectable-id false nonces))
+            )
+            (with-capability
+                (AQP|C>STAKE-NON-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_StakeNonFungibleCollectable
+                            patron executor executee pool-id collectable-id nonces nonce-amounts
+                        )
+                    )
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                    (UC_FormatStakeCollectableResult
+                        pool-id executor executee collectable-id false nonce-count
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-STAKE|C_UnstakeNonFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+        (let
+            (
+                (nonce-count:integer (length nonces))
+            )
+            (with-capability
+                (AQP|C>UNSTAKE-NON-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-STAKE:module{AcquisitionStakeV1} AQP-STAKE)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-STAKE::C_UnstakeNonFungibleCollectable
+                            patron executor executee pool-id collectable-id nonces nonce-amounts
+                        )
+                    )
+                    (UC_FormatUnstakeCollectableResult
+                        pool-id executor collectable-id false nonce-count
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|CC_ReassignCollectableStakeBeneficiary:string
+        (
+            patron:string
+            owner:string
+            pool-id:string
+            collectable-id:string
+            son:bool
+            nonce:integer
+            current-beneficiary:string
+            new-beneficiary:string
+        )
+        (with-capability
+            (AQP|C>REASSIGN-COLLECTABLE-BENEFICIARY
+                patron owner pool-id collectable-id son nonce current-beneficiary new-beneficiary)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::CC_ReassignCollectableStakeBeneficiary
+                        patron owner pool-id collectable-id son nonce current-beneficiary new-beneficiary
+                    )
+                )
+                (format "Nonce {} of {} in pool {} now earns for {} instead of {}; owner {} and the position are unchanged."
+                    [nonce collectable-id pool-id (UC_ShortAccount new-beneficiary)
+                     (UC_ShortAccount current-beneficiary) (UC_ShortAccount owner)]
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|CC_ReassignTrueFungibleStakeBeneficiary:string
+        (
+            patron:string
+            owner:string
+            pool-id:string
+            dptf-id:string
+            amount:decimal
+            current-beneficiary:string
+            new-beneficiary:string
+        )
+        (with-capability
+            (AQP|C>REASSIGN-TRUE-FUNGIBLE-BENEFICIARY
+                patron owner pool-id dptf-id amount current-beneficiary new-beneficiary)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::CC_ReassignTrueFungibleStakeBeneficiary
+                        patron owner pool-id dptf-id amount current-beneficiary new-beneficiary
+                    )
+                )
+                (format "{} of {} in pool {} now earns for {} instead of {}; owner {} and the position are unchanged."
+                    [amount dptf-id pool-id (UC_ShortAccount new-beneficiary)
+                     (UC_ShortAccount current-beneficiary) (UC_ShortAccount owner)]
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|CC_StakeOrtoFungible:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
+        )
+        (let
+            (
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+                (nonce-count:integer (length nonces))
+                (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
+            )
+            (with-capability (AQP|C>STAKE-ORTO-FUNGIBLE patron pool-id executor executee dpof-id nonces nonce-amounts)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-FVT::CC_OrtoFungibleStakeFlow
+                            patron executor executee pool-id dpof-id nonces nonce-amounts true
+                        )
+                    )
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                    (UC_FormatStakeOrtoFungibleResult pool-id executor executee dpof-id nonce-count)
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|CC_UnstakeOrtoFungible:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
+        )
+        (let
+            (
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+                (nonce-count:integer (length nonces))
+                (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
+            )
+            (with-capability (AQP|C>UNSTAKE-ORTO-FUNGIBLE patron pool-id executor executee dpof-id nonces nonce-amounts)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-FVT::CC_OrtoFungibleStakeFlow
+                            patron executor executee pool-id dpof-id nonces nonce-amounts false
+                        )
+                    )
+                    (UC_FormatUnstakeOrtoFungibleResult pool-id executor dpof-id nonce-count)
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|CC_StakeSemiFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+        (let
+            (
+                (nonce-count:integer (length nonces))
+            )
+            (with-capability
+                (AQP|C>STAKE-SEMI-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-FVT::CC_CollectableStakeFlow
+                            patron executor executee pool-id collectable-id true nonces nonce-amounts true
+                        )
+                    )
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                    (UC_FormatStakeCollectableResult
+                        pool-id executor executee collectable-id true nonce-count
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|CC_UnstakeSemiFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+        (let
+            (
+                (nonce-count:integer (length nonces))
+            )
+            (with-capability
+                (AQP|C>UNSTAKE-SEMI-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-FVT::CC_CollectableStakeFlow
+                            patron executor executee pool-id collectable-id true nonces nonce-amounts false
+                        )
+                    )
+                    (UC_FormatUnstakeCollectableResult pool-id executor collectable-id true nonce-count)
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|CC_StakeNonFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+        )
+        (let
+            (
+                (ref-DPDC:module{DpdcV4} DPDC)
+                (nonce-count:integer (length nonces))
+                (nonce-amounts:[integer] (ref-DPDC::UR_AccountNoncesSupplies executor collectable-id false nonces))
+            )
+            (with-capability
+                (AQP|C>STAKE-NON-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                        (ref-DSA:module{DsaV10} AQP-DSA)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-FVT::CC_CollectableStakeFlow
+                            patron executor executee pool-id collectable-id false nonces nonce-amounts true
+                        )
+                    )
+                    (ref-DSA::UEV_PoolAdmission pool-id)
+                    (UC_FormatStakeCollectableResult
+                        pool-id executor executee collectable-id false nonce-count
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|CC_UnstakeNonFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+        (let
+            (
+                (nonce-count:integer (length nonces))
+            )
+            (with-capability
+                (AQP|C>UNSTAKE-NON-FUNGIBLE-COLLECTABLE
+                    patron pool-id executor executee collectable-id nonces nonce-amounts
+                )
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    )
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-FVT::CC_CollectableStakeFlow
+                            patron executor executee pool-id collectable-id false nonces nonce-amounts false
+                        )
+                    )
+                    (UC_FormatUnstakeCollectableResult pool-id executor collectable-id false nonce-count)
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|C_AbortVacate:string
+        (patron:string executor:string pool-id:string)
+        (with-capability (AQP|C>ABORT-VACATE patron pool-id)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-VCT::C_AbortVacate patron executor pool-id)
+                )
+                (format "Successfully aborted vacate-in-progress on Pool {} (stake remains disabled)."
+                    [pool-id]
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|A_FinalizeVacate:string
+        (pool-id:string)
+        (with-capability (P|ADMINISTRATIVE-SUMMONER)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                    (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
+                )
+                (ref-IGNIS::XE_CollectIgnis gasless
+                    (ref-VCT::C_FinalizeVacate gasless gasless pool-id))
+                (format "Successfully finalized vacate on Pool {} — scores nuked. Stake stays DISABLED until the owner re-enables it. [gasless admin]"
+                    [pool-id])
+            )
+        )
+    )
+    (defun AQP-POOL|CC_FullVacate:string
+        (patron:string executor:string pool-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::CC_FullVacate patron executor pool-id))
+                (format "Successfully full-vacated Pool {} (all asset types)." [pool-id])
+            )
+        )
+    )
+    (defun AQP-POOL|Cp_BatchVacateTrueFungible:string
+        (patron:string pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-VCT::Cp_BatchVacateTrueFungible pool-id dptf-id owner-ids beneficiary-ids amounts))
+                (format "Batch-vacated {} TF leg(s) on Pool {} (asset {})." [(length owner-ids) pool-id dptf-id])
+            )
+        )
+    )
+    (defun AQP-POOL|AAp_BatchDrainTrueFungible:string
+        (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal])
+        (with-capability (P|ADMINISTRATIVE-SUMMONER)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                    (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
+                )
+                (ref-IGNIS::XE_CollectIgnis gasless
+                    (ref-VCT::CCp_BatchDrainTrueFungible pool-id dptf-id owner-ids beneficiary-ids amounts))
+                (format "Fast-drained {} TF leg(s) on Pool {} (asset {}) — scores untouched, awaiting finalize. [gasless admin]"
+                    [(length owner-ids) pool-id dptf-id])
+            )
+        )
+    )
+    (defun AQP-POOL|Ap_BatchDrainOrtoFungible:string
+        (pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]])
+        (with-capability (P|ADMINISTRATIVE-SUMMONER)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                    (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
+                )
+                (ref-IGNIS::XE_CollectIgnis gasless
+                    (ref-VCT::Cp_BatchDrainOrtoFungible gasless pool-id dpof-id owner-ids beneficiary-ids nonces-array))
+                (format "Fast-drained {} OF leg(s) on Pool {} (asset {}) — scores untouched, awaiting finalize. [gasless admin]"
+                    [(length owner-ids) pool-id dpof-id])
+            )
+        )
+    )
+    (defun AQP-POOL|Ap_BatchDrainCollectable:string
+        (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]])
+        (with-capability (P|ADMINISTRATIVE-SUMMONER)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                    (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
+                )
+                (ref-IGNIS::XE_CollectIgnis gasless
+                    (ref-VCT::Cp_BatchDrainCollectable pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
+                (format "Fast-drained {} collectable leg(s) on Pool {} (asset {}) — scores untouched, awaiting finalize. [gasless admin]"
+                    [(length owner-ids) pool-id collectable-id])
+            )
+        )
+    )
+    (defun AQP-POOL|Cp_BatchVacateOrtoFungible:string
+        (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-VCT::Cp_BatchVacateOrtoFungible patron pool-id dpof-id owner-ids beneficiary-ids nonces-array))
+                (format "Batch-vacated {} OF leg(s) on Pool {} (asset {})." [(length owner-ids) pool-id dpof-id])
+            )
+        )
+    )
+    (defun AQP-POOL|Cp_BatchVacateCollectables:string
+        (patron:string pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-VCT:module{AcquisitionVacateV14} AQP-VCT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-VCT::Cp_BatchVacateCollectables pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
+                (format "Batch-vacated {} collectable leg(s) on Pool {} (asset {}, son {})."
+                    [(length owner-ids) pool-id collectable-id son])
+            )
+        )
+    )
+    (defun AQP-POOL|CC_UpdateScoreMultipliers:string
+        (patron:string executor:string score-id:string
+         mx-frozen:decimal mx-sleeping:decimal mx-hibernated:decimal)
+        (with-capability
+            (AQP|C>UPDATE-SCORE-MULTIPLIERS patron executor score-id mx-frozen mx-sleeping mx-hibernated)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-AQP::CC_UpdateScoreMultipliers patron executor score-id mx-frozen mx-sleeping mx-hibernated)
+                )
+                (format "Score {} now frozen x{} (flat, a freeze is permanent), sleeping UP TO x{} (reached only at the full 25-year lock), hibernating x{} (flat, it asks no commitment)."
+                    [score-id mx-frozen mx-sleeping mx-hibernated]
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|C_BeginScoreRevoke:string
+        (patron:string executor:string pool-id:string score-id:string)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+            )
+            (with-capability (AQP|C>BEGIN-SCORE-REVOKE patron executor pool-id score-id
+                                (ref-AQP::URC_ScoreSlotIndexForScore pool-id score-id))
+                (do
+                    (ref-IGNIS::XE_CollectIgnis patron
+                        (ref-AQP::C_BeginScoreRevoke patron executor pool-id score-id)
+                    )
+                    (format "Score {} unslotted from pool {}. Pool is FROZEN: drain its holders, finalize, then clear."
+                        [score-id pool-id]
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|Cp_DrainScoreSlice:string
+        (patron:string pool-id:string score-id:string accounts:[string])
+        (with-capability (AQP|C>DRAIN-SCORE-SLICE patron pool-id score-id accounts)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-AQP::Cp_DrainScoreSlice patron pool-id score-id accounts)
+                )
+                (format "Retired {} holder(s) of score {} in pool {}. Drain is complete when URHC_AQP|ScoreDrainOutstanding returns []."
+                    [(length accounts) score-id pool-id]
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|CC_FinalizeScoreRevoke:string
+        (patron:string executor:string pool-id:string score-id:string)
+        (with-capability (AQP|C>FINALIZE-SCORE-REVOKE patron executor pool-id score-id)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-AQP::CC_FinalizeScoreRevoke patron executor pool-id score-id)
+                )
+                (format "Score {} fully retired from pool {}." [score-id pool-id])
+            )
+        )
+    )
+    (defun AQP-FVT|CC_ClearPoolSweep:string
+        (patron:string pool-id:string)
+        (with-capability (FVT|C>CLEAR-POOL-SWEEP patron pool-id)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::CC_ClearPoolSweep patron pool-id)
+                )
+                (format "Pool {} released: no outstanding re-rate or drain work remains." [pool-id])
+            )
+        )
+    )
+    (defun AQP-POOL|CCp_BackfillScoreSlice:string
+        (patron:string pool-id:string score-id:string beneficiaries:[string])
+        (with-capability (AQP|C>BACKFILL-SCORE-SLICE patron pool-id score-id beneficiaries)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-AQP::CCp_BackfillScoreSlice patron pool-id score-id beneficiaries)
+                )
+                (format "Re-rated {} holder(s) of score {} in pool {}. The sweep is complete when URHC_AQP|ScoreBackfillOutstanding returns []."
+                    [(length beneficiaries) score-id pool-id]
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|C_SyncTrueFungibleAnchors:string
+        (patron:string executee:string dptf-id:string)
+        (with-capability (AQP|C>SYNC-TF-ANCHORS patron executee dptf-id)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-AQP::C_SyncTrueFungibleAnchors patron executee dptf-id)
+                )
+                (format "Successfully synced TrueFungible anchors for beneficiary {} on {}."
+                    [(UC_ShortAccount executee) dptf-id]
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|CC_SyncSemiFungibleAnchors:string
+        (patron:string executee:string dpsf-id:string)
+        (with-capability (AQP|C>SYNC-SEMI-FUNGIBLE-ANCHORS patron executee dpsf-id)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-AQP::CC_SyncCollectableAnchors patron executee dpsf-id true)
+                )
+                (format "Successfully synced SemiFungible anchors for beneficiary {} on {}."
+                    [(UC_ShortAccount executee) dpsf-id]
+                )
+            )
+        )
+    )
+    (defun AQP-POOL|CC_SyncNonFungibleAnchors:string
+        (patron:string executee:string dpnf-id:string)
+        (with-capability (AQP|C>SYNC-NON-FUNGIBLE-ANCHORS patron executee dpnf-id)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-AQP::CC_SyncCollectableAnchors patron executee dpnf-id false)
+                )
+                (format "Successfully synced NonFungible anchors for beneficiary {} on {}."
+                    [(UC_ShortAccount executee) dpnf-id]
+                )
+            )
+        )
+    )
+    (defun AQP-FVT|C_Issue:string
+        (patron:string executor:string fvt-name:string fvt-class:integer common-denominator:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-FVT::C_Issue patron executor fvt-name fvt-class common-denominator)
+                    )
+                    (out:[string] (at "output" ico))
+                    (fvt-id:string (at 0 out))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format "Successfully issued FVT {} (class {})." [fvt-id fvt-class])
+            )
+        )
+    )
+    (defun AQP-FVT|C_IssueMultipletFamily:string
+        (
+            patron:string
+            executor:string
+            token-0-id:string
+            token-1-id:string
+            token-2-id:string
+            ats-0-1-id:string
+            ats-1-2-id:string
+        )
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-FVT::C_IssueMultipletFamily
+                            patron executor token-0-id token-1-id token-2-id ats-0-1-id ats-1-2-id
+                        )
+                    )
+                    (out:[string] (at "output" ico))
+                    (family-id:string (at 0 out))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format "Successfully issued MultipletFamily {}." [family-id])
+            )
+        )
+    )
+    (defun AQP-FVT|C_AddScoreEntity:string
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_AddScoreEntity patron executor fvt-id score-entity-type score-entity-id)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format "Successfully added score-entity type {} id {} to FVT {}."
+                    [score-entity-type score-entity-id fvt-id]
+                )
+            )
+        )
+    )
+    (defun AQP-FVT|C_AddRewardLink:string
+        (patron:string executor:string fvt-id:string reward-dptf-ids:[string] segmentation:bool multiplet-family-id:string dominance-split:bool)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_AddRewardLink patron executor fvt-id reward-dptf-ids segmentation multiplet-family-id dominance-split)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (if dominance-split
+                    (format "Successfully added DOMINANCE-SPLIT reward lane {} on FVT {} (below={} above={})."
+                        [(at 0 reward-dptf-ids) fvt-id (at 1 reward-dptf-ids) (at 2 reward-dptf-ids)])
+                    (format "Successfully added reward link {} on FVT {} (family={})."
+                        [(at 0 reward-dptf-ids) fvt-id multiplet-family-id])
+                )
+            )
+        )
+    )
+    (defun AQP-FVT|C_ToggleScoreEntityLink:string
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string enabled:bool)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_ToggleScoreEntityLink patron executor fvt-id score-entity-type score-entity-id enabled)
+                )
+                (format "Successfully toggled score-entity type {} id {} on FVT {} to enabled={}."
+                    [score-entity-type score-entity-id fvt-id enabled]
+                )
+            )
+        )
+    )
+    (defun AQP-FVT|C_ToggleRewardLink:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string enabled:bool)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_ToggleRewardLink patron executor fvt-id reward-dptf-id enabled)
+                )
+                (format "Successfully toggled reward link {} on FVT {} to enabled={}." [reward-dptf-id fvt-id enabled])
+            )
+        )
+    )
+    (defun AQP-FVT|C_SetMinInjectAmount:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_SetMinInjectAmount patron executor fvt-id reward-dptf-id min-inject-amount)
+                )
+                (format "Successfully set minimum injection on lane {} of FVT {} to {}." [reward-dptf-id fvt-id min-inject-amount])
+            )
+        )
+    )
+    (defun AQP-FVT|C_SetQualitySplit:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_SetQualitySplit patron executor fvt-id reward-dptf-id mode bronze-split silver-split gold-split)
+                )
+                (format "Successfully set quality split mode={} on reward {} of FVT {}." [mode reward-dptf-id fvt-id])
+            )
+        )
+    )
+    (defun AQP-FVT|C_Control:string
+        (patron:string executor:string fvt-id:string new-can-upgrade:bool new-can-change-owner:bool)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_Control patron executor fvt-id new-can-upgrade new-can-change-owner)
+                )
+                (format "Successfully updated control flags for FVT {}." [fvt-id])
+            )
+        )
+    )
+    (defun AQP-FVT|C_RotateOwnership:string
+        (patron:string executor:string executee:string fvt-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_RotateOwnership patron executor executee fvt-id)
+                )
+                (format "Successfully rotated ownership for FVT {} to {}." [fvt-id (ref-I|OURONET::OI|UC_ShortAccount executee)])
+            )
+        )
+    )
+    (defun AQP-FVT|C_SetCommonDenominator:string
+        (patron:string executor:string fvt-id:string common-denominator:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_SetCommonDenominator patron executor fvt-id common-denominator)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format "Successfully set common-denominator on FVT {} to {}." [fvt-id common-denominator])
+            )
+        )
+    )
+    (defun AQP-FVT|C_SetMosaic:string
+        (patron:string executor:string fvt-id:string mosaic:bool)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_SetMosaic patron executor fvt-id mosaic)
+                )
+                (format "Successfully set mosaic on FVT {} to {}." [fvt-id mosaic])
+            )
+        )
+    )
+    (defun AQP-FVT|C_SetSplitMode:string
+        (patron:string executor:string fvt-id:string split-mode:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_SetSplitMode patron executor fvt-id split-mode)
+                )
+                (format "Successfully set reward-split mode on farm {} to {}." [fvt-id split-mode])
+            )
+        )
+    )
+    (defun AQP-FVT|C_IssueGenericEarningVault:string
+        (patron:string executor:string vault-name:string stake-dptf-id:string reward-dptf-id:string)
+        (with-capability (P|TS)
+            (let*
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (score-name:string (concat [vault-name "Score"]))
+                    (pool-name:string (concat [vault-name "Pool"]))
+                    (fvt-name:string (concat [vault-name "Vault"]))
+                    (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
+                    (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
+                    (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
+                    (stake-asset-owner:string
+                        (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset GV|POOL_CLASS_TF stake-dptf-id))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                        [
+                            (ref-SCR::C_IssueTrueFungibleScore
+                                patron executor score-name GV|PRECISION GV|MX_FROZEN)
+                            (ref-AQP::C_Issue patron stake-asset-owner pool-name stake-dptf-id GV|POOL_CLASS_TF)
+                            (ref-AQP::C_AddScore patron stake-asset-owner pool-id score-id)
+                            (ref-FVT::C_Issue
+                                patron executor fvt-name GV|FVT_CLASS_VAULT GV|COMMON_BAR)
+                            (ref-FVT::C_AddScoreEntity
+                                patron executor fvt-id GV|SCORE_ENTITY_SCORE score-id)
+                            (ref-FVT::C_AddRewardLink
+                                patron executor fvt-id [reward-dptf-id] false GV|COMMON_BAR false)
+                        ]
+                        []
+                    )
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format
+                    "Successfully issued Generic Earning Vault {}: stake {} earn {}. score={} pool={} fvt={}."
+                    [vault-name stake-dptf-id reward-dptf-id score-id pool-id fvt-id]
+                )
+            )
+        )
+    )
+    (defun AQP-FVT|C_InjectStream:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_InjectStream patron executor fvt-id reward-dptf-id amount duration)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format "Successfully streamed {} {} into FVT {} over {}s." [amount reward-dptf-id fvt-id duration])
+            )
+        )
+    )
+    (defun AQP-FVT|C_InjectCurrent:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::XB_FvtInject patron executor fvt-id reward-dptf-id amount)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format
+                    "Successfully injected {} {} into FVT {} on the CURRENT divisor."
+                    [amount reward-dptf-id fvt-id])
+            )
+        )
+    )
+    (defun AQP-FVT|CC_Inject:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::CC_Inject patron executor fvt-id reward-dptf-id amount)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format "Successfully FRESH-injected {} {} into FVT {}." [amount reward-dptf-id fvt-id])
+            )
+        )
+    )
+    (defun AQP-FVT|Cp_FvtFixSlice:string
+        (patron:string fvt-id:string reward-dptf-id:string users:[string])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                )
+                (let
+                    (
+                        (r:string (ref-FVT::Cp_FvtFixSlice patron fvt-id reward-dptf-id users))
+                    )
+                    (ref-TS01-A::XB_DynamicFuelSTOA)
+                    r
+                )
+            )
+        )
+    )
+    (defun AQP-FVT|CCp_InjectFixChunk:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                )
+                (let
+                    (
+                        (r:string (ref-FVT::CCp_InjectFixChunk patron fvt-id reward-dptf-id chunk))
+                    )
+                    (ref-TS01-A::XB_DynamicFuelSTOA)
+                    r
+                )
+            )
+        )
+    )
+    (defun AQP-FVT|CC_InjectFinalize:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::CC_InjectFinalize patron executor fvt-id reward-dptf-id amount)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format "Successfully FRESH-injected {} {} into FVT {} (paginated)." [amount reward-dptf-id fvt-id])
+            )
+        )
+    )
+    (defun AQP-FVT|CCp_UnstaleAll:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                )
+                (let
+                    (
+                        (r:string (ref-FVT::CCp_UnstaleAll patron fvt-id reward-dptf-id chunk))
+                    )
+                    (ref-TS01-A::XB_DynamicFuelSTOA)
+                    r
+                )
+            )
+        )
+    )
+    (defun MTX-AQP|2|CC_Inject:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-MTX-AQP:module{AqpMtxV2} MTX-AQP)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                )
+                (let
+                    (
+                        (r:string (ref-MTX-AQP::C_2|Inject patron executor fvt-id reward-dptf-id amount))
+                    )
+                    (ref-TS01-A::XB_DynamicFuelSTOA)
+                    r
+                )
+            )
+        )
+    )
+    (defun MTX-AQP|2|CC_SweepRevokeAnchor:string
+        (patron:string executor:string anchor-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-MTX-AQP:module{AqpMtxV2} MTX-AQP)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                )
+                (let
+                    (
+                        (r:string (ref-MTX-AQP::C_2|SweepRevokeAnchor patron executor anchor-id))
+                    )
+                    (ref-TS01-A::XB_DynamicFuelSTOA)
+                    r
+                )
+            )
+        )
+    )
+    (defun AQP-FVT|CC_SweepRevokeAnchor:string
+        (patron:string executor:string anchor-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                )
+                (let
+                    (
+                        (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
+                    )
+                    (let
+                        (
+                            (scores:integer (length (ref-ANK::UR_BC|ScoreLinks boost-class-id)))
+                        )
+                        (ref-FVT::CC_SweepRevokeAnchor patron executor anchor-id)
+                        (ref-TS01-A::XB_DynamicFuelSTOA)
+                        (format "Sweep-retired anchor {} (BoostClass {}): recomputed holders across {} employing score(s)."
+                            [anchor-id boost-class-id scores])
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-FVT|CC_SweepBegin:string
+        (patron:string executor:string anchor-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                )
+                (let
+                    (
+                        (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
+                    )
+                    (let
+                        (
+                            (scores:integer (length (ref-ANK::UR_BC|ScoreLinks boost-class-id)))
+                        )
+                        (let
+                            (
+                                (total:integer (ref-FVT::CC_SweepBegin patron executor anchor-id))
+                            )
+                            (ref-TS01-A::XB_DynamicFuelSTOA)
+                            (format "Sweep begun for anchor {} (BoostClass {}): swept-revoked; {} holder(s) to recompute across {} score(s) — page via CCp_SweepRecomputeChunk."
+                                [anchor-id boost-class-id total scores])
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-FVT|CCp_SweepRecomputeChunk:string
+        (patron:string anchor-id:string chunk:integer)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                )
+                (let
+                    (
+                        (r:string (ref-FVT::CCp_SweepRecomputeChunk patron anchor-id chunk))
+                    )
+                    (ref-TS01-A::XB_DynamicFuelSTOA)
+                    r
+                )
+            )
+        )
+    )
+    (defun AQP-FVT|C_UnstaleMyScores:string
+        (patron:string executor:string fvt-ids:[string])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_UnstaleMyScores patron executor fvt-ids)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (format "Refreshed your stale scores across {} FVT(s)." [(length fvt-ids)])
+            )
+        )
+    )
+    (defun AQP-FVT|C_Collect:string
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (bal-before:decimal (ref-DPTF::UR_AccountSupply reward-dptf-id executor))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_Collect patron executor fvt-id score-entity-type score-entity-id reward-dptf-id)
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (let
+                    (
+                        (bal-after:decimal (ref-DPTF::UR_AccountSupply reward-dptf-id executor))
+                        (payout:decimal (- bal-after bal-before))
+                    )
+                    (format "Successfully collected {} {} rewards from FVT {} for score-entity type {} id {}."
+                        [payout reward-dptf-id fvt-id score-entity-type score-entity-id]
+                    )
+                )
+            )
+        )
+    )
+    (defun AQP-EVCT|Cp_EvictMultiRewards:string
+        (patron:string executor:string fvt-id:string beneficiaries:[string]
+         score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-EVCT::Cp_EvictMultiRewards patron executor fvt-id beneficiaries
+                        score-entity-types score-entity-ids reward-dptf-ids))
+                (format "Evicted {} reward leg(s) on FVT {} to their beneficiaries."
+                    [(length beneficiaries) fvt-id])
+            )
+        )
+    )
+    (defun AQP-EVCT|Ap_EvictMultiRewards:string
+        (executor:string fvt-id:string beneficiaries:[string]
+         score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
+        (with-capability (P|ADMINISTRATIVE-SUMMONER)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+                    (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
+                )
+                (ref-IGNIS::XE_CollectIgnis gasless
+                    (ref-EVCT::Cp_EvictMultiRewards gasless executor fvt-id beneficiaries
+                        score-entity-types score-entity-ids reward-dptf-ids))
+                (format "Evicted {} reward leg(s) on FVT {} to their beneficiaries. [gasless admin]"
+                    [(length beneficiaries) fvt-id])
+            )
+        )
+    )
+    (defun AQP-EVCT|C_EvictSingleReward:string
+        (patron:string executor:string fvt-id:string beneficiary:string
+         score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-EVCT::C_EvictSingleReward patron executor fvt-id beneficiary
+                        score-entity-type score-entity-id reward-dptf-id))
+                (format "Evicted {} on FVT {} to {}." [reward-dptf-id fvt-id beneficiary])
+            )
+        )
+    )
+    (defun AQP-EVCT|A_EvictSingleReward:string
+        (executor:string fvt-id:string beneficiary:string
+         score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+        (with-capability (P|ADMINISTRATIVE-SUMMONER)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+                    (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
+                )
+                (ref-IGNIS::XE_CollectIgnis gasless
+                    (ref-EVCT::C_EvictSingleReward gasless executor fvt-id beneficiary
+                        score-entity-type score-entity-id reward-dptf-id))
+                (format "Evicted {} on FVT {} to {}. [gasless admin]"
+                    [reward-dptf-id fvt-id beneficiary])
+            )
+        )
+    )
+    (defun AQP-EVCT|CC_FullEvictRewards:string (patron:string executor:string fvt-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-EVCT::CC_FullEvictRewards patron executor fvt-id))
+                (format "Evicted every outstanding reward leg on FVT {} to its beneficiaries." [fvt-id])
+            )
+        )
+    )
+    (defun AQP-EVCT|AA_FullEvictRewards:string (executor:string fvt-id:string)
+        (with-capability (P|ADMINISTRATIVE-SUMMONER)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+                    (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
+                )
+                (ref-IGNIS::XE_CollectIgnis gasless
+                    (ref-EVCT::CC_FullEvictRewards gasless executor fvt-id))
+                (format "Evicted every outstanding reward leg on FVT {} to its beneficiaries. [gasless admin]"
+                    [fvt-id])
+            )
+        )
+    )
+    (defun AQP-DSA|CC_OpenAgency:string
+        (patron:string executor:string fvt-id:string pool-id:string score-entity-id:string fee-per-mille:integer
+         collectable-id:string stake-nonces:[integer] stake-amounts:[integer])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-DSA::C_AdmitAgency patron executor fvt-id score-entity-id fee-per-mille))
+                (ref-DSA::UEV_DelegationPoolStamped pool-id fvt-id)
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::CC_CollectableStakeFlow
+                        patron executor executor pool-id collectable-id true
+                        stake-nonces stake-amounts true))
+                (ref-DSA::UEV_OpenGate fvt-id score-entity-id)
+                (format "Agency opened on FVT {} for score-entity {} (fee {} per-mille)." [fvt-id score-entity-id fee-per-mille])
+            )
+        )
+    )
+    (defun AQP-DSA|CC_IssueAgency:string
+        (patron:string executor:string fvt-id:string agency-name:string fee-per-mille:integer
+         stake-nonces:[integer] stake-amounts:[integer])
+        (with-capability (P|TS)
+            (let*
+                (
+                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (model-id:string (ref-DSA::UR_DSA-TMP|ModelId fvt-id))
+                    (collectable-id:string (ref-SCR::URC_ModelCollectableId model-id))
+                    (aqp-class:integer (ref-SCR::URC_ModelScoreClass model-id))
+                    (pool-name:string (+ agency-name "Pool"))
+                    (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                )
+                (enforce (not (ref-DSA::URC_DsaOperatorHasAgency fvt-id executor))
+                    "This account already has an agency on this vault. Reopen it instead of opening a second.")
+                (ref-AQP::XE_IssueDelegationPool executor pool-id collectable-id aqp-class fvt-id
+                    (ref-DSA::URC_DsaOpenGate fvt-id))
+                (let*
+                    (
+                        (member-ids:[string] (ref-SCR::URC_ModelMemberScoreIds model-id agency-name))
+                        (entity-id:string (ref-SCR::URC_ModelEntityId model-id agency-name))
+                    )
+                    (AQP-SCR|C_IssueScoreFromModel patron executor model-id agency-name)
+                    (map (lambda (sid:string) (AQP-POOL|C_AddScore patron executor pool-id sid))
+                         member-ids)
+                    (AQP-DSA|CC_OpenAgency patron executor fvt-id pool-id entity-id
+                        fee-per-mille collectable-id stake-nonces stake-amounts)
+                    (format "Agency {} issued on FVT {}: pool {}, score entity {}, fee {} per-mille."
+                        [agency-name fvt-id pool-id entity-id fee-per-mille])
+                )
+            )
+        )
+    )
+    (defun AQP-DSA|C_CloseAgency:string
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-DSA::C_CloseAgency patron executor fvt-id score-entity-id))
+                (format "Agency {} on FVT {} is closed. Your collateral is unlocked -- unstake it normally."
+                    [score-entity-id fvt-id])
+            )
+        )
+    )
+    (defun AQP-DSA|CC_ReopenAgency:string
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer
+         display-name:string stake-nonces:[integer] stake-amounts:[integer])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
+                    (pool-id:string (ref-DSA::UR_DSA-OPA|PoolId fvt-id executor))
+                    (collectable-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-DSA::C_ReopenAgency patron executor fvt-id score-entity-id
+                        fee-per-mille display-name))
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::CC_CollectableStakeFlow
+                        patron executor executor pool-id collectable-id true
+                        stake-nonces stake-amounts true))
+                (ref-DSA::UEV_OpenGate fvt-id score-entity-id)
+                (format "Agency {} reopened on FVT {} (fee {} per-mille)." [score-entity-id fvt-id fee-per-mille])
+            )
+        )
+    )
+    (defun AQP-DSA|C_RecomputeCapture:string
+        (patron:string fvt-id:string score-entity-id:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV10} AQP-DSA)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-DSA::C_RecomputeCapture patron fvt-id score-entity-id)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Capture recomputed for agency {} on FVT {}." [score-entity-id fvt-id])
+            )
+        )
+    )
+)
+
+
+;; --- tables for 04_TS02-C3.pact (2 defined) ---
+;; UPGRADE MODE: this module is assumed already deployed, so its
+;; tables already exist and (create-table) would ABORT the whole
+;; transaction. They are listed here, commented, for reference.
+;; If any of these is NEW since the last deploy, uncomment JUST it.
+;; (create-table P|T)
+;; (create-table P|MT)
+
+;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact =========
+(module AQP-INFO GOV
+    (defconst GOV|MD_INFO|AQP                           (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                                      (compose-capability (GOV|INFO|AQP_ADMIN)))
+    (defcap GOV|INFO|AQP_ADMIN ()                       (enforce-guard GOV|MD_INFO|AQP))
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
+    (defconst BAR                                       (CT_Bar))
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun INFO_AQP-ANK|IssueTrueFungibleAnchor:object{OuronetInfoV4.ClientInfo}
+        (patron:string anchor-name:string dptf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dptf-amount:decimal)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Issue a True-Fungible (DPTF) anchor for pool boosting."
+                 (if acnoi "Creates a new BoostClass inline (2x STOA)." "Links to an existing BoostClass (1x STOA).")
+                 "Executes via TS02-C3.AQP-ANK|C_IssueTrueFungibleAnchor."]
+                [(format "Anchor '{}' issued on DPTF {}." [anchor-name dptf-id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-ANK::URCi_IssueAnchor "AQP-ANK|C_IssueTrueFungibleAnchor" [])))
+                (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-ANK::URCi_IssueAnchorStoa acnoi))
+                []
+            )
+        )
+    )
+    (defun INFO_AQP-ANK|IssueSemiFungibleAnchor:object{OuronetInfoV4.ClientInfo}
+        (patron:string anchor-name:string dpsf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpsf-nonce:integer)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Issue a Semi-Fungible (DPSF) anchor for pool boosting."
+                 (if acnoi "Creates a new BoostClass inline (2x STOA)." "Links to an existing BoostClass (1x STOA).")
+                 "Executes via TS02-C3.AQP-ANK|C_IssueSemiFungibleAnchor."]
+                [(format "Anchor '{}' issued on DPSF {} nonce {}." [anchor-name dpsf-id dpsf-nonce])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-ANK::URCi_IssueAnchor "AQP-ANK|C_IssueSemiFungibleAnchor" [])))
+                (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-ANK::URCi_IssueAnchorStoa acnoi))
+                []
+            )
+        )
+    )
+    (defun INFO_AQP-ANK|IssueNonFungibleAnchor:object{OuronetInfoV4.ClientInfo}
+        (patron:string anchor-name:string dpnf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpnf-trait-key:string dpnf-trait-value:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Issue a Non-Fungible (DPNF) trait-anchor for pool boosting."
+                 (if acnoi "Creates a new BoostClass inline (2x STOA)." "Links to an existing BoostClass (1x STOA).")
+                 "Executes via TS02-C3.AQP-ANK|C_IssueNonFungibleAnchor."]
+                [(format "Anchor '{}' issued on DPNF {} trait {}={}." [anchor-name dpnf-id dpnf-trait-key dpnf-trait-value])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-ANK::URCi_IssueAnchor "AQP-ANK|C_IssueNonFungibleAnchor" [])))
+                (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-ANK::URCi_IssueAnchorStoa acnoi))
+                []
+            )
+        )
+    )
+    (defun INFO_AQP-ANK|IssueNonFungibleSetAnchor:object{OuronetInfoV4.ClientInfo}
+        (patron:string anchor-name:string dpnf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpnf-nonce-class:integer)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Issue a Non-Fungible (DPNF) set-anchor (by nonce-class) for pool boosting."
+                 (if acnoi "Creates a new BoostClass inline (2x STOA)." "Links to an existing BoostClass (1x STOA).")
+                 "Executes via TS02-C3.AQP-ANK|C_IssueNonFungibleSetAnchor."]
+                [(format "Anchor '{}' issued on DPNF {} nonce-class {}." [anchor-name dpnf-id dpnf-nonce-class])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-ANK::URCi_IssueAnchor "AQP-ANK|C_IssueNonFungibleSetAnchor" [])))
+                (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-ANK::URCi_IssueAnchorStoa acnoi))
+                []
+            )
+        )
+    )
+    (defun INFO_AQP-ANK|RevokeAnchor:object{OuronetInfoV4.ClientInfo}
+        (patron:string anchor-id:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Revoke an anchor and update its BoostClass bookkeeping."
+                 "Executes via TS02-C3.AQP-ANK|C_RevokeAnchor."]
+                [(format "Anchor {} revoked." [anchor-id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-ANK::URCi_RevokeAnchor)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                []
+            )
+        )
+    )
+    (defun INFO_AQP-ANK|RevokeBoostClass:object{OuronetInfoV4.ClientInfo}
+        (patron:string boost-class-id:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Revoke an empty BoostClass."
+                 "Executes via TS02-C3.AQP-ANK|C_RevokeBoostClass."]
+                [(format "BoostClass {} revoked." [boost-class-id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-ANK::URCi_RevokeBoostClass)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                []
+            )
+        )
+    )
+    (defun INFO_AQP-SCR|IssueLiquidityScore:object{OuronetInfoV4.ClientInfo}
+        (patron:string owner-konto:string score-name:string precision:integer lp-denominator:string mx-frozen:decimal mx-sleeping:decimal)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Create a class-0 (Liquidity) score." "Executes via TS02-C3.AQP-SCR|C_IssueLiquidityScore."]
+                    [(format "Liquidity score '{}' issued for {}." [score-name owner-konto])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_IssueScore owner-konto [])))
+                    (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-SCR::URCi_IssueScoreStoa))
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|IssueTrueFungibleScore:object{OuronetInfoV4.ClientInfo}
+        (patron:string owner-konto:string score-name:string precision:integer mx-frozen:decimal)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Create a class-1 (True-Fungible) score." "Executes via TS02-C3.AQP-SCR|C_IssueTrueFungibleScore."]
+                    [(format "True-Fungible score '{}' issued for {}." [score-name owner-konto])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_IssueScore owner-konto [])))
+                    (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-SCR::URCi_IssueScoreStoa))
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|IssueOrtoFungibleScore:object{OuronetInfoV4.ClientInfo}
+        (patron:string owner-konto:string score-name:string precision:integer mx-sleeping:decimal mx-hibernated:decimal)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Create a class-2 (Orto-Fungible / special) score." "Executes via TS02-C3.AQP-SCR|C_IssueOrtoFungibleScore."]
+                    [(format "Orto-Fungible score '{}' issued for {}." [score-name owner-konto])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_IssueScore owner-konto [])))
+                    (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-SCR::URCi_IssueScoreStoa))
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|IssueSemiFungibleScore:object{OuronetInfoV4.ClientInfo}
+        (patron:string owner-konto:string score-name:string precision:integer sft-equality:bool)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Create a class-3 (Semi-Fungible) score." "Executes via TS02-C3.AQP-SCR|C_IssueSemiFungibleScore."]
+                    [(format "Semi-Fungible score '{}' issued for {}." [score-name owner-konto])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_IssueScore owner-konto [])))
+                    (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-SCR::URCi_IssueScoreStoa))
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|IssueNonFungibleScore:object{OuronetInfoV4.ClientInfo}
+        (patron:string owner-konto:string score-name:string precision:integer nft-score-model:integer)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Create a class-4 (Non-Fungible) score." "Executes via TS02-C3.AQP-SCR|C_IssueNonFungibleScore."]
+                    [(format "Non-Fungible score '{}' issued for {}." [score-name owner-konto])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_IssueScore owner-konto [])))
+                    (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-SCR::URCi_IssueScoreStoa))
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|SetDebSlot:object{OuronetInfoV4.ClientInfo}
+        (patron:string ouronet-account:string position:integer score-entity-id:string)
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: allocate (or clear, with BAR) one DEB slot."
+                 "An entity in a slot has your Elite DEB applied to it. An entity NOT in one is multiplied by 1.0 -- unboosted, which is a value, not a fault."
+                 "Capacity is 1 + your small Elite tier. Slots auto-fill as you stake; when full nothing is evicted, so this is how you choose."]
+                [(format "Account {}: {} of {} slot(s) in use. Setting position {} to {}."
+                    [(ref-I|OURONET::OI|UC_ShortAccount ouronet-account)
+                     (at "active" (ref-SCR::UR_DebAllocation ouronet-account))
+                     (ref-SCR::URC_DebSlotCapacityOf ouronet-account)
+                     position score-entity-id])
+                 (if (>= position (ref-SCR::URC_DebSlotCapacityOf ouronet-account))
+                     "REFUSED: that position is beyond what your current Elite tier grants. Raise the tier or pick a lower position."
+                     "Position is within your current capacity.")]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                        (ref-SCR::URCi_SetDebSlot ouronet-account [score-entity-id])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-SCR|SetBoostSlot:object{OuronetInfoV4.ClientInfo}
+        (patron:string ouronet-account:string boost-class-id:string position:integer
+         score-entity-id:string)
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: allocate (or clear, with BAR) one of seven boost slots for ONE boost class."
+                 "An entity in a slot takes your aggregate promile in that class. An entity not in one takes 0.0 -- no boost."
+                 "Seven is a flat bound per class and does not change with your Elite tier."]
+                [(format "Account {}, class {}: {} of 7 slot(s) in use. Setting position {} to {}."
+                    [(ref-I|OURONET::OI|UC_ShortAccount ouronet-account) boost-class-id
+                     (at "active" (ref-SCR::UR_BoostAllocation ouronet-account boost-class-id))
+                     position score-entity-id])
+                 (if (>= position 7)
+                     "REFUSED: positions are 0..6."
+                     "Position is in range.")]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                        (ref-SCR::URCi_SetBoostSlot ouronet-account [boost-class-id score-entity-id])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-SCR|RotateScoreOwnership:object{OuronetInfoV4.ClientInfo}
+        (patron:string score-id:string new-owner-konto:string)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Transfer a score's owner-konto." "Executes via TS02-C3.AQP-SCR|C_RotateScoreOwnership."]
+                    [(format "Score {} ownership moved to {}." [score-id new-owner-konto])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_RotateOwnership score-id)))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|ControlScore:object{OuronetInfoV4.ClientInfo}
+        (patron:string score-id:string new-can-upgrade:bool new-can-change-owner:bool)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Set a score's can-upgrade / can-change-owner flags." "Executes via TS02-C3.AQP-SCR|C_ControlScore."]
+                    [(format "Score {} control flags updated." [score-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_Control score-id)))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|CreateScoreBoostClassLink:object{OuronetInfoV4.ClientInfo}
+        (patron:string score-id:string boost-class-id:string)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Link a score to a BoostClass (once)." "Executes via TS02-C3.AQP-SCR|C_CreateScoreBoostClassLink."]
+                    [(format "Score {} linked to BoostClass {}." [score-id boost-class-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_CreateBoostClassLink score-id)))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|CreateScoreBoostLink:object{OuronetInfoV4.ClientInfo}
+        (patron:string score-id:string boost-score-id:string)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Link a score to a boost-score (once)." "Executes via TS02-C3.AQP-SCR|C_CreateScoreBoostLink."]
+                    [(format "Score {} boost-linked to {}." [score-id boost-score-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_CreateBoostLink score-id)))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|SetSingleShareWeight:object{OuronetInfoV4.ClientInfo}
+        (patron:string score-id:string flag:bool)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: set whether an equity collection's raw share (nonce 1) carries weight."
+                     "Requires the score to be EMPTY -- vacate the pool employing it first."
+                     "Executes via TS02-C3.AQP-SCR|C_SetSingleShareWeight."]
+                    [(format "Score {} now weighs a raw single share: {}." [score-id flag])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_SetSingleShareWeight score-id)))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|EnableDebBoost:object{OuronetInfoV4.ClientInfo}
+        (patron:string score-id:string)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Enable deb-boost on a score (irreversible)." "Executes via TS02-C3.AQP-SCR|C_EnableDebBoost."]
+                    [(format "Score {} deb-boost enabled." [score-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_EnableDebBoost score-id)))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|LockScoreDrift:object{OuronetInfoV4.ClientInfo}
+        (patron:string score-id:string)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Permanently mark a score drift-proof (irreversible)." "Executes via TS02-C3.AQP-SCR|C_LockScoreDrift."]
+                    [(format "Score {} drift-locked: {} -> true. It then refuses deb-boost and any boost-class link, for good."
+                        [score-id (ref-SCR::UR_SCR|ScoreDriftLocked score-id)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_LockScoreDrift score-id)))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|IssueTriplet:object{OuronetInfoV4.ClientInfo}
+        (patron:string bronze-score-id:string silver-score-id:string golden-score-id:string)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Bundle three scores into one triplet (T|bronze|silver|golden)." "Executes via TS02-C3.AQP-SCR|C_IssueTriplet."]
+                    [(format "Triplet issued from {} / {} / {}." [bronze-score-id silver-score-id golden-score-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_IssueTriplet silver-score-id [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|IssueSingleScoreModel:object{OuronetInfoV4.ClientInfo}
+        (patron:string model-name:string score-class:integer collectable-id:string precision:integer nonces:[integer] nonce-score-values:[decimal])
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Define a SINGLE score-entity model." "Executes via TS02-C3.AQP-SCR|C_IssueSingleScoreModel."]
+                    [(format "Single score model '{}' defined (class {})." [model-name score-class])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_IssueScoreModel "AQP-SCR|C_IssueSingleScoreModel" patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|CombineTripletScoreModel:object{OuronetInfoV4.ClientInfo}
+        (patron:string model-name:string bronze-model-id:string silver-model-id:string golden-model-id:string)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Combine three SINGLE models into a TRIPLET model." "Executes via TS02-C3.AQP-SCR|C_CombineTripletScoreModel."]
+                    [(format "Triplet score model '{}' combined." [model-name])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_CombineTripletModel patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|IssueScoreFromModel:object{OuronetInfoV4.ClientInfo}
+        (patron:string owner-konto:string model-id:string agency-name:string)
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Issue a score/triplet entity conforming to a model." "Executes via TS02-C3.AQP-SCR|C_IssueScoreFromModel."]
+                    [(format "Entity '{}' issued from model {} for {}." [agency-name model-id owner-konto])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_IssueScoreModel "AQP-SCR|C_IssueScoreFromModel" patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|IssueSemiFungibleScoreDefinition:object{OuronetInfoV4.ClientInfo}
+        (patron:string score-id:string dpsf-id:string nonces:[integer] nonce-score-values:[decimal])
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Write Semi-Fungible score definition rows (one per nonce)." "Executes via TS02-C3.AQP-SCR|C_IssueSemiFungibleScoreDefinition."]
+                    [(format "Wrote {} SF score-definition rows on score {}." [(length nonces) score-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_IssueSemiFungibleScoreDefinition score-id nonces)))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|IssueNonFungibleScoreDefinition:object{OuronetInfoV4.ClientInfo}
+        (patron:string score-id:string dpnf-id:string trait-keys:[string] trait-values:[string] trait-score-values:[decimal])
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Write Non-Fungible trait-score definition rows (one per trait)." "Executes via TS02-C3.AQP-SCR|C_IssueNonFungibleScoreDefinition."]
+                    [(format "Wrote {} NF trait-score rows on score {}." [(length trait-keys) score-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_IssueNonFungibleScoreDefinition score-id trait-keys)))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-SCR|IssueNonFungibleSetScoreDefinition:object{OuronetInfoV4.ClientInfo}
+        (patron:string score-id:string dpnf-id:string dpnf-nonce-classes:[integer] class-score-values:[decimal])
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Write Non-Fungible SET score definition rows (one per nonce-class)." "Executes via TS02-C3.AQP-SCR|C_IssueNonFungibleSetScoreDefinition."]
+                    [(format "Wrote {} NF set score-definition rows on score {}." [(length dpnf-nonce-classes) score-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-SCR::URCi_IssueNonFungibleSetScoreDefinition score-id dpnf-nonce-classes)))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|Issue:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-name:string asset-id:string aqp-class:integer)
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Create a new staking pool over an asset." "Executes via TS02-C3.AQP-POOL|C_Issue."]
+                    [(format "Pool '{}' created over asset {} (class {})." [pool-name asset-id aqp-class])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-AQP::URCi_Issue [])))
+                    (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-AQP::URCi_IssueStoa))
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|AddScore:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string score-id:string)
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Assign a score to the pool's first free slot." "Executes via TS02-C3.AQP-POOL|C_AddScore."]
+                    [(format "Score {} added to pool {}." [score-id pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-AQP::URCi_AddScore [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|RevokeScore:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string score-id:string)
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Clear a score from its pool slot." "Executes via TS02-C3.AQP-POOL|C_RevokeScore."]
+                    [(format "Score {} revoked from pool {}." [score-id pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-AQP::URCi_RevokeScore [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|EnablePoolStake:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string)
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Re-enable new stakes on a pool." "Executes via TS02-C3.AQP-POOL|C_EnablePoolStake."]
+                    [(format "Pool {} staking enabled." [pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-AQP::URCi_SetPoolStake [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|DisablePoolStake:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string)
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Pause new stakes on a pool." "Executes via TS02-C3.AQP-POOL|C_DisablePoolStake."]
+                    [(format "Pool {} staking disabled." [pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-AQP::URCi_SetPoolStake [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|SyncTrueFungibleAnchors:object{OuronetInfoV4.ClientInfo}
+        (patron:string beneficiary-id:string dptf-id:string)
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Repair a beneficiary's True-Fungible anchor slots after a stake."
+                     "Full IGNIS shown: gas + per-anchor repair + sync-count stamp (reconstructed byte-for-byte)."
+                     "Executes via TS02-C3.AQP-POOL|C_SyncTrueFungibleAnchors."]
+                    [(format "TF anchors synced for {} on DPTF {}." [(ref-I|OURONET::OI|UC_ShortAccount beneficiary-id) dptf-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-AQP::URCi_SyncTrueFungibleAnchorsFull beneficiary-id dptf-id))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|SyncSemiFungibleAnchors:object{OuronetInfoV4.ClientInfo}
+        (patron:string beneficiary-id:string dpsf-id:string)
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Repair a beneficiary's Semi-Fungible anchor slots after a stake."
+                     "Full IGNIS shown: gas + per-anchor repair + sync-count stamp (reconstructed byte-for-byte)."
+                     "Executes via TS02-C3.AQP-POOL|CC_SyncSemiFungibleAnchors."]
+                    [(format "SF anchors synced for {} on DPSF {}." [(ref-I|OURONET::OI|UC_ShortAccount beneficiary-id) dpsf-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-AQP::URCi_SyncCollectableAnchorsFull beneficiary-id dpsf-id))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|SyncNonFungibleAnchors:object{OuronetInfoV4.ClientInfo}
+        (patron:string beneficiary-id:string dpnf-id:string)
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Repair a beneficiary's Non-Fungible anchor slots after a stake."
+                     "Full IGNIS shown: gas + per-anchor repair + sync-count stamp (reconstructed byte-for-byte)."
+                     "Executes via TS02-C3.AQP-POOL|CC_SyncNonFungibleAnchors."]
+                    [(format "NF anchors synced for {} on DPNF {}." [(ref-I|OURONET::OI|UC_ShortAccount beneficiary-id) dpnf-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-AQP::URCi_SyncCollectableAnchorsFull beneficiary-id dpnf-id))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|StakeTrueFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Stake a True-Fungible amount into the pool for a beneficiary."
+                 "Executes via TS02-C3.AQP-POOL|CC_StakeTrueFungible."]
+                [(format "Staked {} of {} into pool {} for {}." [amount dptf-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_TrueFungibleStakeFlow pool-id owner-id beneficiary-id dptf-id amount true))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [amount])
+        )
+    )
+    (defun INFO_AQP-POOL|UnstakeTrueFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Unstake a True-Fungible amount from the pool."
+                 "Executes via TS02-C3.AQP-POOL|CC_UnstakeTrueFungible."]
+                [(format "Unstaked {} of {} from pool {} for {}." [amount dptf-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_TrueFungibleStakeFlow pool-id owner-id beneficiary-id dptf-id amount false))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [amount])
+        )
+    )
+    (defun INFO_AQP-POOL|StakeOrtoFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Stake whole Orto-Fungible nonces into the pool for a beneficiary."
+                 "Executes via TS02-C3.AQP-POOL|CC_StakeOrtoFungible."]
+                [(format "Staked {} nonces of {} into pool {} for {}." [(length nonces) dpof-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_OrtoFungibleStakeFlow pool-id owner-id beneficiary-id dpof-id nonces true))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length nonces)])
+        )
+    )
+    (defun INFO_AQP-POOL|UnstakeOrtoFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Unstake whole Orto-Fungible nonces from the pool."
+                 "Executes via TS02-C3.AQP-POOL|CC_UnstakeOrtoFungible."]
+                [(format "Unstaked {} nonces of {} from pool {} for {}." [(length nonces) dpof-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_OrtoFungibleStakeFlow pool-id owner-id beneficiary-id dpof-id nonces false))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length nonces)])
+        )
+    )
+    (defun INFO_AQP-POOL|StakeSpecialCustodial:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Stake sleeping (Z|) LP nonces under POOL CUSTODY — held until the lock matures."
+                 "Scores and rewards still accrue to the beneficiary; release is permissionless once matured."
+                 "Executes via TS02-C3.AQP-POOL|CCp_StakeSpecialCustodial."]
+                [(format "Staked {} sleeping nonce(s) of {} into pool {} under custody for {}."
+                    [(length nonces) dpof-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_OrtoFungibleStakeFlow pool-id owner-id beneficiary-id dpof-id nonces true))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length nonces)])
+        )
+    )
+    (defun INFO_AQP-POOL|ReleaseSpecialCustodial:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string beneficiary-id:string dpof-id:string nonce:integer)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Release a MATURED custodial sleeping position — dissolve the batch, send the native asset to the staker."
+                     "Permissionless once the lock has matured; refused before."
+                     "Executes via TS02-C3.AQP-POOL|CCp_ReleaseSpecialCustodial."]
+                    [(format "Released nonce {} of {} from pool {} to {}." [nonce dpof-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-FVT::URCi_ReleaseSpecialCustodial pool-id beneficiary-id dpof-id nonce))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [nonce])
+            )
+        ))
+    (defun INFO_AQP-POOL|ReassignOrtoStakeBeneficiary:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner:string current-beneficiary:string
+         new-beneficiary:string dpof-id:string nonce:integer)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Redirect who earns from an already-staked sleeping position — the owner and the position are unchanged."
+                     "Requires the OWNER's signature — they decide who earns, as they did at the original stake."
+                     "Executes via TS02-C3.AQP-POOL|CC_ReassignOrtoStakeBeneficiary."]
+                    [(format "Nonce {} of {} in pool {} now earns for {} instead of {}." [nonce dpof-id pool-id (ref-I|OURONET::OI|UC_ShortAccount new-beneficiary) (ref-I|OURONET::OI|UC_ShortAccount current-beneficiary)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-FVT::URCi_ReassignOrtoStakeBeneficiary pool-id owner current-beneficiary new-beneficiary dpof-id nonce))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [nonce])
+            )
+        ))
+    (defun INFO_AQP-POOL|ReassignCollectableStakeBeneficiary:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner:string current-beneficiary:string
+         new-beneficiary:string collectable-id:string son:bool nonce:integer nonce-amount:integer)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Redirect who earns from an already-staked NFT/SFT — the owner and the position are unchanged."
+                     "Requires the OWNER's signature — they decide who earns, as they did at the original stake."
+                     "Executes via TS02-C3.AQP-POOL|CC_ReassignCollectableStakeBeneficiary."]
+                    [(format "Nonce {} of {} in pool {} now earns for {} instead of {}." [nonce collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount new-beneficiary) (ref-I|OURONET::OI|UC_ShortAccount current-beneficiary)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-FVT::URCi_ReassignCollectableStakeBeneficiary pool-id owner current-beneficiary new-beneficiary collectable-id son nonce nonce-amount))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [nonce])
+            )
+        ))
+    (defun INFO_AQP-POOL|ReassignTrueFungibleStakeBeneficiary:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner:string current-beneficiary:string
+         new-beneficiary:string dptf-id:string amount:decimal)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Redirect who earns from an already-staked true-fungible position — the owner and the position are unchanged."
+                     "Requires the OWNER's signature — they decide who earns, as they did at the original stake."
+                     "Executes via TS02-C3.AQP-POOL|CC_ReassignTrueFungibleStakeBeneficiary."]
+                    [(format "{} of {} in pool {} now earns for {} instead of {}." [amount dptf-id pool-id (ref-I|OURONET::OI|UC_ShortAccount new-beneficiary) (ref-I|OURONET::OI|UC_ShortAccount current-beneficiary)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-FVT::URCi_ReassignTrueFungibleStakeBeneficiary pool-id owner current-beneficiary new-beneficiary dptf-id amount))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [amount])
+            )
+        ))
+    (defun INFO_AQP-POOL|StakeSemiFungibleCollectable:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer])
+        (let ((ref-DPDC:module{DpdcV4} DPDC))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Stake Semi-Fungible collectable nonces (DPSF) into the pool for a beneficiary."
+                     "Executes via TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable."]
+                    [(format "Staked {} DPSF nonces of {} into pool {} for {}." [(length nonces) collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-RPSC::URCi_CollectableStakeFlow pool-id owner-id beneficiary-id collectable-id true nonces
+                            (ref-DPDC::UR_AccountNoncesSupplies owner-id collectable-id true nonces) true))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [(length nonces)])
+            )
+        ))
+    (defun INFO_AQP-POOL|UnstakeSemiFungibleCollectable:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer] nonce-amounts:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Unstake Semi-Fungible collectable nonces (DPSF) from the pool."
+                 "Executes via TS02-C3.AQP-POOL|CC_UnstakeSemiFungibleCollectable."]
+                [(format "Unstaked {} DPSF nonces of {} from pool {} for {}." [(length nonces) collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_CollectableStakeFlow pool-id owner-id beneficiary-id collectable-id true nonces nonce-amounts false))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length nonces)])
+        )
+    )
+    (defun INFO_AQP-POOL|StakeNonFungibleCollectable:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer])
+        (let ((ref-DPDC:module{DpdcV4} DPDC))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Stake Non-Fungible collectable nonces (DPNF) into the pool for a beneficiary."
+                     "Executes via TS02-C3.AQP-POOL|CC_StakeNonFungibleCollectable."]
+                    [(format "Staked {} DPNF nonces of {} into pool {} for {}." [(length nonces) collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-RPSC::URCi_CollectableStakeFlow pool-id owner-id beneficiary-id collectable-id false nonces
+                            (ref-DPDC::UR_AccountNoncesSupplies owner-id collectable-id false nonces) true))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [(length nonces)])
+            )
+        ))
+    (defun INFO_AQP-POOL|UnstakeNonFungibleCollectable:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer] nonce-amounts:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Unstake Non-Fungible collectable nonces (DPNF) from the pool."
+                 "Executes via TS02-C3.AQP-POOL|CC_UnstakeNonFungibleCollectable."]
+                [(format "Unstaked {} DPNF nonces of {} from pool {} for {}." [(length nonces) collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_CollectableStakeFlow pool-id owner-id beneficiary-id collectable-id false nonces nonce-amounts false))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length nonces)])
+        )
+    )
+    (defun INFO_AQP-POOL|BatchVacateTrueFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateTfLeg}])
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Batch-vacate one DPTF asset's owner-legs out of the pool."
+                     "Executes via TS02-C3.AQP-POOL|Cp_BatchVacateTrueFungible."]
+                    [(format "Batch-vacated {} legs of {} from pool {}." [(length legs) dptf-id pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-VCT::URCi_BatchVacateTrueFungible pool-id dptf-id legs))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|BatchVacateOrtoFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}])
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Batch-vacate one DPOF asset's owner nonce-legs out of the pool."
+                     "Executes via TS02-C3.AQP-POOL|Cp_BatchVacateOrtoFungible."]
+                    [(format "Batch-vacated {} nonce-legs of {} from pool {}." [(length legs) dpof-id pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-VCT::URCi_BatchVacateOrtoFungible pool-id dpof-id legs))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|BatchVacateCollectables:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}])
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Batch-vacate one collectable collection's owner nonce-legs out of the pool."
+                     "Executes via TS02-C3.AQP-POOL|Cp_BatchVacateCollectables."]
+                    [(format "Batch-vacated {} nonce-legs of {} (son={}) from pool {}." [(length legs) collectable-id son pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-VCT::URCi_BatchVacateCollectables pool-id collectable-id son legs))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|BatchDrainTrueFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateTfLeg}])
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Batch-drain one DPTF asset's owner-legs out of the pool (score-free)."
+                     "Executes via TS02-C3.AQP-POOL|CCp_BatchDrainTrueFungible."]
+                    [(format "Batch-drained {} legs of {} from pool {}." [(length legs) dptf-id pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-VCT::URCi_BatchDrainTrueFungible pool-id dptf-id legs))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|BatchDrainOrtoFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}])
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Batch-drain one DPOF asset's owner nonce-legs out of the pool (score-free)."
+                     "Executes via TS02-C3.AQP-POOL|Cp_BatchDrainOrtoFungible."]
+                    [(format "Batch-drained {} nonce-legs of {} from pool {}." [(length legs) dpof-id pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-VCT::URCi_BatchDrainOrtoFungible pool-id dpof-id legs))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|BatchDrainCollectable:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}])
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Batch-drain one collectable collection's owner nonce-legs out of the pool (score-free)."
+                     "Executes via TS02-C3.AQP-POOL|Cp_BatchDrainCollectable."]
+                    [(format "Batch-drained {} nonce-legs of {} (son={}) from pool {}." [(length legs) collectable-id son pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-VCT::URCi_BatchDrainCollectable pool-id collectable-id son legs))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|VacateTrueFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string)
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Vacate every TrueFungible lane of a pool, for all owners."
+                     "Executes via TS02-C3.AQP-POOL|CC_VacateTrueFungible."]
+                    [(format "Vacated the TrueFungible side of Pool {}." [pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-VCT::URCi_VacateTrueFungible pool-id))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|VacateOrtoFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string dpof-id:string)
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Vacate ONE OrtoFungible satellite of a pool, for all owners."
+                     "Executes via TS02-C3.AQP-POOL|CC_VacateOrtoFungible."]
+                    [(format "Vacated OrtoFungible {} of Pool {}." [dpof-id pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-VCT::URCi_VacateOrtoFungible pool-id dpof-id))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|VacateSemiFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string dpsf-id:string)
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Vacate ONE semi-fungible collection of a pool, for all owners."
+                     "Executes via TS02-C3.AQP-POOL|CC_VacateSemiFungible."]
+                    [(format "Vacated SemiFungible {} of Pool {}." [dpsf-id pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-VCT::URCi_VacateSemiFungible pool-id dpsf-id))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|VacateNonFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string dpnf-id:string)
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Vacate ONE non-fungible collection of a pool, for all owners."
+                     "Executes via TS02-C3.AQP-POOL|CC_VacateNonFungible."]
+                    [(format "Vacated NonFungible {} of Pool {}." [dpnf-id pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-VCT::URCi_VacateNonFungible pool-id dpnf-id))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|FullVacate:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string
+         tf-lanes:[object{AcquisitionSchemasV12.VCT|VacateTfLane}]
+         of-lanes:[object{AcquisitionSchemasV12.VCT|VacateNonceLane}]
+         coll-lanes:[object{AcquisitionSchemasV12.VCT|VacateNonceLane}]
+         coll-son:bool)
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Fully vacate a pool in a single transaction (all assets, all owners)."
+                     "Executes via TS02-C3.AQP-POOL|CC_FullVacate."]
+                    [(format "Fully vacated pool {} ({} TF + {} OF + {} collectable lanes)."
+                        [pool-id (length tf-lanes) (length of-lanes) (length coll-lanes)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-VCT::URCi_FullVacate pool-id tf-lanes of-lanes coll-lanes coll-son))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|FinalizeVacate:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string)
+        (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Finalize a vacate — nuke employed scores, unfreeze FVTs, re-enable stake."
+                     "Executes via TS02-C3.AQP-POOL|C_FinalizeVacate."]
+                    [(format "Finalized vacate on pool {}." [pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VCT::URCi_FinalizeVacate)))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|AbortVacate:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Abort an in-progress vacate (clear the in-progress flag; stake stays disabled)."
+                 "Costs you nothing."
+                 "Executes via TS02-C3.AQP-POOL|C_AbortVacate."]
+                [(format "Aborted vacate on pool {}." [pool-id])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-POOL|UpdateScoreMultipliers:object{OuronetInfoV4.ClientInfo}
+        (patron:string score-id:string mx-frozen:decimal mx-sleeping:decimal mx-hibernated:decimal)
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Re-set a score's frozen, sleeping and hibernating multipliers."
+                     "Refused while any frozen or sleeping position exists on the score."
+                     "Executes via TS02-C3.AQP-POOL|CC_UpdateScoreMultipliers."]
+                    [(format "Score {} multipliers set to frozen={} sleeping={} hibernated={}."
+                        [score-id mx-frozen mx-sleeping mx-hibernated])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-AQP::URCi_UpdateScoreMultipliers [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|BackfillScoreSlice:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string score-id:string beneficiaries:[string])
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Re-rate one slice of holders after a score was added to a pool."
+                     "Order-independent and replay-safe — fire slices in parallel; a converged holder is a no-op."
+                     "Executes via TS02-C3.AQP-POOL|CCp_BackfillScoreSlice."]
+                    [(format "Re-rated {} holder(s) on score {} of pool {}." [(length beneficiaries) score-id pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                            (ref-AQP::URCi_BackfillScoreSlice beneficiaries [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [(length beneficiaries)])
+            )
+        ))
+    (defun INFO_AQP-POOL|BeginScoreRevoke:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string score-id:string slot-index:integer)
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Begin revoking a score from a pool (phase 1/3 — vacate the slot, freeze the pool)."
+                     "Then drain with Cp_DrainScoreSlice, and finish with CC_FinalizeScoreRevoke."
+                     "Executes via TS02-C3.AQP-POOL|C_BeginScoreRevoke."]
+                    [(format "Score {} vacated from slot {} of pool {}; pool frozen pending drain." [score-id slot-index pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-AQP::URCi_BeginScoreRevoke [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-POOL|DrainScoreSlice:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string score-id:string accounts:[string])
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Drain one slice of holders' bases for a score being revoked (phase 2/3)."
+                     "Order-independent and replay-safe — fire slices in parallel."
+                     "Executes via TS02-C3.AQP-POOL|Cp_DrainScoreSlice."]
+                    [(format "Drained {} holder(s) of score {} on pool {}." [(length accounts) score-id pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                            (ref-AQP::URCi_DrainScoreSlice accounts [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [(length accounts)])
+            )
+        ))
+    (defun INFO_AQP-POOL|FinalizeScoreRevoke:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string score-id:string)
+        (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Finish revoking a score from a pool (phase 3/3 — cut the link, release the freeze)."
+                     "Refused while any holder still carries a base for the score."
+                     "Executes via TS02-C3.AQP-POOL|CC_FinalizeScoreRevoke."]
+                    [(format "Score {} unlinked from pool {}." [score-id pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-AQP::URCi_FinalizeScoreRevoke [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-STAKE|StakeTrueFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Stake a True-Fungible amount into the pool for a beneficiary."
+                 "Executes via TS02-C3.AQP-STAKE|C_StakeTrueFungible."]
+                [(format "Staked {} of {} into pool {} for {}." [amount dptf-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_TrueFungibleStakeFlow pool-id owner-id beneficiary-id dptf-id amount true))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [amount])
+        )
+    )
+    (defun INFO_AQP-STAKE|UnstakeTrueFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Unstake a True-Fungible amount from the pool."
+                 "Executes via TS02-C3.AQP-STAKE|C_UnstakeTrueFungible."]
+                [(format "Unstaked {} of {} from pool {} for {}." [amount dptf-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_TrueFungibleStakeFlow pool-id owner-id beneficiary-id dptf-id amount false))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [amount])
+        )
+    )
+    (defun INFO_AQP-STAKE|StakeOrtoFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Stake whole Orto-Fungible nonces into the pool for a beneficiary."
+                 "Executes via TS02-C3.AQP-STAKE|C_StakeOrtoFungible."]
+                [(format "Staked {} nonces of {} into pool {} for {}." [(length nonces) dpof-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_OrtoFungibleStakeFlow pool-id owner-id beneficiary-id dpof-id nonces true))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length nonces)])
+        )
+    )
+    (defun INFO_AQP-STAKE|UnstakeOrtoFungible:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Unstake whole Orto-Fungible nonces from the pool."
+                 "Executes via TS02-C3.AQP-STAKE|C_UnstakeOrtoFungible."]
+                [(format "Unstaked {} nonces of {} from pool {} for {}." [(length nonces) dpof-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_OrtoFungibleStakeFlow pool-id owner-id beneficiary-id dpof-id nonces false))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length nonces)])
+        )
+    )
+    (defun INFO_AQP-STAKE|StakeSemiFungibleCollectable:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer])
+        (let ((ref-DPDC:module{DpdcV4} DPDC))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Stake Semi-Fungible collectable nonces (DPSF) into the pool for a beneficiary."
+                     "Executes via TS02-C3.AQP-STAKE|C_StakeSemiFungibleCollectable."]
+                    [(format "Staked {} DPSF nonces of {} into pool {} for {}." [(length nonces) collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-RPSC::URCi_CollectableStakeFlow pool-id owner-id beneficiary-id collectable-id true nonces
+                            (ref-DPDC::UR_AccountNoncesSupplies owner-id collectable-id true nonces) true))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [(length nonces)])
+            )
+        ))
+    (defun INFO_AQP-STAKE|UnstakeSemiFungibleCollectable:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer] nonce-amounts:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Unstake Semi-Fungible collectable nonces (DPSF) from the pool."
+                 "Executes via TS02-C3.AQP-STAKE|C_UnstakeSemiFungibleCollectable."]
+                [(format "Unstaked {} DPSF nonces of {} from pool {} for {}." [(length nonces) collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_CollectableStakeFlow pool-id owner-id beneficiary-id collectable-id true nonces nonce-amounts false))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length nonces)])
+        )
+    )
+    (defun INFO_AQP-STAKE|StakeNonFungibleCollectable:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer])
+        (let ((ref-DPDC:module{DpdcV4} DPDC))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Stake Non-Fungible collectable nonces (DPNF) into the pool for a beneficiary."
+                     "Executes via TS02-C3.AQP-STAKE|C_StakeNonFungibleCollectable."]
+                    [(format "Staked {} DPNF nonces of {} into pool {} for {}." [(length nonces) collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-RPSC::URCi_CollectableStakeFlow pool-id owner-id beneficiary-id collectable-id false nonces
+                            (ref-DPDC::UR_AccountNoncesSupplies owner-id collectable-id false nonces) true))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [(length nonces)])
+            )
+        ))
+    (defun INFO_AQP-STAKE|UnstakeNonFungibleCollectable:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner-id:string beneficiary-id:string collectable-id:string nonces:[integer] nonce-amounts:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Unstake Non-Fungible collectable nonces (DPNF) from the pool."
+                 "Executes via TS02-C3.AQP-STAKE|C_UnstakeNonFungibleCollectable."]
+                [(format "Unstaked {} DPNF nonces of {} from pool {} for {}." [(length nonces) collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount beneficiary-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_CollectableStakeFlow pool-id owner-id beneficiary-id collectable-id false nonces nonce-amounts false))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length nonces)])
+        )
+    )
+    (defun INFO_AQP-STAKE|ReassignOrtoStakeBeneficiary:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner:string current-beneficiary:string
+         new-beneficiary:string dpof-id:string nonce:integer)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Redirect who earns from an already-staked sleeping position — the owner and the position are unchanged."
+                     "Requires the OWNER's signature — they decide who earns, as they did at the original stake."
+                     "Executes via TS02-C3.AQP-STAKE|C_ReassignOrtoStakeBeneficiary."]
+                    [(format "Nonce {} of {} in pool {} now earns for {} instead of {}." [nonce dpof-id pool-id (ref-I|OURONET::OI|UC_ShortAccount new-beneficiary) (ref-I|OURONET::OI|UC_ShortAccount current-beneficiary)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-FVT::URCi_ReassignOrtoStakeBeneficiary pool-id owner current-beneficiary new-beneficiary dpof-id nonce))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [nonce])
+            )
+        ))
+    (defun INFO_AQP-STAKE|ReassignTrueFungibleStakeBeneficiary:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner:string current-beneficiary:string
+         new-beneficiary:string dptf-id:string amount:decimal)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Redirect who earns from an already-staked true-fungible position — the owner and the position are unchanged."
+                     "Requires the OWNER's signature — they decide who earns, as they did at the original stake."
+                     "Executes via TS02-C3.AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiary."]
+                    [(format "{} of {} in pool {} now earns for {} instead of {}." [amount dptf-id pool-id (ref-I|OURONET::OI|UC_ShortAccount new-beneficiary) (ref-I|OURONET::OI|UC_ShortAccount current-beneficiary)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-FVT::URCi_ReassignTrueFungibleStakeBeneficiary pool-id owner current-beneficiary new-beneficiary dptf-id amount))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [amount])
+            )
+        ))
+    (defun INFO_AQP-STAKE|ReassignCollectableStakeBeneficiary:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string owner:string current-beneficiary:string
+         new-beneficiary:string collectable-id:string son:bool nonce:integer nonce-amount:integer)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Redirect who earns from an already-staked NFT/SFT — the owner and the position are unchanged."
+                     "Requires the OWNER's signature — they decide who earns, as they did at the original stake."
+                     "Executes via TS02-C3.AQP-STAKE|C_ReassignCollectableStakeBeneficiary."]
+                    [(format "Nonce {} of {} in pool {} now earns for {} instead of {}." [nonce collectable-id pool-id (ref-I|OURONET::OI|UC_ShortAccount new-beneficiary) (ref-I|OURONET::OI|UC_ShortAccount current-beneficiary)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-FVT::URCi_ReassignCollectableStakeBeneficiary pool-id owner current-beneficiary new-beneficiary collectable-id son nonce nonce-amount))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [nonce])
+            )
+        ))
+    (defun INFO_AQP-FVT|Issue:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-name:string owner-konto:string fvt-class:integer common-denominator:string)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Create a Farm / Vault / Treasury." "Executes via TS02-C3.AQP-FVT|C_Issue."]
+                    [(format "FVT '{}' created (class {}) for {}." [fvt-name fvt-class owner-konto])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-FVT::URCi_Issue owner-konto [])))
+                    (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-FVT::URCi_IssueStoa))
+                    [])
+            )
+        ))
+    (defun INFO_AQP-FVT|RotateOwnership:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string new-owner-konto:string)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Transfer an FVT's owner-konto." "Executes via TS02-C3.AQP-FVT|C_RotateOwnership."]
+                [(format "FVT {} ownership moved to {}." [fvt-id new-owner-konto])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_RotateOwnership fvt-id)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|Control:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string new-can-upgrade:bool new-can-change-owner:bool)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Set an FVT's can-upgrade / can-change-owner flags." "Executes via TS02-C3.AQP-FVT|C_Control."]
+                [(format "FVT {} control flags updated." [fvt-id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_Control fvt-id)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|SetCommonDenominator:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string common-denominator:string)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Set a farm's common-denominator (before any links)." "Executes via TS02-C3.AQP-FVT|C_SetCommonDenominator."]
+                [(format "FVT {} common-denominator set to {}." [fvt-id common-denominator])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_SetCommonDenominator fvt-id [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|SetMosaic:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string mosaic:bool)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Toggle a farm's mosaic membership policy." "Executes via TS02-C3.AQP-FVT|C_SetMosaic."]
+                [(format "FVT {} mosaic set to {}." [fvt-id mosaic])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_SetMosaic fvt-id [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|RecomputeMemberCounts:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string)
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Recompute a farm's enabled/disabled member counters from its membership."
+                     "Executes via TS02-C3.AQP-FVT|C_RecomputeMemberCounts. Permissionless."]
+                    [(format "FVT {} counters: {} enabled / {} disabled, {} links -- coherent: {}."
+                        [fvt-id (ref-RPS::URC_FvtEnabledMemberCount fvt-id)
+                         (at "disabled-count" (ref-RPS::UR_FVT-MC|Counts fvt-id))
+                         (ref-RPS::UR_FVT|MemberLinkCount fvt-id)
+                         (ref-RPS::URC_FvtMemberCountsCoherent fvt-id)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_RecomputeMemberCounts fvt-id [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-FVT|LatchFarmTemplate:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string)
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Pin a farm's score template from its ONE enabled member."
+                     "From here the farm admits, and re-enables, only scores of that shape. The ASSET is NOT pinned -- every member stakes a different LP."
+                     "Reversible only via C_ClearFarmTemplate, which needs every member disabled first."]
+                    [(format "Farm {}: latched={} enabled-members={}. Template would be taken from the single enabled member."
+                        [fvt-id (ref-RPS::URC_FvtIzLatched fvt-id) (ref-RPS::URC_FvtEnabledMemberCount fvt-id)])
+                     (if (ref-RPS::URC_FvtIzLatched fvt-id)
+                         "Already latched -- clear the template first, which needs every member disabled."
+                         (let
+                             (
+                                 (m:[string] (ref-RPS::UR_FVT|EnabledScoreEntities fvt-id))
+                             )
+                             (if (!= (length m) 1)
+                                 "Latching takes the template from the farm's ONE enabled member: add exactly one first."
+                                 (if (at "boosted"
+                                         (ref-RPS::URC_ScoreEntityTemplateFields
+                                             (ref-RPS::UR_FVT-SEL|ScoreEntityType fvt-id (at 0 m)) (at 0 m)))
+                                     "WARNING: this exemplar carries a BOOST CLASS, so the farm will admit only BOOSTED scores. A pool operator cannot issue one -- C_IssueLiquidityScore has no boost parameter, and the link is made against a boost class somebody else owns. Latch on an unboosted exemplar if this farm is meant to take other people's pools."
+                                     "This exemplar is unboosted, so any operator holding a matching LP score can register with this farm."))))]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_LatchFarmTemplate fvt-id [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-FVT|ClearFarmTemplate:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string)
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Return a farm to unlatched, so a different exemplar can be pinned."
+                     "Requires EVERY member disabled: clearing under live members would leave them admitted against a template that no longer exists."]
+                    [(format "Farm {}: latched={} exemplar={} enabled-members={} (must be 0 to clear)."
+                        [fvt-id (ref-RPS::URC_FvtIzLatched fvt-id) (ref-RPS::UR_FVT-TPL|ExemplarId fvt-id)
+                         (ref-RPS::URC_FvtEnabledMemberCount fvt-id)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_ClearFarmTemplate fvt-id [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-FVT|RegisterScoreEntity:object{OuronetInfoV4.ClientInfo}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (let
+                    (
+                        (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                    )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Offer a score you OWN to a FARM."
+                     "If you ARE the farm owner it is admitted in this same transaction; otherwise it becomes a PENDING registration the owner accepts with C_AdmitScoreEntity."
+                     "Every admission gate runs HERE either way, so a pending row is already known to be admissible."]
+                    [(format "Farm {} (latched={}): registering {} as {} -> {}."
+                        [fvt-id (ref-RPS::URC_FvtIzLatched fvt-id) score-entity-id sa
+                         (if (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                             "ADMITTED IMMEDIATELY (you own this farm)"
+                             "PENDING the farm owner's admission")])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_RegisterScoreEntity fvt-id executor [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+                )
+            )
+        ))
+    (defun INFO_AQP-FVT|AdmitScoreEntity:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-id:string)
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: As the FARM OWNER, accept a standing registration."
+                     "The gates re-run: between register and admit the score can have been linked elsewhere, or the farm re-latched."]
+                    [(format "Farm {}: admitting {} registered by {}."
+                        [fvt-id score-entity-id (ref-RPS::UR_FVT-PND|Registrant fvt-id score-entity-id)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_AdmitScoreEntity fvt-id [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-FVT|RejectScoreEntity:object{OuronetInfoV4.ClientInfo}
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (let
+                    (
+                        (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                        (sr:string (ref-I|OURONET::OI|UC_ShortAccount
+                                       (ref-RPS::UR_FVT-PND|Registrant fvt-id score-entity-id)))
+                    )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: As the FARM OWNER, decline a standing registration and drop the pending row."
+                     "NO admission gate runs: a rejection clears a row that grants nothing, and a registration that has since STOPPED qualifying is exactly the one most worth clearing."
+                     "This is not a ban -- there is no deny-list, and the registrant may apply again at their own cost."]
+                    [(format "Farm {}: declining {} (registered by {}); pending={}. Declined by {}."
+                        [fvt-id score-entity-id sr
+                         (ref-RPS::URC_FvtPendingExists fvt-id score-entity-id) sa])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_RejectScoreEntity fvt-id [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+                )
+            )
+        ))
+    (defun INFO_AQP-FVT|WithdrawScoreEntity:object{OuronetInfoV4.ClientInfo}
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (let
+                    (
+                        (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                        (sr:string (ref-I|OURONET::OI|UC_ShortAccount
+                                       (ref-RPS::UR_FVT-PND|Registrant fvt-id score-entity-id)))
+                    )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: As the REGISTRANT, withdraw your own standing registration."
+                     "Without this a registration could only be cleared by a farm owner who may never answer -- and the row keeps the pair blocked, so you could not re-register the same score on the same farm."
+                     "Only the account that REGISTERED the score may withdraw it, even if the score has since changed hands."]
+                    [(format "Farm {}: withdrawing {} offered by {}; pending={}, you are {} -- {}."
+                        [fvt-id score-entity-id sr
+                         (ref-RPS::URC_FvtPendingExists fvt-id score-entity-id) sa
+                         (if (= executor (ref-RPS::UR_FVT-PND|Registrant fvt-id score-entity-id))
+                             "the registrant, so this will be accepted"
+                             "NOT the registrant, so this will be refused")])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_WithdrawScoreEntity fvt-id [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+                )
+            )
+        ))
+    (defun INFO_AQP-FVT|SetSplitMode:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string split-mode:string)
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Set a farm's reward-split mode (SPLIT|STAKED participation | SPLIT|TVL pool-size)." "Executes via TS02-C3.AQP-FVT|C_SetSplitMode."]
+                    [(format "Farm {} reward-split mode: {} -> {}." [fvt-id (ref-RPS::UR_FVT|SplitMode fvt-id) split-mode])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_SetSplitMode fvt-id [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-FVT|SetMinInjectAmount:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
+        (let ((ref-RPS:module{AcquisitionRewardPerShareV18} RPS))
+            (let
+                (
+                    (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Set the per-injection floor on one reward lane (future injections only)." "Executes via TS02-C3.AQP-FVT|C_SetMinInjectAmount."]
+                    [(format "Lane {} on FVT {} minimum inject: {} -> {}."
+                        [reward-dptf-id fvt-id (ref-RPS::UR_FVT-RG|MinInjectAmount fvt-id reward-dptf-id) min-inject-amount])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_ToggleRewardLink fvt-id [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-FVT|LatchStreamEligible:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Permanently latch an FVT as eligible for time-streamed injects (irreversible)." "Executes via TS02-C3.AQP-FVT|C_LatchStreamEligible."]
+                    [(format "FVT {} stream-eligible: {} -> true. Afterwards it admits only drift-locked members."
+                        [fvt-id (ref-FVT::UR_FVT|StreamEligible fvt-id)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-FVT::URCi_LatchStreamEligible fvt-id [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-FVT|AddScoreEntity:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-type:integer score-entity-id:string)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Register a score (type 1) or triplet (type 3) on an FVT." "Executes via TS02-C3.AQP-FVT|C_AddScoreEntity."]
+                [(format "Score-entity {} (type {}) registered on FVT {}." [score-entity-id score-entity-type fvt-id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_AddScoreEntity fvt-id [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|ToggleScoreEntityLink:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-type:integer score-entity-id:string enabled:bool)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Enable/disable a ScoreEntityLink on an FVT." "Executes via TS02-C3.AQP-FVT|C_ToggleScoreEntityLink."]
+                [(format "FVT {} score-entity {} enabled={}." [fvt-id score-entity-id enabled])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_ToggleScoreEntityLink fvt-id [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|IssueMultipletFamily:object{OuronetInfoV4.ClientInfo}
+        (patron:string token-0-id:string token-1-id:string token-2-id:string ats-0-1-id:string ats-1-2-id:string)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Issue a chain-wide MultipletFamily reward ladder." "Executes via TS02-C3.AQP-FVT|C_IssueMultipletFamily."]
+                    [(format "MultipletFamily issued: {} -> {} -> {}." [token-0-id token-1-id token-2-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-FVT::URCi_IssueMultipletFamily patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-FVT|IssueGenericEarningVault:object{OuronetInfoV4.ClientInfo}
+        (patron:string owner-konto:string vault-name:string stake-dptf-id:string reward-dptf-id:string)
+        (let ((ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Stand up a complete earning Vault in one transaction -- score, pool, pool-score link, FVT entity, score admission and reward link."
+                     "Executes via TS02-C3.AQP-FVT|C_IssueGenericEarningVault."]
+                    [(format "Vault {}: stake {} to earn {}. Creates {}Score, {}Pool, {}Vault."
+                        [vault-name stake-dptf-id reward-dptf-id vault-name vault-name vault-name])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                            (ref-TS02-C3::URCi_IssueGenericEarningVault owner-konto vault-name stake-dptf-id reward-dptf-id)))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-FVT|AddRewardLink:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-ids:[string] segmentation:bool
+         multiplet-family-id:string dominance-split:bool)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Register a reward DPTF on an FVT." "Executes via TS02-C3.AQP-FVT|C_AddRewardLink."]
+                [(if dominance-split
+                    (format "DOMINANCE-SPLIT reward lane {} on FVT {} (below={} above={})."
+                        [(at 0 reward-dptf-ids) fvt-id (at 1 reward-dptf-ids) (at 2 reward-dptf-ids)])
+                    (format "Reward {} linked on FVT {} (family {})."
+                        [(at 0 reward-dptf-ids) fvt-id multiplet-family-id])
+                )]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_AddRewardLink fvt-id [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|ToggleRewardLink:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-id:string enabled:bool)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Toggle a reward link's enabled flag." "Executes via TS02-C3.AQP-FVT|C_ToggleRewardLink."]
+                [(format "FVT {} reward {} enabled={}." [fvt-id reward-dptf-id enabled])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_ToggleRewardLink fvt-id [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|SetQualitySplit:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer])
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Set a MULTIPLET_BASE reward's quality-split mode + matrix." "Executes via TS02-C3.AQP-FVT|C_SetQualitySplit."]
+                [(format "FVT {} reward {} quality-split mode={}." [fvt-id reward-dptf-id mode])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_SetQualitySplit fvt-id [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|InjectStream:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Inject reward tokens as a linear time-stream over the given duration."
+                 "Executes via TS02-C3.AQP-FVT|C_InjectStream."]
+                [(format "Streaming {} of {} into FVT {} over {}s." [amount reward-dptf-id fvt-id duration])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_InjectFull "AQP-FVT|C_InjectStream" patron fvt-id reward-dptf-id amount))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [amount])
+        )
+    )
+    (defun INFO_AQP-FVT|Inject:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-id:string amount:decimal)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Enforced-fresh single-tx inject (fixes all stale members first)."
+                 "Executes via TS02-C3.AQP-FVT|CC_Inject."]
+                [(format "Fresh-injected {} of {} into FVT {}." [amount reward-dptf-id fvt-id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_InjectFull "AQP-FVT|CC_Inject" patron fvt-id reward-dptf-id amount))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [amount])
+        )
+    )
+    (defun INFO_AQP-FVT|InjectCurrent:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-id:string amount:decimal)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: LIGHT inject on the CURRENT divisor -- no stale scan, no fix phase."
+                 "The caller is responsible for freshness: read URH_FvtStalePresentUsers off-chain\
+                 \ and clear it with AQP-FVT|Cp_FvtFixSlice before calling."
+                 "Executes via TS02-C3.AQP-FVT|C_InjectCurrent."]
+                [(format "Injected {} of {} into FVT {}." [amount reward-dptf-id fvt-id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_InjectFull "MTX-AQP|2|CC_Inject" patron fvt-id reward-dptf-id amount))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [amount])
+        )
+    )
+    (defun INFO_AQP-FVT|InjectFinalize:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-id:string amount:decimal)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Finalize a paginated fresh inject (zero-stale gate, then inject)."
+                 "Executes via TS02-C3.AQP-FVT|CC_InjectFinalize."]
+                [(format "Finalized fresh inject of {} of {} into FVT {}." [amount reward-dptf-id fvt-id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_InjectFull "AQP-FVT|CC_InjectFinalize" patron fvt-id reward-dptf-id amount))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [amount])
+        )
+    )
+    (defun INFO_AQP-FVT|InjectFixChunk:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Page the enforced-fresh FIX phase (up to `chunk` stale members)."
+                 "Gas-station subsidised — costs you nothing."
+                 "Executes via TS02-C3.AQP-FVT|CCp_InjectFixChunk."]
+                [(format "Fixed up to {} stale members on FVT {} reward {}." [chunk fvt-id reward-dptf-id])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|UnstaleAll:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Owner mass deb-unstale (make injection-ready; no inject)."
+                 "Gas-station subsidised — costs you nothing."
+                 "Executes via TS02-C3.AQP-FVT|CCp_UnstaleAll."]
+                [(format "Unstaled up to {} members on FVT {}." [chunk fvt-id])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|UnstaleMyScores:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-ids:[string])
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Self-service deb-unstale of your own scores across FVTs." "Executes via TS02-C3.AQP-FVT|C_UnstaleMyScores."]
+                    [(format "Unstaled your scores across {} FVTs." [(length fvt-ids)])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-FVT::URCi_UnstaleMyScores patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-FVT|Collect:object{OuronetInfoV4.ClientInfo}
+        (patron:string collector:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Collect your claimable reward from this FVT membership."
+                 "Full IGNIS shown: payout transfer/ladder + any forced-fix penalty + gas (reconstructed byte-for-byte)."
+                 "Executes via TS02-C3.AQP-FVT|C_Collect."]
+                [(format "Collected reward token {} from score-entity {}." [reward-dptf-id score-entity-id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-RPSC::URCi_CollectFull patron collector fvt-id score-entity-type score-entity-id reward-dptf-id))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|SweepRevokeAnchor:object{OuronetInfoV4.ClientInfo}
+        (patron:string anchor-id:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Single-tx re-score sweep retiring an employed anchor."
+                 "Gas-station subsidised — costs you nothing."
+                 "Executes via TS02-C3.AQP-FVT|CC_SweepRevokeAnchor."]
+                [(format "Swept + retired anchor {}." [anchor-id])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|SweepBegin:object{OuronetInfoV4.ClientInfo}
+        (patron:string anchor-id:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Open a paginated re-score sweep (freeze + swept-revoke + cursor)."
+                 "Gas-station subsidised — costs you nothing."
+                 "Executes via TS02-C3.AQP-FVT|CC_SweepBegin."]
+                [(format "Opened sweep on anchor {}." [anchor-id])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|SweepRecomputeChunk:object{OuronetInfoV4.ClientInfo}
+        (patron:string anchor-id:string chunk:integer)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Page a re-score sweep (recompute the next `chunk` holders; final page unfreezes)."
+                 "Gas-station subsidised — costs you nothing."
+                 "Executes via TS02-C3.AQP-FVT|CCp_SweepRecomputeChunk."]
+                [(format "Recomputed up to {} holders on anchor {}'s sweep." [chunk anchor-id])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|ClearPoolSweep:object{OuronetInfoV4.ClientInfo}
+        (patron:string pool-id:string)
+        (let ((ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Release a pool's sweep freeze once the outstanding work list is empty."
+                     "Permissionless — anyone may finish the job; refused while either owner still has work."
+                     "Executes via TS02-C3.AQP-FVT|CC_ClearPoolSweep."]
+                    [(format "Sweep freeze lifted on pool {}." [pool-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-FVT::URCi_ClearPoolSweep [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-FVT|FvtFixSlice:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string accounts:[string])
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Fix one explicit slice of deb-stale FVT members (parallel-safe)."
+                 "Gas-station subsidised — costs you nothing."
+                 "Executes via TS02-C3.AQP-FVT|Cp_FvtFixSlice."]
+                [(format "Fixed up to {} stale member(s) on FVT {}." [(length accounts) fvt-id])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(length accounts)])
+        )
+    )
+    (defun INFO_AQP-DSA|DefineDelegationVault:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string model-id:string unit-score:integer)
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Bind a class-0 FVT as a DSA delegation vault." "Executes via TS02-C3.AQP-DSA|C_DefineDelegationVault."]
+                    [(format "FVT {} bound as delegation vault (model {})." [fvt-id model-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DSA::URCi_DefineDelegationVault patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-DSA|OpenAgency:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string pool-id:string score-entity-id:string fee-per-mille:integer collectable-id:string stake-nonces:[integer])
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Open a delegation agency (admit + operator-stake + terminal gate)."
+                     "Base IGNIS shown; the operator collateral stake adds its legs at execution."
+                     "Executes via TS02-C3.AQP-DSA|CC_OpenAgency."]
+                    [(format "Agency {} opened on vault {} (fee {} per-mille)." [score-entity-id fvt-id fee-per-mille])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DSA::URCi_OpenAgency patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-DSA|IssueAgency:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string agency-name:string fee-per-mille:integer
+         stake-nonces:[integer] stake-amounts:[integer])
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Issue a delegation agency END TO END -- pool, three scores, three"
+                     "employments, then admit + operator-stake + the terminal open gate."
+                     "ALL FIVE BILLED LEGS ARE INCLUDED; the operator stake adds its own at execution."
+                     "Executes via TS02-C3.AQP-DSA|CC_IssueAgency."]
+                    [(format "Agency {} issued on vault {} (fee {} per-mille)."
+                        [agency-name fvt-id fee-per-mille])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DSA::URCi_IssueAgency patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-DSA|CloseAgency:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-id:string)
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Close a delegation agency -- it stops admitting and stops earning."
+                     "Executes via TS02-C3.AQP-DSA|C_CloseAgency."]
+                    [(format "Agency {} closed on vault {}." [score-entity-id fvt-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                            (ref-DSA::URCi_OpenAgency patron [score-entity-id])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-DSA|ReopenAgency:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-id:string fee-per-mille:integer
+         display-name:string stake-nonces:[integer] stake-amounts:[integer])
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Reopen a closed delegation agency -- re-enable plus the stake leg."
+                     "Base IGNIS shown; the operator collateral re-stake adds its legs at execution."
+                     "Executes via TS02-C3.AQP-DSA|CC_ReopenAgency."]
+                    [(format "Agency {} reopened on vault {} (fee {} per-mille)."
+                        [score-entity-id fvt-id fee-per-mille])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                        (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                            (ref-DSA::URCi_OpenAgency patron [score-entity-id])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-DSA|RecomputeCapture:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-id:string)
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Recompute an agency's capture (permissionless; preserves oracle-ts)." "Executes via TS02-C3.AQP-DSA|C_RecomputeCapture."]
+                    [(format "Agency {} capture recomputed on vault {}." [score-entity-id fvt-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DSA::URCi_RecomputeCapture patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-DSA|SetOracleAuth:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string oracle-guard:guard)
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Authorize the delegated oracle key + arm the capture expiry." "Executes via TS02-C3.AQP-DSA|C_SetOracleAuth."]
+                    [(format "Oracle authority set on vault {}." [fvt-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DSA::URCi_SetOracleAuth patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-DSA|OracleWrite:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-id:string nodes:integer uptime:integer)
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Oracle writes an agency's daily {nodes, uptime} + recomputes its capture." "Executes via TS02-C3.AQP-DSA|C_OracleWrite."]
+                    [(format "Oracle wrote nodes {} / uptime {} for agency {}." [nodes uptime score-entity-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DSA::URCi_OracleWrite patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-DSA|ToggleExternalOracle:object{OuronetInfoV4.ClientInfo}
+        (on:bool)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Flip the SINGULAR GLOBAL external-oracle switch for ALL agencies (governance)."
+                 "Master-signed governance action — no gas."
+                 "Executes via TS02-C3.AQP-DSA|A_ToggleExternalOracle."]
+                [(format "Global external-oracle switch set to {}." [on])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-DSA|SetOracleValidity:object{OuronetInfoV4.ClientInfo}
+        (seconds:integer)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Set the GLOBAL oracle-validity window (freshness horizon; governance)."
+                 "Master-signed governance action — no gas."
+                 "Executes via TS02-C3.AQP-DSA|A_SetOracleValidity."]
+                [(format "Global oracle-validity window set to {} seconds." [seconds])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-DSA|WithdrawRoyalty:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-id:string)
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Withdraw the whole royalty pool to the FVT owner."
+                     "Full IGNIS shown: gas + custody move (reconstructed from the live royalty balance)."
+                     "Executes via TS02-C3.AQP-DSA|C_WithdrawRoyalty."]
+                    [(format "Royalty pool of reward {} on FVT {} withdrawn to owner." [reward-dptf-id fvt-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-DSA::URCi_WithdrawRoyaltyFull patron fvt-id reward-dptf-id))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-DSA|BurnRoyalty:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-id:string)
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Burn the whole royalty pool."
+                     "Full IGNIS shown: gas + custody burn (reconstructed from the live royalty balance)."
+                     "Executes via TS02-C3.AQP-DSA|C_BurnRoyalty."]
+                    [(format "Royalty pool of reward {} on FVT {} burned." [reward-dptf-id fvt-id])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-DSA::URCi_BurnRoyaltyFull patron fvt-id reward-dptf-id))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-DSA|FuelRoyalty:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-id:string swpair:string)
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Fuel a swap pair with the whole royalty pool (no LP mint)."
+                     "Full IGNIS shown: gas + custody fuel (reconstructed from the live royalty balance)."
+                     "Executes via TS02-C3.AQP-DSA|C_FuelRoyalty."]
+                    [(format "Royalty pool of reward {} on FVT {} fueled into {}." [reward-dptf-id fvt-id swpair])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-DSA::URCi_FuelRoyaltyFull patron fvt-id reward-dptf-id swpair))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-DSA|SetAgencyFee:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-id:string fee-per-mille:integer)
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Change a delegation agency's operator fee (reprices only future injects)." "Executes via TS02-C3.AQP-DSA|C_SetAgencyFee."]
+                    [(format "Agency {} fee set to {} per-mille." [score-entity-id fee-per-mille])]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DSA::URCi_SetAgencyFee patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-DSA|SetAgencyAdminName:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-id:string admin-name:string)
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Set the administrative name this vault displays for an agency (vault owner only)." "Executes via TS02-C3.AQP-DSA|C_SetAgencyAdminName."]
+                    [(if (= admin-name BAR)
+                        (format "Agency {} administrative name CLEARED -- the operator's own name shows again." [score-entity-id])
+                        (format "Agency {} will display as {}; the operator's own name is unchanged." [score-entity-id admin-name]))]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DSA::URCi_SetAgencyAdmin patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-DSA|SetAgencySlots:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-id:string slot-limit:integer topup-pct:integer)
+        (let ((ref-DSA:module{DsaV10} AQP-DSA))
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (unit:decimal (dec (ref-DSA::UR_DSA-TMP|UnitScore fvt-id)))
+                )
+                (ref-I|OURONET::OI|UDC_ClientInfo
+                    ["Operation: Declare an agency's admission limit (agency operator only)." "Executes via TS02-C3.AQP-DSA|C_SetAgencySlots."]
+                    [(if (= slot-limit 0)
+                        (format "Agency {} admission limit CLEARED -- no cap; it earns on min(stake, attested nodes)." [score-entity-id])
+                        (format "Agency {} admits up to {} base score ({} units + {}% of one unit)."
+                            [score-entity-id
+                             (+ (* (dec slot-limit) unit) (/ (* (dec topup-pct) unit) 100.0))
+                             slot-limit topup-pct]))]
+                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DSA::URCi_SetAgencyAdmin patron [])))
+                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                    [])
+            )
+        ))
+    (defun INFO_AQP-MTX|2Inject:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string reward-dptf-id:string amount:decimal)
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV5} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: 2-step enforced-fresh inject (spike fallback for CC_Inject on vault/treasury)."
+                 "Executes via TS02-C3.MTX-AQP|2|CC_Inject."]
+                [(format "2-step fresh-injected {} of {} into FVT {}." [amount reward-dptf-id fvt-id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-RPSC::URCi_InjectFull "MTX-AQP|2|CC_Inject" patron fvt-id reward-dptf-id amount))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [amount])
+        )
+    )
+    (defun INFO_AQP-MTX|2SweepRevokeAnchor:object{OuronetInfoV4.ClientInfo}
+        (patron:string anchor-id:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: 2-step paginated sweep retiring an employed anchor (spike fallback for CC_SweepRevokeAnchor)."
+                 "Gas-station subsidised — costs you nothing."
+                 "Executes via TS02-C3.MTX-AQP|2|CC_SweepRevokeAnchor."]
+                [(format "2-step swept + retired anchor {}." [anchor-id])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-EVCT|EvictMultiRewards:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string beneficiaries:[string]
+         score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
+        (let
+            (
+                (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Evict one slice of this FVT's outstanding rewards to their beneficiaries."
+                 "You are paying the IGNIS for collects the beneficiaries would otherwise pay themselves."
+                 "Executes via TS02-C3.AQP-EVCT|Cp_EvictMultiRewards."]
+                [(format "Evicted {} reward leg(s) on FVT {}." [(length beneficiaries) fvt-id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-EVCT::URCi_EvictMultiRewards patron fvt-id beneficiaries
+                        score-entity-types score-entity-ids reward-dptf-ids))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-EVCT|EvictSingleReward:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string beneficiary:string score-entity-type:integer
+         score-entity-id:string reward-dptf-id:string)
+        (let
+            (
+                (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Evict ONE reward leg to its beneficiary."
+                 "One leg per transaction — the transaction count is the leg count, and no single one can exceed the gas limit."
+                 "Executes via TS02-C3.AQP-EVCT|C_EvictSingleReward."]
+                [(format "Evicted {} on FVT {} to {}." [reward-dptf-id fvt-id beneficiary])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-EVCT::URCi_EvictSingleReward patron fvt-id beneficiary
+                        score-entity-type score-entity-id reward-dptf-id))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-EVCT|AdminEvictSingleReward:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string beneficiary:string reward-dptf-id:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Evict ONE reward leg as the Ouronet administrator."
+                 "Gasless admin path — costs you nothing. Requires the admin keyset AND FVT ownership."
+                 "Executes via TS02-C3.AQP-EVCT|A_EvictSingleReward."]
+                [(format "Evicted {} on FVT {} to {} (gasless)." [reward-dptf-id fvt-id beneficiary])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-EVCT|FullEvictRewards:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string)
+        (let
+            (
+                (ref-EVCT:module{AcquisitionRewardEvictionV6} AQP-EVCT)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Evict EVERY outstanding reward on this FVT in one transaction."
+                 "Small FVTs only — the node gas meter is the real ceiling, and this scans before it pays."
+                 "Executes via TS02-C3.AQP-EVCT|CC_FullEvictRewards."]
+                [(format "Evicted every outstanding reward leg on FVT {}." [fvt-id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-EVCT::URCi_FullEvictRewards patron fvt-id))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-EVCT|AdminEvictMultiRewards:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string beneficiaries:[string])
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Evict one slice of this FVT's rewards as the Ouronet administrator."
+                 "Gasless admin path — costs you nothing. Requires the admin keyset AND FVT ownership."
+                 "Executes via TS02-C3.AQP-EVCT|Ap_EvictMultiRewards."]
+                [(format "Evicted {} reward leg(s) on FVT {} (gasless)." [(length beneficiaries) fvt-id])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-EVCT|AdminFullEvictRewards:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Evict EVERY outstanding reward on this FVT as the Ouronet administrator."
+                 "Gasless admin path — costs you nothing. Requires the admin keyset AND FVT ownership."
+                 "Executes via TS02-C3.AQP-EVCT|AA_FullEvictRewards."]
+                [(format "Evicted every outstanding reward leg on FVT {} (gasless)." [fvt-id])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+)
+
+
+;; ===== 1_SOVEREIGN/STAGE_02/3_Talos/05_TS02-DPAD.pact ==============
+;; TalosStageTwo_DemiPadV4: already deployed and unchanged -- see LIVE_INTERFACES
+
+(module TS02-DPAD GOV
+    (implements OuronetPolicyV2)
+    (implements TalosStageTwo_DemiPadV4)
+    (defconst GOV|MD_TS02-DPAD                          (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                                      (compose-capability (GOV|TS02-DPAD_ADMIN)))
+    (defcap GOV|TS02-DPAD_ADMIN ()                      (enforce-guard GOV|MD_TS02-DPAD))
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
+    (defconst P|I                                       (P|Info))
+    (deftable P|T:{OuronetPolicyV2.P|S})
+    (deftable P|MT:{OuronetPolicyV2.P|MS})
+    (defcap P|TS ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (gap:bool (ref-DALOS::UR_GAP))
+            )
+            (enforce (not gap) "While Global Administrative Pause is online, no executor Functions can be executed")
             (compose-capability (P|TALOS-SUMMONER))
         )
     )
@@ -2784,14 +6124,14 @@
         )
     )
     (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|TS02-CPAD_ADMIN)
+        (with-capability (GOV|TS02-DPAD_ADMIN)
             (write P|T policy-name
                 {"policy" : policy-guard}
             )
         )
     )
     (defun P|A_AddIMP (policy-guard:guard)
-        (with-capability (GOV|TS02-CPAD_ADMIN)
+        (with-capability (GOV|TS02-DPAD_ADMIN)
             (let
                 (
                     (ref-U|LST:module{StringProcessorV2} U|LST)
@@ -2813,7 +6153,7 @@
         )
     )
     (defun P|A_RemoveIMP (policy-guard:guard)
-        (with-capability (GOV|TS02-CPAD_ADMIN)
+        (with-capability (GOV|TS02-DPAD_ADMIN)
             (let
                 (
                     (ref-U|LST:module{StringProcessorV2} U|LST)
@@ -2831,7 +6171,7 @@
         )
     )
     (defun P|A_SetIMP (policy-guards:[guard])
-        (with-capability (GOV|TS02-CPAD_ADMIN)
+        (with-capability (GOV|TS02-DPAD_ADMIN)
             (let
                 (
                     (dg:guard (create-capability-guard (SECURE)))
@@ -2847,19 +6187,15 @@
         (let
             (
                 (ref-P|TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                (ref-P|SPARK:module{OuronetPolicyV2} DEMIPAD-SPARK)
-                (ref-P|SNAKES:module{OuronetPolicyV2} DEMIPAD-SNAKES)
-                (ref-P|CUSTODIANS:module{OuronetPolicyV2} DEMIPAD-CUSTODIANS)
-                (ref-P|KPAY:module{OuronetPolicyV2} DEMIPAD-STOICPAY)
-                (ref-P|STOAICO:module{OuronetPolicyV2} STOAICO)
+                (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
+                (ref-P|DPDC:module{OuronetPolicyV2} DPDC)
+                (ref-P|IGNIS:module{OuronetPolicyV2} IGNIS)
                 (mg:guard (create-capability-guard (P|TALOS-SUMMONER)))
             )
-            (ref-P|SPARK::P|A_AddIMP mg)
-            (ref-P|SNAKES::P|A_AddIMP mg)
-            (ref-P|CUSTODIANS::P|A_AddIMP mg)
-            (ref-P|KPAY::P|A_AddIMP mg)
-            (ref-P|STOAICO::P|A_AddIMP mg)
             (ref-P|TS01-A::P|A_AddIMP mg)
+            (ref-P|DPAD::P|A_AddIMP mg)
+            (ref-P|DPDC::P|A_AddIMP mg)
+            (ref-P|IGNIS::P|A_AddIMP mg)
         )
     )
     (defcap SECURE ()
@@ -2873,1403 +6209,228 @@
             (ref-I|OURONET::OI|UC_ShortAccount account)
         )
     )
-    (defun SPARK|C_BuySparks (patron:string buyer:string sparks-amount:integer iz-native:bool max-cost:decimal)
-        (with-capability (P|TS)
+    (defun A_RegisterAssetToLaunchpad (patron:string executor:string asset-id:string fungibility:[bool])
+        (with-capability (P|TALOS-SUMMONER)
             (let
                 (
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
+                    (ref-DPDC:module{DpdcV4} DPDC)
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                    (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
+                    (tf:[bool] [true true])
+                    (of:[bool] [true false])
+                    (sf:[bool] [false true])
+                    (nf:[bool] [false false])
+                    (f:bool false)
                 )
-                (ref-SPARK::C_BuySparks patron buyer sparks-amount iz-native max-cost)
-                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (ref-DEMIPAD::A_RegisterAssetToLaunchpad patron executor asset-id fungibility)
+                (cond
+                    ((= fungibility tf) (ref-TS01-A::DPTF|A_DeployAccount patron patron lpad asset-id))
+                    ((= fungibility of) (ref-TS01-A::DPOF|A_DeployAccount patron patron lpad asset-id))
+                    ((= fungibility sf) (ref-DPDC::XBv_DeployAccountSFT lpad asset-id f f f f f f f f f f f))
+                    ((= fungibility nf) (ref-DPDC::XBv_DeployAccountNFT lpad asset-id f f f f f f f f f f))
+                    true
+                )
             )
         )
     )
-    (defun SPARK|C_RedemAllSparks (patron:string redemption-payer:string account-to-redeem:string)
+    (defun A_ToggleOpenForBusiness (executor:string asset-id:string toggle:bool)
+        (with-capability (P|TALOS-SUMMONER)
+            (let
+                (
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                )
+                (ref-DEMIPAD::A_ToggleOpenForBusiness (ref-DALOS-G::GOV|DALOS|SC_NAME) executor asset-id toggle)
+            )
+        )
+    )
+    (defun A_DefinePrice (executor:string asset-id:string price:object)
+        (with-capability (P|TALOS-SUMMONER)
+            (let
+                (
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                )
+                (ref-DEMIPAD::A_DefinePrice (ref-DALOS-G::GOV|DALOS|SC_NAME) executor asset-id price)
+            )
+        )
+    )
+    (defun A_ToggleRetrieval (executor:string asset-id:string toggle:bool)
+        (with-capability (P|TALOS-SUMMONER)
+            (let
+                (
+                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                )
+                (ref-DEMIPAD::A_ToggleRetrieval (ref-DALOS-G::GOV|DALOS|SC_NAME) executor asset-id toggle)
+            )
+        )
+    )
+    (defun DEMIPAD|C_Deposit (patron:string executor:string asset-id:string amount-in-dollars:decimal type:integer direct-injection:bool max-cost:decimal)
         (with-capability (P|TS)
             (let
                 (
-                    (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                    (sd:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
-                (ref-SPARK::C_RedemAllSparks patron redemption-payer account-to-redeem)
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-DEMIPAD::C_Deposit patron executor asset-id amount-in-dollars type direct-injection max-cost)
+                )
+                (format "Succesfuly deposited {} $ worth against {} into Demipad from {}." [amount-in-dollars asset-id sd])
             )
         )
     )
-    (defun SPARK|C_RedemFewSparks (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
+    (defun DEMIPAD|C_Withdraw (patron:string executor:string asset-id:string type:integer destination:string)
         (with-capability (P|TS)
             (let
                 (
-                    (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                    (retrieval-amount:decimal (ref-DEMIPAD::URv_Funds asset-id type))
+                    (working-id:string
+                        (if (= type 1)
+                            (ref-DALOS::UR_WrappedStoaID)
+                            (if (= type 2)
+                                (ref-DALOS::UR_SilverStoaID)
+                                (ref-DALOS::UR_OuroborosID)
+                            )
+                        )
+                    )
+                    (sd:string (ref-I|OURONET::OI|UC_ShortAccount destination))
                 )
-                (ref-SPARK::C_RedemFewSparks patron redemption-payer account-to-redeem redemption-quantity)
+                (ref-DEMIPAD::C_Withdraw patron executor asset-id type destination)
+                (format "Succesfuly withdrawn {} {} from Demipad to {}." [retrieval-amount working-id sd])
             )
         )
     )
-    (defun SNAKES|C_Acquire (patron:string buyer:string nonce:integer amount:integer iz-native:bool max-cost:decimal)
+    (defun DEMIPAD|C_FuelTrueFungible (patron:string executor:string asset-id:string amount:decimal)
         (with-capability (P|TS)
             (let
                 (
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-SNAKES:module{SaleSnakesV4} DEMIPAD-SNAKES)
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
-                (ref-SNAKES::C_Acquire patron buyer nonce amount iz-native max-cost)
-                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (ref-DEMIPAD::C_TransmitTrueFungible patron executor asset-id amount true)
+                (format "Succesfuly fueled {} {} to Demiourgos Launchpad from Account {}" [amount asset-id sa-s])
             )
         )
     )
-    (defun CUSTODIANS|C_Acquire (patron:string buyer:string nonce:integer amount:integer iz-native:bool max-cost:decimal)
+    (defun DEMIPAD|C_FuelOrtoFungible (patron:string executor:string asset-id:string nonces:[integer])
         (with-capability (P|TS)
             (let
                 (
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-CUSTODIANS:module{SaleCustodiansV4} DEMIPAD-CUSTODIANS)
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
-                (ref-CUSTODIANS::C_Acquire patron buyer nonce amount iz-native max-cost)
-                (ref-TS01-A::XB_DynamicFuelSTOA)
+                (ref-DEMIPAD::C_TransmitOrtoFungible patron executor asset-id nonces true)
+                (format "Succesfuly fueled {} Nonces {} to Demiourgos Launchpad from Account {}" [asset-id nonces sa-s])
             )
         )
     )
-    (defun KPAY|C_BuyStoicPay (patron:string buyer:string kpay-amount:integer iz-native:bool max-cost:decimal)
+    (defun DEMIPAD|C_FuelSemiFungible (patron:string executor:string asset-id:string nonces:[integer] amounts:[integer])
         (with-capability (P|TS)
             (let
                 (
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-KPAY:module{StoicPayV5} DEMIPAD-STOICPAY)
-                    (acquisition-text:string (ref-KPAY::C_BuyStoicPay patron buyer kpay-amount iz-native max-cost))
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                    (c:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
-                (ref-TS01-A::XB_DynamicFuelSTOA)
-                acquisition-text
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-DEMIPAD::C_TransmitSemiFungibles patron executor asset-id nonces amounts true)
+                )
+                (format "Succesfuly fueled {} Nonces {} with Amounts {} to Demiourgos Launchpad from Account {}" [asset-id nonces amounts c])
             )
         )
     )
-    (defun STOAICO|C_Collect (patron:string account:string)
-        (let ((ref-P|STOAICO:module{StoicIcoV1} STOAICO))
-            (with-capability (P|TS)
-                (ref-P|STOAICO::C_Collect patron account)
+    (defun DEMIPAD|C_FuelNonFungible (patron:string executor:string asset-id:string nonces:[integer] amounts:[integer])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                    (c:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-DEMIPAD::C_TransmitNonFungibles patron executor asset-id nonces amounts true)
+                )
+                (format "Succesfuly fueled {} Nonces {} with Amounts {} to Demiourgos Launchpad from Account {}" [asset-id nonces amounts c])
             )
-        ))
+        )
+    )
+    (defun DEMIPAD|C_RetrieveTrueFungible (patron:string executor:string asset-id:string amount:decimal)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                )
+                (ref-DEMIPAD::C_TransmitTrueFungible patron executor asset-id amount false)
+                (format "Succesfuly retrieved {} {} from Demiourgos Launchpad to Account {}" [amount asset-id sa-s])
+            )
+        )
+    )
+    (defun DEMIPAD|C_RetrieveOrtoFungible (patron:string executor:string asset-id:string nonces:[integer])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                )
+                (ref-DEMIPAD::C_TransmitOrtoFungible patron executor asset-id nonces false)
+                (format "Succesfuly retrieved {} Nonces {} from Demiourgos Launchpad to Account {}" [asset-id nonces sa-s])
+            )
+        )
+    )
+    (defun DEMIPAD|C_RetrieveSemiFungible (patron:string executor:string asset-id:string nonces:[integer] amounts:[integer])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                    (c:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-DEMIPAD::C_TransmitSemiFungibles patron executor asset-id nonces amounts false)
+                )
+                (format "Succesfuly retrieved {} Nonces {} with Amounts {} from Demiourgos Launchpad to Account {}" [asset-id nonces amounts c])
+            )
+        )
+    )
+    (defun DEMIPAD|C_RetrieveNonFungible (patron:string executor:string asset-id:string nonces:[integer] amounts:[integer])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                    (c:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-DEMIPAD::C_TransmitNonFungibles patron executor asset-id nonces amounts false)
+                )
+                (format "Succesfuly retrieved {} Nonces {} with Amounts {} from Demiourgos Launchpad to Account {}" [asset-id nonces amounts c])
+            )
+        )
+    )
 )
 
 
-;; --- tables for 99_TS02-CPAD.pact (2 defined) ---
+;; --- tables for 05_TS02-DPAD.pact (2 defined) ---
 ;; UPGRADE MODE: this module is assumed already deployed, so its
 ;; tables already exist and (create-table) would ABORT the whole
 ;; transaction. They are listed here, commented, for reference.
 ;; If any of these is NEW since the last deploy, uncomment JUST it.
 ;; (create-table P|T)
 ;; (create-table P|MT)
-
-;; ===== 1_SOVEREIGN/STAGE_02/Z_Reads/01_INFO-TWO.pact ===============
-;; InfoTwoV4: already deployed and unchanged -- see LIVE_INTERFACES
-
-(module INFO-TWO GOV
-    (defconst GOV|MD_INFO|DPTF                          (keyset-ref-guard (GOV|Demiurgoi)))
-    (defcap GOV ()                                      (compose-capability (GOV|INFO|DPTF_ADMIN)))
-    (defcap GOV|INFO|DPTF_ADMIN ()                      (enforce-guard GOV|MD_INFO|DPTF))
-    (defun GOV|Demiurgoi ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::GOV|Demiurgoi)
-        )
-    )
-    (defun GOV|SWP|SC_NAME ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::GOV|SWP|SC_NAME)
-        )
-    )
-    (defconst BAR                                       (CT_Bar))
-    (defconst EOC                                       (CT_EmptyCumulator))
-    (defconst SWP|SC_NAME                               (GOV|SWP|SC_NAME))
-    (defun CT_Bar ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_BAR)
-        )
-    )
-    (defun CT_EmptyCumulator ()
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_EmptyOutputCumulatorV2)
-        )
-    )
-    (defun INFO_DPDC-R|Toggle:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string son:bool label:string ico:object{IgnisCollectorV4.OutputCumulator} toggle:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(if toggle (format "Operation: Adds {} Role for {} {} to {}" [label (if son "SFT" "NFT") id sa]) (format "Operation: Removes {} Role for {} {} to {}" [label (if son "SFT" "NFT") id sa]))]
-                [(if toggle (format "{} Role added for {} to {}" [label id sa]) (format "{} Role removed for {} to {}" [label id sa]))]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator ico))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [toggle])
-        ))
-    (defun INFO_DPNF|ToggleBurnRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account false "Burn" (r::URCi_ToggleBurnRole id false) toggle)
-        )
-    )
-    (defun INFO_DPSF|ToggleBurnRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account true "Burn" (r::URCi_ToggleBurnRole id true) toggle)
-        )
-    )
-    (defun INFO_DPNF|ToggleExemptionRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account false "Fee-Exemption" (r::URCi_ToggleExemptionRole id false) toggle)
-        )
-    )
-    (defun INFO_DPSF|ToggleExemptionRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account true "Fee-Exemption" (r::URCi_ToggleExemptionRole id true) toggle)
-        )
-    )
-    (defun INFO_DPNF|ToggleFreezeAccount:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account false "Freeze" (r::URCi_ToggleFreezeAccount id false) toggle)
-        )
-    )
-    (defun INFO_DPSF|ToggleFreezeAccount:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account true "Freeze" (r::URCi_ToggleFreezeAccount id true) toggle)
-        )
-    )
-    (defun INFO_DPNF|ToggleModifyCreatorRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account false "Modify-Creator" (r::URCi_ToggleModifyCreatorRole id false) toggle)
-        )
-    )
-    (defun INFO_DPSF|ToggleModifyCreatorRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account true "Modify-Creator" (r::URCi_ToggleModifyCreatorRole id true) toggle)
-        )
-    )
-    (defun INFO_DPNF|ToggleModifyRoyaltiesRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account false "Modify-Royalties" (r::URCi_ToggleModifyRoyaltiesRole id false) toggle)
-        )
-    )
-    (defun INFO_DPSF|ToggleModifyRoyaltiesRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account true "Modify-Royalties" (r::URCi_ToggleModifyRoyaltiesRole id true) toggle)
-        )
-    )
-    (defun INFO_DPNF|ToggleTransferRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account false "Transfer" (r::URCi_ToggleTransferRole id false) toggle)
-        )
-    )
-    (defun INFO_DPSF|ToggleTransferRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account true "Transfer" (r::URCi_ToggleTransferRole id true) toggle)
-        )
-    )
-    (defun INFO_DPNF|ToggleUpdateRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account false "Update" (r::URCi_ToggleUpdateRole id false) toggle)
-        )
-    )
-    (defun INFO_DPSF|ToggleUpdateRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account true "Update" (r::URCi_ToggleUpdateRole id true) toggle)
-        )
-    )
-    (defun INFO_DPSF|ToggleAddQuantityRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Toggle patron id account true "Add-Quantity" (r::URCi_ToggleAddQuantityRole id) toggle)
-        )
-    )
-    (defun INFO_DPDC-R|Move:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string son:bool label:string ico:object{IgnisCollectorV4.OutputCumulator})
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount new-account))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Moves the {} Role of {} {} to {}" [label (if son "SFT" "NFT") id sa])]
-                [(format "{} Role of {} succesfully moved to {}" [label id sa])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator ico))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
-        ))
-    (defun INFO_DPNF|MoveCreateRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Move patron id new-account false "Create" (r::URCi_MoveCreateRole id false))
-        )
-    )
-    (defun INFO_DPSF|MoveCreateRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Move patron id new-account true "Create" (r::URCi_MoveCreateRole id true))
-        )
-    )
-    (defun INFO_DPNF|MoveRecreateRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Move patron id new-account false "Recreate" (r::URCi_MoveRecreateRole id false))
-        )
-    )
-    (defun INFO_DPSF|MoveRecreateRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Move patron id new-account true "Recreate" (r::URCi_MoveRecreateRole id true))
-        )
-    )
-    (defun INFO_DPNF|MoveSetUriRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Move patron id new-account false "Set-URI" (r::URCi_MoveSetUriRole id false))
-        )
-    )
-    (defun INFO_DPSF|MoveSetUriRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string)
-        (let
-            (
-                (r:module{DpdcRolesV3} DPDC-R)
-            )
-            (INFO_DPDC-R|Move patron id new-account true "Set-URI" (r::URCi_MoveSetUriRole id true))
-        )
-    )
-    (defun INFO_DPDC-MNG|Simple:object{OuronetInfoV4.ClientInfo} (patron:string desc:string result:string ico:object{IgnisCollectorV4.OutputCumulator})
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo [desc] [result]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator ico))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
-        ))
-    (defun INFO_DPNF|Control:object{OuronetInfoV4.ClientInfo} (patron:string id:string cu:bool cco:bool ccc:bool casr:bool ctncr:bool cf:bool cw:bool cp:bool)
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Controls Boolean Properties of NFT {}" [id]) (format "Succesfully controlled Properties of NFT {}" [id]) (r::URCi_Control id false))
-        )
-    )
-    (defun INFO_DPSF|Control:object{OuronetInfoV4.ClientInfo} (patron:string id:string cu:bool cco:bool ccc:bool casr:bool ctncr:bool cf:bool cw:bool cp:bool)
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Controls Boolean Properties of SFT {}" [id]) (format "Succesfully controlled Properties of SFT {}" [id]) (r::URCi_Control id true))
-        )
-    )
-    (defun INFO_DPNF|TogglePause:object{OuronetInfoV4.ClientInfo} (patron:string id:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|Simple patron (if toggle (format "Operation: Pauses NFT {}" [id]) (format "Operation: Unpauses NFT {}" [id])) (format "NFT {} pause toggled" [id]) (r::URCi_TogglePause id false))
-        )
-    )
-    (defun INFO_DPSF|TogglePause:object{OuronetInfoV4.ClientInfo} (patron:string id:string toggle:bool)
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|Simple patron (if toggle (format "Operation: Pauses SFT {}" [id]) (format "Operation: Unpauses SFT {}" [id])) (format "SFT {} pause toggled" [id]) (r::URCi_TogglePause id true))
-        )
-    )
-    (defun INFO_DPNF|Respawn:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer)
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Respawns NFT {} Nonce {}" [id nonce]) (format "Succesfully respawned NFT {} Nonce {}" [id nonce]) (r::URCi_RespawnNFT id))
-        )
-    )
-    (defun INFO_DPSF|AddQuantity:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer amount:integer)
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Adds {} quantity to SFT {} Nonce {}" [amount id nonce]) (format "Succesfully added {} quantity to SFT {} Nonce {}" [amount id nonce]) (r::URCi_AddQuantity id))
-        )
-    )
-    (defun INFO_DPDC-N|Field:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string son:bool label:string)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (r:module{DpdcNonceV3} DPDC-N)
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Updates the {} of {} {}" [label (if son "SFT" "NFT") id])]
-                [(format "{} of {} {} succesfully updated" [label (if son "SFT" "NFT") id])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (r::URCi_UpdateNonceField account)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
-        ))
-    (defun INFO_DPDC-N|Bulk:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string son:bool label:string count:integer)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (r:module{DpdcNonceV3} DPDC-N)
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Updates {} {} of {} {}" [count label (if son "SFT" "NFT") id])]
-                [(format "{} {} of {} {} succesfully updated" [count label (if son "SFT" "NFT") id])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (r::URCi_UpdateNonces account count)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
-        ))
-    (defun INFO_DPNF|UpdateNonceName:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool name:string) (INFO_DPDC-N|Field patron id account false (format "Name (Nonce {})" [nonce])))
-    (defun INFO_DPNF|UpdateNonceDescription:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool description:string) (INFO_DPDC-N|Field patron id account false (format "Description (Nonce {})" [nonce])))
-    (defun INFO_DPNF|UpdateNonceRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account false (format "Royalty (Nonce {})" [nonce])))
-    (defun INFO_DPNF|UpdateNonceIgnisRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account false (format "Ignis-Royalty (Nonce {})" [nonce])))
-    (defun INFO_DPNF|UpdateNonceURI:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool ay:object{DpdcUdcV2.URI|Type} u1:object{DpdcUdcV2.URI|Data} u2:object{DpdcUdcV2.URI|Data} u3:object{DpdcUdcV2.URI|Data}) (INFO_DPDC-N|Field patron id account false (format "URI (Nonce {})" [nonce])))
-    (defun INFO_DPNF|UpdateNonceMetaData:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool meta-data:object) (INFO_DPDC-N|Field patron id account false (format "Meta-Data (Nonce {})" [nonce])))
-    (defun INFO_DPNF|UpdateNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool score:decimal) (INFO_DPDC-N|Field patron id account false (format "Score (Nonce {})" [nonce])))
-    (defun INFO_DPNF|RemoveNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool) (INFO_DPDC-N|Field patron id account false (format "Score-Removal (Nonce {})" [nonce])))
-    (defun INFO_DPNF|UpdateSetNonceName:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool name:string) (INFO_DPDC-N|Field patron id account false (format "Name (Set-Class {})" [set-class])))
-    (defun INFO_DPNF|UpdateSetNonceDescription:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool description:string) (INFO_DPDC-N|Field patron id account false (format "Description (Set-Class {})" [set-class])))
-    (defun INFO_DPNF|UpdateSetNonceRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account false (format "Royalty (Set-Class {})" [set-class])))
-    (defun INFO_DPNF|UpdateSetNonceIgnisRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account false (format "Ignis-Royalty (Set-Class {})" [set-class])))
-    (defun INFO_DPNF|UpdateSetNonceURI:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool ay:object{DpdcUdcV2.URI|Type} u1:object{DpdcUdcV2.URI|Data} u2:object{DpdcUdcV2.URI|Data} u3:object{DpdcUdcV2.URI|Data}) (INFO_DPDC-N|Field patron id account false (format "URI (Set-Class {})" [set-class])))
-    (defun INFO_DPNF|UpdateSetNonceMetaData:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool meta-data:object) (INFO_DPDC-N|Field patron id account false (format "Meta-Data (Set-Class {})" [set-class])))
-    (defun INFO_DPNF|UpdateSetNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool score:decimal) (INFO_DPDC-N|Field patron id account false (format "Score (Set-Class {})" [set-class])))
-    (defun INFO_DPNF|RemoveSetNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool) (INFO_DPDC-N|Field patron id account false (format "Score-Removal (Set-Class {})" [set-class])))
-    (defun INFO_DPNF|UpdateNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool new-nonce-data:object{DpdcUdcV2.DPDC|NonceData}) (INFO_DPDC-N|Bulk patron id account false "Nonce" 1))
-    (defun INFO_DPNF|UpdateNonces:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonces:[integer] nos:bool new-nonces-data:[object{DpdcUdcV2.DPDC|NonceData}]) (INFO_DPDC-N|Bulk patron id account false "Nonces" (length nonces)))
-    (defun INFO_DPNF|UpdateSetNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool new-nonce-data:object{DpdcUdcV2.DPDC|NonceData}) (INFO_DPDC-N|Bulk patron id account false "Set-Nonce" 1))
-    (defun INFO_DPNF|UpdateSetNonces:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-classes:[integer] nos:bool new-nonces-data:[object{DpdcUdcV2.DPDC|NonceData}]) (INFO_DPDC-N|Bulk patron id account false "Set-Nonces" (length set-classes)))
-    (defun INFO_DPSF|UpdateNonceName:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool name:string) (INFO_DPDC-N|Field patron id account true (format "Name (Nonce {})" [nonce])))
-    (defun INFO_DPSF|UpdateNonceDescription:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool description:string) (INFO_DPDC-N|Field patron id account true (format "Description (Nonce {})" [nonce])))
-    (defun INFO_DPSF|UpdateNonceRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account true (format "Royalty (Nonce {})" [nonce])))
-    (defun INFO_DPSF|UpdateNonceIgnisRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account true (format "Ignis-Royalty (Nonce {})" [nonce])))
-    (defun INFO_DPSF|UpdateNonceURI:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool ay:object{DpdcUdcV2.URI|Type} u1:object{DpdcUdcV2.URI|Data} u2:object{DpdcUdcV2.URI|Data} u3:object{DpdcUdcV2.URI|Data}) (INFO_DPDC-N|Field patron id account true (format "URI (Nonce {})" [nonce])))
-    (defun INFO_DPSF|UpdateNonceMetaData:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool meta-data:object) (INFO_DPDC-N|Field patron id account true (format "Meta-Data (Nonce {})" [nonce])))
-    (defun INFO_DPSF|UpdateNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool score:decimal) (INFO_DPDC-N|Field patron id account true (format "Score (Nonce {})" [nonce])))
-    (defun INFO_DPSF|RemoveNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool) (INFO_DPDC-N|Field patron id account true (format "Score-Removal (Nonce {})" [nonce])))
-    (defun INFO_DPSF|UpdateSetNonceName:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool name:string) (INFO_DPDC-N|Field patron id account true (format "Name (Set-Class {})" [set-class])))
-    (defun INFO_DPSF|UpdateSetNonceDescription:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool description:string) (INFO_DPDC-N|Field patron id account true (format "Description (Set-Class {})" [set-class])))
-    (defun INFO_DPSF|UpdateSetNonceRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account true (format "Royalty (Set-Class {})" [set-class])))
-    (defun INFO_DPSF|UpdateSetNonceIgnisRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account true (format "Ignis-Royalty (Set-Class {})" [set-class])))
-    (defun INFO_DPSF|UpdateSetNonceURI:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool ay:object{DpdcUdcV2.URI|Type} u1:object{DpdcUdcV2.URI|Data} u2:object{DpdcUdcV2.URI|Data} u3:object{DpdcUdcV2.URI|Data}) (INFO_DPDC-N|Field patron id account true (format "URI (Set-Class {})" [set-class])))
-    (defun INFO_DPSF|UpdateSetNonceMetaData:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool meta-data:object) (INFO_DPDC-N|Field patron id account true (format "Meta-Data (Set-Class {})" [set-class])))
-    (defun INFO_DPSF|UpdateSetNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool score:decimal) (INFO_DPDC-N|Field patron id account true (format "Score (Set-Class {})" [set-class])))
-    (defun INFO_DPSF|RemoveSetNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool) (INFO_DPDC-N|Field patron id account true (format "Score-Removal (Set-Class {})" [set-class])))
-    (defun INFO_DPSF|UpdateNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool new-nonce-data:object{DpdcUdcV2.DPDC|NonceData}) (INFO_DPDC-N|Bulk patron id account true "Nonce" 1))
-    (defun INFO_DPSF|UpdateNonces:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonces:[integer] nos:bool new-nonces-data:[object{DpdcUdcV2.DPDC|NonceData}]) (INFO_DPDC-N|Bulk patron id account true "Nonces" (length nonces)))
-    (defun INFO_DPSF|UpdateSetNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool new-nonce-data:object{DpdcUdcV2.DPDC|NonceData}) (INFO_DPDC-N|Bulk patron id account true "Set-Nonce" 1))
-    (defun INFO_DPSF|UpdateSetNonces:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-classes:[integer] nos:bool new-nonces-data:[object{DpdcUdcV2.DPDC|NonceData}]) (INFO_DPDC-N|Bulk patron id account true "Set-Nonces" (length set-classes)))
-    (defun INFO_DPDC-MNG|WipeMulti:object{OuronetInfoV4.ClientInfo} (patron:string id:string son:bool obj:object{DpdcManagementV4.RemovableNonces} label:string)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (r:module{DpdcManagementV4} DPDC-MNG)
-                (n:integer (length (at "r-nonces" obj)))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: {} wipe of {} {} Nonces of {}" [label (if son "SFT" "NFT") n id])]
-                [(format "{} wipe of {} {} Nonces of {} succesful" [label (if son "SFT" "NFT") n id])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (r::URCi_WipeCumulator id son obj)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
-        ))
-    (defun INFO_DPNF|WipeNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer)
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Wipes NFT {} Nonce {}" [id nonce]) (format "NFT {} Nonce {} wiped" [id nonce]) (r::URCi_WipeNonce id false))
-        )
-    )
-    (defun INFO_DPSF|WipeNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer)
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Wipes SFT {} Nonce {}" [id nonce]) (format "SFT {} Nonce {} wiped" [id nonce]) (r::URCi_WipeNonce id true))
-        )
-    )
-    (defun INFO_DPSF|WipeNoncePartialy:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer amount:integer)
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Partially wipes {} of SFT {} Nonce {}" [amount id nonce]) (format "Partially wiped {} of SFT {} Nonce {}" [amount id nonce]) (r::URCi_WipeSlim id))
-        )
-    )
-    (defun INFO_DPNF|WipeHeavy:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string)
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|WipeMulti patron id false (r::URHC_WipePure account id false) "Heavy")
-        )
-    )
-    (defun INFO_DPSF|WipeHeavy:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string)
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|WipeMulti patron id true (r::URHC_WipePure account id true) "Heavy")
-        )
-    )
-    (defun INFO_DPNF|WipePure:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV4.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id false removable-nonces-obj "Pure"))
-    (defun INFO_DPSF|WipePure:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV4.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id true removable-nonces-obj "Pure"))
-    (defun INFO_DPNF|WipeClean:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer])
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-                (d:module{DpdcV4} DPDC)
-            )
-            (INFO_DPDC-MNG|WipeMulti patron id false (r::UDC_RemovableNonces nonces (d::UR_AccountNoncesSupplies account id false nonces)) "Clean")
-        )
-    )
-    (defun INFO_DPSF|WipeClean:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer])
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-                (d:module{DpdcV4} DPDC)
-            )
-            (INFO_DPDC-MNG|WipeMulti patron id true (r::UDC_RemovableNonces nonces (d::UR_AccountNoncesSupplies account id true nonces)) "Clean")
-        )
-    )
-    (defun INFO_DPNF|WipeDirty:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer])
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|WipeMulti patron id false (r::URC_FilterAccountViableNonces account id false nonces) "Dirty")
-        )
-    )
-    (defun INFO_DPSF|WipeDirty:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer])
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|WipeMulti patron id true (r::URC_FilterAccountViableNonces account id true nonces) "Dirty")
-        )
-    )
-    (defun INFO_DPNF|WipeSlice:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV4.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id false removable-nonces-obj "Hydra-Slice"))
-    (defun INFO_DPSF|WipeSlice:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV4.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id true removable-nonces-obj "Hydra-Slice"))
-    (defun INFO_DPDC-MNG|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string id:string son:bool plan:object{DpdcManagementV4.DPDC-MNG|WipeSlicePlan})
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (r:module{DpdcManagementV4} DPDC-MNG)
-                (slice-count:integer (at "slice-count" plan))
-                (total-ifp:decimal
-                    (fold (+) 0.0
-                        (map
-                            (lambda
-                                (slice:object{DpdcManagementV4.RemovableNonces})
-                                (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (r::URCi_WipeCumulator id son slice))
-                            )
-                            (at "slices" plan)
-                        )
-                    )
-                )
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Hydra wipe campaign of {} {} over {} slice tx(s)" [(if son "SFT" "NFT") id slice-count])]
-                [(format "Hydra wipe campaign of {} {} over {} slice tx(s) succesful" [(if son "SFT" "NFT") id slice-count])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron total-ifp)
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [slice-count])
-        ))
-    (defun INFO_DPNF|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string plan:object{DpdcManagementV4.DPDC-MNG|WipeSlicePlan}) (INFO_DPDC-MNG|WipeFull patron id false plan))
-    (defun INFO_DPSF|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string plan:object{DpdcManagementV4.DPDC-MNG|WipeSlicePlan}) (INFO_DPDC-MNG|WipeFull patron id true plan))
-    (defun INFO_DPNF|Burn:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer)
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-                (d:module{DpdcV4} DPDC)
-            )
-            (d::UEV_id id false)
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Burns NFT {} Nonce {}" [id nonce]) (format "NFT {} Nonce {} burned" [id nonce]) (r::URCi_BurnNFT id))
-        )
-    )
-    (defun INFO_DPSF|Burn:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer amount:integer)
-        (let
-            (
-                (r:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Burns {} of SFT {} Nonce {}" [amount id nonce]) (format "Burned {} of SFT {} Nonce {}" [amount id nonce]) (r::URCi_BurnSFT id))
-        )
-    )
-    (defun INFO_DPNF|TransferNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string sender:string receiver:string nonce:integer amount:integer method:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (t:module{DpdcTransferV3} DPDC-T)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Transfers {} of NFT {} Nonce {} to {}" [amount id nonce (ref-I|OURONET::OI|UC_ShortAccount receiver)]) (format "Transferred {} of NFT {} Nonce {}" [amount id nonce]) (t::URCi_MultiTransferCumulator [id] [false] sender receiver [[nonce]] [[amount]]))
-        )
-    )
-    (defun INFO_DPSF|TransferNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string sender:string receiver:string nonce:integer amount:integer method:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (t:module{DpdcTransferV3} DPDC-T)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Transfers {} of SFT {} Nonce {} to {}" [amount id nonce (ref-I|OURONET::OI|UC_ShortAccount receiver)]) (format "Transferred {} of SFT {} Nonce {}" [amount id nonce]) (t::URCi_MultiTransferCumulator [id] [true] sender receiver [[nonce]] [[amount]]))
-        )
-    )
-    (defun INFO_DPNF|TransferNonces:object{OuronetInfoV4.ClientInfo} (patron:string id:string sender:string receiver:string nonces:[integer] amounts:[integer] method:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (t:module{DpdcTransferV3} DPDC-T)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Transfers {} Nonces of NFT {} to {}" [(length nonces) id (ref-I|OURONET::OI|UC_ShortAccount receiver)]) (format "Transferred {} Nonces of NFT {}" [(length nonces) id]) (t::URCi_MultiTransferCumulator [id] [false] sender receiver [nonces] [amounts]))
-        )
-    )
-    (defun INFO_DPSF|TransferNonces:object{OuronetInfoV4.ClientInfo} (patron:string id:string sender:string receiver:string nonces:[integer] amounts:[integer] method:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (t:module{DpdcTransferV3} DPDC-T)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Transfers {} Nonces of SFT {} to {}" [(length nonces) id (ref-I|OURONET::OI|UC_ShortAccount receiver)]) (format "Transferred {} Nonces of SFT {}" [(length nonces) id]) (t::URCi_MultiTransferCumulator [id] [true] sender receiver [nonces] [amounts]))
-        )
-    )
-    (defun INFO_DPDC|MultiTransfer:object{OuronetInfoV4.ClientInfo} (patron:string ids:[string] sons:[bool] sender:string receiver:string nonces-array:[[integer]] amounts-array:[[integer]] method:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (t:module{DpdcTransferV3} DPDC-T)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Multi-transfers {} Collectable(s) to {}" [(length ids) (ref-I|OURONET::OI|UC_ShortAccount receiver)]) (format "Multi-transferred {} Collectable(s) to {}" [(length ids) (ref-I|OURONET::OI|UC_ShortAccount receiver)]) (t::URCi_MultiTransferCumulator ids sons sender receiver nonces-array amounts-array))
-        )
-    )
-    (defun INFO_DPDC|BulkTransfer:object{OuronetInfoV4.ClientInfo} (patron:string id:string son:bool nonces-array:[[integer]] amounts-array:[[integer]] sender:string receiver-lst:[string] method:bool)
-        (let
-            (
-                (t:module{DpdcTransferV3} DPDC-T)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Bulk-transfers Collectable {} to {} receivers" [id (length receiver-lst)]) (format "Bulk-transferred Collectable {} to {} receivers" [id (length receiver-lst)]) (t::URCi_BulkTransferCumulator id son sender receiver-lst nonces-array amounts-array))
-        )
-    )
-    (defun INFO_DPNF|BulkTransfer:object{OuronetInfoV4.ClientInfo} (patron:string id:string nonces-array:[[integer]] amounts-array:[[integer]] sender:string receiver-lst:[string] method:bool)
-        (let
-            (
-                (t:module{DpdcTransferV3} DPDC-T)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Bulk-transfers NFT {} to {} receivers" [id (length receiver-lst)]) (format "Bulk-transferred NFT {} to {} receivers" [id (length receiver-lst)]) (t::URCi_BulkTransferCumulator id false sender receiver-lst nonces-array amounts-array))
-        )
-    )
-    (defun INFO_DPSF|BulkTransfer:object{OuronetInfoV4.ClientInfo} (patron:string id:string nonces-array:[[integer]] amounts-array:[[integer]] sender:string receiver-lst:[string] method:bool)
-        (let
-            (
-                (t:module{DpdcTransferV3} DPDC-T)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Bulk-transfers SFT {} to {} receivers" [id (length receiver-lst)]) (format "Bulk-transferred SFT {} to {} receivers" [id (length receiver-lst)]) (t::URCi_BulkTransferCumulator id true sender receiver-lst nonces-array amounts-array))
-        )
-    )
-    (defun INFO_DPNF|Repurpose:object{OuronetInfoV4.ClientInfo} (patron:string id:string repurpose-from:string repurpose-to:string nonces:[integer] amounts:[integer])
-        (let
-            (
-                (t:module{DpdcTransferV3} DPDC-T)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Repurposes {} Nonces of NFT {}" [(length nonces) id]) (format "Repurposed {} Nonces of NFT {}" [(length nonces) id]) (t::URCi_RepurposeCollectable id false amounts))
-        )
-    )
-    (defun INFO_DPSF|Repurpose:object{OuronetInfoV4.ClientInfo} (patron:string id:string repurpose-from:string repurpose-to:string nonces:[integer] amounts:[integer])
-        (let
-            (
-                (t:module{DpdcTransferV3} DPDC-T)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Repurposes {} Nonces of SFT {}" [(length nonces) id]) (format "Repurposed {} Nonces of SFT {}" [(length nonces) id]) (t::URCi_RepurposeCollectable id true amounts))
-        )
-    )
-    (defun INFO_DPNF|RepurposeFragments:object{OuronetInfoV4.ClientInfo} (patron:string id:string repurpose-from:string repurpose-to:string nonces:[integer] amounts:[integer])
-        (let
-            (
-                (fr:module{DpdcFragmentsV4} DPDC-F)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Repurposes {} Fragment-Nonces of NFT {}" [(length nonces) id]) (format "Repurposed {} Fragment-Nonces of NFT {}" [(length nonces) id]) (fr::URCi_RepurposeCollectableFragments id false amounts))
-        )
-    )
-    (defun INFO_DPSF|RepurposeFragments:object{OuronetInfoV4.ClientInfo} (patron:string id:string repurpose-from:string repurpose-to:string nonces:[integer] amounts:[integer])
-        (let
-            (
-                (fr:module{DpdcFragmentsV4} DPDC-F)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Repurposes {} Fragment-Nonces of SFT {}" [(length nonces) id]) (format "Repurposed {} Fragment-Nonces of SFT {}" [(length nonces) id]) (fr::URCi_RepurposeCollectableFragments id true amounts))
-        )
-    )
-    (defun INFO_DPNF|Make:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer] set-class:integer)
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Makes an NFT {} Set (class {}) from {} Nonces" [id set-class (length nonces)]) (format "NFT {} Set (class {}) made" [id set-class]) (s::URCi_MakeNonFungibleSet account id nonces))
-        )
-    )
-    (defun INFO_DPSF|Make:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer] set-class:integer how-many-sets:integer)
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Makes {} SFT {} Sets (class {}) from {} Nonces" [how-many-sets id set-class (length nonces)]) (format "{} SFT {} Sets (class {}) made" [how-many-sets id set-class]) (s::URCi_MakeSemiFungibleSet account id nonces how-many-sets))
-        )
-    )
-    (defun INFO_DPNF|Break:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonce:integer)
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Breaks NFT {} Set-Nonce {}" [id nonce]) (format "NFT {} Set-Nonce {} broken" [id nonce]) (s::URCi_BreakNonFungibleSet account id nonce))
-        )
-    )
-    (defun INFO_DPSF|Break:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonce:integer how-many-sets:integer)
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Breaks {} SFT {} Set-Nonce {}" [how-many-sets id nonce]) (format "{} SFT {} Set-Nonce {} broken" [how-many-sets id nonce]) (s::URCi_BreakSemiFungibleSet account id nonce how-many-sets))
-        )
-    )
-    (defun INFO_DPNF|DefinePrimordialSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-name:string score-multiplier:decimal set-definition:[object{DpdcUdcV2.DPDC|AllowedNonceForSetPosition}] ind:object{DpdcUdcV2.DPDC|NonceData})
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Defines Primordial Set '{}' for NFT {}" [set-name id]) (format "Primordial Set '{}' defined for NFT {}" [set-name id]) (s::URCi_DefinePrimordialSet id false))
-        )
-    )
-    (defun INFO_DPSF|DefinePrimordialSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-name:string score-multiplier:decimal set-definition:[object{DpdcUdcV2.DPDC|AllowedNonceForSetPosition}] ind:object{DpdcUdcV2.DPDC|NonceData})
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Defines Primordial Set '{}' for SFT {}" [set-name id]) (format "Primordial Set '{}' defined for SFT {}" [set-name id]) (s::URCi_DefinePrimordialSet id true))
-        )
-    )
-    (defun INFO_DPNF|DefineCompositeSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-name:string score-multiplier:decimal set-definition:[object{DpdcUdcV2.DPDC|AllowedClassForSetPosition}] ind:object{DpdcUdcV2.DPDC|NonceData})
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Defines Composite Set '{}' for NFT {}" [set-name id]) (format "Composite Set '{}' defined for NFT {}" [set-name id]) (s::URCi_DefineCompositeSet id false))
-        )
-    )
-    (defun INFO_DPSF|DefineCompositeSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-name:string score-multiplier:decimal set-definition:[object{DpdcUdcV2.DPDC|AllowedClassForSetPosition}] ind:object{DpdcUdcV2.DPDC|NonceData})
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Defines Composite Set '{}' for SFT {}" [set-name id]) (format "Composite Set '{}' defined for SFT {}" [set-name id]) (s::URCi_DefineCompositeSet id true))
-        )
-    )
-    (defun INFO_DPNF|DefineHybridSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-name:string score-multiplier:decimal primordial-sd:[object{DpdcUdcV2.DPDC|AllowedNonceForSetPosition}] composite-sd:[object{DpdcUdcV2.DPDC|AllowedClassForSetPosition}] ind:object{DpdcUdcV2.DPDC|NonceData})
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Defines Hybrid Set '{}' for NFT {}" [set-name id]) (format "Hybrid Set '{}' defined for NFT {}" [set-name id]) (s::URCi_DefineHybridSet id false))
-        )
-    )
-    (defun INFO_DPSF|DefineHybridSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-name:string score-multiplier:decimal primordial-sd:[object{DpdcUdcV2.DPDC|AllowedNonceForSetPosition}] composite-sd:[object{DpdcUdcV2.DPDC|AllowedClassForSetPosition}] ind:object{DpdcUdcV2.DPDC|NonceData})
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Defines Hybrid Set '{}' for SFT {}" [set-name id]) (format "Hybrid Set '{}' defined for SFT {}" [set-name id]) (s::URCi_DefineHybridSet id true))
-        )
-    )
-    (defun INFO_DPNF|RenameSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-class:integer new-name:string)
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Renames NFT {} Set-Class {} to '{}'" [id set-class new-name]) (format "NFT {} Set-Class {} renamed to '{}'" [id set-class new-name]) (s::URCi_RenameSet id false))
-        )
-    )
-    (defun INFO_DPSF|RenameSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-class:integer new-name:string)
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Renames SFT {} Set-Class {} to '{}'" [id set-class new-name]) (format "SFT {} Set-Class {} renamed to '{}'" [id set-class new-name]) (s::URCi_RenameSet id true))
-        )
-    )
-    (defun INFO_DPNF|ToggleSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-class:integer toggle:bool)
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Toggles NFT {} Set-Class {}" [id set-class]) (format "NFT {} Set-Class {} toggled" [id set-class]) (s::URCi_ToggleSet id false))
-        )
-    )
-    (defun INFO_DPSF|ToggleSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-class:integer toggle:bool)
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Toggles SFT {} Set-Class {}" [id set-class]) (format "SFT {} Set-Class {} toggled" [id set-class]) (s::URCi_ToggleSet id true))
-        )
-    )
-    (defun INFO_DPNF|EnableNonceFragmentation:object{OuronetInfoV4.ClientInfo} (patron:string id:string nonce:integer fragmentation-ind:object{DpdcUdcV2.DPDC|NonceData})
-        (let
-            (
-                (fr:module{DpdcFragmentsV4} DPDC-F)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Enables Fragmentation of NFT {} Nonce {}" [id nonce]) (format "Fragmentation enabled for NFT {} Nonce {}" [id nonce]) (fr::URCi_EnableNonceFragmentation id false))
-        )
-    )
-    (defun INFO_DPSF|EnableNonceFragmentation:object{OuronetInfoV4.ClientInfo} (patron:string id:string nonce:integer fragmentation-ind:object{DpdcUdcV2.DPDC|NonceData})
-        (let
-            (
-                (fr:module{DpdcFragmentsV4} DPDC-F)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Enables Fragmentation of SFT {} Nonce {}" [id nonce]) (format "Fragmentation enabled for SFT {} Nonce {}" [id nonce]) (fr::URCi_EnableNonceFragmentation id true))
-        )
-    )
-    (defun INFO_DPNF|EnableSetClassFragmentation:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-class:integer fragmentation-ind:object{DpdcUdcV2.DPDC|NonceData})
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Enables Fragmentation of NFT {} Set-Class {}" [id set-class]) (format "Fragmentation enabled for NFT {} Set-Class {}" [id set-class]) (s::URCi_EnableSetClassFragmentation id false))
-        )
-    )
-    (defun INFO_DPSF|EnableSetClassFragmentation:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-class:integer fragmentation-ind:object{DpdcUdcV2.DPDC|NonceData})
-        (let
-            (
-                (s:module{DpdcSetsV3} DPDC-S)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Enables Fragmentation of SFT {} Set-Class {}" [id set-class]) (format "Fragmentation enabled for SFT {} Set-Class {}" [id set-class]) (s::URCi_EnableSetClassFragmentation id true))
-        )
-    )
-    (defun INFO_DPNF|MakeFragments:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonce:integer amount:integer)
-        (let
-            (
-                (fr:module{DpdcFragmentsV4} DPDC-F)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Makes {} Fragments of NFT {} Nonce {}" [amount id nonce]) (format "{} Fragments made of NFT {} Nonce {}" [amount id nonce]) (fr::URCi_MakeFragments id false))
-        )
-    )
-    (defun INFO_DPSF|MakeFragments:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonce:integer amount:integer)
-        (let
-            (
-                (fr:module{DpdcFragmentsV4} DPDC-F)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Makes {} Fragments of SFT {} Nonce {}" [amount id nonce]) (format "{} Fragments made of SFT {} Nonce {}" [amount id nonce]) (fr::URCi_MakeFragments id true))
-        )
-    )
-    (defun INFO_DPNF|MergeFragments:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonce:integer amount:integer)
-        (let
-            (
-                (fr:module{DpdcFragmentsV4} DPDC-F)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Merges {} Fragments of NFT {} Nonce {}" [amount id nonce]) (format "{} Fragments merged of NFT {} Nonce {}" [amount id nonce]) (fr::URCi_MergeFragments id false))
-        )
-    )
-    (defun INFO_DPSF|MergeFragments:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonce:integer amount:integer)
-        (let
-            (
-                (fr:module{DpdcFragmentsV4} DPDC-F)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Merges {} Fragments of SFT {} Nonce {}" [amount id nonce]) (format "{} Fragments merged of SFT {} Nonce {}" [amount id nonce]) (fr::URCi_MergeFragments id true))
-        )
-    )
-    (defun INFO_DPNF|Create:object{OuronetInfoV4.ClientInfo} (patron:string id:string input-nonce-data:[object{DpdcUdcV2.DPDC|NonceData}])
-        (let
-            (
-                (c:module{DpdcCreateV4} DPDC-C)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Creates {} new Nonces for NFT {}" [(length input-nonce-data) id]) (format "{} new Nonces created for NFT {}" [(length input-nonce-data) id]) (c::URCi_CreateNewNonces id false (make-list (length input-nonce-data) 1)))
-        )
-    )
-    (defun INFO_DPSF|Create:object{OuronetInfoV4.ClientInfo} (patron:string id:string amount:[integer] input-nonce-data:[object{DpdcUdcV2.DPDC|NonceData}])
-        (let
-            (
-                (c:module{DpdcCreateV4} DPDC-C)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Creates {} new Nonces for SFT {}" [(length input-nonce-data) id]) (format "{} new Nonces created for SFT {}" [(length input-nonce-data) id]) (c::URCi_CreateNewNonces id true amount))
-        )
-    )
-    (defun INFO_DPDC-I|Issue:object{OuronetInfoV4.ClientInfo} (patron:string owner-account:string collection-name:string son:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (i:module{DpdcIssueV4} DPDC-I)
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Issues a new {} Collection '{}' for {}" [(if son "SemiFungible" "NonFungible") collection-name (ref-I|OURONET::OI|UC_ShortAccount owner-account)])]
-                [(format "{} Collection '{}' succesfully issued" [(if son "SemiFungible" "NonFungible") collection-name])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (i::URCi_IssueDigitalCollection son owner-account)))
-                (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (i::URCi_IssueCollectionStoa son)) [])
-        ))
-    (defun INFO_DPNF|Issue:object{OuronetInfoV4.ClientInfo} (patron:string owner-account:string creator-account:string collection-name:string collection-ticker:string can-upgrade:bool can-change-owner:bool can-change-creator:bool can-add-special-role:bool can-transfer-nft-create-role:bool can-freeze:bool can-wipe:bool can-pause:bool) (INFO_DPDC-I|Issue patron owner-account collection-name false))
-    (defun INFO_DPSF|Issue:object{OuronetInfoV4.ClientInfo} (patron:string owner-account:string creator-account:string collection-name:string collection-ticker:string can-upgrade:bool can-change-owner:bool can-change-creator:bool can-add-special-role:bool can-transfer-nft-create-role:bool can-freeze:bool can-wipe:bool can-pause:bool) (INFO_DPDC-I|Issue patron owner-account collection-name true))
-    (defun INFO_DPNF|UpdatePendingBranding:object{OuronetInfoV4.ClientInfo} (patron:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}])
-        (let
-            (
-                (d:module{DpdcV4} DPDC)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Updates pending Branding of NFT {}" [entity-id]) (format "Pending Branding of NFT {} updated" [entity-id]) (d::URCi_UpdatePendingBranding entity-id false))
-        )
-    )
-    (defun INFO_DPSF|UpdatePendingBranding:object{OuronetInfoV4.ClientInfo} (patron:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}])
-        (let
-            (
-                (d:module{DpdcV4} DPDC)
-            )
-            (INFO_DPDC-MNG|Simple patron (format "Operation: Updates pending Branding of SFT {}" [entity-id]) (format "Pending Branding of SFT {} updated" [entity-id]) (d::URCi_UpdatePendingBranding entity-id true))
-        )
-    )
-    (defun INFO_DPDC|UpgradeBranding:object{OuronetInfoV4.ClientInfo} (patron:string entity-id:string months:integer son:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (d:module{DpdcV4} DPDC)
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Upgrades Branding of {} {} for {} months" [(if son "SFT" "NFT") entity-id months])]
-                [(format "Branding of {} {} upgraded for {} months" [(if son "SFT" "NFT") entity-id months])]
-                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
-                (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (d::URCi_UpgradeBranding months)) [])
-        ))
-    (defun INFO_DPNF|UpgradeBranding:object{OuronetInfoV4.ClientInfo} (patron:string entity-id:string months:integer) (INFO_DPDC|UpgradeBranding patron entity-id months false))
-    (defun INFO_DPSF|UpgradeBranding:object{OuronetInfoV4.ClientInfo} (patron:string entity-id:string months:integer) (INFO_DPDC|UpgradeBranding patron entity-id months true))
-    (defun INFO_DPSF|IssueCompany:object{OuronetInfoV4.ClientInfo} (patron:string creator-account:string collection-name:string collection-ticker:string royalty:decimal ignis-royalty:decimal ipfs-links:[string]) (INFO_EQUITY|IssueCompany patron creator-account collection-name))
-    (defun INFO_DPSF|MorphEquity:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string input-nonce:integer input-amount:integer output-nonce:integer) (INFO_EQUITY|MorphEquity patron account id input-nonce input-amount output-nonce))
-    (defun INFO_EQUITY|ShareMove:object{OuronetInfoV4.ClientInfo}
-        (patron:string account:string id:string millions:integer issuing:bool)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-MNG:module{DpdcManagementV4} DPDC-MNG)
-                (ref-DPDC:module{DpdcV4} DPDC)
-                (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
-                (ref-EQUITY:module{EquityV7} EQUITY)
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
-                (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
-                (leg:integer (at 1 (ref-EQUITY::UC_ShareSplit millions (ref-EQUITY::URC_PackageConstant id))))
-                (supply-leg:object{IgnisCollectorV4.OutputCumulator}
-                    (if issuing (ref-MNG::URCi_AddQuantity id) (ref-MNG::URCi_BurnSFT id)))
-                (move-leg:object{IgnisCollectorV4.OutputCumulator}
-                    (ref-DPDC-T::URCi_MultiTransferCumulator
-                        [id] [true] (if issuing dpdc account) (if issuing account dpdc) [[1]] [[leg]]))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(if issuing
-                    (format "Operation: Issues {} million new shares of Company {} to {}" [millions id sa])
-                    (format "Operation: Retires {} million shares of Company {}, {} of them from {}" [millions id leg sa]))]
-                [(if issuing
-                    (format "Succesfully issued {} million shares of Company {}; {} released to {}" [millions id leg sa])
-                    (format "Succesfully retired {} million shares of Company {}" [millions id]))]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
-                    (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
-                        (ref-IGNIS::UDC_ConcatenateOutputCumulators [supply-leg move-leg] [])))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
-        ))
-    (defun INFO_DPSF|IssueShares:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string millions:integer)
-        (INFO_EQUITY|ShareMove patron account id millions true))
-    (defun INFO_DPSF|RetireShares:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string millions:integer)
-        (INFO_EQUITY|ShareMove patron account id millions false))
-    (defun INFO_DPSF|PauseCompany:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string toggle:bool)
-        (let
-            (
-                (ref-MNG:module{DpdcManagementV4} DPDC-MNG)
-            )
-            (INFO_DPDC-MNG|Simple patron
-                (if toggle
-                    (format "Operation: HALTS all movement of Company {} shares -- transfers, and with them Make, Break and Convert" [id])
-                    (format "Operation: Resumes trading in Company {} shares" [id]))
-                (if toggle
-                    (format "Company {} shares are now halted" [id])
-                    (format "Company {} shares are trading again" [id]))
-                (ref-MNG::URCi_TogglePause id true))
-        ))
-    (defun INFO_DPSF|SetCompanyBranding:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string)
-        (let
-            (
-                (d:module{DpdcV4} DPDC)
-            )
-            (INFO_DPDC-MNG|Simple patron
-                (format "Operation: Updates the public identity of Company {}" [id])
-                (format "Branding of Company {} updated" [id])
-                (d::URCi_UpdatePendingBranding id true))
-        ))
-    (defun INFO_DPSF|UpgradeCompanyBranding:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string months:integer)
-        (INFO_DPDC|UpgradeBranding patron id months true))
-    (defun INFO_DPSF|RotateCompanyCreator:object{OuronetInfoV4.ClientInfo}
-        (patron:string account:string id:string new-creator:string)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (so:string (ref-I|OURONET::OI|UC_ShortAccount account))
-                (sn:string (ref-I|OURONET::OI|UC_ShortAccount new-creator))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Hands Company {} from {} to {}. BOTH accounts must sign this transaction" [id so sn])]
-                [(format "Company {} handed over to {}" [id sn])]
-                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
-        ))
-    (defun INFO_DEMIPAD|Deposit:object{OuronetInfoV4.ClientInfo} (patron:string donor:string asset-id:string amount-in-dollars:decimal type:integer direct-injection:bool max-cost:decimal)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (sd:string (ref-I|OURONET::OI|UC_ShortAccount donor))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Deposits {} $ worth against {} into the Launchpad from {}" [amount-in-dollars asset-id sd])]
-                [(format "Succesfully deposited {} $ worth against {} into Demipad from {}" [amount-in-dollars asset-id sd])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DEMIPAD::URCi_Deposit donor asset-id amount-in-dollars type direct-injection)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
-        ))
-    (defun INFO_DEMIPAD|Withdraw:object{OuronetInfoV4.ClientInfo} (patron:string asset-id:string type:integer destination:string)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
-                (amount:decimal (ref-DEMIPAD::URv_Funds asset-id type))
-                (working-id:string (if (= type 1) (ref-DALOS::UR_WrappedStoaID) (if (= type 2) (ref-DALOS::UR_SilverStoaID) (ref-DALOS::UR_OuroborosID))))
-                (sd:string (ref-I|OURONET::OI|UC_ShortAccount destination))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Withdraws {} {} accumulated in the Launchpad to {}" [amount working-id sd])]
-                [(format "Succesfully withdrawn {} {} from Demipad to {}" [amount working-id sd])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-TFT::URCi_Transfer working-id lpad destination amount)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
-        ))
-    (defun INFO_DEMIPAD|FuelTrueFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string amount:decimal)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Fuels {} {} (TrueFungible) to the Launchpad from {}" [amount asset-id sa])]
-                [(format "Succesfully fueled {} {} to the Launchpad from {}" [amount asset-id sa])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-TFT::URCi_Transfer asset-id client lpad amount)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
-        ))
-    (defun INFO_DEMIPAD|RetrieveTrueFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string amount:decimal)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Retrieves {} {} (TrueFungible) from the Launchpad to {}" [amount asset-id sa])]
-                [(format "Succesfully retrieved {} {} from the Launchpad to {}" [amount asset-id sa])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-TFT::URCi_Transfer asset-id lpad client amount)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
-        ))
-    (defun INFO_DEMIPAD|FuelOrtoFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer])
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Fuels {} Nonces {} (OrtoFungible) to the Launchpad from {}" [asset-id nonces sa])]
-                [(format "Succesfully fueled {} Nonces {} to the Launchpad from {}" [asset-id nonces sa])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPOF::URCi_MoveCumulator asset-id nonces false)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [nonces])
-        ))
-    (defun INFO_DEMIPAD|RetrieveOrtoFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer])
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Retrieves {} Nonces {} (OrtoFungible) from the Launchpad to {}" [asset-id nonces sa])]
-                [(format "Succesfully retrieved {} Nonces {} from the Launchpad to {}" [asset-id nonces sa])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPOF::URCi_MoveCumulator asset-id nonces false)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [nonces])
-        ))
-    (defun INFO_DEMIPAD|FuelSemiFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer] amounts:[integer])
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Fuels {} Nonces {} Amounts {} (SemiFungible) to the Launchpad from {}" [asset-id nonces amounts sa])]
-                [(format "Succesfully fueled {} Nonces {} to the Launchpad from {}" [asset-id nonces sa])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DEMIPAD::URCi_TransmitSemiFungibles client asset-id nonces amounts true)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [amounts])
-        ))
-    (defun INFO_DEMIPAD|RetrieveSemiFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer] amounts:[integer])
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Retrieves {} Nonces {} Amounts {} (SemiFungible) from the Launchpad to {}" [asset-id nonces amounts sa])]
-                [(format "Succesfully retrieved {} Nonces {} from the Launchpad to {}" [asset-id nonces sa])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DEMIPAD::URCi_TransmitSemiFungibles client asset-id nonces amounts false)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [amounts])
-        ))
-    (defun INFO_DEMIPAD|FuelNonFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer] amounts:[integer])
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Fuels {} Nonces {} (NonFungible) to the Launchpad from {}" [asset-id nonces sa])]
-                [(format "Succesfully fueled {} Nonces {} to the Launchpad from {}" [asset-id nonces sa])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DEMIPAD::URCi_TransmitNonFungibles client asset-id nonces amounts true)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [nonces])
-        ))
-    (defun INFO_DEMIPAD|RetrieveNonFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer] amounts:[integer])
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Retrieves {} Nonces {} (NonFungible) from the Launchpad to {}" [asset-id nonces sa])]
-                [(format "Succesfully retrieved {} Nonces {} from the Launchpad to {}" [asset-id nonces sa])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DEMIPAD::URCi_TransmitNonFungibles client asset-id nonces amounts false)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [nonces])
-        ))
-    (defun INFO_EQUITY|IssueCompany:object{OuronetInfoV4.ClientInfo} (patron:string creator-account:string collection-name:string)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC-I:module{DpdcIssueV4} DPDC-I)
-                (ref-EQUITY:module{EquityV7} EQUITY)
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount creator-account))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Issues the 8-element Shareholder (Equity) SFT Collection '{}' on Account {}" [collection-name sa])]
-                [(format "Shareholder Collection '{}' issued succesfully on Account {}" [collection-name sa])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-EQUITY::URCi_IssueShareholderCollection)))
-                (ref-I|OURONET::OI|UDC_DynamicStoaCost patron
-                    (+ (ref-DPDC-I::URCi_IssueCollectionStoa true)
-                       (ref-IGNIS::UC_StoaPrice "issue-shareholder"))) [])
-        ))
-    (defun INFO_EQUITY|MorphEquity:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string input-nonce:integer input-amount:integer output-nonce:integer)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-EQUITY:module{EquityV7} EQUITY)
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Morphs {} shares of {} Nonce {} into Nonce {} on Account {}" [input-amount id input-nonce output-nonce sa])]
-                [(format "Succesfully morphed {} {} Nonce {} shares into Nonce {} on {}" [input-amount id input-nonce output-nonce sa])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-EQUITY::URCi_MorphPackageShares account id input-nonce input-amount output-nonce)))
-                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
-        ))
-)
-
-
-;; ===== 2_CITIZEN/4_BunniesMinter/02_KBunnies.pact ==================
-;; KBunniesV1: already deployed and unchanged -- see LIVE_INTERFACES
-
-(module KBN GOV
-    (implements KBunniesV1)
-    (defconst GOV|MD_KBN                                (keyset-ref-guard (GOV|Demiurgoi)))
-    (defcap GOV ()                                      (compose-capability (GOV|DPL_NFT_ADMIN)))
-    (defcap GOV|DPL_NFT_ADMIN ()                        (enforce-guard GOV|MD_KBN))
-    (defun GOV|Demiurgoi ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-            )
-            (ref-DALOS::GOV|Demiurgoi)
-        )
-    )
-    (defconst B                                         (CT_Bar))
-    (defconst R                                         100.0)  
-    (defconst IR-L                                      1600.0) 
-    (defconst IR-C                                      20.0)   
-    (defconst T true)
-    (defconst F false)
-    (defconst D-L "Golden Bunnies, the most precious Bunnies in the whole of Existance, makes the dreams come true for their Owners")
-    (defconst D-C "Born on MultiversX, fled to Ouronet, ready for Unity, primed for Cryptoplasm, the Bunny Collection is here to make your dreams come true.")
-    (defconst TYPE
-        (let
-            (
-                (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-            )
-            (ref-DPDC-UDC::UDC_URI|Type T F F F F F F)
-        )
-    )
-    (defconst ZD
-        (let
-            (
-                (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-            )
-            (ref-DPDC-UDC::UDC_ZeroURI|Data)
-        )
-    )
-    (defschema BunnyMetaData
-        Rarity:string
-        Background:string
-        Clothes:string
-        Ear:string
-        Eyes:string
-        Hats:string
-        Mouth:string
-    )
-    (defcap SECURE ()
-        true
-    )
-    (defun CT_Namespace ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_NS_USE)
-        )
-    )
-    (defun CT_Bar ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_BAR)
-        )
-    )
-    (defun UDC_MetaData:object{BunnyMetaData} (a:[string])
-        {"Rarity"       : (at 0 a)
-        ,"Background"   : (at 1 a)
-        ,"Clothes"      : (at 2 a)
-        ,"Ear"          : (at 3 a)
-        ,"Eyes"         : (at 4 a)
-        ,"Hats"         : (at 5 a)
-        ,"Mouth"        : (at 6 a)
-        }
-    )
-    (defun UC_IpfsLink:string (starting-position:integer idx:integer small-or-big:bool)
-        (let
-            (
-                (ipfs:string "https://ipfs.io/ipfs/QmYjHPWPxCeHGu9vgYUbzjmWo34A2z3CNuYmU6MEzgUSzP/")
-                (type:string (if small-or-big "512x512" "FULL"))
-                (folder:string "/06_DemiBunnies/")
-                (number:integer (+ starting-position idx))
-                (num-str:string (format "{}" [number]))
-                (padded-num:string
-                    (if (< number 1000)
-                        (if (< number 100)
-                            (if (< number 10)
-                                (+ "000" num-str)
-                                (+ "00" num-str)
-                            )
-                            (+ "0" num-str)
-                        )
-                        num-str
-                    )
-                )
-                (jpg:string ".jpg")
-            )
-            (concat [ipfs type folder padded-num jpg])
-        )
-    )
-    (defun A_Step01 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 1 70 mdm)
-    )
-    (defun A_Step02 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 71 70 mdm)
-    )
-    (defun A_Step03 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 141 70 mdm)
-    )
-    (defun A_Step04 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 211 70 mdm)
-    )
-    (defun A_Step05 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 281 70 mdm)
-    )
-    (defun A_Step06 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 351 70 mdm)
-    )
-    (defun A_Step07 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 421 70 mdm)
-    )
-    (defun A_Step08 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 491 70 mdm)
-    )
-    (defun A_Step09 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 561 70 mdm)
-    )
-    (defun A_Step10 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 631 70 mdm)
-    )
-    (defun A_Step11 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 701 70 mdm)
-    )
-    (defun A_Step12 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 771 70 mdm)
-    )
-    (defun A_Step13 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 841 70 mdm)
-    )
-    (defun A_Step14 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 911 70 mdm)
-    )
-    (defun A_Step15 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 981 70 mdm)
-    )
-    (defun A_Step16 (patron:string kbn-id:string mdm:[[string]])
-        (C_Spawn patron kbn-id 1051 70 mdm)
-    )
-    (defun A_BunnyRGBSet (patron:string kbn-id:string)
-        (let
-            (
-                (ref-DPDC:module{DpdcV4} DPDC)
-                (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-                (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-                (native-royalty:decimal (* 0.9 R))
-                (ignis-royalty:decimal (fold (*) 1.0 [0.9 3.0 IR-C]))
-                (md:object{DpdcUdcV2.NonceMetaData} (ref-DPDC-UDC::UDC_NoMetaData))
-                (set-image-small:string
-                    "https://arweave.net/O8Qy9Lv4BqtYcZSfjsv6IbTU-arQN8fb0S10F9q2Tn0")
-                (set-image-big:string
-                    "https://arweave.net/C0PgEGQdK_PGtvnit2jZuVttup2GJtVmZ6MScvYL8Ac")
-            )
-            (ref-TS02-C2::DPNF|C_DefinePrimordialSet
-                patron (ref-DPDC::UR_OwnerKonto kbn-id false) kbn-id
-                "Bunny RGB Set"
-                1.0
-                [
-                    (ref-DPDC-UDC::UDC_DPDC|AllowedNonceForSetPosition [26 56 81 110 132 138 148 197 231 242 293 315 318 404 416 490 529 656 676 680 688 693 711 725 799 808 812 823 867 887 926 927 950 965 970 998 1031 1034 1094 1108])
-                    (ref-DPDC-UDC::UDC_DPDC|AllowedNonceForSetPosition [29 84 113 120 152 169 193 245 262 296 338 346 357 359 366 380 389 410 426 459 499 513 542 586 607 642 647 653 704 721 724 766 810 813 855 861 912 931 933 1008])
-                    (ref-DPDC-UDC::UDC_DPDC|AllowedNonceForSetPosition [9 55 74 111 140 151 157 246 276 300 327 341 376 425 431 435 464 517 530 596 603 630 648 662 671 684 699 731 768 803 830 884 897 907 918 935 996 1014 1032 1096])
-                ]
-                (ref-DPDC-UDC::UDC_NonceData
-                    native-royalty
-                    ignis-royalty
-                    "Bunny RGB Set"
-                    "Red, Green and Blue eyed Bunnies in a Set. 9.0% (90% of Native Bunny Royalty) Royalty and 90% Ignis-Royalty relative to individual Elements"
-                    md
-                    (ref-DPDC-UDC::UDC_URI|Type true false false false false false false)
-                    (ref-DPDC-UDC::UDC_URI|Data set-image-small B B B B B B)
-                    (ref-DPDC-UDC::UDC_URI|Data set-image-big B B B B B B)
-                    (ref-DPDC-UDC::UDC_ZeroURI|Data)
-                )
-            )
-        )
-    )
-    (defun C_Spawn (patron:string kbn-id:string starting-position:integer number-of-positions:integer mdm:[[string]])
-        (let ((ref-DPDC:module{DpdcV4} DPDC))
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-                    (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-                    (l:integer (length mdm))
-                    (legendary:[integer] [25 175 274 388 407 873 880 954 1033 1095])
-                    (iz-legendary ())
-                )
-                (enforce (= l number-of-positions) "Invalid Number of Positions")
-                (ref-TS02-C2::DPNF|C_Create
-                    patron (ref-DPDC::UR_Verum5 kbn-id false) kbn-id
-                    (fold
-                        (lambda
-                            (acc:[object{DpdcUdcV2.DPDC|NonceData}] idx:integer)
-                            (let
-                                (
-                                    (element-number:integer (+ starting-position idx))
-                                    (iz-legendary:bool (contains element-number legendary))
-                                    (rarity:string (if iz-legendary "Legendary" "Common"))
-                                    (ignis-royalty:decimal (if iz-legendary IR-L IR-C))
-                                    (element-name:string (format "{} Bunny #{}" [rarity element-number]))
-                                    (description:string (if iz-legendary D-L D-C))
-                                )
-                                (ref-U|LST::UC_AppL acc
-                                    (ref-DPDC-UDC::UDC_NonceData
-                                        R
-                                        ignis-royalty
-                                        element-name
-                                        description
-                                        (ref-DPDC-UDC::UDC_MetaData (UDC_MetaData (at idx mdm)))
-                                        TYPE
-                                        (ref-DPDC-UDC::UDC_URI|Data (UC_IpfsLink starting-position idx true) B B B B B B)
-                                        (ref-DPDC-UDC::UDC_URI|Data (UC_IpfsLink starting-position idx false) B B B B B B)
-                                        ZD
-                                    )
-                                )
-                            )
-                        )
-                        []
-                        (enumerate 0 (- (length mdm) 1))
-                    )
-                )
-            )
-        ))
-)
-
 

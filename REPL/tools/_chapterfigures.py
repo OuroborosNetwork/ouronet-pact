@@ -98,9 +98,9 @@ CLAIMS = [
     # 445/465 -> 446/466 on 2026-12-19: PureV72's rename made `INFO_AQP-FVT|InjectCurrent`
     # pair, so one more entrypoint has a preview and its param list differs like almost every
     # other. `preview_params_same` is UNCHANGED at 20 -- the new pair joined the diff side.
-    ("03-cost-preview.md", "**446 of the 466 entrypoints have a preview", "preview_params_diff", 446),
+    ("03-cost-preview.md", "**457 of the 477 entrypoints have a preview", "preview_params_diff", 457),
     ("03-cost-preview.md", "Only 20 match",                          "preview_params_same", 20),
-    ("03-cost-preview.md", "carries **479** of them",                "previews",            479),
+    ("03-cost-preview.md", "carries **490** of them",                "previews",            490),
     # PAIRED IS NOT THE ENTRYPOINT COUNT, and conflating them is how this line went stale once
     # already. CORRECTED 2026-10-10: the gap it described is CLOSED -- all 437 entrypoints now
     # have an `INFO_` preview, because PureV6 gave the four `CC_Vacate*` the previews they had
@@ -108,7 +108,7 @@ CLAIMS = [
     # the two look interchangeable the first time. They are still different questions; this row
     # checks `paired`, and it will diverge again the next time an entrypoint ships ahead of its
     # preview.
-    ("03-cost-preview.md", "**466 of the 467** client",            "paired",              466),
+    ("03-cost-preview.md", "**477 of the 478** client",            "paired",              477),
     # 2 -> 1 on 2026-12-19. The one that went away was never a missing reader: it was the
     # `LightInject`/`InjectCurrent` NAME mismatch, fixed by PureV72. The remaining one is
     # `AQP-FVT|C_IssueScoreFromLatchedTemplate`, genuinely without an `INFO_`.
@@ -117,7 +117,10 @@ CLAIMS = [
     # are live and unpriceable by a client; the twelfth is `AQP-FVT|C_IssueScoreFromLatchedTemplate`,
     # unpaired since PureV63. "Handle `preview: null`" stopped being advice and became the only
     # way to render the stake surface.
-    ("03-cost-preview.md", "**TWELVE ARE UNPAIRED",                 "unpaired",            12),
+        # 12 -> 1 on 2026-12-22. PureV77 shipped the eleven `INFO_AQP-STAKE|*` readers V76 had left
+    # behind, so `previews` went 479 -> 490 and `paired` 466 -> 477. The remaining one is
+    # `AQP-FVT|C_IssueScoreFromLatchedTemplate`, unpaired since PureV63 and unrelated.
+    ("03-cost-preview.md", "**ONE IS UNPAIRED",                     "unpaired",            1),
     ("03-cost-preview.md", "**Twenty-three** entrypoints have a reader", "alias_paired",    23),
     ("02-signing-and-caps.md", "470 of the 478 client entrypoints",  "sponsored",           470),
     ("02-signing-and-caps.md", "Every one of those 470",             "sponsored",           470),

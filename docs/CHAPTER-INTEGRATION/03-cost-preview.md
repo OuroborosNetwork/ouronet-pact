@@ -16,7 +16,7 @@ over live state — tier discounts, fee toggles, per-pool settings, route length
 concatenation that exists nowhere outside its reader.
 
 So the only honest way to show a cost is to **ask the chain**, through the `INFO_` reader paired
-with the operation. The registry carries **479** of them, paired with **466 of the 467** client
+with the operation. The registry carries **490** of them, paired with **477 of the 478** client
 entrypoints.
 
 **ONE IS UNPAIRED, down from two: the NAMING MISTAKE is fixed and shipped.** For a stretch
@@ -55,24 +55,26 @@ engage because the client could not quote a cost against the IGNIS they held.
 
 PureV52 gave all three a preview (`URCi_IssueAgency` on the core, three `INFO_AQP-DSA|*` readers
 on AQP-INFO), and `unpaired` reached **0** for the first time since this figure was checked. It
-held until PureV63. **TWELVE ARE UNPAIRED** today, and that figure is a measurement, never a
+held until PureV63. **ONE IS UNPAIRED** today, and that figure is a measurement, never a
 property.
 
-**DO NOT READ IT AS A GUARANTEE — AND THIS PARAGRAPH HAS NOW WATCHED IT BREAK TWICE.** The
-sentence that stood here said a client assuming a preview exists "is relying on a coincidence
-this chapter has already watched break once." It broke again on **2026-12-22**, and at the
-largest scale yet: PureV76 shipped `AQP-STAKE`'s **eleven** SHORT client twins — three
-beneficiary reassigns and the eight stake/unstake pairs — ahead of their `INFO_` readers. Eleven
-entrypoints are live, callable, correctly priced by the chain, and **unquotable by a client**.
-The twelfth is `AQP-FVT|C_IssueScoreFromLatchedTemplate`, unpaired since PureV63.
+**DO NOT READ IT AS A GUARANTEE — THIS PARAGRAPH HAS WATCHED IT BREAK TWICE AND BE REPAIRED
+ONCE.** The sentence that stood here said a client assuming a preview exists "is relying on a
+coincidence this chapter has already watched break once." It broke again on **2026-12-22**, at
+the largest scale yet: PureV76 shipped `AQP-STAKE`'s **eleven** SHORT client twins — three
+beneficiary reassigns and the eight stake/unstake pairs — ahead of their `INFO_` readers, taking
+`unpaired` from 1 to 12. PureV77 shipped the eleven readers the following day and took it back
+to 1; `previews` went 479 → 490 and `paired` 466 → 477. The survivor is
+`AQP-FVT|C_IssueScoreFromLatchedTemplate`, unpaired since PureV63 and unrelated to either round.
 
-**THE COST IS NOT THEORETICAL.** `generate-execution-specs.py` emits an entrypoint with no
-preview as the string `"no INFO preview"` rather than a spec, so the Papyrus has nothing to
-render and the cheap stake path cannot be driven from the UI at all — the expensive `AQP-POOL|CC_*`
-twin remains the only callable one until eleven one-line `INFO_` readers land on `AQP-INFO`.
-That module implements no interface, so the repair is module-only and one transaction; what it
-is not is free, and it is the reason a preview belongs in the SAME round as the entrypoint it
-prices.
+**THE COST WAS NOT THEORETICAL, WHICH IS WHY IT TOOK A ROUND OF ITS OWN.**
+`generate-execution-specs.py` emits an entrypoint with no preview as the string
+`"no INFO preview"` rather than a spec, so the Papyrus had nothing to render and the cheap stake
+path could not be driven from the UI AT ALL — the expensive `AQP-POOL|CC_*` twin stayed the only
+callable one, and a measured 40–60% gas saving sat on chain unreachable for a day. `AQP-INFO`
+implements no interface, so the repair was module-only and one transaction; what it was not is
+free. **A PREVIEW BELONGS IN THE SAME ROUND AS THE ENTRYPOINT IT PRICES**, and V77 exists
+because that rule was not followed.
 
 **Handle `preview: null`.** It is no longer a precaution against a hypothetical.
 
@@ -107,7 +109,7 @@ SEE will hide anything misnamed, and it will hide it silently.
 
 ## 1. The hazard that dominates everything else
 
-**446 of the 466 entrypoints have a preview whose parameter list differs from their own.**
+**457 of the 477 entrypoints have a preview whose parameter list differs from their own.**
 Only 20 match. Different names, different order, different arity.
 
 A live example — the two are not close:

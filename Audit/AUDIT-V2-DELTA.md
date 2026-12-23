@@ -2490,3 +2490,29 @@ and then compared against a BASE SCORE, with nothing converting between them (~1
 `g` will be compared against. **They only meet in a third module**, so no per-function assertion
 in this suite can reach it, and a re-audit of AQP-DOM alone will not either. It is OPEN and is a
 judgement about intent, not a defect in this file.
+
+### `05b_STAKE.pact` · `02_KBunnies.pact` · `05_STOAICO.pact` — SURFACED 2026-12-23 BY REGENERATION, NOT BY CHANGE
+
+These three carry **no modification of their own** in this round — `git diff` is empty for all
+three. They appear here because the V80 allocation work made the generated artefacts stale, which
+forced `_publishprep.py` to run, which is the only thing that consults this ledger. **The debt is
+older than the round that revealed it**, and that is worth stating plainly rather than letting the
+date imply otherwise.
+
+#### What a re-audit must re-run — and for two of them the honest answer is "nothing new"
+
+| module | entrypoint surface | verdict |
+|---|---|---|
+| `05b_STAKE.pact` (AQP-STAKE) | 11 `C_` twins over 3 shared `XI_1\|` recipes | **PureV76's own suite stands.** Every twin is exercised by `<<TX-FVT-*-SHORT>>` and proved by `_executorenforced.py`. No signature moved in V80. |
+| `02_KBunnies.pact` | citizen minter, `A_StepNN → C_Spawn` | **`Stage_02/[5.1]`-shaped coverage stands.** It is a citizen module: the executor canon does not reach it (owner ruling 2026-09-26), and it returns a Talos string rather than an `OutputCumulator`, so the self-`C_` rule does not apply. |
+| `05_STOAICO.pact` | citizen ICO, `C_Collect` + previews | **Unaffected by V80.** Its `C_Collect` shares a bare name with `AQP-FVT|C_Collect` and nothing else — different module, different Talos, different arity. Registry keys carry the module, so there is no collision; `_registry.py` reports `DUPLICATES: NONE`. |
+
+#### What is NOT claimed here
+
+This block records that **V80 changed nothing in these three**, so no V80 finding can attach to
+them. It does **not** assert they have been audited to the standard of the sweep — `05b_STAKE` is
+a December module, and the two citizen files have never had a sweep turn. Whoever next runs a real
+audit should treat all three as **unaudited surface**, not as cleared.
+
+**Invalidates no prior finding.** Adds none.
+

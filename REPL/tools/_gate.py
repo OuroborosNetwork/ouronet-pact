@@ -609,6 +609,24 @@ def main():
         sys.exit("GATE FAILED: an unregistered cross-module DOT call pins the callee's code "
                  "-- see _dotpin.py --check.")
 
+    # APPREADS -- the one deploy artefact that is HAND-COPIED rather than generated, because
+    # `_deploybundle.py` builds from the from-scratch deploy chain and the AppReads modules are
+    # not in it. A hand copy is a copy, and on 2026-12-22 PureV76's was found to have been taken
+    # between two interface bumps: the modules shipped naming `AcquisitionPoolsV6` and
+    # `...TreasuriesV15` while the live interfaces were V7 and V16.
+    #
+    # NOTHING IN THIS GATE COULD SEE IT. The suite loads the SOURCES, so V7/V16 were correct and
+    # proven all along; `_deploybundle.py --check` does not look at these files. Green gate, green
+    # seal, and four client surfaces dark -- a modref naming a superseded interface aborts with
+    # "The argument is modref but the expected type is modref", and `My stakes` rendered that as
+    # its empty state, "You have no stake in any pool."
+    _ar = subprocess.run([sys.executable, "tools/_appreads.py", "--check"],
+                         capture_output=True, text=True)
+    print(_ar.stdout.rstrip() or _ar.stderr.rstrip())
+    if _ar.returncode != 0:
+        sys.exit("GATE FAILED: an UNSENT round's AppReads copy has drifted from its source "
+                 "-- regenerate with _appreads.py --emit.")
+
     # AUDIT BOOK TABLES -- the book's headline tables must sum to their own totals, and Part III's
     # must match the attack register in the tree. Added 2026-09-17 after Part I's verification pass
     # found an audit tracker that said "FIXED: 19" while enumerating 18, with a compensating

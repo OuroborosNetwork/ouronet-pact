@@ -13,16 +13,16 @@ Counts are of definitions in the tree, interface declarations included.
 
 | prefix | uses | what it promises |
 |---|---:|---|
-| `UR_` | 1,608 | reads one row or field by key |
-| `C_` | 1,567 | client entry — builds the bill; reachable only through Talos |
-| `URC_` | 979 | reads and derives; no `enforce` |
-| `UEV_` | 729 | reads and `enforce`s; failure aborts the transaction |
-| `URCi_` | 704 | **cost reader** — the single source both billing and the preview call |
-| `INFO_` | 692 | operation preview returning a client-facing cost and description |
+| `UR_` | 1,612 | reads one row or field by key |
+| `C_` | 1,575 | client entry — builds the bill; reachable only through Talos |
+| `URC_` | 991 | reads and derives; no `enforce` |
+| `UEV_` | 731 | reads and `enforce`s; failure aborts the transaction |
+| `URCi_` | 708 | **cost reader** — the single source both billing and the preview call |
+| `INFO_` | 694 | operation preview returning a client-facing cost and description |
+| `UC_` | 617 | pure compute on arguments only — no table reads, no `enforce` |
 | `A_` | 600 | admin-key mutation |
-| `UC_` | 597 | pure compute on arguments only — no table reads, no `enforce` |
-| `XI_` | 434 | internal write, this module only, under a capability |
-| `XE_` | 408 | entry point for other modules only |
+| `XI_` | 439 | internal write, this module only, under a capability |
+| `XE_` | 412 | entry point for other modules only |
 | `UDC_` | 359 | data construction — a named constructor for an object |
 | `CT_` | 282 | a constant, exposed as a function |
 | `URH_` | 215 | **scan** — walks a table. Off the execution path; cost grows with data |
@@ -30,7 +30,7 @@ Counts are of definitions in the tree, interface declarations included.
 | `P|` | 127 | policy — inter-module authorisation |
 | `CC_` | 126 | client entry that reaches a **scan** |
 | `WU_` | 88 | write — update |
-| `UCk_` | 72 | **key builder** — composes a table's composite row key. Pure; returns a string, not a table |
+| `UCk_` | 74 | **key builder** — composes a table's composite row key. Pure; returns a string, not a table |
 | `XB_` | 64 | callable both internally and externally |
 | `SC_` | 54 | smart-contract account name — a constant, exposed as a function |
 | `URHC_` | 46 | scan and derive. Off the execution path |
@@ -38,7 +38,7 @@ Counts are of definitions in the tree, interface declarations included.
 | `CAP_` | 44 | account-ownership enforcement |
 | `URCv_` | 42 | `URC_` with an intrinsic guard |
 | `Cp_` | 38 | client multi-transaction recipe, no scan |
-| `WW_` | 30 | write — upsert |
+| `WW_` | 32 | write — upsert |
 | `URCx_` | 27 | `URC_` auxiliary |
 | `CCp_` | 26 | client recipe that reaches a scan |
 | `WI_` | 25 | write — insert |

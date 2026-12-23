@@ -165,7 +165,7 @@
             \ needs the id is the one deciding whether to take one."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
             )
             ;;`UC_SplitString` takes the SPLITTER first and the subject second -- the opposite of

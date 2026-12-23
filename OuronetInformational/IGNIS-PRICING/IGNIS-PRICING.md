@@ -290,7 +290,7 @@ STOA; the constants-only conversion (65 table reads lifted); the `define-set` / 
 
 ## What is open
 
-**492** Talos client functions carry a price; **15** carry no row, and the sheet now says which:
+**494** Talos client functions carry a price; **15** carry no row, and the sheet now says which:
 *(2026-12-21, +11: the `AQP-STAKE|C_*` SHORT twins -- three reassigns and the eight
 stake/unstakes. They add no PRICE -- each quotes the
 same figure through the same `URCi_` as its `AQP-POOL|CC_` sibling, because IGNIS is a protocol
@@ -349,7 +349,7 @@ that a price classification driven by prose will move when prose moves, so a flo
 fixed charge should be confirmed against the cumulator rather than trusted.)*
 
 ```
-232 exact  ·  192 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  17 unpriced
+234 exact  ·  192 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  17 unpriced
 ```
 
 **NEW OP, 2026-12-14: `AQP-FVT|C_InjectCurrent`.** UNPRICED, taking the tally from 16 to 17, and it is

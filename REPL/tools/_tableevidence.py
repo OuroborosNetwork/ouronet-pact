@@ -245,6 +245,14 @@ SHIPPING = {
     # the deploy-file path is prose to it. A registry keyed on a filename rots exactly like one
     # keyed on a function name; see `_ignis_deter_worksheet.py`, where the same shape silently
     # un-priced an operation in this same round.
+    #
+    # FILLED 2026-12-23 FOR PureV80, the allocation round. Two new AQP-SCORE tables carry the
+    # DEB and booster-class allocations that make a score INCAPABLE of going stale -- the design
+    # that deletes the whole detect-and-repair subsystem. AQP-SCORE is an EXISTING module, so
+    # its create-tables are suppressed in upgrade mode and these two must ship in a manual
+    # transaction, exactly like `FVT|T|RPS|Lanes` above.
+    "AQP-SCORE.SCR|T|DebAllocation":   "Deploy/PureV80/02_MANUAL_create-allocation-tables.pact",
+    "AQP-SCORE.SCR|T|BoostAllocation": "Deploy/PureV80/02_MANUAL_create-allocation-tables.pact",
 }
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case

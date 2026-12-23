@@ -203,7 +203,7 @@
     (defun INFO_AQP-SCR|IssueLiquidityScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer lp-denominator:string mx-frozen:decimal mx-sleeping:decimal)
         @doc "Cost preview for AQP-SCR|C_IssueLiquidityScore. IGNIS GAS|ISSUE-SCORE + STOA 'smart'."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -220,7 +220,7 @@
     (defun INFO_AQP-SCR|IssueTrueFungibleScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer mx-frozen:decimal)
         @doc "Cost preview for AQP-SCR|C_IssueTrueFungibleScore. IGNIS GAS|ISSUE-SCORE + STOA 'smart'."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -237,7 +237,7 @@
     (defun INFO_AQP-SCR|IssueOrtoFungibleScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer mx-sleeping:decimal mx-hibernated:decimal)
         @doc "Cost preview for AQP-SCR|C_IssueOrtoFungibleScore. IGNIS GAS|ISSUE-SCORE + STOA 'smart'."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -254,7 +254,7 @@
     (defun INFO_AQP-SCR|IssueSemiFungibleScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer sft-equality:bool)
         @doc "Cost preview for AQP-SCR|C_IssueSemiFungibleScore. IGNIS GAS|ISSUE-SCORE + STOA 'smart'."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -271,7 +271,7 @@
     (defun INFO_AQP-SCR|IssueNonFungibleScore:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string score-name:string precision:integer nft-score-model:integer)
         @doc "Cost preview for AQP-SCR|C_IssueNonFungibleScore. IGNIS GAS|ISSUE-SCORE + STOA 'smart'."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -285,10 +285,68 @@
             )
         
         ))
+    (defun INFO_AQP-SCR|SetDebSlot:object{OuronetInfoV4.ClientInfo}
+        (patron:string ouronet-account:string position:integer score-entity-id:string)
+        @doc "Cost preview for AQP-SCR|C_SetDebSlot. Reports the account's CURRENT capacity and \
+            \ occupancy, because the only thing that can refuse this call -- other than ownership \
+            \ -- is a position outside what the live Elite tier grants."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: allocate (or clear, with BAR) one DEB slot."
+                 "An entity in a slot has your Elite DEB applied to it. An entity NOT in one is multiplied by 1.0 -- unboosted, which is a value, not a fault."
+                 "Capacity is 1 + your small Elite tier. Slots auto-fill as you stake; when full nothing is evicted, so this is how you choose."]
+                [(format "Account {}: {} of {} slot(s) in use. Setting position {} to {}."
+                    [(ref-I|OURONET::OI|UC_ShortAccount ouronet-account)
+                     (at "active" (ref-SCR::UR_DebAllocation ouronet-account))
+                     (ref-SCR::URC_DebSlotCapacityOf ouronet-account)
+                     position score-entity-id])
+                 (if (>= position (ref-SCR::URC_DebSlotCapacityOf ouronet-account))
+                     "REFUSED: that position is beyond what your current Elite tier grants. Raise the tier or pick a lower position."
+                     "Position is within your current capacity.")]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                        (ref-SCR::URCi_SetDebSlot ouronet-account [score-entity-id])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-SCR|SetBoostSlot:object{OuronetInfoV4.ClientInfo}
+        (patron:string ouronet-account:string boost-class-id:string position:integer
+         score-entity-id:string)
+        @doc "Cost preview for AQP-SCR|C_SetBoostSlot. Seven slots per boost class, flat -- so \
+            \ unlike the DEB allocation the capacity never moves and the only refusals are \
+            \ ownership, an out-of-range position, and an entity that does not exist."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: allocate (or clear, with BAR) one of seven boost slots for ONE boost class."
+                 "An entity in a slot takes your aggregate promile in that class. An entity not in one takes 0.0 -- no boost."
+                 "Seven is a flat bound per class and does not change with your Elite tier."]
+                [(format "Account {}, class {}: {} of 7 slot(s) in use. Setting position {} to {}."
+                    [(ref-I|OURONET::OI|UC_ShortAccount ouronet-account) boost-class-id
+                     (at "active" (ref-SCR::UR_BoostAllocation ouronet-account boost-class-id))
+                     position score-entity-id])
+                 (if (>= position 7)
+                     "REFUSED: positions are 0..6."
+                     "Position is in range.")]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                        (ref-SCR::URCi_SetBoostSlot ouronet-account [boost-class-id score-entity-id])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
     (defun INFO_AQP-SCR|RotateScoreOwnership:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string new-owner-konto:string)
         @doc "Cost preview for AQP-SCR|C_RotateScoreOwnership. IGNIS 'ignis|medium' tier; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -305,7 +363,7 @@
     (defun INFO_AQP-SCR|ControlScore:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string new-can-upgrade:bool new-can-change-owner:bool)
         @doc "Cost preview for AQP-SCR|C_ControlScore. IGNIS 'ignis|medium' tier; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -322,7 +380,7 @@
     (defun INFO_AQP-SCR|CreateScoreBoostClassLink:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string boost-class-id:string)
         @doc "Cost preview for AQP-SCR|C_CreateScoreBoostClassLink. IGNIS 'ignis|biggest' tier; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -339,7 +397,7 @@
     (defun INFO_AQP-SCR|CreateScoreBoostLink:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string boost-score-id:string)
         @doc "Cost preview for AQP-SCR|C_CreateScoreBoostLink. IGNIS 'ignis|biggest' tier; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -357,7 +415,7 @@
         (patron:string score-id:string flag:bool)
         @doc "Cost preview for AQP-SCR|C_SetSingleShareWeight. IGNIS 'ignis|medium' tier; no STOA. \
             \ Reversible, but refused unless the score is empty (vacate first) and not drift-locked."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -376,7 +434,7 @@
     (defun INFO_AQP-SCR|EnableDebBoost:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string)
         @doc "Cost preview for AQP-SCR|C_EnableDebBoost. IGNIS 'ignis|medium' tier; no STOA. Irreversible."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -395,7 +453,7 @@
         @doc "Cost preview for AQP-SCR|C_LockScoreDrift. IGNIS only; no STOA. IRREVERSIBLE -- and \
             \ the preview says what it costs the score afterwards, not just what it costs now: a \
             \ locked score can never acquire deb-boost or a boost-class link."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -413,7 +471,7 @@
     (defun INFO_AQP-SCR|IssueTriplet:object{OuronetInfoV4.ClientInfo}
         (patron:string bronze-score-id:string silver-score-id:string golden-score-id:string)
         @doc "Cost preview for AQP-SCR|C_IssueTriplet. IGNIS GAS|ISSUE-TRIPLET; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -430,7 +488,7 @@
     (defun INFO_AQP-SCR|IssueSingleScoreModel:object{OuronetInfoV4.ClientInfo}
         (patron:string model-name:string score-class:integer collectable-id:string precision:integer nonces:[integer] nonce-score-values:[decimal])
         @doc "Cost preview for AQP-SCR|C_IssueSingleScoreModel. IGNIS GAS|ISSUE-SCORE-MODEL; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -447,7 +505,7 @@
     (defun INFO_AQP-SCR|CombineTripletScoreModel:object{OuronetInfoV4.ClientInfo}
         (patron:string model-name:string bronze-model-id:string silver-model-id:string golden-model-id:string)
         @doc "Cost preview for AQP-SCR|C_CombineTripletScoreModel. IGNIS GAS|ISSUE-SCORE-MODEL; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -464,7 +522,7 @@
     (defun INFO_AQP-SCR|IssueScoreFromModel:object{OuronetInfoV4.ClientInfo}
         (patron:string owner-konto:string model-id:string agency-name:string)
         @doc "Cost preview for AQP-SCR|C_IssueScoreFromModel. IGNIS GAS|ISSUE-SCORE-MODEL; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -481,7 +539,7 @@
     (defun INFO_AQP-SCR|IssueSemiFungibleScoreDefinition:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string dpsf-id:string nonces:[integer] nonce-score-values:[decimal])
         @doc "Cost preview for AQP-SCR|C_IssueSemiFungibleScoreDefinition. IGNIS = count × 'ignis|big'; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -498,7 +556,7 @@
     (defun INFO_AQP-SCR|IssueNonFungibleScoreDefinition:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string dpnf-id:string trait-keys:[string] trait-values:[string] trait-score-values:[decimal])
         @doc "Cost preview for AQP-SCR|C_IssueNonFungibleScoreDefinition. IGNIS = count × 'ignis|biggest'; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -515,7 +573,7 @@
     (defun INFO_AQP-SCR|IssueNonFungibleSetScoreDefinition:object{OuronetInfoV4.ClientInfo}
         (patron:string score-id:string dpnf-id:string dpnf-nonce-classes:[integer] class-score-values:[decimal])
         @doc "Cost preview for AQP-SCR|C_IssueNonFungibleSetScoreDefinition. IGNIS = count × 'ignis|biggest'; no STOA."
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -966,7 +1024,7 @@
     )
     ;;<---- vacate lifecycle (fixed-cost endpoints) ---->
     (defun INFO_AQP-POOL|BatchVacateTrueFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateTfLeg}])
+        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateTfLeg}])
         @doc "Cost preview for AQP-POOL|Cp_BatchVacateTrueFungible. Multi-leg IGNIS (per-leg \
             \ tracker-zero + per-beneficiary unwind + one bulk transfer); no STOA. Fed the same \
             \ dirty-read <legs> slice the exec is fed."
@@ -987,7 +1045,7 @@
         
         ))
     (defun INFO_AQP-POOL|BatchVacateOrtoFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|Cp_BatchVacateOrtoFungible. Multi-leg IGNIS (bulk DPOF \
             \ transfer + per-nonce tracker + per-beneficiary score unwind); no STOA. Fed the same \
             \ dirty-read nonce <legs> slice the exec is fed."
@@ -1008,7 +1066,7 @@
         
         ))
     (defun INFO_AQP-POOL|BatchVacateCollectables:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|Cp_BatchVacateCollectables (son=DPSF true / DPNF false). \
             \ Multi-leg IGNIS (bulk transfer + per-nonce tracker + rollup + flat anchor + per- \
             \ beneficiary class-matched score unwind); no STOA. Fed the dirty-read nonce <legs>."
@@ -1029,7 +1087,7 @@
         
         ))
     (defun INFO_AQP-POOL|BatchDrainTrueFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateTfLeg}])
+        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateTfLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchDrainTrueFungible. Score-free drain: per-leg \
             \ tracker-zero + rollup, settle-on-last-drain only for beneficiaries fully drained \
             \ this round (live UserUnn), then one bulk transfer; no STOA. Fed the dirty-read legs."
@@ -1050,7 +1108,7 @@
         
         ))
     (defun INFO_AQP-POOL|BatchDrainOrtoFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|Cp_BatchDrainOrtoFungible. Score-free drain: bulk DPOF \
             \ transfer + per-nonce tracker + settle-on-last-drain (no anchor); no STOA. Fed the legs."
         (let ((ref-VCT:module{AcquisitionVacateV14} AQP-VCT))
@@ -1070,7 +1128,7 @@
         
         ))
     (defun INFO_AQP-POOL|BatchDrainCollectable:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|Cp_BatchDrainCollectable (son=DPSF true / DPNF false). \
             \ Score-free drain: bulk transfer + per-leg tracker + rollup + flat anchor + settle- \
             \ on-last-drain; no STOA. Fed the dirty-read nonce <legs>."
@@ -1180,9 +1238,9 @@
         ))
     (defun INFO_AQP-POOL|FullVacate:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string
-         tf-lanes:[object{AcquisitionSchemasV11.VCT|VacateTfLane}]
-         of-lanes:[object{AcquisitionSchemasV11.VCT|VacateNonceLane}]
-         coll-lanes:[object{AcquisitionSchemasV11.VCT|VacateNonceLane}]
+         tf-lanes:[object{AcquisitionSchemasV12.VCT|VacateTfLane}]
+         of-lanes:[object{AcquisitionSchemasV12.VCT|VacateNonceLane}]
+         coll-lanes:[object{AcquisitionSchemasV12.VCT|VacateNonceLane}]
          coll-son:bool)
         @doc "Cost preview for AQP-POOL|CC_FullVacate — the single-tx whole-pool vacate. Sums the \
             \ per-asset vacate cost across every dirty-read lane (TF + OF satellites + collectables); \
@@ -2049,7 +2107,7 @@
         ;;The cost comes from TS02-C3.URCi_IssueGenericEarningVault, which concatenates the SAME six
         ;;component readers the operation's own cumulators come from. Preview and charge therefore
         ;;agree by construction rather than by a number kept in step by hand.
-        (let ((ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3))
+        (let ((ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3))
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)

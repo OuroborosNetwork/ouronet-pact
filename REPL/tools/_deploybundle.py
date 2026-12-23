@@ -5136,7 +5136,7 @@ ROUNDS["2026-12-v76-aqp-short-long"] = {
            "left the other half of the Elite Dispersal feature -- staking -- with no cheap path "
            "at all. Folded rather than deferred to a V77 because none of the three interfaces "
            "involved is LIVE yet (`AcquisitionStakeV1`, `AcquisitionFarmsVaultsTreasuriesV16`, "
-           "`TalosStageTwo_ClientThreeV21`), so per the versioning policy they are edited in "
+           "`TalosStageTwo_ClientThreeV22`), so per the versioning policy they are edited in "
            "place and the cascade is paid ONCE rather than twice. "
            "\n\n"
            "ONE READER EXPLAINED ALL ELEVEN, AND THAT IS WHY THIS WAS SMALL. Measured across the "
@@ -5169,10 +5169,10 @@ ROUNDS["2026-12-v76-aqp-short-long"] = {
            "the graph, and `<<TX-FVT-11d>>` drives the real client path in BOTH directions and "
            "asserts the fixture tree is restored to the byte -- the stake, the unstake and both "
            "gas probes net to zero by construction.",
-    "interfaces": ["AcquisitionSchemasV11", "AcquisitionScoresV17",
+    "interfaces": ["AcquisitionSchemasV12", "AcquisitionScoresV18",
                    "AcquisitionRewardPerShareV18", "AcquisitionVacateV14",
                    "AcquisitionRewardEvictionV6", "AcquisitionDominanceV4",
-                   "AcquisitionStakeV1", "TalosStageTwo_ClientThreeV21"],
+                   "AcquisitionStakeV1", "TalosStageTwo_ClientThreeV22"],
     "also": [
         # THE NEW MODULE. In no cascade -- nothing names AcquisitionStakeV1 but itself and Talos.
         "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05b_STAKE.pact",

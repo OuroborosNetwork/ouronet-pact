@@ -351,6 +351,14 @@ Three traps, each of which has already been fallen into:
   transactions are nearly free and merging them is expensive — four small files cost ~180 gas in
   size charges; merged into one 229 KB transaction, ~43,300. Minimise Σ size⁷, not file count.
 
+**THE DEB/BOOSTER ALLOCATION DESIGN is written down in
+[`OuronetInformational/HANDOFFS/HANDOFF-deb-boost-allocation.md`](OuronetInformational/HANDOFFS/HANDOFF-deb-boost-allocation.md)**
+— why `AQP-FVT|CC_Inject` stopped fitting in a transaction (the freshness GATE measured
+**2,115,859 of 2,140,625 gas — 99% — and returned ZERO**), why no cheaper CHECK exists
+(conservation forces the divisor exact, so RPS-style laziness cannot apply), and the ruling that
+follows: DEB and booster boosting become a **bounded allocation the user spends**, which makes a
+score **incapable** of going stale rather than cheap to check. Status: DESIGN, not implementation.
+
 **A PLANNED body of work is scoped in
 [`OuronetInformational/HANDOFFS/HANDOFF-aqp-short-long-split.md`](OuronetInformational/HANDOFFS/HANDOFF-aqp-short-long-split.md)**
 — the AQP LONG/SHORT lane split and the new `AQP-STAKE` module. It applies the storage canon in

@@ -118,7 +118,7 @@
     (defun UC_CeilDiv:integer (numerator:integer denominator:integer))
     ;;{5.2}  Read [UR]
     ;;{5.3}  Read-Compute [URC/URCv]
-    (defun UC_EvictSlots:[object] (plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}]))
+    (defun UC_EvictSlots:[object] (plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}]))
     (defun URHC_EvictCandidateCount:integer (fvt-id:string))
     (defun URHC_EvictPage:object (fvt-id:string slot:integer after-user:string limit:integer))
     (defun URHC_BuildEvictPlans:[object] (fvt-id:string))
@@ -495,13 +495,13 @@
                 (let
                     (
                         (users:[string] (ref-RPS::URH_FvtPresentUsers fvt-id))
-                        (plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}]
+                        (plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}]
                             (ref-RPS::URHC_BuildInjectScorePlans fvt-id))
                     )
                     (filter
                         (lambda (leg:object) (> (at "claimable" leg) 0.0))
                         (fold
-                            (lambda (acc:[object] plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                            (lambda (acc:[object] plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                                 (+ acc
                                    (let
                                        (
@@ -545,7 +545,7 @@
             
             )
         ))
-    (defun UC_EvictSlots:[object] (plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}])
+    (defun UC_EvictSlots:[object] (plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}])
         @doc "THE SLOTS OF AN FVT: every (score-entity, reward-lane) pair, flattened and ordered. \
             \ \
             \ THIS IS THE AXIS EVICTION COST ACTUALLY RUNS ON, and naming it is the point of the \
@@ -564,7 +564,7 @@
             \ PURE: it reshapes the plans it is handed and reads nothing. The pool-id each slot \
             \ needs is a table read, so the caller resolves it once per slot it actually touches."
         (fold
-            (lambda (acc:[object] plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+            (lambda (acc:[object] plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                 (+ acc
                    (map (lambda (lane:string)
                           {"score-entity-type" : (at "score-entity-type" plan)

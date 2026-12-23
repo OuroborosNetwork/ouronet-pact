@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageTwo_ClientThreeV21
+(interface TalosStageTwo_ClientThreeV22
     @doc "Exposes Stage Two Third Batch of Client Functions: \
         \ the AcquisitionPools Client Functions"
 
@@ -89,6 +89,10 @@
     ;;
     ;;  [AQP-SCORE]
     ;;
+    (defun AQP-SCR|C_SetDebSlot:string
+        (patron:string executor:string position:integer score-entity-id:string))
+    (defun AQP-SCR|C_SetBoostSlot:string
+        (patron:string executor:string boost-class-id:string position:integer score-entity-id:string))
     (defun AQP-SCR|C_IssueLiquidityScore:string
         (patron:string executor:string score-name:string precision:integer lp-denominator:string mx-frozen:decimal mx-sleeping:decimal)
     )
@@ -586,7 +590,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageTwo_ClientThreeV21)
+    (implements TalosStageTwo_ClientThreeV22)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -1004,7 +1008,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (compose-capability (P|ADMINISTRATIVE-SUMMONER))
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -1326,7 +1330,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                 ;;
@@ -1799,6 +1803,61 @@
             )
         )
     )
+    (defun AQP-SCR|C_SetDebSlot:string
+        (patron:string executor:string position:integer score-entity-id:string)
+        @doc "Allocate (or clear, with BAR) one of the executor's DEB slots, and collect the \
+            \ resulting IGNIS on patron. \
+            \ \
+            \ WHY THIS ENTRYPOINT EXISTS. Slots auto-populate as scores are touched, first free \
+            \ first, and once full nothing is evicted automatically -- so a holder with more \
+            \ boostable entities than their Elite tier grants slots needs a way to CHOOSE which \
+            \ ones their DEB multiplies. This is that way, and the only one."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-SCR::C_SetDebSlot patron executor position score-entity-id)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "DEB slot {} of {} now holds {} ({} of {} slots in use)."
+                    [ position
+                      (ref-I|OURONET::OI|UC_ShortAccount executor)
+                      score-entity-id
+                      (at "active" (ref-SCR::UR_DebAllocation executor))
+                      (ref-SCR::URC_DebSlotCapacityOf executor) ])
+            )
+        )
+    )
+    (defun AQP-SCR|C_SetBoostSlot:string
+        (patron:string executor:string boost-class-id:string position:integer
+         score-entity-id:string)
+        @doc "Allocate (or clear, with BAR) one of the executor's SEVEN boost slots for one boost \
+            \ class, and collect the resulting IGNIS on patron. Seven is a flat bound per class, \
+            \ not tier-derived -- so unlike the DEB allocation there is nothing to reconcile when \
+            \ an Elite tier moves."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-SCR::C_SetBoostSlot patron executor boost-class-id position score-entity-id)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (format "Boost slot {} of class {} for {} now holds {} ({} of 7 in use)."
+                    [ position boost-class-id
+                      (ref-I|OURONET::OI|UC_ShortAccount executor)
+                      score-entity-id
+                      (at "active" (ref-SCR::UR_BoostAllocation executor boost-class-id)) ])
+            )
+        )
+    )
     (defun AQP-SCR|C_IssueLiquidityScore:string
         (patron:string executor:string score-name:string precision:integer lp-denominator:string mx-frozen:decimal mx-sleeping:decimal)
         @doc "Issues score-class 0 (LP) in AQP-SCORE and collects resulting IGNIS output on patron."
@@ -1807,7 +1866,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueLiquidityScore patron executor score-name precision lp-denominator mx-frozen mx-sleeping)
                     )
@@ -1831,7 +1890,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueTrueFungibleScore patron executor score-name precision mx-frozen)
                     )
@@ -1855,7 +1914,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueOrtoFungibleScore patron executor score-name precision mx-sleeping mx-hibernated)
                     )
@@ -1879,7 +1938,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueSemiFungibleScore patron executor score-name precision sft-equality)
                     )
@@ -1903,7 +1962,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueNonFungibleScore patron executor score-name precision nft-score-model)
                     )
@@ -1926,7 +1985,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_RotateOwnership patron executor executee score-id))
                 (format "Successfully rotated ownership for score {} to {}." [score-id (ref-I|OURONET::OI|UC_ShortAccount executee)])
@@ -1939,7 +1998,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-SCR::C_Control patron executor score-id new-can-upgrade new-can-change-owner)
@@ -1954,7 +2013,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_CreateBoostClassLink patron executor score-id boost-class-id))
                 (format "Successfully linked score {} to BoostClass {}." [score-id boost-class-id])
@@ -1967,7 +2026,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_CreateBoostLink patron executor score-id boost-score-id))
                 (format "Successfully linked score {} to boost score {}." [score-id boost-score-id])
@@ -1991,7 +2050,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_SetSingleShareWeight patron executor score-id flag))
                 (format "Score {} now weighs a raw single share: {}." [score-id flag])
@@ -2004,7 +2063,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_EnableDebBoost patron executor score-id))
                 (format "Successfully enabled DEB boost for score {}." [score-id])
@@ -2020,7 +2079,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_LockScoreDrift patron executor score-id))
                 (format "Score {} is now permanently drift-locked." [score-id])
@@ -2059,7 +2118,7 @@
             (let
                 (
                     (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 )
                 (ref-UVV::XE_UVV|LinkScore score-id)
@@ -2266,7 +2325,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueTriplet patron executor bronze-score-id silver-score-id golden-score-id)
                     )
@@ -2285,7 +2344,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueSingleScoreModel patron executor model-name score-class collectable-id precision nonces nonce-score-values boost-class-id)
                     )
@@ -2303,7 +2362,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_CombineTripletScoreModel patron executor model-name bronze-model-id silver-model-id golden-model-id)
                     )
@@ -2321,7 +2380,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueScoreFromModel patron executor model-id agency-name)
                     )
@@ -2339,7 +2398,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
@@ -2363,7 +2422,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
@@ -2387,7 +2446,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
@@ -4189,7 +4248,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
                     ;;
@@ -4903,7 +4962,7 @@
             (let*
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ref-DSA:module{DsaV10} AQP-DSA)
                     ;;The vault's model, and the asset it scores -- asked of AQP-SCORE rather than
                     ;;unpacked here. A TRIPLET model stores collectable-id BAR and score-class 0

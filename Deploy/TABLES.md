@@ -1,6 +1,6 @@
 # Tables, per module
 
-**Mode: `upgrade`.** 262 tables are defined across the modules in this plan.
+**Mode: `upgrade`.** 264 tables are defined across the modules in this plan.
 
 `(create-table X)` **fails if X already exists**, and which tables exist is a property of the chain that this repository cannot determine (see the note at the top of `REPL/tools/_deploybundle.py`). So ask the chain.
 
@@ -218,6 +218,8 @@ It returns a row per table that exists and errors on the first that does not, so
 (try "MISSING SCR|T|NF|TraitKeys" (let ((x (describe-table SCR|T|NF|TraitKeys))) "SCR|T|NF|TraitKeys"))
 (try "MISSING SCR|T|Triplet" (let ((x (describe-table SCR|T|Triplet))) "SCR|T|Triplet"))
 (try "MISSING SCR|T|ScoreEntityModel" (let ((x (describe-table SCR|T|ScoreEntityModel))) "SCR|T|ScoreEntityModel"))
+(try "MISSING SCR|T|DebAllocation" (let ((x (describe-table SCR|T|DebAllocation))) "SCR|T|DebAllocation"))
+(try "MISSING SCR|T|BoostAllocation" (let ((x (describe-table SCR|T|BoostAllocation))) "SCR|T|BoostAllocation"))
 ;; 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact
 (try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
@@ -403,7 +405,7 @@ It returns a row per table that exists and errors on the first that does not, so
 | `00_Demipad.pact` | `P|T`, `P|MT`, `DEMIPAD|T|Ledger`, `DEMIPAD|T|Properties` |
 | `00_AQP-SCHEMAS.pact` | *none* |
 | `01_ANK.pact` | `P|T`, `P|MT`, `ANK|T|Anchor`, `ANK|T|BoostClass`, `ANK|T|AssetAnchors`, `ANK|T|BoostClassScoreLinks`, `ANK|T|Anchors`, `ANK|T|UserBoost` |
-| `02_SCORE.pact` | `P|T`, `P|MT`, `SCR|T|Score`, `SCR|T|UserScore`, `SCR|T|SleepStake`, `SCR|T|SF|Score`, `SCR|T|NF|TraitScore`, `SCR|T|NF|ClassScore`, `SCR|T|SF|DefRevision`, `SCR|T|NF|DefRevision`, `SCR|T|NF|TraitKeys`, `SCR|T|Triplet`, `SCR|T|ScoreEntityModel` |
+| `02_SCORE.pact` | `P|T`, `P|MT`, `SCR|T|Score`, `SCR|T|UserScore`, `SCR|T|SleepStake`, `SCR|T|SF|Score`, `SCR|T|NF|TraitScore`, `SCR|T|NF|ClassScore`, `SCR|T|SF|DefRevision`, `SCR|T|NF|DefRevision`, `SCR|T|NF|TraitKeys`, `SCR|T|Triplet`, `SCR|T|ScoreEntityModel`, `SCR|T|DebAllocation`, `SCR|T|BoostAllocation` |
 | `03_AQP.pact` | `P|T`, `P|MT`, `AQP|T|Pool`, `AQP|T|DPTFTracker`, `AQP|T|DPOFTracker`, `AQP|T|DPSFTracker`, `AQP|T|DPNFTracker`, `AQP|T|BenDptfTotal`, `AQP|T|BenDpsfNonceTotal`, `AQP|T|BenDpnfNonceTotal`, `AQP|T|BenDpsfAnkMeta`, `AQP|T|BenDpnfAnkMeta`, `AQP|T|UserOccupancy` |
 | `03b_DOM.pact` | `P|T`, `P|MT`, `DOM|T|Epoch`, `DOM|T|Mint` |
 | `04_RPS.pact` | `P|T`, `P|MT`, `FVT|T|RPS|Global`, `FVT|T|RPS|Lanes`, `FVT|T|ScoreEntities`, `FVT|T|RPS|Member`, `FVT|T|RPS|User`, `FVT|T|RPS|LegWeight`, `FVT|T|RPS|Stream`, `FVT|T|MemberUserWeight`, `FVT|T|MemberVault`, `FVT|T|ForcedFixCount`, `FVT|T|RewardAggregate`, `FVT|T|ScoreEntityLink`, `FVT|T|MultipletFamily`, `FVT|T|UserPresence`, `FVT|T|AgencyFee`, `FVT|T|QualitySplit`, `FVT|T|DsaOracleConfig`, `FVT|T|MemberCounts`, `FVT|T|FarmTemplate`, `FVT|T|PendingMember` |

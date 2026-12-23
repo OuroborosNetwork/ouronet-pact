@@ -5,7 +5,7 @@
 ;; PRIOR: AcquisitionScoresV2 -> V2 (2026-10-06): five URH_ definition-inspection
 ;; readers added. The bump was affordable only because the canon sweep already redeploys all ten
 ;; modules that name the interface; on its own it would not have been worth the cascade.
-(interface AcquisitionScoresV17
+(interface AcquisitionScoresV18
     @doc "Interface for the AQP scoring layer. Declares readers for score config/totals, \
         \ per-(account,pool,score) user weights, SF nonce weights, and NF trait/class \
         \ definitions with revision nonces; stake-weight URC_ deltas; XE_ hooks for \
@@ -56,6 +56,18 @@
     (defun UCk_NFDefRevision:string (score-id:string dpnf-id:string))
     (defun UCk_NFTraitKeys:string (score-id:string dpnf-id:string))
     (defun UCk_Triplet:string (bronze-score-id:string silver-score-id:string golden-score-id:string))
+    ;;ALLOCATION ARITHMETIC — V80
+    (defun UC_DebSlotCapacity:integer (tier-major:integer tier-minor:integer))
+    (defun UC_SubtieredToList:[string] (band:object{AcquisitionSchemasV12.SCR|SubtieredIds}))
+    (defun UC_ListToSubtiered:object{AcquisitionSchemasV12.SCR|SubtieredIds} (l:[string]))
+    (defun UC_DebAllocationToList:[string] (row:object{AcquisitionSchemasV12.SCR|DebAllocation}))
+    (defun UC_ListToDebAllocation:object{AcquisitionSchemasV12.SCR|DebAllocation} (l:[string]))
+    (defun UC_BoostAllocationToList:[string] (row:object{AcquisitionSchemasV12.SCR|BoostAllocation}))
+    (defun UC_ListToBoostAllocation:object{AcquisitionSchemasV12.SCR|BoostAllocation} (l:[string]))
+    (defun UC_SlotListSet:[string] (l:[string] position:integer value:string))
+    (defun UC_FirstFreeSlot:integer (l:[string] capacity:integer))
+    (defun UC_TruncateSlots:[string] (l:[string] capacity:integer))
+    (defun UCk_BoostAllocation:string (ouronet-account:string boost-class-id:string))
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     ;; [UR]  read
     (defun UR_SCR|ScoreOwnerKonto:string (score-id:string))
@@ -143,9 +155,9 @@
     ;; These five are the only way to read back which assets a score was defined against,
     ;; and therefore the only way to detect a definition written against the wrong asset
     ;; (which saves cleanly and then scores 0 forever). V2 addition, 2026-10-06.
-    (defun URH_SCR|SFScoreDefinition:[object{AcquisitionSchemasV11.SCR|SF|Schema}] (score-id:string dpsf-id:string))
-    (defun URH_SCR|NFTraitScoreDefinition:[object{AcquisitionSchemasV11.SCR|NF|TraitSchema}] (score-id:string dpnf-id:string))
-    (defun URH_SCR|NFClassScoreDefinition:[object{AcquisitionSchemasV11.SCR|NF|ClassSchema}] (score-id:string dpnf-id:string))
+    (defun URH_SCR|SFScoreDefinition:[object{AcquisitionSchemasV12.SCR|SF|Schema}] (score-id:string dpsf-id:string))
+    (defun URH_SCR|NFTraitScoreDefinition:[object{AcquisitionSchemasV12.SCR|NF|TraitSchema}] (score-id:string dpnf-id:string))
+    (defun URH_SCR|NFClassScoreDefinition:[object{AcquisitionSchemasV12.SCR|NF|ClassSchema}] (score-id:string dpnf-id:string))
     (defun URH_SCR|ScoreDefinedSemiFungibles:[string] (score-id:string))
     (defun URH_SCR|ScoreDefinedNonFungibles:[string] (score-id:string))
     ;;
@@ -159,17 +171,29 @@
     (defun URCi_EnableDebBoost:object{IgnisCollectorV4.OutputCumulator} (score-id:string))
     (defun URCi_SetSingleShareWeight:object{IgnisCollectorV4.OutputCumulator} (score-id:string))
     (defun URCi_LockScoreDrift:object{IgnisCollectorV4.OutputCumulator} (score-id:string))
+    (defun URCi_SetDebSlot:object{IgnisCollectorV4.OutputCumulator} (ouronet-account:string output:[string]))
+    (defun URCi_SetBoostSlot:object{IgnisCollectorV4.OutputCumulator} (ouronet-account:string output:[string]))
     (defun URCi_IssueTriplet:object{IgnisCollectorV4.OutputCumulator} (silver-score-id:string output:[string]))
     (defun URCi_IssueSemiFungibleScoreDefinition:object{IgnisCollectorV4.OutputCumulator} (score-id:string nonces:[integer]))
     (defun URCi_IssueNonFungibleScoreDefinition:object{IgnisCollectorV4.OutputCumulator} (score-id:string trait-keys:[string]))
     (defun URCi_IssueNonFungibleSetScoreDefinition:object{IgnisCollectorV4.OutputCumulator} (score-id:string dpnf-nonce-classes:[integer]))
     (defun URCi_IssueScoreModel:object{IgnisCollectorV4.OutputCumulator} (op-key:string patron:string output:[string]))
     (defun URCi_CombineTripletModel:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    ;;ALLOCATION READERS — V80
+    (defun UR_DebAllocation:object{AcquisitionSchemasV12.SCR|DebAllocation} (ouronet-account:string))
+    (defun URC_DebSlots:[string] (ouronet-account:string))
+    (defun URC_DebSlotCapacityOf:integer (ouronet-account:string))
+    (defun URC_DebAllocated:bool (ouronet-account:string score-entity-id:string))
+    (defun UR_BoostAllocation:object{AcquisitionSchemasV12.SCR|BoostAllocation} (ouronet-account:string boost-class-id:string))
+    (defun URC_BoostSlots:[string] (ouronet-account:string boost-class-id:string))
+    (defun URC_BoostAllocated:bool (ouronet-account:string boost-class-id:string score-entity-id:string))
+    (defun URC_ScoreEntityIdOf:string (score-id:string))
     ;;{5.4}  Validate [UEV/CAP]
     ;; [UEV] enforce
     (defun UEV_NonFungibleScoreDefinition
         (score-id:string dpnf-id:string trait-score-values:[decimal] trait-keys:[string] trait-values:[string] dpnf-nonce-classes:[integer])
     )
+    (defun UEV_ScoreEntityExists (score-entity-id:string))
     ;;{5.5}  Write [W]
     ;;{5.6}  Aux/X
     ;; [XE]
@@ -215,7 +239,14 @@
             employed-ids:[string]
         )
     )
+    ;;ALLOCATION FORWARD ENTRIES — V80
+    (defun XE_ReconcileDeb:string (ouronet-account:string))
+    (defun XE_AutoAllocate:string (ouronet-account:string score-id:string boost-class-id:string))
     ;;{5.7}  User [A/C]
+    (defun C_SetDebSlot:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string position:integer score-entity-id:string))
+    (defun C_SetBoostSlot:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string boost-class-id:string position:integer score-entity-id:string))
     ;; [C]   client
     ;;
     (defun C_IssueLiquidityScore:object{IgnisCollectorV4.OutputCumulator}
@@ -323,7 +354,7 @@
     ;; REPL: REPL/Stage_02/[6.2.2]_AQP-SCORE.repl — intra-tx groups TX-SCORE-nn · mm in ;;==== … ==== lines (mm = 01.. within each begin-tx).
     ;;
     (implements OuronetPolicyV2)
-    (implements AcquisitionScoresV17)
+    (implements AcquisitionScoresV18)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -619,7 +650,7 @@
     ;;8] SCR|T|Triplet
     ;;{3.3}  tables
     ;;
-    (deftable SCR|T|Score:{AcquisitionSchemasV11.SCR|Schema})                         ;;1] Key = <Score-ID>
+    (deftable SCR|T|Score:{AcquisitionSchemasV12.SCR|Schema})                         ;;1] Key = <Score-ID>
     (defschema SCR|SleepStake
         @doc "THE TIME A SLEEPING OR HIBERNATING LOCK HAD LEFT WHEN IT WAS STAKED, so the unstake \
             \ can give back exactly what the stake awarded. One row per nonce. \
@@ -662,16 +693,18 @@
             \ again. Pact has no row delete; leaving it is both the cheapest and the safest option."
         remaining-at-stake:decimal          ;;seconds the lock had left at the moment of staking
     )
-    (deftable SCR|T|UserScore:{AcquisitionSchemasV11.SCR|UserSchema})                 ;;2] Key = <Ouronet-Account> | <Pool-ID> | <Score-ID>
+    (deftable SCR|T|UserScore:{AcquisitionSchemasV12.SCR|UserSchema})                 ;;2] Key = <Ouronet-Account> | <Pool-ID> | <Score-ID>
     (deftable SCR|T|SleepStake:{SCR|SleepStake})                                            ;;Key = <DPOF-ID> | <Nonce>
-    (deftable SCR|T|SF|Score:{AcquisitionSchemasV11.SCR|SF|Schema})                   ;;3] Key = <Score-ID> | <DPSF-ID> | <Nonce>
-    (deftable SCR|T|NF|TraitScore:{AcquisitionSchemasV11.SCR|NF|TraitSchema})         ;;4] Key = <Score-ID> | <DPNF-ID> | <Trait-Key> | <Trait-Value>
-    (deftable SCR|T|NF|ClassScore:{AcquisitionSchemasV11.SCR|NF|ClassSchema})         ;;5] Key = <Score-ID> | <DPNF-ID> | <DPNF-Nonce-Class>
-    (deftable SCR|T|SF|DefRevision:{AcquisitionSchemasV11.SCR|SF|DefRevision})        ;;6] Key = <Score-ID> | <DPSF-ID>
-    (deftable SCR|T|NF|DefRevision:{AcquisitionSchemasV11.SCR|NF|DefRevision})        ;;7] Key = <Score-ID> | <DPNF-ID>
-    (deftable SCR|T|NF|TraitKeys:{AcquisitionSchemasV11.SCR|NF|TraitKeys})            ;;7b] Key = <Score-ID> | <DPNF-ID>
-    (deftable SCR|T|Triplet:{AcquisitionSchemasV11.SCR|Triplet})                      ;;8] Key = <Triplet-ID>
-    (deftable SCR|T|ScoreEntityModel:{AcquisitionSchemasV11.SCR|ScoreEntityModel})    ;;9] Key = <Model-ID>
+    (deftable SCR|T|SF|Score:{AcquisitionSchemasV12.SCR|SF|Schema})                   ;;3] Key = <Score-ID> | <DPSF-ID> | <Nonce>
+    (deftable SCR|T|NF|TraitScore:{AcquisitionSchemasV12.SCR|NF|TraitSchema})         ;;4] Key = <Score-ID> | <DPNF-ID> | <Trait-Key> | <Trait-Value>
+    (deftable SCR|T|NF|ClassScore:{AcquisitionSchemasV12.SCR|NF|ClassSchema})         ;;5] Key = <Score-ID> | <DPNF-ID> | <DPNF-Nonce-Class>
+    (deftable SCR|T|SF|DefRevision:{AcquisitionSchemasV12.SCR|SF|DefRevision})        ;;6] Key = <Score-ID> | <DPSF-ID>
+    (deftable SCR|T|NF|DefRevision:{AcquisitionSchemasV12.SCR|NF|DefRevision})        ;;7] Key = <Score-ID> | <DPNF-ID>
+    (deftable SCR|T|NF|TraitKeys:{AcquisitionSchemasV12.SCR|NF|TraitKeys})            ;;7b] Key = <Score-ID> | <DPNF-ID>
+    (deftable SCR|T|Triplet:{AcquisitionSchemasV12.SCR|Triplet})                      ;;8] Key = <Triplet-ID>
+    (deftable SCR|T|ScoreEntityModel:{AcquisitionSchemasV12.SCR|ScoreEntityModel})    ;;9] Key = <Model-ID>
+    (deftable SCR|T|DebAllocation:{AcquisitionSchemasV12.SCR|DebAllocation})         ;;10] Key = <Ouronet-Account>
+    (deftable SCR|T|BoostAllocation:{AcquisitionSchemasV12.SCR|BoostAllocation})      ;;11] Key = <Ouronet-Account> | <Boost-Class-ID>
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
@@ -803,6 +836,64 @@
             )
             (compose-capability (SECURE))
         )
+    )
+    ;;ALLOCATION CAPABILITIES — V80.
+    ;;
+    ;;AUTHORISATION BEFORE VALIDATION, which is the 2026-09-14 ruling and matters here: if the
+    ;;"does this entity exist" check ran first, a stranger aiming at a non-existent id would be
+    ;;refused by the ARGUMENT guard and the ownership gate would never be reached -- so a test
+    ;;proving "a stranger was refused" would prove nothing, and deleting the ownership gate would
+    ;;not fail it. Ownership is asserted FIRST, every time.
+    (defcap SCR|C>SET-DEB-SLOT (ouronet-account:string position:integer score-entity-id:string)
+        @doc "Set one DEB slot. Owner of the account; the position must be within the capacity the \
+            \ CURRENT Elite tier grants; and -- owner ruling -- a slot may only be set to a score \
+            \ entity that EXISTS. BAR is permitted and means `clear this slot`."
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                ;;
+                (cap:integer (URC_DebSlotCapacityOf ouronet-account))
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership ouronet-account)
+            (enforce (fold (and) true
+                [ (>= position 0)
+                  (< position cap)
+                  (or (= score-entity-id BAR) (UEV_ScoreEntityExists score-entity-id))
+                  (or (= score-entity-id BAR)
+                      (not (URC_DebAllocated ouronet-account score-entity-id))) ])
+                (format "Invalid DEB slot {} or entity {} for {} (capacity {})"
+                        [position score-entity-id ouronet-account cap]))
+        )
+        (compose-capability (SECURE))
+    )
+    (defcap SCR|C>SET-BOOST-SLOT
+        (ouronet-account:string boost-class-id:string position:integer score-entity-id:string)
+        @doc "Set one boost slot for one class. Owner of the account; position 0..6; the entity \
+            \ must EXIST and must link to THAT class, because an entity boosted by a class it is \
+            \ not linked to would take a promile that can never apply to it."
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership ouronet-account)
+        )
+        (enforce (fold (and) true
+            [ (>= position 0)
+              (< position 7)
+              (or (= score-entity-id BAR) (UEV_ScoreEntityExists score-entity-id))
+              (or (= score-entity-id BAR)
+                  (not (URC_BoostAllocated ouronet-account boost-class-id score-entity-id))) ])
+            (format "Invalid boost slot {} or entity {} for {} class {}"
+                    [position score-entity-id ouronet-account boost-class-id]))
+        (compose-capability (SECURE))
+    )
+    (defcap SCR|XE>ALLOCATE ()
+        @doc "Forward-module allocation writes (XE_ReconcileDeb, XE_AutoAllocate). The real gate \
+            \ is P|UEV_IMC on the defun; this exists to compose SECURE, exactly as the other \
+            \ XE> capabilities in this module do."
+        (compose-capability (SECURE))
     )
     (defcap SCR|C>ISSUE-LIQUIDITY-SCORE
         (owner-konto:string score-name:string precision:integer lp-denominator:string mx-frozen:decimal mx-sleeping:decimal)
@@ -1889,9 +1980,9 @@
     ;; [UDC] construct
     ;;
     ;; Early UDC: SCR|UserSchema constructor is required before UR_U-SCR|UserScore (with-default-read default object).
-    (defun UDC_SCR|UserSchema:object{AcquisitionSchemasV11.SCR|UserSchema}
+    (defun UDC_SCR|UserSchema:object{AcquisitionSchemasV12.SCR|UserSchema}
         (a:decimal b:decimal c:decimal c1:decimal c2:decimal g:integer d:string e:string f:string)
-        @doc "Core constructor for object{AcquisitionSchemasV11.SCR|UserSchema}. c1=base-deb-score, c2=boosted-deb-score (M3); \
+        @doc "Core constructor for object{AcquisitionSchemasV12.SCR|UserSchema}. c1=base-deb-score, c2=boosted-deb-score (M3); \
             \ g=stamped-generation (vacate-v2 §5)."
         {"base-score"           : a
         ,"boosted-score"        : b
@@ -1903,7 +1994,7 @@
         ,"pool-id"              : e
         ,"score-id"             : f}
     )
-    (defun UDC_SCR|SingularUserScoreDelta:object{AcquisitionSchemasV11.SCR|SingularUserScoreDelta}
+    (defun UDC_SCR|SingularUserScoreDelta:object{AcquisitionSchemasV12.SCR|SingularUserScoreDelta}
         (
             new-user-base-score:decimal
             new-user-boosted-score:decimal
@@ -1931,9 +2022,9 @@
         ,"delta-global-boosted-deb-score"   : delta-global-boosted-deb-score}
     )
     ;;
-    (defun UDC_SCR|Schema:object{AcquisitionSchemasV11.SCR|Schema}
+    (defun UDC_SCR|Schema:object{AcquisitionSchemasV12.SCR|Schema}
         (a:string b:bool c:bool d:string e:string f:string g:string v:bool w:string h:bool h2:bool i:integer j:decimal k:decimal l:decimal l1:decimal l2:decimal m:integer m2:integer n:integer o:string p:decimal q:decimal r:decimal s:bool t:integer u:string)
-        @doc "Core constructor for object{AcquisitionSchemasV11.SCR|Schema}: every schema field is an explicit argument (use for custom UDC wrappers). l1=total-base-deb-score, l2=total-boosted-deb-score (M3); m2=vacate-generation (vacate-v2 §5)."
+        @doc "Core constructor for object{AcquisitionSchemasV12.SCR|Schema}: every schema field is an explicit argument (use for custom UDC wrappers). l1=total-base-deb-score, l2=total-boosted-deb-score (M3); m2=vacate-generation (vacate-v2 §5)."
         {"owner-konto"          : a
         ,"can-upgrade"          : b
         ,"can-change-owner"     : c
@@ -1967,50 +2058,50 @@
         ,"nft-score-model"      : t
         ,"score-id"             : u}
     )
-    (defun UDC_SCR|SF|Schema:object{AcquisitionSchemasV11.SCR|SF|Schema}
+    (defun UDC_SCR|SF|Schema:object{AcquisitionSchemasV12.SCR|SF|Schema}
         (a:decimal b:string c:string d:integer)
-        @doc "Core constructor for object{AcquisitionSchemasV11.SCR|SF|Schema}."
+        @doc "Core constructor for object{AcquisitionSchemasV12.SCR|SF|Schema}."
         {"nonce-score-value" : a
         ,"score-id"          : b
         ,"dpsf-id"           : c
         ,"nonce"             : d}
     )
-    (defun UDC_SCR|SF|DefRevision:object{AcquisitionSchemasV11.SCR|SF|DefRevision}
+    (defun UDC_SCR|SF|DefRevision:object{AcquisitionSchemasV12.SCR|SF|DefRevision}
         (a:integer b:string c:string)
-        @doc "Core constructor for object{AcquisitionSchemasV11.SCR|SF|DefRevision}."
+        @doc "Core constructor for object{AcquisitionSchemasV12.SCR|SF|DefRevision}."
         {"revision-nonce" : a
         ,"score-id"       : b
         ,"dpsf-id"        : c}
     )
-    (defun UDC_SCR|NF|TraitSchema:object{AcquisitionSchemasV11.SCR|NF|TraitSchema}
+    (defun UDC_SCR|NF|TraitSchema:object{AcquisitionSchemasV12.SCR|NF|TraitSchema}
         (a:decimal b:string c:string d:string e:string)
-        @doc "Core constructor for object{AcquisitionSchemasV11.SCR|NF|TraitSchema}: trait-score-value, score-id, dpnf-id, trait-key, trait-value."
+        @doc "Core constructor for object{AcquisitionSchemasV12.SCR|NF|TraitSchema}: trait-score-value, score-id, dpnf-id, trait-key, trait-value."
         {"trait-score-value" : a
         ,"score-id"          : b
         ,"dpnf-id"           : c
         ,"trait-key"         : d
         ,"trait-value"       : e}
     )
-    (defun UDC_SCR|NF|ClassSchema:object{AcquisitionSchemasV11.SCR|NF|ClassSchema}
+    (defun UDC_SCR|NF|ClassSchema:object{AcquisitionSchemasV12.SCR|NF|ClassSchema}
         (a:decimal b:string c:string d:integer)
-        @doc "Core constructor for object{AcquisitionSchemasV11.SCR|NF|ClassSchema}: trait-score-value, score-id, dpnf-id, dpnf-nonce-class."
+        @doc "Core constructor for object{AcquisitionSchemasV12.SCR|NF|ClassSchema}: trait-score-value, score-id, dpnf-id, dpnf-nonce-class."
         {"trait-score-value"  : a
         ,"score-id"           : b
         ,"dpnf-id"            : c
         ,"dpnf-nonce-class"   : d}
     )
-    (defun UDC_SCR|NF|DefRevision:object{AcquisitionSchemasV11.SCR|NF|DefRevision}
+    (defun UDC_SCR|NF|DefRevision:object{AcquisitionSchemasV12.SCR|NF|DefRevision}
         (ga:integer tr:integer cl:integer score-id:string dpnf-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV11.SCR|NF|DefRevision}: global, trait, class revision nonces plus keys."
+        @doc "Core constructor for object{AcquisitionSchemasV12.SCR|NF|DefRevision}: global, trait, class revision nonces plus keys."
         {"global-revision-nonce" : ga
         ,"trait-revision-nonce"  : tr
         ,"class-revision-nonce"  : cl
         ,"score-id"              : score-id
         ,"dpnf-id"               : dpnf-id}
     )
-    (defun UDC_SCR|Triplet:object{AcquisitionSchemasV11.SCR|Triplet}
+    (defun UDC_SCR|Triplet:object{AcquisitionSchemasV12.SCR|Triplet}
         (bronze-score-id:string silver-score-id:string golden-score-id:string triplet-category:string triplet-id:string true-triplet:bool)
-        @doc "Core constructor for object{AcquisitionSchemasV11.SCR|Triplet}."
+        @doc "Core constructor for object{AcquisitionSchemasV12.SCR|Triplet}."
         {"bronze-score-id"  : bronze-score-id
         ,"silver-score-id"  : silver-score-id
         ,"golden-score-id"  : golden-score-id
@@ -2018,11 +2109,11 @@
         ,"triplet-id"       : triplet-id
         ,"true-triplet"     : true-triplet}
     )
-    (defun UDC_SCR|ScoreEntityModel:object{AcquisitionSchemasV11.SCR|ScoreEntityModel}
+    (defun UDC_SCR|ScoreEntityModel:object{AcquisitionSchemasV12.SCR|ScoreEntityModel}
         (entity-type:integer score-class:integer collectable-id:string precision:integer
          nonces:[integer] nonce-score-values:[decimal] boost-class-id:string
          bronze-model-id:string silver-model-id:string golden-model-id:string model-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV11.SCR|ScoreEntityModel}."
+        @doc "Core constructor for object{AcquisitionSchemasV12.SCR|ScoreEntityModel}."
         {"entity-type"        : entity-type
         ,"score-class"        : score-class
         ,"collectable-id"     : collectable-id
@@ -2037,6 +2128,95 @@
     )
     ;;{5.2}  Compute [UC]
     ;; [UC]  compute
+    ;;ALLOCATION ARITHMETIC — V80. The allocation row is stored tier-banded (one object per Elite
+    ;;band) because that mirrors the `<major>.<minor>` display a holder actually sees. All the
+    ;;LOGIC works on the flat 50-slot list, so these two converters are the only place the banded
+    ;;shape is known, and every caller below reasons about `(index 0..49)` instead of
+    ;;`(band, subtier)`. Keeping the conversion in one pair is what stops off-by-one band
+    ;;arithmetic appearing in six places.
+    (defun UC_DebSlotCapacity:integer (tier-major:integer tier-minor:integer)
+        @doc "How many score entities an Elite tier may have DEB-boosted: `1 + small tier`. \
+            \ Tier 0.x grants the base slot alone; 1.1 grants 2; 7.7 grants 1 + 49 = 50. \
+            \ Pure arithmetic on the tier pair -- the tier itself is read by the caller."
+        (if (< tier-major 1)
+            1
+            (+ 1 (+ (* (- tier-major 1) 7) tier-minor))
+        )
+    )
+    (defun UC_SubtieredToList:[string] (band:object{AcquisitionSchemasV12.SCR|SubtieredIds})
+        @doc "One Elite band object -> its seven slots, in subtier order."
+        [ (at "st1" band) (at "st2" band) (at "st3" band) (at "st4" band)
+          (at "st5" band) (at "st6" band) (at "st7" band) ]
+    )
+    (defun UC_ListToSubtiered:object{AcquisitionSchemasV12.SCR|SubtieredIds} (l:[string])
+        @doc "Seven slots -> one Elite band object. Caller guarantees the length."
+        { "st1" : (at 0 l) ,"st2" : (at 1 l) ,"st3" : (at 2 l) ,"st4" : (at 3 l)
+         ,"st5" : (at 4 l) ,"st6" : (at 5 l) ,"st7" : (at 6 l) }
+    )
+    (defun UC_DebAllocationToList:[string] (row:object{AcquisitionSchemasV12.SCR|DebAllocation})
+        @doc "The allocation row -> a flat 50-slot list, index 0 = the base slot, 1..49 the tier \
+            \ bands in order. Every allocation decision below is taken on this list."
+        (+ [ (at "base-id" row) ]
+            (fold (+) []
+                [ (UC_SubtieredToList (at "tier-one-ids" row))
+                  (UC_SubtieredToList (at "tier-two-ids" row))
+                  (UC_SubtieredToList (at "tier-three-ids" row))
+                  (UC_SubtieredToList (at "tier-four-ids" row))
+                  (UC_SubtieredToList (at "tier-five-ids" row))
+                  (UC_SubtieredToList (at "tier-six-ids" row))
+                  (UC_SubtieredToList (at "tier-seven-ids" row)) ]))
+    )
+    (defun UC_ListToDebAllocation:object{AcquisitionSchemasV12.SCR|DebAllocation} (l:[string])
+        @doc "A flat 50-slot list -> the allocation row, with `active` recounted from the list \
+            \ rather than carried -- so the count can never disagree with the slots."
+        { "base-id"        : (at 0 l)
+         ,"tier-one-ids"   : (UC_ListToSubtiered (take 7 (drop 1 l)))
+         ,"tier-two-ids"   : (UC_ListToSubtiered (take 7 (drop 8 l)))
+         ,"tier-three-ids" : (UC_ListToSubtiered (take 7 (drop 15 l)))
+         ,"tier-four-ids"  : (UC_ListToSubtiered (take 7 (drop 22 l)))
+         ,"tier-five-ids"  : (UC_ListToSubtiered (take 7 (drop 29 l)))
+         ,"tier-six-ids"   : (UC_ListToSubtiered (take 7 (drop 36 l)))
+         ,"tier-seven-ids" : (UC_ListToSubtiered (take 7 (drop 43 l)))
+         ,"active"         : (length (filter (lambda (s:string) (!= s BAR)) l)) }
+    )
+    (defun UC_BoostAllocationToList:[string] (row:object{AcquisitionSchemasV12.SCR|BoostAllocation})
+        @doc "The boost-allocation row -> its seven slots, in order."
+        [ (at "e1" row) (at "e2" row) (at "e3" row) (at "e4" row)
+          (at "e5" row) (at "e6" row) (at "e7" row) ]
+    )
+    (defun UC_ListToBoostAllocation:object{AcquisitionSchemasV12.SCR|BoostAllocation} (l:[string])
+        @doc "Seven slots -> the boost-allocation row, `active` recounted from the list."
+        { "e1" : (at 0 l) ,"e2" : (at 1 l) ,"e3" : (at 2 l) ,"e4" : (at 3 l)
+         ,"e5" : (at 4 l) ,"e6" : (at 5 l) ,"e7" : (at 6 l)
+         ,"active" : (length (filter (lambda (s:string) (!= s BAR)) l)) }
+    )
+    (defun UC_SlotListSet:[string] (l:[string] position:integer value:string)
+        @doc "Replace one slot. Caller has already bounds-checked `position`."
+        (+ (take position l) (+ [value] (drop (+ position 1) l)))
+    )
+    (defun UC_FirstFreeSlot:integer (l:[string] capacity:integer)
+        @doc "Index of the first BAR slot WITHIN capacity, or -1 when there is none. `-1` is the \
+            \ signal auto-population uses to mean `do nothing` -- a full allocation never evicts \
+            \ to make room (owner ruling 2026-12-23)."
+        (let
+            (
+                (free:[integer]
+                    (filter (lambda (i:integer) (= (at i l) BAR)) (enumerate 0 (- capacity 1))))
+            )
+            (if (= 0 (length free)) -1 (at 0 free))
+        )
+    )
+    (defun UC_TruncateSlots:[string] (l:[string] capacity:integer)
+        @doc "Everything at or beyond `capacity` is cleared to BAR -- the DOWNWARD RECONCILIATION \
+            \ a tier drop forces. Owner: a 7.7 holder falling to 1.1 simply loses the surplus, \
+            \ no questions asked; they may re-allocate what remains afterwards."
+        (map (lambda (i:integer) (if (< i capacity) (at i l) BAR))
+             (enumerate 0 (- (length l) 1)))
+    )
+    (defun UCk_BoostAllocation:string (ouronet-account:string boost-class-id:string)
+        @doc "Composite key for SCR|T|BoostAllocation: account | boost-class."
+        (concat [ouronet-account BAR boost-class-id])
+    )
     (defun UCk_UserScore:string (ouronet-account:string pool-id:string score-id:string)
         @doc "Composite key for SCR|T|UserScore: account | pool | score."
         (concat [ouronet-account BAR pool-id BAR score-id])
@@ -2226,6 +2406,100 @@
     )
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     ;; [UR]  read
+    ;;ALLOCATION READERS — V80. `with-default-read` throughout: an account that has never
+    ;;allocated has no row, and that is the normal state, not an error. The default is an
+    ;;all-BAR allocation, which reads as "DEB applies to nothing", which is correct.
+    (defun UR_DebAllocation:object{AcquisitionSchemasV12.SCR|DebAllocation} (ouronet-account:string)
+        @doc "This account's DEB allocation row; an all-BAR default when it has never allocated."
+        (let
+            (
+                (empty:object{AcquisitionSchemasV12.SCR|SubtieredIds}
+                    { "st1":BAR ,"st2":BAR ,"st3":BAR ,"st4":BAR ,"st5":BAR ,"st6":BAR ,"st7":BAR })
+            )
+            (with-default-read SCR|T|DebAllocation ouronet-account
+                { "base-id"        : BAR
+                 ,"tier-one-ids"   : empty ,"tier-two-ids"   : empty
+                 ,"tier-three-ids" : empty ,"tier-four-ids"  : empty
+                 ,"tier-five-ids"  : empty ,"tier-six-ids"   : empty
+                 ,"tier-seven-ids" : empty ,"active"         : 0 }
+                { "base-id"        := b    ,"tier-one-ids"   := t1 ,"tier-two-ids"   := t2
+                 ,"tier-three-ids" := t3   ,"tier-four-ids"  := t4 ,"tier-five-ids"  := t5
+                 ,"tier-six-ids"   := t6   ,"tier-seven-ids" := t7 ,"active"         := a }
+                { "base-id":b ,"tier-one-ids":t1 ,"tier-two-ids":t2 ,"tier-three-ids":t3
+                 ,"tier-four-ids":t4 ,"tier-five-ids":t5 ,"tier-six-ids":t6
+                 ,"tier-seven-ids":t7 ,"active":a }
+            )
+        )
+    )
+    (defun URC_DebSlots:[string] (ouronet-account:string)
+        @doc "This account's DEB allocation as the flat 50-slot list."
+        (UC_DebAllocationToList (UR_DebAllocation ouronet-account))
+    )
+    (defun URC_DebSlotCapacityOf:integer (ouronet-account:string)
+        @doc "How many DEB slots this account's CURRENT Elite tier grants -- read live from DALOS, \
+            \ never stored. A stored capacity would be one more thing that can go stale, which is \
+            \ the defect this whole design exists to remove."
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+            )
+            (UC_DebSlotCapacity
+                (ref-DALOS::UR_Elite-Tier-Major ouronet-account)
+                (ref-DALOS::UR_Elite-Tier-Minor ouronet-account))
+        )
+    )
+    (defun URC_DebAllocated:bool (ouronet-account:string score-entity-id:string)
+        @doc "Does this account's DEB multiply this score ENTITY? A triplet is held by its \
+            \ triplet-id, so a rung resolves through UR_SCR|ScoreTripletId before asking. \
+            \ FALSE means the entity is multiplied by 1.0 -- not boosted, not broken. \
+            \ \
+            \ CAPACITY IS APPLIED AT READ TIME, AND THAT IS WHAT REMOVES A WHOLE MODULE. \
+            \ Only the slots WITHIN the capacity the account's CURRENT Elite tier grants are \
+            \ consulted. A tier that FALLS therefore stops boosting the surplus IMMEDIATELY, \
+            \ with nothing to notify and nothing to reconcile -- which matters because the \
+            \ tier changes in DALOS, Stage 1, where AQP cannot be called from. The first \
+            \ design answered that with a `TS02-C4` orchestrator re-exposing twelve \
+            \ Elite-touching client ops purely to append a reconcile leg. Reading the cap \
+            \ instead makes all of that unnecessary: there is no window in which a stale \
+            \ capacity is believed, because no capacity is ever stored. \
+            \ \
+            \ `XI_ReconcileDeb` is kept, but it is now TIDY-UP rather than correctness -- it \
+            \ clears the dormant slots so the row and the UI agree. A tier that rises again \
+            \ relights whatever is still in the row, which is the friendly answer and costs \
+            \ nothing to allow."
+        (contains score-entity-id
+            (take (URC_DebSlotCapacityOf ouronet-account) (URC_DebSlots ouronet-account)))
+    )
+    (defun UR_BoostAllocation:object{AcquisitionSchemasV12.SCR|BoostAllocation}
+        (ouronet-account:string boost-class-id:string)
+        @doc "This account's boost allocation for ONE class; an all-BAR default when unset."
+        (with-default-read SCR|T|BoostAllocation (UCk_BoostAllocation ouronet-account boost-class-id)
+            { "e1":BAR ,"e2":BAR ,"e3":BAR ,"e4":BAR ,"e5":BAR ,"e6":BAR ,"e7":BAR ,"active":0 }
+            { "e1":=a1 ,"e2":=a2 ,"e3":=a3 ,"e4":=a4 ,"e5":=a5 ,"e6":=a6 ,"e7":=a7 ,"active":=ac }
+            { "e1":a1 ,"e2":a2 ,"e3":a3 ,"e4":a4 ,"e5":a5 ,"e6":a6 ,"e7":a7 ,"active":ac }
+        )
+    )
+    (defun URC_BoostSlots:[string] (ouronet-account:string boost-class-id:string)
+        @doc "This account's seven boost slots for one class, in order."
+        (UC_BoostAllocationToList (UR_BoostAllocation ouronet-account boost-class-id))
+    )
+    (defun URC_BoostAllocated:bool
+        (ouronet-account:string boost-class-id:string score-entity-id:string)
+        @doc "Does this account's aggregate promile in THIS class boost THIS entity? FALSE means \
+            \ prom resolves to 0.0 for it -- no boost, which is a value, not a failure."
+        (contains score-entity-id (URC_BoostSlots ouronet-account boost-class-id))
+    )
+    (defun URC_ScoreEntityIdOf:string (score-id:string)
+        @doc "The ENTITY a score id belongs to: its triplet-id when it is a rung, otherwise \
+            \ itself. Allocation is per entity and a triplet is ONE entity (owner ruling), so \
+            \ every allocation question routes through this."
+        (let
+            (
+                (tr:string (UR_SCR|ScoreTripletId score-id))
+            )
+            (if (= tr BAR) score-id tr)
+        )
+    )
     (defun URC_NFTraitKeysList:[string] (score-id:string dpnf-id:string)
         @doc "The distinct defined trait-keys for (score-id, dpnf-id); [] when none defined. Point read \
             \ (with-default-read) — the model-1 trait stake path reads this once, then point-reads each key's score."
@@ -2234,7 +2508,7 @@
             {"trait-keys" := tk}
             tk)
     )
-    (defun UR_SCR|Score:object{AcquisitionSchemasV11.SCR|Schema} (score-id:string)
+    (defun UR_SCR|Score:object{AcquisitionSchemasV12.SCR|Schema} (score-id:string)
         @doc "Reads full score definition row from SCR|T|Score."
         (read SCR|T|Score score-id)
     )
@@ -2499,7 +2773,7 @@
             (UR_SCR|SleepRemainingAtStake dpof-id nonce)
             cap-months)
     )
-    (defun UR_U-SCR|UserScore:object{AcquisitionSchemasV11.SCR|UserSchema} (ouronet-account:string pool-id:string score-id:string)
+    (defun UR_U-SCR|UserScore:object{AcquisitionSchemasV12.SCR|UserSchema} (ouronet-account:string pool-id:string score-id:string)
         @doc "Reads the EFFECTIVE full user score row from SCR|T|UserScore. Vacate-v2 §5 lazy invalidation: if \
             \ the row's stamped-generation is behind the score's current vacate-generation (a fast-vacate has \
             \ nuked this score since the row was written), the VALUE fields read as 0 (stale) while IDENTITY \
@@ -2638,7 +2912,7 @@
         )
     )
     ;;
-    (defun UR_S-DEF|SFScore:object{AcquisitionSchemasV11.SCR|SF|Schema} (score-id:string dpsf-id:string nonce:integer)
+    (defun UR_S-DEF|SFScore:object{AcquisitionSchemasV12.SCR|SF|Schema} (score-id:string dpsf-id:string nonce:integer)
         @doc "Reads full DPSF nonce score definition row."
         (read SCR|T|SF|Score (UCk_SFScore score-id dpsf-id nonce))
     )
@@ -2663,7 +2937,7 @@
         (at "nonce" (read SCR|T|SF|Score (UCk_SFScore score-id dpsf-id nonce) ["nonce"]))
     )
     ;;
-    (defun UR_N-DEF|NFTraitScore:object{AcquisitionSchemasV11.SCR|NF|TraitSchema} (score-id:string dpnf-id:string trait-key:string trait-value:string)
+    (defun UR_N-DEF|NFTraitScore:object{AcquisitionSchemasV12.SCR|NF|TraitSchema} (score-id:string dpnf-id:string trait-key:string trait-value:string)
         @doc "Reads full trait-mode NF score definition row."
         (read SCR|T|NF|TraitScore (UCk_NFTraitScore score-id dpnf-id trait-key trait-value))
     )
@@ -2688,7 +2962,7 @@
         (at "trait-value" (UR_N-DEF|NFTraitScore score-id dpnf-id trait-key trait-value))
     )
     ;;
-    (defun UR_N-DEF|NFClassScore:object{AcquisitionSchemasV11.SCR|NF|ClassSchema} (score-id:string dpnf-id:string dpnf-nonce-class:integer)
+    (defun UR_N-DEF|NFClassScore:object{AcquisitionSchemasV12.SCR|NF|ClassSchema} (score-id:string dpnf-id:string dpnf-nonce-class:integer)
         @doc "Reads full class-mode NF score definition row."
         (read SCR|T|NF|ClassScore (UCk_NFClassScore score-id dpnf-id dpnf-nonce-class))
     )
@@ -2709,7 +2983,7 @@
         (at "dpnf-nonce-class" (UR_N-DEF|NFClassScore score-id dpnf-id dpnf-nonce-class))
     )
     ;;
-    (defun UR_S-DEF-REV|SFDefRevision:object{AcquisitionSchemasV11.SCR|SF|DefRevision} (score-id:string dpsf-id:string)
+    (defun UR_S-DEF-REV|SFDefRevision:object{AcquisitionSchemasV12.SCR|SF|DefRevision} (score-id:string dpsf-id:string)
         @doc "Reads SF definition revision row for (score-id, dpsf-id)."
         (read SCR|T|SF|DefRevision (UCk_SFDefRevision score-id dpsf-id))
     )
@@ -2730,7 +3004,7 @@
         (at "dpsf-id" (read SCR|T|SF|DefRevision (UCk_SFDefRevision score-id dpsf-id) ["dpsf-id"]))
     )
     ;;
-    (defun UR_N-DEF-REV|NFDefRevision:object{AcquisitionSchemasV11.SCR|NF|DefRevision} (score-id:string dpnf-id:string)
+    (defun UR_N-DEF-REV|NFDefRevision:object{AcquisitionSchemasV12.SCR|NF|DefRevision} (score-id:string dpnf-id:string)
         @doc "Reads NF definition revision row for (score-id, dpnf-id)."
         (read SCR|T|NF|DefRevision (UCk_NFDefRevision score-id dpnf-id))
     )
@@ -2767,7 +3041,7 @@
         (at "dpnf-id" (read SCR|T|NF|DefRevision (UCk_NFDefRevision score-id dpnf-id) ["dpnf-id"]))
     )
     ;;
-    (defun UR_SCR|Triplet:object{AcquisitionSchemasV11.SCR|Triplet} (triplet-id:string)
+    (defun UR_SCR|Triplet:object{AcquisitionSchemasV12.SCR|Triplet} (triplet-id:string)
         @doc "Reads full triplet bundle row."
         (read SCR|T|Triplet triplet-id)
     )
@@ -3534,7 +3808,7 @@
         (+ (filter (lambda (sid:string) (=  (UR_SCR|ScoreBoostLink sid) BAR)) score-ids)
            (filter (lambda (sid:string) (!= (UR_SCR|ScoreBoostLink sid) BAR)) score-ids))
     )
-    (defun URC_SingularUserScoreDeltaFromSignedUserBase:object{AcquisitionSchemasV11.SCR|SingularUserScoreDelta}
+    (defun URC_SingularUserScoreDeltaFromSignedUserBase:object{AcquisitionSchemasV12.SCR|SingularUserScoreDelta}
         (ouronet-account:string pool-id:string score-id:string signed-user-base-delta:decimal)
         @doc "Core singular user-score step: from one signed user-base delta already at score precision (e.g. LP weight × mx after URC_SignedBaseDeltaForDptfLpStake / URC_SignedBaseDeltaForOrtoLpStake / URC_SignedBaseDeltaForDptfStake / DPOF|DPSF|DPNF stake URC_*), \
             \ compute new user base/boosted/deb, nz-delta, and global deltas. When boost-link ≠ BAR and boost-class-link ≠ BAR (foreign anchor + ANK promile), \
@@ -3547,13 +3821,13 @@
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
                 ;;
-                (scr:object{AcquisitionSchemasV11.SCR|Schema} (UR_SCR|Score score-id))
+                (scr:object{AcquisitionSchemasV12.SCR|Schema} (UR_SCR|Score score-id))
                 (p:integer (at "precision" scr))
                 (bcl:string (at "boost-class-link" scr))
                 (bl:string (at "boost-link" scr))
                 (db-boost:bool (at "deb-boost" scr))
                 ;;
-                (old-u:object{AcquisitionSchemasV11.SCR|UserSchema} (UR_U-SCR|UserScore ouronet-account pool-id score-id))
+                (old-u:object{AcquisitionSchemasV12.SCR|UserSchema} (UR_U-SCR|UserScore ouronet-account pool-id score-id))
                 (ob:decimal (at "base-score" old-u))
                 (obb:decimal (at "boosted-score" old-u))
                 (od:decimal (at "deb-score" old-u))
@@ -3578,8 +3852,17 @@
                         local-base-raw
                     )
                 )
+                ;;ALLOCATION-GATED, V80. `prom` and `deb` used to be read UNCONDITIONALLY, which
+                ;;is what made every holder's stored deb-score drift the instant either input moved
+                ;;out of band -- and therefore what forced a 2.1M-gas scan before every inject.
+                ;;They now apply ONLY to entities the account has ALLOCATED. An unallocated entity
+                ;;takes prom 0.0 and deb 1.0: not boosted, which is a VALUE, not a failure.
+                ;;Because the allocation is bounded, every allocated row can be refreshed eagerly
+                ;;when an input moves -- so nothing can be stale and nothing needs detecting.
+                (entity-id:string (URC_ScoreEntityIdOf score-id))
                 (prom:decimal
-                    (if (= bcl BAR)
+                    (if (or (= bcl BAR)
+                            (not (URC_BoostAllocated ouronet-account bcl entity-id)))
                         0.0
                         (ref-ANK::UR_UB|AggregatePromile ouronet-account bcl)
                     )
@@ -3616,7 +3899,7 @@
                 )
                 (normal-pre-deb:decimal (+ new-user-base-score boost-part))
                 (normal-deb:decimal
-                    (if db-boost
+                    (if (and db-boost (URC_DebAllocated ouronet-account entity-id))
                         (floor (* normal-pre-deb (ref-DALOS::UR_Elite-DEB ouronet-account)) p)
                         normal-pre-deb
                     )
@@ -3772,7 +4055,7 @@
         @doc "True when a score-entity model row exists."
         (with-default-read SCR|T|ScoreEntityModel model-id {"model-id" : BAR} {"model-id" := m} (!= m BAR))
     )
-    (defun UR_SCR|ScoreEntityModel:object{AcquisitionSchemasV11.SCR|ScoreEntityModel} (model-id:string)
+    (defun UR_SCR|ScoreEntityModel:object{AcquisitionSchemasV12.SCR|ScoreEntityModel} (model-id:string)
         @doc "Reads the full score-entity model row."
         (read SCR|T|ScoreEntityModel model-id)
     )
@@ -3808,7 +4091,7 @@
     ;; module's hash and abort with "hash not blessed" on the next upgrade (REPL/tools/_dotpin.py).
     ;;
     ;;3] SCR|SF|Schema — the per-nonce weight table for one (score, DPSF) pair.
-    (defun URH_SCR|SFScoreDefinition:[object{AcquisitionSchemasV11.SCR|SF|Schema}]
+    (defun URH_SCR|SFScoreDefinition:[object{AcquisitionSchemasV12.SCR|SF|Schema}]
         (score-id:string dpsf-id:string)
         @doc "Returns every SCR|T|SF|Score row for <score-id> and <dpsf-id>, ascending by nonce. \
             \ Empty list = no definition written for that pair. Note an ABSENT nonce is not the \
@@ -3824,7 +4107,7 @@
         )
     )
     ;;4] SCR|NF|TraitSchema — the trait weight table for one (score, DPNF) pair (model 1).
-    (defun URH_SCR|NFTraitScoreDefinition:[object{AcquisitionSchemasV11.SCR|NF|TraitSchema}]
+    (defun URH_SCR|NFTraitScoreDefinition:[object{AcquisitionSchemasV12.SCR|NF|TraitSchema}]
         (score-id:string dpnf-id:string)
         @doc "Returns every SCR|T|NF|TraitScore row for <score-id> and <dpnf-id>, ordered by \
             \ trait-key then trait-value. Only consulted when nft-score-model = 1; a trait-key \
@@ -3840,7 +4123,7 @@
         )
     )
     ;;5] SCR|NF|ClassSchema — the nonce-class weight table for one (score, DPNF) pair (model 1).
-    (defun URH_SCR|NFClassScoreDefinition:[object{AcquisitionSchemasV11.SCR|NF|ClassSchema}]
+    (defun URH_SCR|NFClassScoreDefinition:[object{AcquisitionSchemasV12.SCR|NF|ClassSchema}]
         (score-id:string dpnf-id:string)
         @doc "Returns every SCR|T|NF|ClassScore row for <score-id> and <dpnf-id>, ascending by \
             \ dpnf-nonce-class. Class 0 = all native NFTs; >0 = a specific AQP-ANK set class."
@@ -3975,6 +4258,28 @@
             (r::UDC_ConstructOutputCumulator
                 (r::UC_IgnisPrice "AQP-SCR|C_LockScoreDrift" "setup")
                 (UR_SCR|ScoreOwnerKonto score-id) (r::URC_IsVirtualGasZero) [])
+        ))
+    (defun URCi_SetDebSlot:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string output:[string])
+        @doc "Cost preview for AQP-SCR|C_SetDebSlot — deter(small) + components."
+        (let
+            (
+                (r:module{IgnisCollectorV4} IGNIS)
+            )
+            (r::UDC_ConstructOutputCumulator
+                (r::UC_IgnisPrice "AQP-SCR|C_SetDebSlot" "small")
+                ouronet-account (r::URC_IsVirtualGasZero) output)
+        ))
+    (defun URCi_SetBoostSlot:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string output:[string])
+        @doc "Cost preview for AQP-SCR|C_SetBoostSlot — deter(small) + components."
+        (let
+            (
+                (r:module{IgnisCollectorV4} IGNIS)
+            )
+            (r::UDC_ConstructOutputCumulator
+                (r::UC_IgnisPrice "AQP-SCR|C_SetBoostSlot" "small")
+                ouronet-account (r::URC_IsVirtualGasZero) output)
         ))
     (defun URCi_IssueTriplet:object{IgnisCollectorV4.OutputCumulator} (silver-score-id:string output:[string])
         @doc "GAS|ISSUE-TRIPLET, konto = the silver score's owner."
@@ -4385,12 +4690,28 @@
         )
     )
     ;;{5.5}  Write [W]
+    ;; [WW]  whole-row write — ALLOCATION, V80
+    (defun WW_DebAllocation:string
+        (ouronet-account:string row:object{AcquisitionSchemasV12.SCR|DebAllocation})
+        @doc "Upsert the whole DEB allocation row. WHOLE-row on purpose: every caller derives the \
+            \ row from the flat 50-slot list, where `active` is recounted, so a partial update \
+            \ could not keep that count honest."
+        (require-capability (SECURE))
+        (write SCR|T|DebAllocation ouronet-account row)
+    )
+    (defun WW_BoostAllocation:string
+        (ouronet-account:string boost-class-id:string
+         row:object{AcquisitionSchemasV12.SCR|BoostAllocation})
+        @doc "Upsert the whole boost allocation row for one class."
+        (require-capability (SECURE))
+        (write SCR|T|BoostAllocation (UCk_BoostAllocation ouronet-account boost-class-id) row)
+    )
     ;; [W]   write
     ;; Nine blocks — one per deftable (table order). Within each block: WI → WW → WU → WU2+ (only when needed).
     ;; WU lists every schema field: defun when used; comment when [.], select key, or mutates via WW_*.
     ;;
     (defun WI_Score:string
-        (score-id:string row:object{AcquisitionSchemasV11.SCR|Schema})
+        (score-id:string row:object{AcquisitionSchemasV12.SCR|Schema})
         @doc "Insert SCR|T|Score full row (issue only)."
         (require-capability (SECURE))
         (insert SCR|T|Score score-id row)
@@ -4521,13 +4842,13 @@
         (update SCR|T|Score score-id {"triplet": true, "triplet-id": triplet-id})
     )
     (defun WU3_Score|VaultTotals:string
-        (score-id:string scr:object{AcquisitionSchemasV11.SCR|Schema} d:object{AcquisitionSchemasV11.SCR|SingularUserScoreDelta})
+        (score-id:string scr:object{AcquisitionSchemasV12.SCR|Schema} d:object{AcquisitionSchemasV12.SCR|SingularUserScoreDelta})
         @doc "Apply aggregate total-base/total-boosted/total-deb deltas on SCR|T|Score at score precision."
         (require-capability (SECURE))
         (let
             (
                 (p:integer (at "precision" scr))
-                (fresh:object{AcquisitionSchemasV11.SCR|Schema} (UR_SCR|Score score-id))
+                (fresh:object{AcquisitionSchemasV12.SCR|Schema} (UR_SCR|Score score-id))
                 (old-tb:decimal (at "total-base-score" fresh))
                 (old-tbst:decimal (at "total-boosted-score" fresh))
                 (old-td:decimal (at "total-deb-score" fresh))
@@ -4544,7 +4865,7 @@
         )
     )
     (defun WU_Score|NzsCount:string
-        (score-id:string scr:object{AcquisitionSchemasV11.SCR|Schema} d:object{AcquisitionSchemasV11.SCR|SingularUserScoreDelta})
+        (score-id:string scr:object{AcquisitionSchemasV12.SCR|Schema} d:object{AcquisitionSchemasV12.SCR|SingularUserScoreDelta})
         @doc "Apply nz-delta to SCR|T|Score.nzs-count."
         (require-capability (SECURE))
         (let
@@ -4585,7 +4906,7 @@
     ;;
     ;; WI_UserScore — not used: first row touch is WW_UserScore (upsert path).
     (defun WW_UserScore:string
-        (ouronet-account:string pool-id:string score-id:string row:object{AcquisitionSchemasV11.SCR|UserSchema})
+        (ouronet-account:string pool-id:string score-id:string row:object{AcquisitionSchemasV12.SCR|UserSchema})
         @doc "Upsert full SCR|T|UserScore row for (account, pool, score)."
         (require-capability (SECURE))
         (write SCR|T|UserScore (UCk_UserScore ouronet-account pool-id score-id) row)
@@ -4599,7 +4920,7 @@
     ;;
     ;; WI_SFScore — not used: first row touch is WW_SFScore (upsert path).
     (defun WW_SFScore:string
-        (score-id:string dpsf-id:string nonce:integer row:object{AcquisitionSchemasV11.SCR|SF|Schema})
+        (score-id:string dpsf-id:string nonce:integer row:object{AcquisitionSchemasV12.SCR|SF|Schema})
         @doc "Upsert SCR|T|SF|Score nonce definition row."
         (require-capability (SECURE))
         (write SCR|T|SF|Score (UCk_SFScore score-id dpsf-id nonce) row)
@@ -4611,7 +4932,7 @@
     ;;
     ;; WI_NFTraitScore — not used: first row touch is WW_NFTraitScore (upsert path).
     (defun WW_NFTraitScore:string
-        (score-id:string dpnf-id:string trait-key:string trait-value:string row:object{AcquisitionSchemasV11.SCR|NF|TraitSchema})
+        (score-id:string dpnf-id:string trait-key:string trait-value:string row:object{AcquisitionSchemasV12.SCR|NF|TraitSchema})
         @doc "Upsert SCR|T|NF|TraitScore trait definition row."
         (require-capability (SECURE))
         (write SCR|T|NF|TraitScore (UCk_NFTraitScore score-id dpnf-id trait-key trait-value) row)
@@ -4624,7 +4945,7 @@
     ;;
     ;; WI_NFClassScore — not used: first row touch is WW_NFClassScore (upsert path).
     (defun WW_NFClassScore:string
-        (score-id:string dpnf-id:string dpnf-nonce-class:integer row:object{AcquisitionSchemasV11.SCR|NF|ClassSchema})
+        (score-id:string dpnf-id:string dpnf-nonce-class:integer row:object{AcquisitionSchemasV12.SCR|NF|ClassSchema})
         @doc "Upsert SCR|T|NF|ClassScore class definition row."
         (require-capability (SECURE))
         (write SCR|T|NF|ClassScore (UCk_NFClassScore score-id dpnf-id dpnf-nonce-class) row)
@@ -4636,7 +4957,7 @@
     ;;
     ;; WI_SFDefRevision — not used: first row touch is WW_SFDefRevision (upsert path).
     (defun WW_SFDefRevision:string
-        (score-id:string dpsf-id:string row:object{AcquisitionSchemasV11.SCR|SF|DefRevision})
+        (score-id:string dpsf-id:string row:object{AcquisitionSchemasV12.SCR|SF|DefRevision})
         @doc "Upsert SCR|T|SF|DefRevision row."
         (require-capability (SECURE))
         (write SCR|T|SF|DefRevision (UCk_SFDefRevision score-id dpsf-id) row)
@@ -4647,7 +4968,7 @@
     ;;
     ;; WI_NFDefRevision — not used: first row touch is WW_NFDefRevision (upsert path).
     (defun WW_NFDefRevision:string
-        (score-id:string dpnf-id:string row:object{AcquisitionSchemasV11.SCR|NF|DefRevision})
+        (score-id:string dpnf-id:string row:object{AcquisitionSchemasV12.SCR|NF|DefRevision})
         @doc "Upsert SCR|T|NF|DefRevision row."
         (require-capability (SECURE))
         (write SCR|T|NF|DefRevision (UCk_NFDefRevision score-id dpnf-id) row)
@@ -4666,17 +4987,134 @@
     ;; WU_NFDefRevision|DpnfId — select key; WU not needed.
     ;;
     (defun WI_Triplet:string
-        (triplet-id:string row:object{AcquisitionSchemasV11.SCR|Triplet})
+        (triplet-id:string row:object{AcquisitionSchemasV12.SCR|Triplet})
         @doc "Insert SCR|T|Triplet full row (C_IssueTriplet only)."
         (require-capability (SECURE))
         (insert SCR|T|Triplet triplet-id row)
     )
-    (defun WI_ScoreEntityModel:string (model-id:string row:object{AcquisitionSchemasV11.SCR|ScoreEntityModel})
+    (defun WI_ScoreEntityModel:string (model-id:string row:object{AcquisitionSchemasV12.SCR|ScoreEntityModel})
         @doc "Insert a score-entity model row. require SECURE."
         (require-capability (SECURE))
         (insert SCR|T|ScoreEntityModel model-id row)
     )
     ;;{5.6}  Aux/X
+    ;; --- ALLOCATION, V80 · XI (internal) → XE (forward) → C (client) ---
+    ;;
+    ;;THE WHOLE POINT, IN ONE PLACE. These are what make a score INCAPABLE of going stale.
+    ;;`XI_ReconcileDeb` runs whenever the account's Elite tier may have moved and `XI_AutoAllocate*`
+    ;;whenever the account touches a boostable score. Together they keep the allocation a TRUE
+    ;;statement about the current tier at all times -- so `deb` and `prom` can be applied
+    ;;unconditionally to allocated entities and 1.0 / 0.0 to everything else, with nothing left to
+    ;;detect, page, or repair.
+    ;;Protection: Class 2 — SECURE
+    (defun XI_SetDebSlot:string (ouronet-account:string position:integer score-entity-id:string)
+        @doc "Write ONE slot of the DEB allocation. Bounds and existence are the caller's to \
+            \ enforce -- SCR|C>SET-DEB-SLOT does both."
+        (require-capability (SECURE))
+        (WW_DebAllocation ouronet-account
+            (UC_ListToDebAllocation
+                (UC_SlotListSet (URC_DebSlots ouronet-account) position score-entity-id)))
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_ReconcileDeb:string (ouronet-account:string)
+        @doc "DOWNWARD RECONCILIATION. Clear every slot at or beyond the capacity the account's \
+            \ CURRENT tier grants. Fires wherever the tier may have moved -- a 7.7 holder who \
+            \ falls to 1.1 loses 48 allocations here, no questions asked (owner ruling). \
+            \ A no-op when the tier rose or held, which is the common case."
+        (require-capability (SECURE))
+        (WW_DebAllocation ouronet-account
+            (UC_ListToDebAllocation
+                (UC_TruncateSlots (URC_DebSlots ouronet-account)
+                                  (URC_DebSlotCapacityOf ouronet-account))))
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_AutoAllocateDeb:string (ouronet-account:string score-entity-id:string)
+        @doc "Put this entity in the first FREE slot within capacity, if it is not already held \
+            \ and there is room. When the allocation is full NOTHING happens -- the entity simply \
+            \ is not DEB-boosted. It NEVER evicts to make room: silent eviction would change \
+            \ somebody's rewards while they were doing something else (owner ruling)."
+        (require-capability (SECURE))
+        (if (URC_DebAllocated ouronet-account score-entity-id)
+            "already allocated"
+            (let
+                (
+                    (slots:[string] (URC_DebSlots ouronet-account))
+                    (cap:integer (URC_DebSlotCapacityOf ouronet-account))
+                )
+                (let
+                    (
+                        (free:integer (UC_FirstFreeSlot slots cap))
+                    )
+                    (if (= free -1)
+                        "no free slot -- entity is not deb-boosted"
+                        (XI_SetDebSlot ouronet-account free score-entity-id)
+                    )
+                )
+            )
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_SetBoostSlot:string
+        (ouronet-account:string boost-class-id:string position:integer score-entity-id:string)
+        @doc "Write ONE slot of a boost-class allocation."
+        (require-capability (SECURE))
+        (WW_BoostAllocation ouronet-account boost-class-id
+            (UC_ListToBoostAllocation
+                (UC_SlotListSet (URC_BoostSlots ouronet-account boost-class-id)
+                                position score-entity-id)))
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_AutoAllocateBoost:string
+        (ouronet-account:string boost-class-id:string score-entity-id:string)
+        @doc "First free boost slot for this class, same rules as DEB: never evicts, does nothing \
+            \ when full. The bound is a flat seven -- it is not tier-derived, so there is no \
+            \ reconciliation counterpart."
+        (require-capability (SECURE))
+        (if (URC_BoostAllocated ouronet-account boost-class-id score-entity-id)
+            "already allocated"
+            (let
+                (
+                    (free:integer
+                        (UC_FirstFreeSlot (URC_BoostSlots ouronet-account boost-class-id) 7))
+                )
+                (if (= free -1)
+                    "no free slot -- entity is not boosted by this class"
+                    (XI_SetBoostSlot ouronet-account boost-class-id free score-entity-id)
+                )
+            )
+        )
+    )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          SCR|XE>ALLOCATE
+    (defun XE_ReconcileDeb:string (ouronet-account:string)
+        @doc "Forward entry for the Elite path: reconcile this account's DEB allocation against \
+            \ its CURRENT tier. Called by TS02-C4 immediately after any Elite-Auryn movement, \
+            \ because ELITE is Stage 1 and cannot reach up into AQP itself."
+        (P|UEV_IMC)
+        (with-capability (SCR|XE>ALLOCATE)
+            (XI_ReconcileDeb ouronet-account)
+        )
+    )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          SCR|XE>ALLOCATE
+    (defun XE_AutoAllocate:string
+        (ouronet-account:string score-id:string boost-class-id:string)
+        @doc "Forward entry for the stake path: auto-populate BOTH allocations for the entity this \
+            \ score belongs to. Idempotent and silent when full. `boost-class-id` BAR skips the \
+            \ boost half. Resolves the rung to its ENTITY first -- a triplet occupies one slot."
+        (P|UEV_IMC)
+        (with-capability (SCR|XE>ALLOCATE)
+            (let
+                (
+                    (entity:string (URC_ScoreEntityIdOf score-id))
+                )
+                (XI_AutoAllocateDeb ouronet-account entity)
+                (if (= boost-class-id BAR)
+                    "no boost class"
+                    (XI_AutoAllocateBoost ouronet-account boost-class-id entity))
+            )
+        )
+    )
     ;; [XI]
     ;;
     ;; Depth: C_* → XI_* (depth 0) → XI_1|* … ; XE_* / XB_* → XI_1|* (depth 1) → XI_2|* …
@@ -5124,12 +5562,28 @@
     ;;Protection: Class 3 — Custom: P|AQP-SCORE|CALLER
     (defun XI_2|ApplySingularUserScoreDelta:string
         (ouronet-account:string pool-id:string score-id:string signed-user-base-delta:decimal)
-        @doc "PHASE 4 orchestrator — UrStoa 2.2 + 2.3 NZS: 4.2 user → 4.1 vault → 4.3 nzs per score row."
+        @doc "PHASE 4 orchestrator — UrStoa 2.2 + 2.3 NZS: 4.2 user → 4.1 vault → 4.3 nzs per score row. \
+            \ V80: AUTO-ALLOCATION RUNS FIRST, and the order is load-bearing — see the note below."
         ;; SECURE: granted by WW_UserScore, WU3_Score|VaultTotals, WU_Score|NzsCount (underlying W_).
+        ;;AUTO-ALLOCATION, BEFORE THE DELTA IS COMPUTED. V80.
+        ;;
+        ;;`URC_SingularUserScoreDeltaFromSignedUserBase` now consults the allocation to decide
+        ;;whether deb and prom apply. If allocation ran AFTER it, a first stake would compute an
+        ;;UNBOOSTED row, write it, and only then allocate -- leaving the stored score wrong until
+        ;;something else happened to refresh it, which is exactly the class of silent drift this
+        ;;design exists to remove. So it runs first and the delta sees its own effect.
+        ;;
+        ;;Idempotent and silent: already-allocated is a no-op, and a full allocation does NOT
+        ;;evict to make room -- the entity simply is not boosted (owner ruling 2026-12-23).
+        (XI_AutoAllocateDeb ouronet-account (URC_ScoreEntityIdOf score-id))
+        (if (= (UR_SCR|ScoreBoostClassLink score-id) BAR)
+            "no boost class"
+            (XI_AutoAllocateBoost ouronet-account (UR_SCR|ScoreBoostClassLink score-id)
+                                  (URC_ScoreEntityIdOf score-id)))
         (let
             (
-                (scr:object{AcquisitionSchemasV11.SCR|Schema} (UR_SCR|Score score-id))
-                (d:object{AcquisitionSchemasV11.SCR|SingularUserScoreDelta}
+                (scr:object{AcquisitionSchemasV12.SCR|Schema} (UR_SCR|Score score-id))
+                (d:object{AcquisitionSchemasV12.SCR|SingularUserScoreDelta}
                     (URC_SingularUserScoreDeltaFromSignedUserBase ouronet-account pool-id score-id signed-user-base-delta)
                 )
                 ;;THE VAULT, READ INLINE RATHER THAN THROUGH A LOCAL READER. A one-line
@@ -5214,7 +5668,7 @@
         (let
             (
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (m:object{AcquisitionSchemasV11.SCR|ScoreEntityModel} (UR_SCR|ScoreEntityModel single-model-id))
+                (m:object{AcquisitionSchemasV12.SCR|ScoreEntityModel} (UR_SCR|ScoreEntityModel single-model-id))
             )
             (let
                 (
@@ -5690,6 +6144,44 @@
         fvt-id
     )
     ;;{5.7}  User [A/C]
+    ;; --- ALLOCATION CLIENTS, V80 ---
+    ;;
+    ;;TWO CLIENT FUNCTIONS, NOT FOUR. Clearing is `set this slot to BAR` rather than a separate
+    ;;entrypoint: one code path, one capability, one price, and no way for set and clear to drift
+    ;;apart. BAR is already the free marker everywhere else in this module.
+    (defun C_SetDebSlot:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string position:integer score-entity-id:string)
+        @doc "Allocate (or clear, with BAR) one of this account's DEB slots. Capacity is \
+            \ `1 + small Elite tier`, so `position` must be inside what the CURRENT tier grants, \
+            \ and the entity must EXIST. \
+            \ \
+            \ WHY A USER WOULD CALL THIS. Slots auto-populate as scores are touched, first free \
+            \ first; once full nothing is evicted automatically. A holder with more boostable \
+            \ entities than slots uses this to choose WHICH ones their DEB multiplies. \
+            \ \
+            \ Executor: PROVEN DIRECTLY. SCR|C>SET-DEB-SLOT opens on \
+            \ (CAP_EnforceAccountOwnership executor) before any argument guard runs."
+        (P|UEV_IMC)
+        (with-capability (SCR|C>SET-DEB-SLOT executor position score-entity-id)
+            (XI_SetDebSlot executor position score-entity-id)
+        )
+        (URCi_SetDebSlot executor [score-entity-id])
+    )
+    (defun C_SetBoostSlot:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string boost-class-id:string position:integer
+         score-entity-id:string)
+        @doc "Allocate (or clear, with BAR) one of this account's seven boost slots for ONE \
+            \ boost class. The bound is a flat seven per class -- owner: \"with the Custodians OG \
+            \ it can boost up to 7 triplets, which means on up to 7 agencies you get boosted; \
+            \ the 8th gets no boost.\" \
+            \ \
+            \ Executor: PROVEN DIRECTLY, as C_SetDebSlot."
+        (P|UEV_IMC)
+        (with-capability (SCR|C>SET-BOOST-SLOT executor boost-class-id position score-entity-id)
+            (XI_SetBoostSlot executor boost-class-id position score-entity-id)
+        )
+        (URCi_SetBoostSlot executor [boost-class-id score-entity-id])
+    )
     ;;
     ;; [C]   client
     ;;
@@ -5766,6 +6258,24 @@
                 (format
                     "Score {} is CRITICAL -- it is linked to the Unity Vesta Vault and its definition is frozen. Eject it from the vault first."
                     [score-id]))
+        )
+    )
+    (defun UEV_ScoreEntityExists (score-entity-id:string)
+        @doc "A slot may only be set to a score entity that EXISTS (owner ruling 2026-12-23). An \
+            \ entity is either a TRIPLET id or a single SCORE id, so both tables are consulted -- \
+            \ `with-default-read` on each, because an absent row is the thing being tested for \
+            \ and must not abort before the verdict is reached."
+        (let
+            (
+                (iz-triplet:bool
+                    (with-default-read SCR|T|Triplet score-entity-id
+                        { "triplet-id" : BAR } { "triplet-id" := i } (!= i BAR)))
+                (iz-score:bool
+                    (with-default-read SCR|T|Score score-entity-id
+                        { "owner-konto" : BAR } { "owner-konto" := o } (!= o BAR)))
+            )
+            (enforce (or iz-triplet iz-score)
+                (format "Score Entity {} does not exist" [score-entity-id]))
         )
     )
     (defun UEV_ExecutorIzScoreOwner (executor:string score-id:string)
@@ -6206,7 +6716,7 @@
                                 (XI_IssueOneFromModel executor model-id agency-name)
                                 (let
                                     (
-                                        (m:object{AcquisitionSchemasV11.SCR|ScoreEntityModel} (UR_SCR|ScoreEntityModel model-id))
+                                        (m:object{AcquisitionSchemasV12.SCR|ScoreEntityModel} (UR_SCR|ScoreEntityModel model-id))
                                     )
                                     (let
                                         (
@@ -6244,3 +6754,5 @@
 (create-table SCR|T|NF|TraitKeys)
 (create-table SCR|T|Triplet)
 (create-table SCR|T|ScoreEntityModel)
+(create-table SCR|T|DebAllocation)
+(create-table SCR|T|BoostAllocation)

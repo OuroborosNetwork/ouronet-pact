@@ -1,5 +1,5 @@
 {
- "probed": "2026-12-22",
+ "probed": "2026-12-23",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _liveinterfaces.py --probe. Hand-editing reintroduces the assumption that aborted the V26 round at transaction 01.",
  "interfaces": {
@@ -27,7 +27,7 @@
    "live": true,
    "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
    "identical": false,
-   "signatures_match": true,
+   "signatures_match": false,
    "live_sig_hash": "6a813ddbb77a40d1",
    "live_sig_count": 120,
    "live_bytes": 16516,
@@ -67,7 +67,7 @@
    "live": true,
    "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
    "identical": false,
-   "signatures_match": true,
+   "signatures_match": false,
    "live_sig_hash": "7dd5acd08e3d5a9b",
    "live_sig_count": 21,
    "live_bytes": 2714,
@@ -76,32 +76,20 @@
   "AcquisitionRewardPerShareV18": {
    "live": true,
    "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact",
-   "identical": true,
-   "signatures_match": true,
+   "identical": false,
+   "signatures_match": false,
    "live_sig_hash": "09810e272771179f",
    "live_sig_count": 215,
    "live_bytes": 21939,
    "repo_bytes": 21939
   },
-  "AcquisitionSchemasV11": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
-   "identical": false,
-   "signatures_match": true,
-   "live_sig_hash": "b270dd6eb611dbda",
-   "live_sig_count": 69,
-   "live_bytes": 46769,
-   "repo_bytes": 80865
+  "AcquisitionSchemasV12": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact"
   },
-  "AcquisitionScoresV17": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact",
-   "identical": false,
-   "signatures_match": true,
-   "live_sig_hash": "06145f5c4eb47306",
-   "live_sig_count": 173,
-   "live_bytes": 17921,
-   "repo_bytes": 21314
+  "AcquisitionScoresV18": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact"
   },
   "AcquisitionStakeV1": {
    "live": true,
@@ -117,7 +105,7 @@
    "live": true,
    "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact",
    "identical": false,
-   "signatures_match": true,
+   "signatures_match": false,
    "live_sig_hash": "0a2537ecbbc855be",
    "live_sig_count": 65,
    "live_bytes": 7556,
@@ -995,15 +983,9 @@
    "live_bytes": 10553,
    "repo_bytes": 13019
   },
-  "TalosStageTwo_ClientThreeV21": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "identical": false,
-   "signatures_match": true,
-   "live_sig_hash": "f30357e7e04215c7",
-   "live_sig_count": 145,
-   "live_bytes": 22886,
-   "repo_bytes": 28617
+  "TalosStageTwo_ClientThreeV22": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact"
   },
   "TalosStageTwo_ClientTwoV4": {
    "live": true,

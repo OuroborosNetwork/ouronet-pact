@@ -179,6 +179,8 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 | `C_IssueTrueFungibleScore` | `C_IssueTrueFungibleScore` | ISSUE | **1028** | 100 | $10.28 | deter:issue-score 1000 + components:AQP-SCR|C_IssueTrueFungibleScore 28 | STOA: stoa:issue-score 100 |
 | `C_LockScoreDrift` | `C_LockScoreDrift` | SETUP | **18** | — | $0.18 | deter:setup 5 + components:AQP-SCR|C_LockScoreDrift 13 |
 | `C_RotateScoreOwnership` | `C_RotateOwnership` | AUTH | **23** | — | $0.23 | deter:auth 10 + components:AQP-SCR|C_RotateScoreOwnership 13 |
+| `C_SetBoostSlot` | `C_SetBoostSlot` | SETUP | **58** | — | $0.58 | deter:small 50 + components:AQP-SCR|C_SetBoostSlot 8 |
+| `C_SetDebSlot` | `C_SetDebSlot` | SETUP | **58** | — | $0.58 | deter:small 50 + components:AQP-SCR|C_SetDebSlot 8 |
 | `C_SetSingleShareWeight` | `C_SetSingleShareWeight` | SETUP | **18** | — | $0.18 | deter:setup 5 + components:AQP-SCR|C_SetSingleShareWeight 13 |
 
 ## AQP-STAKE
@@ -710,7 +712,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | P\|A_SetIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 
 ---
-232 simple (exact price) · 192 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 17 unpriced · 492 Talos client functions
+234 simple (exact price) · 192 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 17 unpriced · 494 Talos client functions
 
 `×N` on a core op = the wrapper drives N priced core ops in a FIXED composition (still exactly knowable).
 

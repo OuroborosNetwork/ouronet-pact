@@ -1,6 +1,6 @@
 ;; ---------------------------------------------------------------------------
-;; OURONET DEPLOY -- file 8 of 17
-;; This is STEP 8 of 18 in the full sequence (see Deploy/MANIFEST.md).
+;; OURONET DEPLOY -- file 8 of 18
+;; This is STEP 8 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-7 must have run first, including the init steps between deploys.
 ;; 9 source file(s), 656,007 gas measured in the REPL gas model, 334,303 bytes
 ;;

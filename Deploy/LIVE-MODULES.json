@@ -848,10 +848,10 @@
   },
   "AQP-INFO": {
    "deployed": true,
-   "hash": "A_yLR_i4V9KEIarQzuKB3mkTvg3Y4cMwS-5NsWQSQwY",
+   "hash": "c-em4-9vpZ7NBVh9JO-eYTqD1udmx9cwF6aSH844398",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
    "interfaces": [],
-   "chars": 123646,
+   "chars": 182218,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -984,7 +984,18 @@
      "INFO_AQP-SCR|IssueTrueFungibleScore",
      "INFO_AQP-SCR|LockScoreDrift",
      "INFO_AQP-SCR|RotateScoreOwnership",
-     "INFO_AQP-SCR|SetSingleShareWeight"
+     "INFO_AQP-SCR|SetSingleShareWeight",
+     "INFO_AQP-STAKE|ReassignCollectableStakeBeneficiary",
+     "INFO_AQP-STAKE|ReassignOrtoStakeBeneficiary",
+     "INFO_AQP-STAKE|ReassignTrueFungibleStakeBeneficiary",
+     "INFO_AQP-STAKE|StakeNonFungibleCollectable",
+     "INFO_AQP-STAKE|StakeOrtoFungible",
+     "INFO_AQP-STAKE|StakeSemiFungibleCollectable",
+     "INFO_AQP-STAKE|StakeTrueFungible",
+     "INFO_AQP-STAKE|UnstakeNonFungibleCollectable",
+     "INFO_AQP-STAKE|UnstakeOrtoFungible",
+     "INFO_AQP-STAKE|UnstakeSemiFungibleCollectable",
+     "INFO_AQP-STAKE|UnstakeTrueFungible"
     ],
     "pacts": [],
     "constants": [
@@ -5631,14 +5642,14 @@
   },
   "IGNIS": {
    "deployed": true,
-   "hash": "ylAYt8Qvp1cj5CgcCDBNHitdLRNZMhaTOItZNbp-72c",
+   "hash": "xTk34FBW3sZtVhgaF3UdG2NvDJZ_gvfZT4ev-9nZrss",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.IgnisCollectorV4",
     "ouronet-ns.OuronetInfoV4"
    ],
-   "chars": 68870,
+   "chars": 100083,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -5744,6 +5755,7 @@
      "BAR",
      "DALOS|SC_NAME",
      "EMPTY_CC",
+     "GASLESS-PATRON",
      "GAS_EXCEPTION",
      "GAS_QUARTER",
      "GOV|MD_IGNIS",
@@ -10353,7 +10365,7 @@
   },
   "O-UI-FOURTEEN": {
    "deployed": true,
-   "hash": "mKMAWu-6pn73cLLJtHY1UiKRdSWj94X3f6RWUwl4nFY",
+   "hash": "k9q6aL2srFSSISct1aGGSQeEvCfVg9zHZA9yuK1m_nE",
    "repoPath": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact",
    "interfaces": [
     "ouronet-ns.OUiFourteenV3"
@@ -10390,7 +10402,7 @@
   },
   "O-UI-THIRTEEN": {
    "deployed": true,
-   "hash": "1u6JEzEmjBWRpw_Hp3prM7zmLQPPQCg249DLQr5-OPw",
+   "hash": "4bJGeMDxUdP0Qc6li2fyFI53wghoz4KuUb6Dmzlyh6Y",
    "repoPath": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact",
    "interfaces": [
     "ouronet-ns.OUiThirteenV1"
@@ -10867,7 +10879,7 @@
   },
   "O-UI-FIFTEEN": {
    "deployed": true,
-   "hash": "GR6HVnNEL8u09KWhw0qu9VLblMKP5GyRolTQYkCE510",
+   "hash": "idvasTF8tkc_yGDihmTtBeLAu2vWQ4gJUUI-DiO6Xmg",
    "repoPath": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact",
    "interfaces": [
     "ouronet-ns.OUiFifteenV2"

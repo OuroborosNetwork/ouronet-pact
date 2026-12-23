@@ -7,7 +7,7 @@ Every client entrypoint Ouronet exposes — **478** of them — with the preview
 that prices it and whether the gas station pays for it.
 
 **Bind preview arguments by NAME, never by position.** A preview's parameter list
-differs from its entrypoint's in **446**
+differs from its entrypoint's in **457**
 cases. Positional binding does not fail — the values are mostly strings, so a wrong
 mapping type-checks and returns a confident price for a different question.
 
@@ -514,17 +514,17 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-SCR|C_LockScoreDrift` | `AQP-INFO.INFO_AQP-SCR|LockScoreDrift` | yes |
 | `AQP-SCR|C_RotateScoreOwnership` | `AQP-INFO.INFO_AQP-SCR|RotateScoreOwnership` | yes |
 | `AQP-SCR|C_SetSingleShareWeight` | `AQP-INFO.INFO_AQP-SCR|SetSingleShareWeight` | yes |
-| `AQP-STAKE|C_ReassignCollectableStakeBeneficiary` | `—` | yes |
-| `AQP-STAKE|C_ReassignOrtoStakeBeneficiary` | `—` | yes |
-| `AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiary` | `—` | yes |
-| `AQP-STAKE|C_StakeNonFungibleCollectable` | `—` | yes |
-| `AQP-STAKE|C_StakeOrtoFungible` | `—` | yes |
-| `AQP-STAKE|C_StakeSemiFungibleCollectable` | `—` | yes |
-| `AQP-STAKE|C_StakeTrueFungible` | `—` | yes |
-| `AQP-STAKE|C_UnstakeNonFungibleCollectable` | `—` | yes |
-| `AQP-STAKE|C_UnstakeOrtoFungible` | `—` | yes |
-| `AQP-STAKE|C_UnstakeSemiFungibleCollectable` | `—` | yes |
-| `AQP-STAKE|C_UnstakeTrueFungible` | `—` | yes |
+| `AQP-STAKE|C_ReassignCollectableStakeBeneficiary` | `AQP-INFO.INFO_AQP-STAKE|ReassignCollectableStakeBeneficiary` | yes |
+| `AQP-STAKE|C_ReassignOrtoStakeBeneficiary` | `AQP-INFO.INFO_AQP-STAKE|ReassignOrtoStakeBeneficiary` | yes |
+| `AQP-STAKE|C_ReassignTrueFungibleStakeBeneficiary` | `AQP-INFO.INFO_AQP-STAKE|ReassignTrueFungibleStakeBeneficiary` | yes |
+| `AQP-STAKE|C_StakeNonFungibleCollectable` | `AQP-INFO.INFO_AQP-STAKE|StakeNonFungibleCollectable` | yes |
+| `AQP-STAKE|C_StakeOrtoFungible` | `AQP-INFO.INFO_AQP-STAKE|StakeOrtoFungible` | yes |
+| `AQP-STAKE|C_StakeSemiFungibleCollectable` | `AQP-INFO.INFO_AQP-STAKE|StakeSemiFungibleCollectable` | yes |
+| `AQP-STAKE|C_StakeTrueFungible` | `AQP-INFO.INFO_AQP-STAKE|StakeTrueFungible` | yes |
+| `AQP-STAKE|C_UnstakeNonFungibleCollectable` | `AQP-INFO.INFO_AQP-STAKE|UnstakeNonFungibleCollectable` | yes |
+| `AQP-STAKE|C_UnstakeOrtoFungible` | `AQP-INFO.INFO_AQP-STAKE|UnstakeOrtoFungible` | yes |
+| `AQP-STAKE|C_UnstakeSemiFungibleCollectable` | `AQP-INFO.INFO_AQP-STAKE|UnstakeSemiFungibleCollectable` | yes |
+| `AQP-STAKE|C_UnstakeTrueFungible` | `AQP-INFO.INFO_AQP-STAKE|UnstakeTrueFungible` | yes |
 | `MTX-AQP|2|CC_Inject` | `AQP-INFO.INFO_AQP-MTX|2Inject` | *step-0-only* |
 | `MTX-AQP|2|CC_SweepRevokeAnchor` | `AQP-INFO.INFO_AQP-MTX|2SweepRevokeAnchor` | *step-0-only* |
 

@@ -10052,6 +10052,46 @@
     "type": "string"
    }
   ],
+  "TS02-C3.AQP-SCR|C_SetBoostSlot": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "boost-class-id",
+    "type": "string"
+   },
+   {
+    "name": "position",
+    "type": "integer"
+   },
+   {
+    "name": "score-entity-id",
+    "type": "string"
+   }
+  ],
+  "TS02-C3.AQP-SCR|C_SetDebSlot": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "position",
+    "type": "integer"
+   },
+   {
+    "name": "score-entity-id",
+    "type": "string"
+   }
+  ],
   "TS02-C3.AQP-SCR|C_SetSingleShareWeight": [
    {
     "name": "patron",
@@ -12003,7 +12043,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}]"
+    "type": "[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchDrainOrtoFungible": [
@@ -12021,7 +12061,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}]"
+    "type": "[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchDrainTrueFungible": [
@@ -12039,7 +12079,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV11.VCT|VacateTfLeg}]"
+    "type": "[object{AcquisitionSchemasV12.VCT|VacateTfLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchVacateCollectables": [
@@ -12061,7 +12101,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}]"
+    "type": "[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchVacateOrtoFungible": [
@@ -12079,7 +12119,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV11.VCT|VacateNonceLeg}]"
+    "type": "[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchVacateTrueFungible": [
@@ -12097,7 +12137,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV11.VCT|VacateTfLeg}]"
+    "type": "[object{AcquisitionSchemasV12.VCT|VacateTfLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BeginScoreRevoke": [
@@ -12191,15 +12231,15 @@
    },
    {
     "name": "tf-lanes",
-    "type": "[object{AcquisitionSchemasV11.VCT|VacateTfLane}]"
+    "type": "[object{AcquisitionSchemasV12.VCT|VacateTfLane}]"
    },
    {
     "name": "of-lanes",
-    "type": "[object{AcquisitionSchemasV11.VCT|VacateNonceLane}]"
+    "type": "[object{AcquisitionSchemasV12.VCT|VacateNonceLane}]"
    },
    {
     "name": "coll-lanes",
-    "type": "[object{AcquisitionSchemasV11.VCT|VacateNonceLane}]"
+    "type": "[object{AcquisitionSchemasV12.VCT|VacateNonceLane}]"
    },
    {
     "name": "coll-son",
@@ -13073,6 +13113,46 @@
    },
    {
     "name": "new-owner-konto",
+    "type": "string"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-SCR|SetBoostSlot": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "ouronet-account",
+    "type": "string"
+   },
+   {
+    "name": "boost-class-id",
+    "type": "string"
+   },
+   {
+    "name": "position",
+    "type": "integer"
+   },
+   {
+    "name": "score-entity-id",
+    "type": "string"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-SCR|SetDebSlot": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "ouronet-account",
+    "type": "string"
+   },
+   {
+    "name": "position",
+    "type": "integer"
+   },
+   {
+    "name": "score-entity-id",
     "type": "string"
    }
   ],
@@ -20851,6 +20931,8 @@
   "TS02-C3.AQP-SCR|C_IssueTrueFungibleScore": "AQP-INFO.INFO_AQP-SCR|IssueTrueFungibleScore",
   "TS02-C3.AQP-SCR|C_LockScoreDrift": "AQP-INFO.INFO_AQP-SCR|LockScoreDrift",
   "TS02-C3.AQP-SCR|C_RotateScoreOwnership": "AQP-INFO.INFO_AQP-SCR|RotateScoreOwnership",
+  "TS02-C3.AQP-SCR|C_SetBoostSlot": "AQP-INFO.INFO_AQP-SCR|SetBoostSlot",
+  "TS02-C3.AQP-SCR|C_SetDebSlot": "AQP-INFO.INFO_AQP-SCR|SetDebSlot",
   "TS02-C3.AQP-SCR|C_SetSingleShareWeight": "AQP-INFO.INFO_AQP-SCR|SetSingleShareWeight",
   "TS02-C3.AQP-STAKE|C_ReassignCollectableStakeBeneficiary": "AQP-INFO.INFO_AQP-STAKE|ReassignCollectableStakeBeneficiary",
   "TS02-C3.AQP-STAKE|C_ReassignOrtoStakeBeneficiary": "AQP-INFO.INFO_AQP-STAKE|ReassignOrtoStakeBeneficiary",
@@ -20874,5 +20956,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "bea2424952dba3d6"
+ "surfaceHash": "a8eee53232287808"
 }

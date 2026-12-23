@@ -24,7 +24,7 @@
 
 (namespace "ouronet-ns")
 
-(interface AcquisitionSchemasV11
+(interface AcquisitionSchemasV12
 
     ;;<=========================================================================>
     ;;{1}  ANK   — anchors, boost classes, user boost
@@ -371,6 +371,72 @@
         triplet-category:string                              ;;[.]   LP | VAULT_TF | TREASURY_SF_NF (from shared score-class)
         triplet-id:string                                    ;;[.]   Select key T|bronze|silver|golden
         true-triplet:bool                                    ;;[.]   Boost-anchored bundle (one BAR hub, two satellites)
+    )
+    ;;ADDED V80 — THE ALLOCATION PAIR. Together these are what makes a score INCAPABLE of going
+    ;;stale, which is what deletes the entire detect-and-repair subsystem.
+    ;;
+    ;;THE PROBLEM THEY SOLVE. `deb-score = (base + base-for-boost x prom/1000) x deb`, where `deb`
+    ;;is `DALOS.UR_Elite-DEB(account)` and `prom` is `ANK.UR_UB|AggregatePromile(account, class)`.
+    ;;Both move WITHOUT any AQP transaction -- an Elite-Auryn transfer that crosses a tier, a
+    ;;booster staked somewhere else. Every holder's stored deb-score silently stops matching what
+    ;;the live rates would produce, and the inject's divisor goes wrong.
+    ;;
+    ;;Until V80 that was DETECTED: `URH_FvtStalePresentUsers` re-derived the whole formula for
+    ;;every present user x every rung before every inject. Measured on OuroLpFarm 2026-12-22 --
+    ;;220 users, 2 triplet members, 6 rungs: 1,320 re-derivations, 2,115,859 gas, 99% of a
+    ;;2,140,625-gas call, and the answer was ZERO. The farm became un-injectable at ~213 members.
+    ;;
+    ;;WHY DETECTION CANNOT BE MADE CHEAP. Conservation pins it: `index += amount / Sum(pre x deb)`
+    ;;needs that denominator EXACT at that instant, so a global property has to be proven over
+    ;;every member. RPS makes DISTRIBUTION lazy; nothing makes WEIGHT MAINTENANCE lazy.
+    ;;
+    ;;SO THE INVALID STATE IS MADE UNREACHABLE INSTEAD. deb and prom apply ONLY to score entities
+    ;;the account has ALLOCATED. The allocation is BOUNDED, so refreshing every allocated row when
+    ;;an input moves is bounded work paid by the account that moved it -- and nothing anywhere can
+    ;;then be stale. Owner ruling 2026-12-23.
+    (defschema SCR|SubtieredIds
+        @doc "Seven id slots for one Elite tier band of SCR|DebAllocation. BAR marks a free slot. \
+            \ Mirrors the `<major>.<minor>` tier display, so band `tier-three-ids.st4` IS the \
+            \ position unlocked at tier 3.4. Tags: [t] set by allocation."
+        st1:string                                           ;;[t]   Score-entity id or BAR
+        st2:string                                           ;;[t]
+        st3:string                                           ;;[t]
+        st4:string                                           ;;[t]
+        st5:string                                           ;;[t]
+        st6:string                                           ;;[t]
+        st7:string                                           ;;[t]
+    )
+    (defschema SCR|DebAllocation
+        @doc "Key = <Ouronet-Account>. The score ENTITIES this account's Elite DEB multiplies. \
+            \ Capacity is `1 + small Elite tier`: tier 0.x grants the base slot alone, tier 7.7 \
+            \ grants all 50 (1 + 49). A TRIPLET occupies ONE slot, by its triplet-id -- the work \
+            \ is per rung, so 50 allocated triplets is 150 row refreshes, which is the measured \
+            \ worst case of this design. An entity NOT held here is multiplied by 1.0, i.e. the \
+            \ DEB simply does not apply to it. BAR marks a free slot. Tags: [t] set by allocation."
+        base-id:string                                       ;;[t]   Position 0, granted at every tier
+        tier-one-ids:object{SCR|SubtieredIds}                ;;[t]   Positions 1..7
+        tier-two-ids:object{SCR|SubtieredIds}                ;;[t]   Positions 8..14
+        tier-three-ids:object{SCR|SubtieredIds}              ;;[t]   Positions 15..21
+        tier-four-ids:object{SCR|SubtieredIds}               ;;[t]   Positions 22..28
+        tier-five-ids:object{SCR|SubtieredIds}               ;;[t]   Positions 29..35
+        tier-six-ids:object{SCR|SubtieredIds}                ;;[t]   Positions 36..42
+        tier-seven-ids:object{SCR|SubtieredIds}              ;;[t]   Positions 43..49
+        active:integer                                       ;;[t]   Occupied slots (BAR excluded)
+    )
+    (defschema SCR|BoostAllocation
+        @doc "Key = <Ouronet-Account> | <Boost-Class-ID>. The score ENTITIES this account's \
+            \ aggregate promile in THAT class boosts -- at most seven, flat rather than tier-banded \
+            \ because the bound is a constant. Owner: \"with the Custodians OG it can boost up to 7 \
+            \ triplets, which means on up to 7 agencies you get boosted; the 8th gets no boost.\" \
+            \ An entity not held here takes prom = 0.0 from this class. Tags: [t] set by allocation."
+        e1:string                                            ;;[t]   Score-entity id or BAR
+        e2:string                                            ;;[t]
+        e3:string                                            ;;[t]
+        e4:string                                            ;;[t]
+        e5:string                                            ;;[t]
+        e6:string                                            ;;[t]
+        e7:string                                            ;;[t]
+        active:integer                                       ;;[t]   Occupied slots (BAR excluded)
     )
     (defschema SCR|ScoreEntityModel
         @doc "Key = <Model-ID>. A reusable score-entity TEMPLATE so many entities issue IDENTICALLY (DSA: every \

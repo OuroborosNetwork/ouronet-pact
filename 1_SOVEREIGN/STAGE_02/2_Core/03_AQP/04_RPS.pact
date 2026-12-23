@@ -91,7 +91,7 @@
     (defun XE_ToggleRewardLink:string (fvt-id:string reward-dptf-id:string enabled:bool))
     (defun XE_ToggleScoreEntityLink:string (fvt-id:string score-entity-id:string enabled:bool))
     (defun XE_RecomputeMemberCounts:string (fvt-id:string))
-    (defun UR_FVT-MC|Counts:object{AcquisitionSchemasV11.FVT|MemberCounts} (fvt-id:string))
+    (defun UR_FVT-MC|Counts:object{AcquisitionSchemasV12.FVT|MemberCounts} (fvt-id:string))
     (defun URC_FvtEnabledMemberCount:integer (fvt-id:string))
     (defun URC_FvtMemberCountsCoherent:bool (fvt-id:string))
     (defun XE_LatchFarmTemplate:string (fvt-id:string score-entity-type:integer score-entity-id:string))
@@ -99,10 +99,10 @@
     (defun XE_RegisterPending:string (fvt-id:string score-entity-id:string registrant:string score-entity-type:integer swpair:string ghost-weight:decimal))
     (defun XE_DropPending:string (fvt-id:string score-entity-id:string))
     (defun UCk_FarmPending:string (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-TPL|Template:object{AcquisitionSchemasV11.FVT|FarmTemplate} (fvt-id:string))
+    (defun UR_FVT-TPL|Template:object{AcquisitionSchemasV12.FVT|FarmTemplate} (fvt-id:string))
     (defun UR_FVT-TPL|ExemplarId:string (fvt-id:string))
     (defun URC_FvtIzLatched:bool (fvt-id:string))
-    (defun UR_FVT-PND|Pending:object{AcquisitionSchemasV11.FVT|PendingMember} (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-PND|Pending:object{AcquisitionSchemasV12.FVT|PendingMember} (fvt-id:string score-entity-id:string))
     (defun UR_FVT-PND|Registrant:string (fvt-id:string score-entity-id:string))
     (defun URC_FvtPendingExists:bool (fvt-id:string score-entity-id:string))
     (defun URH_FvtPendingIdsForFvt:[string] (fvt-id:string))
@@ -111,8 +111,8 @@
     (defun XE_TransferRewardDptfFromVault:object{IgnisCollectorV4.OutputCumulator} (patron:string collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
     (defun XE_AdmitDelegationMember:string (fvt-id:string triplet-id:string operator:string))
     (defun XE_BankScorePendingRewards:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string plan:object))
-    (defun XE_BookStakeUnclaimedCounts:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
-    (defun XE_CheckpointStakeRps:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
+    (defun XE_BookStakeUnclaimedCounts:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
+    (defun XE_CheckpointStakeRps:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
     (defun XE_FvtFixUserChunk:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string reward-dptf-id:string users:[string]))
     (defun XE_SetExternalOracle:string (on:bool))
     (defun XE_SetMemberCapture:string (fvt-id:string score-entity-id:string capture-units:decimal capture-weight:decimal oracle-ts:time))
@@ -120,12 +120,12 @@
     (defun XE_SetDsaVaultPins:string (fvt-id:string dsa-family-id:string dsa-unit-score:integer))
     (defun XE_SetOracleValidity:string (seconds:integer))
     (defun XE_SweepSyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string fvt-id:string score-entity-id:string))
-    (defun XE_FvtRewardAggregate:string (fvt-id:string row:object{AcquisitionSchemasV11.FVT|RewardAggregate}))
-    (defun XE_RpsGlobal:string (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV11.FVT|RPS|Global}))
-    (defun XE_ScoreEntityLink:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV11.FVT|ScoreEntityLink}))
-    (defun XE_RpsPreScore:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}))
-    (defun XE_SyncFvtTotalDebMirrors:object{IgnisCollectorV4.OutputCumulator} (pre-member-debs:[object{AcquisitionSchemasV11.FVT|MemberPreDeb}]))
-    (defun XE_SyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}]))
+    (defun XE_FvtRewardAggregate:string (fvt-id:string row:object{AcquisitionSchemasV12.FVT|RewardAggregate}))
+    (defun XE_RpsGlobal:string (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV12.FVT|RPS|Global}))
+    (defun XE_ScoreEntityLink:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV12.FVT|ScoreEntityLink}))
+    (defun XE_RpsPreScore:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
+    (defun XE_SyncFvtTotalDebMirrors:object{IgnisCollectorV4.OutputCumulator} (pre-member-debs:[object{AcquisitionSchemasV12.FVT|MemberPreDeb}]))
+    (defun XE_SyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}]))
     (defun UC_ComputeInjectGainedRps:decimal (reward-amount:decimal denominator:decimal))
     (defun UC_GasPrice:decimal (full-price:decimal trigger:bool))
     (defun UC_PerMilleRow:bool (row:[integer]))
@@ -207,7 +207,7 @@
         \ `with-default-read`, so it applies to every pre-existing lane with no migration.")
     (defconst STREAM_EPOCH:time (time "1970-01-01T00:00:00Z")
         "Default stream-last-release for a lane with no live stream (irrelevant while stream-count = 0).")
-    (defun UDC_FVT|RPS|Global:object{AcquisitionSchemasV11.FVT|RPS|Global} (
+    (defun UDC_FVT|RPS|Global:object{AcquisitionSchemasV12.FVT|RPS|Global} (
             reward-enabled:bool
             current-rps:decimal
             available-rewards:decimal
@@ -228,7 +228,7 @@
             fvt-id:string
             dptf-id:string
         ))
-    (defun UDC_FVT|ScoreEntityLink:object{AcquisitionSchemasV11.FVT|ScoreEntityLink} (
+    (defun UDC_FVT|ScoreEntityLink:object{AcquisitionSchemasV12.FVT|ScoreEntityLink} (
             score-entity-type:integer
             earning-user-count:integer
             enabled:bool
@@ -254,12 +254,12 @@
     (defun URC_UserDominanceFigure:decimal (user-id:string pool-id:string fvt-id:string score-entity-type:integer
          score-entity-id:string))
     (defun URCi_Inject:object{IgnisCollectorV4.OutputCumulator} (op-key:string fvt-id:string output:[string]))
-    (defun URHC_BuildInjectScorePlans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}] (fvt-id:string))
+    (defun URHC_BuildInjectScorePlans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}] (fvt-id:string))
     (defun UR_FVT-MV|DormantClaimCount:integer (fvt-id:string score-entity-id:string dptf-id:string))
     (defun UR_FVT-RG|DormantClaimCount:integer (fvt-id:string dptf-id:string))
     (defun UR_FVT|EnabledScoreEntities:[string] (fvt-id:string))
     (defun UR_FVT-RG|EnabledRewardLanes:[string] (fvt-id:string))
-    (defun UR_FVT-RS|Stream:object{AcquisitionSchemasV11.FVT|RPS|Stream} (fvt-id:string dptf-id:string position:integer))
+    (defun UR_FVT-RS|Stream:object{AcquisitionSchemasV12.FVT|RPS|Stream} (fvt-id:string dptf-id:string position:integer))
     (defun UR_FVT-SEL|EarningUserCount:integer (fvt-id:string score-entity-id:string))
     (defun UR_FVT|EarningLegCount:integer (fvt-id:string))
 )
@@ -522,41 +522,41 @@
     (defschema FVT|RPS|LegWeight
         weight:decimal)
     (deftable FVT|T|RPS|LegWeight:{FVT|RPS|LegWeight})
-    (deftable FVT|T|RPS|Global:{AcquisitionSchemasV11.FVT|RPS|Global})
+    (deftable FVT|T|RPS|Global:{AcquisitionSchemasV12.FVT|RPS|Global})
     ;;THE SHORT HALF OF THE SAME SET. `FVT|T|RPS|Global` above is the LONG shape -- one row per
     ;;(fvt-id, dptf-id) -- so "which lanes does this FVT pay?" needs a `select`, and a `select`
     ;;costs ~40,000 gas FLAT (measured 2026-12-21: 40,002 over 30 rows, and 40,028 for an FVT
     ;;THAT DOES NOT EXIST, which is the proof the charge is opening the table, not the data).
     ;;This answers the same question with a point read at ~7 gas + ~0.15/byte. Both are
     ;;maintained; callers choose. See pact5/STORAGE-PATTERNS.md -- the LONG/SHORT canon.
-    (deftable FVT|T|RPS|Lanes:{AcquisitionSchemasV11.FVT|RPS|Lanes})
+    (deftable FVT|T|RPS|Lanes:{AcquisitionSchemasV12.FVT|RPS|Lanes})
     ;;THE SECOND SHORT INDEX, same pattern and same reason as the lanes above.
-    (deftable FVT|T|ScoreEntities:{AcquisitionSchemasV11.FVT|ScoreEntities})
-    (deftable FVT|T|RPS|Member:{AcquisitionSchemasV11.FVT|RPS|Member})
-    (deftable FVT|T|RPS|User:{AcquisitionSchemasV11.FVT|RPS|User})
-    (deftable FVT|T|RPS|Stream:{AcquisitionSchemasV11.FVT|RPS|Stream})
-    (deftable FVT|T|MemberVault:{AcquisitionSchemasV11.FVT|MemberVault})
-    (deftable FVT|T|MemberUserWeight:{AcquisitionSchemasV11.FVT|MemberUserWeight})
-    (deftable FVT|T|ForcedFixCount:{AcquisitionSchemasV11.FVT|ForcedFixCount})
-    (deftable FVT|T|RewardAggregate:{AcquisitionSchemasV11.FVT|RewardAggregate})
-    (deftable FVT|T|ScoreEntityLink:{AcquisitionSchemasV11.FVT|ScoreEntityLink})
-    (deftable FVT|T|MultipletFamily:{AcquisitionSchemasV11.FVT|MultipletFamily})
-    (deftable FVT|T|UserPresence:{AcquisitionSchemasV11.FVT|UserPresence})
-    (deftable FVT|T|AgencyFee:{AcquisitionSchemasV11.FVT|AgencyFee})
-    (deftable FVT|T|QualitySplit:{AcquisitionSchemasV11.FVT|QualitySplit})
-    (deftable FVT|T|DsaOracleConfig:{AcquisitionSchemasV11.FVT|DsaOracleConfig})
-    (deftable FVT|T|MemberCounts:{AcquisitionSchemasV11.FVT|MemberCounts})
-    (deftable FVT|T|FarmTemplate:{AcquisitionSchemasV11.FVT|FarmTemplate})
-    (deftable FVT|T|PendingMember:{AcquisitionSchemasV11.FVT|PendingMember})
+    (deftable FVT|T|ScoreEntities:{AcquisitionSchemasV12.FVT|ScoreEntities})
+    (deftable FVT|T|RPS|Member:{AcquisitionSchemasV12.FVT|RPS|Member})
+    (deftable FVT|T|RPS|User:{AcquisitionSchemasV12.FVT|RPS|User})
+    (deftable FVT|T|RPS|Stream:{AcquisitionSchemasV12.FVT|RPS|Stream})
+    (deftable FVT|T|MemberVault:{AcquisitionSchemasV12.FVT|MemberVault})
+    (deftable FVT|T|MemberUserWeight:{AcquisitionSchemasV12.FVT|MemberUserWeight})
+    (deftable FVT|T|ForcedFixCount:{AcquisitionSchemasV12.FVT|ForcedFixCount})
+    (deftable FVT|T|RewardAggregate:{AcquisitionSchemasV12.FVT|RewardAggregate})
+    (deftable FVT|T|ScoreEntityLink:{AcquisitionSchemasV12.FVT|ScoreEntityLink})
+    (deftable FVT|T|MultipletFamily:{AcquisitionSchemasV12.FVT|MultipletFamily})
+    (deftable FVT|T|UserPresence:{AcquisitionSchemasV12.FVT|UserPresence})
+    (deftable FVT|T|AgencyFee:{AcquisitionSchemasV12.FVT|AgencyFee})
+    (deftable FVT|T|QualitySplit:{AcquisitionSchemasV12.FVT|QualitySplit})
+    (deftable FVT|T|DsaOracleConfig:{AcquisitionSchemasV12.FVT|DsaOracleConfig})
+    (deftable FVT|T|MemberCounts:{AcquisitionSchemasV12.FVT|MemberCounts})
+    (deftable FVT|T|FarmTemplate:{AcquisitionSchemasV12.FVT|FarmTemplate})
+    (deftable FVT|T|PendingMember:{AcquisitionSchemasV12.FVT|PendingMember})
     (defcap FVT|XE>SWEEP-FIX (fvt-id:string)
         (compose-capability (SECURE))
     )
     (defcap FVT|XE>ADMIT-DELEGATION (fvt-id:string triplet-id:string operator:string)
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (enforce (ref-SCR::URC_ScoreEntityExists triplet-id) "Triplet must be issued in AQP-SCORE"))
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (anchor-id:string (ref-SCR::URC_ScoreEntityAnchorId triplet-id))
             )
@@ -576,7 +576,7 @@
         (compose-capability (P|SECURE-CALLER))
         (compose-capability (P|RPS|REMOTE-GOV))
     )
-    (defun UDC_FVT|ScoreEntityLink:object{AcquisitionSchemasV11.FVT|ScoreEntityLink}
+    (defun UDC_FVT|ScoreEntityLink:object{AcquisitionSchemasV12.FVT|ScoreEntityLink}
         (
             score-entity-type:integer
             earning-user-count:integer
@@ -604,7 +604,7 @@
         ,"fvt-id"                   : fvt-id
         ,"score-entity-id"          : score-entity-id}
     )
-    (defun UDC_FVT|RPS|Global:object{AcquisitionSchemasV11.FVT|RPS|Global}
+    (defun UDC_FVT|RPS|Global:object{AcquisitionSchemasV12.FVT|RPS|Global}
         (
             reward-enabled:bool
             current-rps:decimal
@@ -646,7 +646,7 @@
         ,"fvt-id"               : fvt-id
         ,"dptf-id"              : dptf-id}
     )
-    (defun UDC_FVT|RPS|Stream:object{AcquisitionSchemasV11.FVT|RPS|Stream}
+    (defun UDC_FVT|RPS|Stream:object{AcquisitionSchemasV12.FVT|RPS|Stream}
         (
             rate:decimal
             finish:time
@@ -664,7 +664,7 @@
         ,"dptf-id"          : dptf-id
         ,"position"         : position}
     )
-    (defun UDC_FVT|MultipletFamily:object{AcquisitionSchemasV11.FVT|MultipletFamily}
+    (defun UDC_FVT|MultipletFamily:object{AcquisitionSchemasV12.FVT|MultipletFamily}
         (
             token-0-id:string
             token-1-id:string
@@ -684,7 +684,7 @@
         ,"active"               : active
         ,"multiplet-family-id"  : multiplet-family-id}
     )
-    (defun UDC_FVT|RPS|Member:object{AcquisitionSchemasV11.FVT|RPS|Member}
+    (defun UDC_FVT|RPS|Member:object{AcquisitionSchemasV12.FVT|RPS|Member}
         (
             last-farm-rps-g:decimal
             member-deb-rps:decimal
@@ -700,7 +700,7 @@
         ,"score-entity-id"          : score-entity-id
         ,"dptf-id"                  : dptf-id}
     )
-    (defun UDC_FVT|RPS|User:object{AcquisitionSchemasV11.FVT|RPS|User}
+    (defun UDC_FVT|RPS|User:object{AcquisitionSchemasV12.FVT|RPS|User}
         (
             last-rps:decimal
             pending-rewards:decimal
@@ -720,30 +720,30 @@
         ,"score-entity-id"  : score-entity-id
         ,"dptf-id"          : dptf-id}
     )
-    (defun UDC_FVT|SettleFvtRewards:object{AcquisitionSchemasV11.FVT|SettleFvtRewards}
+    (defun UDC_FVT|SettleFvtRewards:object{AcquisitionSchemasV12.FVT|SettleFvtRewards}
         (fvt-id:string reward-dptf-ids:[string])
         {"fvt-id"           : fvt-id
         ,"reward-dptf-ids"  : reward-dptf-ids}
     )
-    (defun UDC_FVT|SettleScorePlan:object{AcquisitionSchemasV11.FVT|SettleScorePlan}
+    (defun UDC_FVT|SettleScorePlan:object{AcquisitionSchemasV12.FVT|SettleScorePlan}
         (score-entity-type:integer score-entity-id:string fvt-id:string reward-dptf-ids:[string])
         {"score-entity-type" : score-entity-type
         ,"score-entity-id"   : score-entity-id
         ,"fvt-id"            : fvt-id
         ,"reward-dptf-ids"   : reward-dptf-ids}
     )
-    (defun UDC_FVT|ScorePreNzFlag:object{AcquisitionSchemasV11.FVT|ScorePreNzFlag}
+    (defun UDC_FVT|ScorePreNzFlag:object{AcquisitionSchemasV12.FVT|ScorePreNzFlag}
         (score-id:string was-nz:bool)
         {"score-id" : score-id
         ,"was-nz"   : was-nz}
     )
-    (defun UDC_FVT|StakeSettleBundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle}
+    (defun UDC_FVT|StakeSettleBundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}
         (
             settle-scores:[string]
             distinct-fvts:[string]
-            settle-plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}]
-            pre-nz-flags:[object{AcquisitionSchemasV11.FVT|ScorePreNzFlag}]
-            pre-member-debs:[object{AcquisitionSchemasV11.FVT|MemberPreDeb}]
+            settle-plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}]
+            pre-nz-flags:[object{AcquisitionSchemasV12.FVT|ScorePreNzFlag}]
+            pre-member-debs:[object{AcquisitionSchemasV12.FVT|MemberPreDeb}]
         )
         {"settle-scores"    : settle-scores
         ,"distinct-fvts"    : distinct-fvts
@@ -925,7 +925,7 @@
     (defun URC_DelegationQuintessence:decimal (score-entity-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (fold (+) 0.0
                 (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreTotalBaseScore sid))
@@ -938,7 +938,7 @@
     (defun UR_FVT|SplitMode:string (fvt-id:string)
         (at "split-mode" (read FVT|T|RewardAggregate fvt-id ["split-mode"]))
     )
-    (defun UR_FVT-SEL|ScoreEntityLink:object{AcquisitionSchemasV11.FVT|ScoreEntityLink} (fvt-id:string score-entity-id:string)
+    (defun UR_FVT-SEL|ScoreEntityLink:object{AcquisitionSchemasV12.FVT|ScoreEntityLink} (fvt-id:string score-entity-id:string)
         (let
             (
                 (row:object (try {} (read FVT|T|ScoreEntityLink (UCk_ScoreEntityLink fvt-id score-entity-id))))
@@ -1010,7 +1010,7 @@
     (defun UR_FVT-SEL|ScoreEntityId:string (fvt-id:string score-entity-id:string)
         (at "score-entity-id" (UR_FVT-SEL|ScoreEntityLink fvt-id score-entity-id))
     )
-    (defun UR_FVT-RG|RpsGlobal:object{AcquisitionSchemasV11.FVT|RPS|Global} (fvt-id:string dptf-id:string)
+    (defun UR_FVT-RG|RpsGlobal:object{AcquisitionSchemasV12.FVT|RPS|Global} (fvt-id:string dptf-id:string)
         (let
             (
                 (row:object (try {} (read FVT|T|RPS|Global (UCk_RpsGlobal fvt-id dptf-id))))
@@ -1135,10 +1135,10 @@
             lanes
         )
     )
-    (defun UR_FVT-RS|Stream:object{AcquisitionSchemasV11.FVT|RPS|Stream} (fvt-id:string dptf-id:string position:integer)
+    (defun UR_FVT-RS|Stream:object{AcquisitionSchemasV12.FVT|RPS|Stream} (fvt-id:string dptf-id:string position:integer)
         (read FVT|T|RPS|Stream (UCk_RpsStream fvt-id dptf-id position))
     )
-    (defun UR_FVT-MF|MultipletFamily:object{AcquisitionSchemasV11.FVT|MultipletFamily} (multiplet-family-id:string)
+    (defun UR_FVT-MF|MultipletFamily:object{AcquisitionSchemasV12.FVT|MultipletFamily} (multiplet-family-id:string)
         (read FVT|T|MultipletFamily multiplet-family-id)
     )
     (defun UR_FVT-MF|Token0Id:string (multiplet-family-id:string)
@@ -1165,7 +1165,7 @@
     (defun UR_FVT-MF|MultipletFamilyId:string (multiplet-family-id:string)
         (at "multiplet-family-id" (read FVT|T|MultipletFamily multiplet-family-id ["multiplet-family-id"]))
     )
-    (defun UR_FVT-RM|RpsMember:object{AcquisitionSchemasV11.FVT|RPS|Member} (fvt-id:string score-entity-id:string dptf-id:string)
+    (defun UR_FVT-RM|RpsMember:object{AcquisitionSchemasV12.FVT|RPS|Member} (fvt-id:string score-entity-id:string dptf-id:string)
         (with-default-read FVT|T|RPS|Member (UCk_RpsMember fvt-id score-entity-id dptf-id)
             (UDC_FVT|RPS|Member 0.0 0.0 0.0 fvt-id score-entity-id dptf-id)
             {"last-farm-rps-g"          := g
@@ -1195,7 +1195,7 @@
     (defun UR_FVT-RM|DptfId:string (fvt-id:string score-entity-id:string dptf-id:string)
         (at "dptf-id" (UR_FVT-RM|RpsMember fvt-id score-entity-id dptf-id))
     )
-    (defun UR_FVT-RU|RpsUser:object{AcquisitionSchemasV11.FVT|RPS|User}
+    (defun UR_FVT-RU|RpsUser:object{AcquisitionSchemasV12.FVT|RPS|User}
         (user-id:string fvt-id:string score-entity-id:string dptf-id:string)
         (with-default-read FVT|T|RPS|User (UCk_RpsUser user-id fvt-id score-entity-id dptf-id)
             (UDC_FVT|RPS|User 0.0 0.0 0 0.0 user-id fvt-id score-entity-id dptf-id)
@@ -1316,7 +1316,7 @@
         (let
             (
                 (ref-SWP:module{SwapperV5} SWP)
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (staked-amount:decimal
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                         (+
@@ -1376,7 +1376,7 @@
         (with-default-read FVT|T|DsaOracleConfig FVT|DSA-ORACLE-KEY
             {"oracle-validity" : DSA_ORACLE_TTL} {"oracle-validity" := v} v)
     )
-    (defun UR_FVT-MC|Counts:object{AcquisitionSchemasV11.FVT|MemberCounts} (fvt-id:string)
+    (defun UR_FVT-MC|Counts:object{AcquisitionSchemasV12.FVT|MemberCounts} (fvt-id:string)
         (with-default-read FVT|T|MemberCounts fvt-id
             { "enabled-count" : 0, "disabled-count" : 0, "fvt-id" : fvt-id }
             { "enabled-count" := e, "disabled-count" := d, "fvt-id" := f }
@@ -1388,13 +1388,13 @@
     (defun URC_FvtMemberCountsCoherent:bool (fvt-id:string)
         (let
             (
-                (c:object{AcquisitionSchemasV11.FVT|MemberCounts} (UR_FVT-MC|Counts fvt-id))
+                (c:object{AcquisitionSchemasV12.FVT|MemberCounts} (UR_FVT-MC|Counts fvt-id))
             )
             (= (+ (at "enabled-count" c) (at "disabled-count" c))
                (UR_FVT|MemberLinkCount fvt-id))
         )
     )
-    (defun UR_FVT-TPL|Template:object{AcquisitionSchemasV11.FVT|FarmTemplate} (fvt-id:string)
+    (defun UR_FVT-TPL|Template:object{AcquisitionSchemasV12.FVT|FarmTemplate} (fvt-id:string)
         (with-default-read FVT|T|FarmTemplate fvt-id
             { "exemplar-id"       : BAR, "score-entity-type" : 0
             , "precision"         : 0,   "mx-frozen"         : 0.0
@@ -1418,7 +1418,7 @@
     (defun URC_FvtIzLatched:bool (fvt-id:string)
         (!= (UR_FVT-TPL|ExemplarId fvt-id) BAR)
     )
-    (defun UR_FVT-PND|Pending:object{AcquisitionSchemasV11.FVT|PendingMember}
+    (defun UR_FVT-PND|Pending:object{AcquisitionSchemasV12.FVT|PendingMember}
         (fvt-id:string score-entity-id:string)
         (with-default-read FVT|T|PendingMember (UCk_FarmPending fvt-id score-entity-id)
             { "registrant"        : BAR, "score-entity-type" : 0
@@ -1441,7 +1441,7 @@
         (score-entity-type:integer score-entity-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (let
                 (
@@ -1464,7 +1464,7 @@
     (defun URC_FarmTemplateFields:object (fvt-id:string)
         (let
             (
-                (t:object{AcquisitionSchemasV11.FVT|FarmTemplate} (UR_FVT-TPL|Template fvt-id))
+                (t:object{AcquisitionSchemasV12.FVT|FarmTemplate} (UR_FVT-TPL|Template fvt-id))
             )
             { "score-entity-type" : (at "score-entity-type" t)
             , "precision"         : (at "precision" t)
@@ -1477,7 +1477,7 @@
         )
     )
     (defun URH_FvtPendingIdsForFvt:[string] (fvt-id:string)
-        (map (lambda (r:object{AcquisitionSchemasV11.FVT|PendingMember}) (at "score-entity-id" r))
+        (map (lambda (r:object{AcquisitionSchemasV12.FVT|PendingMember}) (at "score-entity-id" r))
             (select FVT|T|PendingMember (where "fvt-id" (= fvt-id))))
     )
     (defun URC_MemberEffectiveCapture:decimal (fvt-id:string score-entity-id:string)
@@ -1539,7 +1539,7 @@
         (score-entity-type:integer score-entity-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (let
@@ -1575,7 +1575,7 @@
         (user-id:string pool-id:string triplet-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
                 (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
@@ -1595,7 +1595,7 @@
         (user-id:string triplet-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
                 (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
@@ -1613,7 +1613,7 @@
         (user-id:string fvt-id:string pool-id:string score-entity-type:integer score-entity-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (URC_TripletUserDebSum user-id score-entity-id)
@@ -1624,7 +1624,7 @@
     (defun URC_FvtUserStillPresent:bool (fvt-id:string user-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (fold (or) false
                 (map
@@ -1664,7 +1664,7 @@
         (score-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (if (ref-SCR::UR_SCR|ScoreTriplet score-id)
                 {"score-entity-type" : CT_SCORE_ENTITY_TRIPLET
@@ -1694,7 +1694,7 @@
     (defun URC_ScoreFvtStakeReady:bool (score-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (entity:object (URC_ResolveEmployedScoreEntity score-id))
                 (fvt-id:string (ref-SCR::UR_SCR|ScoreFvtLink score-id))
                 (score-entity-id:string (at "score-entity-id" entity))
@@ -1726,7 +1726,7 @@
     (defun URC_SettleEligibleEmployedScores:[string] (employed-ids:[string])
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (filter
                 (lambda (score-id:string)
@@ -1752,7 +1752,7 @@
     (defun URC_SettleDistinctFvtLinks:[string] (settle-scores:[string])
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (distinct
                 (map
@@ -1765,11 +1765,11 @@
         )
     )
     (defun URC_FvtRewardDptfIdsFromBundle:[string]
-        (fvt-id:string fvt-reward-bundle:[object{AcquisitionSchemasV11.FVT|SettleFvtRewards}])
+        (fvt-id:string fvt-reward-bundle:[object{AcquisitionSchemasV12.FVT|SettleFvtRewards}])
         (at "reward-dptf-ids"
             (at 0
                 (filter
-                    (lambda (row:object{AcquisitionSchemasV11.FVT|SettleFvtRewards})
+                    (lambda (row:object{AcquisitionSchemasV12.FVT|SettleFvtRewards})
                         (= (at "fvt-id" row) fvt-id)
                     )
                     fvt-reward-bundle
@@ -1882,7 +1882,7 @@
                         (lambda (acc:decimal idx:integer)
                             (let*
                                 (
-                                    (s:object{AcquisitionSchemasV11.FVT|RPS|Stream} (UR_FVT-RS|Stream fvt-id dptf-id idx))
+                                    (s:object{AcquisitionSchemasV12.FVT|RPS|Stream} (UR_FVT-RS|Stream fvt-id dptf-id idx))
                                     (remaining:decimal (- (at "amount" s) (at "released" s)))
                                     (rel:decimal
                                         (if (>= now (at "finish" s))
@@ -1931,11 +1931,11 @@
             )
             (+ pending (floor (* deb-user (- proj-index last-rps)) reward-dec))
         ))
-    (defun URC_SettleScorePlanRows:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}]
-        (settle-scores:[string] fvt-reward-bundle:[object{AcquisitionSchemasV11.FVT|SettleFvtRewards}])
+    (defun URC_SettleScorePlanRows:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}]
+        (settle-scores:[string] fvt-reward-bundle:[object{AcquisitionSchemasV12.FVT|SettleFvtRewards}])
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (entity-ids:[string]
                     (distinct
                         (map
@@ -1974,7 +1974,7 @@
     (defun URC_UserScoreTripleIsNonZero:bool (beneficiary-id:string pool-id:string score-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (fold (or) false
                 [
@@ -1986,10 +1986,10 @@
         )
     )
     (defun URC_PreScoreWasNonZeroForScore:bool
-        (pre-nz-flags:[object{AcquisitionSchemasV11.FVT|ScorePreNzFlag}] score-id:string)
+        (pre-nz-flags:[object{AcquisitionSchemasV12.FVT|ScorePreNzFlag}] score-id:string)
         (fold (or) false
             (map
-                (lambda (flag:object{AcquisitionSchemasV11.FVT|ScorePreNzFlag})
+                (lambda (flag:object{AcquisitionSchemasV12.FVT|ScorePreNzFlag})
                     (if (= (at "score-id" flag) score-id)
                         (at "was-nz" flag)
                         false
@@ -1999,10 +1999,10 @@
             )
         )
     )
-    (defun URC_SettlePlanEmployedScoreIds:[string] (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+    (defun URC_SettlePlanEmployedScoreIds:[string] (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (entity-type:integer (at "score-entity-type" plan))
                 (entity-id:string (at "score-entity-id" plan))
             )
@@ -2016,7 +2016,7 @@
             )
         )
     )
-    (defun URC_BuildPreScoreNzFlags:[object{AcquisitionSchemasV11.FVT|ScorePreNzFlag}]
+    (defun URC_BuildPreScoreNzFlags:[object{AcquisitionSchemasV12.FVT|ScorePreNzFlag}]
         (beneficiary-id:string pool-id:string settle-scores:[string])
         (map
             (lambda (score-id:string)
@@ -2030,11 +2030,11 @@
             beneficiary-id:string
             fvt-id:string
             reward-dptf-id:string
-            plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}]
+            plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}]
         )
         (fold (or) false
             (map
-                (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                     (> (UR_FVT-RU|PendingRewards beneficiary-id fvt-id (at "score-entity-id" plan) reward-dptf-id) 0.0)
                 )
                 plans
@@ -2084,7 +2084,7 @@
         (fvt-id:string user-id:string score-entity-type:integer score-entity-id:string)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
             )
             (if triplet
@@ -2113,7 +2113,7 @@
     (defun URC_FvtSweepTotalPresent:integer (score-ids:[string])
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (fold (+) 0
                 (map
@@ -2168,7 +2168,7 @@
     ;;FVTS IN ONE TRANSACTION and LONG wins above -- a real threshold, unlike the single-fvt
     ;;reader where the scan never wins. Measured on mainnet 2026-12-21; the live OURO-VST pool
     ;;reaches 1. The client simulates both and submits the cheaper.
-    (defun URC_FVT|SettleFvtRewardBundleShort:[object{AcquisitionSchemasV11.FVT|SettleFvtRewards}]
+    (defun URC_FVT|SettleFvtRewardBundleShort:[object{AcquisitionSchemasV12.FVT|SettleFvtRewards}]
         (distinct-fvts:[string])
         @doc "SHORT build of the settle bundle -- one point read of `FVT|T|RPS|Lanes` per fvt, \
             \ instead of one `select` over `FVT|T|RPS|Global` for all of them. Returns the \
@@ -2182,7 +2182,7 @@
             distinct-fvts
         )
     )
-    (defun URH_FVT|SettleFvtRewardBundle:[object{AcquisitionSchemasV11.FVT|SettleFvtRewards}] (distinct-fvts:[string])
+    (defun URH_FVT|SettleFvtRewardBundle:[object{AcquisitionSchemasV12.FVT|SettleFvtRewards}] (distinct-fvts:[string])
         (let
             (
                 (flat-rows:[object]
@@ -2230,7 +2230,7 @@
             )
         )
     )
-    (defun URHC_BuildInjectScorePlans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}] (fvt-id:string)
+    (defun URHC_BuildInjectScorePlans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}] (fvt-id:string)
         (let
             (
                 (reward-dptf-ids:[string] (UR_FVT-RG|EnabledRewardLanes fvt-id))
@@ -2273,16 +2273,16 @@
                 (employed-ids:[string] (ref-AQP::URC_PoolActiveScoreIds pool-id))
                 (settle-scores:[string] (URC_SettleEligibleEmployedScores employed-ids))
                 (distinct-fvts:[string] (URC_SettleDistinctFvtLinks settle-scores))
-                (fvt-reward-bundle:[object{AcquisitionSchemasV11.FVT|SettleFvtRewards}]
+                (fvt-reward-bundle:[object{AcquisitionSchemasV12.FVT|SettleFvtRewards}]
                     (URC_FVT|SettleFvtRewardBundleShort distinct-fvts))
-                (settle-plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}]
+                (settle-plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}]
                     (URC_SettleScorePlanRows settle-scores fvt-reward-bundle))
-                (pre-nz-flags:[object{AcquisitionSchemasV11.FVT|ScorePreNzFlag}]
+                (pre-nz-flags:[object{AcquisitionSchemasV12.FVT|ScorePreNzFlag}]
                     (URC_BuildPreScoreNzFlags beneficiary-id pool-id settle-scores)
                 )
-                (pre-member-debs:[object{AcquisitionSchemasV11.FVT|MemberPreDeb}]
+                (pre-member-debs:[object{AcquisitionSchemasV12.FVT|MemberPreDeb}]
                     (map
-                        (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                        (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                             {"fvt-id"            : (at "fvt-id" plan)
                             ,"score-entity-type" : (at "score-entity-type" plan)
                             ,"score-entity-id"   : (at "score-entity-id" plan)
@@ -2304,14 +2304,14 @@
                 (employed-ids:[string] (ref-AQP::URC_PoolActiveScoreIds pool-id))
                 (settle-scores:[string] (URC_SettleEligibleEmployedScores employed-ids))
                 (distinct-fvts:[string] (URC_SettleDistinctFvtLinks settle-scores))
-                (fvt-reward-bundle:[object{AcquisitionSchemasV11.FVT|SettleFvtRewards}] (URH_FVT|SettleFvtRewardBundle distinct-fvts))
-                (settle-plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}] (URC_SettleScorePlanRows settle-scores fvt-reward-bundle))
-                (pre-nz-flags:[object{AcquisitionSchemasV11.FVT|ScorePreNzFlag}]
+                (fvt-reward-bundle:[object{AcquisitionSchemasV12.FVT|SettleFvtRewards}] (URH_FVT|SettleFvtRewardBundle distinct-fvts))
+                (settle-plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}] (URC_SettleScorePlanRows settle-scores fvt-reward-bundle))
+                (pre-nz-flags:[object{AcquisitionSchemasV12.FVT|ScorePreNzFlag}]
                     (URC_BuildPreScoreNzFlags beneficiary-id pool-id settle-scores)
                 )
-                (pre-member-debs:[object{AcquisitionSchemasV11.FVT|MemberPreDeb}]
+                (pre-member-debs:[object{AcquisitionSchemasV12.FVT|MemberPreDeb}]
                     (map
-                        (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                        (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                             {"fvt-id"            : (at "fvt-id" plan)
                             ,"score-entity-type" : (at "score-entity-type" plan)
                             ,"score-entity-id"   : (at "score-entity-id" plan)
@@ -2343,7 +2343,7 @@
                 (UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
         ))
     (defun URC_StakeScoreDeltaSum:decimal (pool-id:string)
-        (let ((ref-SCR:module{AcquisitionScoresV17} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV18} AQP-SCORE))
             (let ((ref-AQP:module{AcquisitionPoolsV7} AQP-POOL))
                 (fold (+) 0.0
                     (map (lambda (sid:string) (ref-SCR::URC_StakeScoreDeltaIgnisUnit sid))
@@ -2476,7 +2476,7 @@
         )
     )
     (defun WI_FvtRewardAggregate:string
-        (fvt-id:string row:object{AcquisitionSchemasV11.FVT|RewardAggregate})
+        (fvt-id:string row:object{AcquisitionSchemasV12.FVT|RewardAggregate})
         (require-capability (SECURE))
         (insert FVT|T|RewardAggregate fvt-id row)
     )
@@ -2539,7 +2539,7 @@
         (update FVT|T|RewardAggregate fvt-id {"split-mode": split-mode})
     )
     (defun WI_ScoreEntityLink:string
-        (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV11.FVT|ScoreEntityLink})
+        (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV12.FVT|ScoreEntityLink})
         (require-capability (SECURE))
         (insert FVT|T|ScoreEntityLink (UCk_ScoreEntityLink fvt-id score-entity-id) row)
     )
@@ -2560,7 +2560,7 @@
         (require-capability (SECURE))
         (let
             (
-                (c:object{AcquisitionSchemasV11.FVT|MemberCounts} (UR_FVT-MC|Counts fvt-id))
+                (c:object{AcquisitionSchemasV12.FVT|MemberCounts} (UR_FVT-MC|Counts fvt-id))
             )
             (WU_MemberCounts fvt-id
                 (+ (at "enabled-count" c) d-enabled)
@@ -2568,7 +2568,7 @@
         )
     )
     (defun WU_FarmTemplate:string
-        (fvt-id:string row:object{AcquisitionSchemasV11.FVT|FarmTemplate})
+        (fvt-id:string row:object{AcquisitionSchemasV12.FVT|FarmTemplate})
         (require-capability (SECURE))
         (write FVT|T|FarmTemplate fvt-id row)
     )
@@ -2583,7 +2583,7 @@
                 , "fvt-id"            : f }))
     )
     (defun WU_PendingMember:string
-        (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV11.FVT|PendingMember})
+        (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV12.FVT|PendingMember})
         (require-capability (SECURE))
         (write FVT|T|PendingMember (UCk_FarmPending fvt-id score-entity-id) row)
     )
@@ -2678,7 +2678,7 @@
             ,"user-id"  : user-id})
     )
     (defun WI_MultipletFamily:string
-        (multiplet-family-id:string row:object{AcquisitionSchemasV11.FVT|MultipletFamily})
+        (multiplet-family-id:string row:object{AcquisitionSchemasV12.FVT|MultipletFamily})
         (require-capability (SECURE))
         (insert FVT|T|MultipletFamily multiplet-family-id row)
     )
@@ -2701,7 +2701,7 @@
             ,"lanes"  : lanes})
     )
     (defun WI_RpsGlobal:string
-        (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV11.FVT|RPS|Global})
+        (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV12.FVT|RPS|Global})
         (require-capability (SECURE))
         (insert FVT|T|RPS|Global (UCk_RpsGlobal fvt-id dptf-id) row)
     )
@@ -2853,22 +2853,22 @@
         (update FVT|T|RPS|Global (UCk_RpsGlobal fvt-id dptf-id) {"stream-unreleased": stream-unreleased})
     )
     (defun WW_RpsStream:string
-        (fvt-id:string dptf-id:string position:integer row:object{AcquisitionSchemasV11.FVT|RPS|Stream})
+        (fvt-id:string dptf-id:string position:integer row:object{AcquisitionSchemasV12.FVT|RPS|Stream})
         (require-capability (SECURE))
         (write FVT|T|RPS|Stream (UCk_RpsStream fvt-id dptf-id position) row)
     )
     (defun WI_RpsMember:string
-        (fvt-id:string score-entity-id:string dptf-id:string row:object{AcquisitionSchemasV11.FVT|RPS|Member})
+        (fvt-id:string score-entity-id:string dptf-id:string row:object{AcquisitionSchemasV12.FVT|RPS|Member})
         (require-capability (SECURE))
         (insert FVT|T|RPS|Member (UCk_RpsMember fvt-id score-entity-id dptf-id) row)
     )
     (defun WW_RpsMember:string
-        (fvt-id:string score-entity-id:string dptf-id:string row:object{AcquisitionSchemasV11.FVT|RPS|Member})
+        (fvt-id:string score-entity-id:string dptf-id:string row:object{AcquisitionSchemasV12.FVT|RPS|Member})
         (require-capability (SECURE))
         (write FVT|T|RPS|Member (UCk_RpsMember fvt-id score-entity-id dptf-id) row)
     )
     (defun WI_RpsUser:string
-        (user-id:string fvt-id:string score-entity-id:string dptf-id:string row:object{AcquisitionSchemasV11.FVT|RPS|User})
+        (user-id:string fvt-id:string score-entity-id:string dptf-id:string row:object{AcquisitionSchemasV12.FVT|RPS|User})
         (require-capability (SECURE))
         (XI_2|AdoptLegWeight user-id fvt-id score-entity-id 0.0)
         (insert FVT|T|RPS|User (UCk_RpsUser user-id fvt-id score-entity-id dptf-id) row)
@@ -2999,7 +2999,7 @@
         (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (WI_ScoreEntityLink fvt-id score-entity-id
                 (UDC_FVT|ScoreEntityLink score-entity-type 0 true swpair ghost-weight 0.0 false 0.0 0.0 STREAM_EPOCH fvt-id score-entity-id)
@@ -3354,9 +3354,9 @@
     )
     ;;Protection: Class 1 — Innate protection offered by WU_Fvt|TotalDebScore
     (defun XI_SyncFvtTotalDebMirrors:object{IgnisCollectorV4.OutputCumulator}
-        (pre-member-debs:[object{AcquisitionSchemasV11.FVT|MemberPreDeb}])
+        (pre-member-debs:[object{AcquisitionSchemasV12.FVT|MemberPreDeb}])
         (map
-            (lambda (m:object{AcquisitionSchemasV11.FVT|MemberPreDeb})
+            (lambda (m:object{AcquisitionSchemasV12.FVT|MemberPreDeb})
                 (let
                     (
                         (fvt-id:string (at "fvt-id" m))
@@ -3383,13 +3383,13 @@
     ;;Protection: Class 1 — Innate protection offered by WU_ScoreEntityLink|TotalLaneWeight,
     ;;Protection:          WW_MemberUserWeight
     (defun XI_SyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}])
+        (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}])
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (map
-                (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                     (let
                         (
                             (fvt-id:string (at "fvt-id" plan))
@@ -3451,23 +3451,23 @@
     )
     ;;Protection: Class 1 — Innate protection offered by XI_ReleaseStream
     (defun XI_RpsPreScore:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle})
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                 (settle-scores:[string] (at "settle-scores" settle-bundle))
                 (distinct-fvts:[string] (at "distinct-fvts" settle-bundle))
-                (settle-plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}] (at "settle-plans" settle-bundle))
+                (settle-plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}] (at "settle-plans" settle-bundle))
             )
             (map
-                (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                     (map (lambda (reward-dptf-id:string) (XI_ReleaseStream (at "fvt-id" plan) reward-dptf-id))
                          (at "reward-dptf-ids" plan)))
                 settle-plans)
             (XI_1|SyncFarmGhostTvlForEmployedScores settle-plans)
             (map
-                (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                     (do
                         (XI_1|EnsureScoreRewardRows beneficiary-id plan)
                         (XI_1|BankScorePendingRewards beneficiary-id pool-id plan)
@@ -3485,7 +3485,7 @@
     )
     ;;Protection: Class 1 — Innate protection offered by XI_2|EnsureRpsMemberRow
     (defun XI_1|EnsureScoreRewardRows
-        (beneficiary-id:string plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+        (beneficiary-id:string plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
         (let
             (
                 (fvt-id:string (at "fvt-id" plan))
@@ -3507,7 +3507,7 @@
     ;;Protection: Class 1 — Innate protection offered by XI_2|SettleMemberTier2,
     ;;Protection:          XI_2|BankUserTier1Pending
     (defun XI_1|BankScorePendingRewards
-        (beneficiary-id:string pool-id:string plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+        (beneficiary-id:string pool-id:string plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
         (let
             (
                 (score-entity-type:integer (at "score-entity-type" plan))
@@ -3532,13 +3532,13 @@
     ;;Protection: Class 1 — Innate protection offered by WU_ScoreEntityLink|GhostTvlWeight,
     ;;Protection:          WU_Fvt|TotalGhostTvlWeight
     (defun XI_1|SyncFarmGhostTvlForEmployedScores:object{IgnisCollectorV4.OutputCumulator}
-        (score-plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}])
+        (score-plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}])
         (let
             (
                 (ref-SWP:module{SwapperV5} SWP)
             )
             (map
-                (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                     (let
                         (
                             (score-entity-type:integer (at "score-entity-type" plan))
@@ -3884,7 +3884,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
                 (bronze-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletBronzeScoreId score-entity-id) score-entity-id))
                 (silver-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id) score-entity-id))
@@ -3894,7 +3894,7 @@
             (if (URC_FvtMemberDebNeedsFix fvt-id user-id score-entity-type score-entity-id)
                 (let
                     (
-                        (pre-member-debs:[object{AcquisitionSchemasV11.FVT|MemberPreDeb}]
+                        (pre-member-debs:[object{AcquisitionSchemasV12.FVT|MemberPreDeb}]
                             [ {"fvt-id"            : fvt-id
                               ,"score-entity-type" : score-entity-type
                               ,"score-entity-id"   : score-entity-id
@@ -3938,7 +3938,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
                 (triplet-true:bool (and (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletTrueTriplet score-entity-id)))
@@ -3955,7 +3955,7 @@
             (ref-ANK::XE_RecomputeUserBoostAggregates user-id [swept-boost-class-id])
             (let
                 (
-                    (pre-member-debs:[object{AcquisitionSchemasV11.FVT|MemberPreDeb}]
+                    (pre-member-debs:[object{AcquisitionSchemasV12.FVT|MemberPreDeb}]
                         [ {"fvt-id"            : fvt-id
                           ,"score-entity-type" : score-entity-type
                           ,"score-entity-id"   : score-entity-id
@@ -4084,7 +4084,7 @@
                                 (lambda (acc:object idx:integer)
                                     (let*
                                         (
-                                            (s:object{AcquisitionSchemasV11.FVT|RPS|Stream} (UR_FVT-RS|Stream fvt-id reward-dptf-id idx))
+                                            (s:object{AcquisitionSchemasV12.FVT|RPS|Stream} (UR_FVT-RS|Stream fvt-id reward-dptf-id idx))
                                             (remaining:decimal (- (at "amount" s) (at "released" s)))
                                             (finished:bool (>= now (at "finish" s)))
                                             (rel:decimal
@@ -4112,7 +4112,7 @@
                             )
                         )
                         (total:decimal (at "total" walk))
-                        (survivors:[object{AcquisitionSchemasV11.FVT|RPS|Stream}] (at "keep" walk))
+                        (survivors:[object{AcquisitionSchemasV12.FVT|RPS|Stream}] (at "keep" walk))
                         (k:integer (length survivors))
                     )
                     (if (> total 0.0) (XI_DistributeInjectAmount fvt-id reward-dptf-id total) (UC_EmptyOc))
@@ -4122,7 +4122,7 @@
                             (lambda (i:integer)
                                 (let
                                     (
-                                        (r:object{AcquisitionSchemasV11.FVT|RPS|Stream} (at i survivors))
+                                        (r:object{AcquisitionSchemasV12.FVT|RPS|Stream} (at i survivors))
                                     )
                                     (WW_RpsStream fvt-id reward-dptf-id (+ i 1)
                                         (UDC_FVT|RPS|Stream (at "rate" r) (at "finish" r) (at "amount" r)
@@ -4261,7 +4261,7 @@
                 (lambda (acc:object sid:string)
                     (let
                         (
-                            (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                            (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                             (seen-before:integer (at "seen" acc))
                             (fvt:string (ref-SCR::UR_SCR|ScoreFvtLink sid))
                             (member:string
@@ -4306,12 +4306,12 @@
     (defun URHC_LaneCountersCoherent:object (fvt-id:string dptf-id:string)
         (let*
             (
-                (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (us:[string] (URH_FvtPresentUsers fvt-id))
                 (rows:[object]
                     (fold (+) []
                         (map
-                            (lambda (p:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                            (lambda (p:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                                 (let*
                                     (
                                         (st:integer (at "score-entity-type" p))
@@ -4568,15 +4568,15 @@
             pool-id:string
             fvt-id:string
             reward-dptf-id:string
-            plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}]
-            pre-nz-flags:[object{AcquisitionSchemasV11.FVT|ScorePreNzFlag}]
+            plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}]
+            pre-nz-flags:[object{AcquisitionSchemasV12.FVT|ScorePreNzFlag}]
         )
         (let
             (
                 (was-claimant:bool
                     (fold (or) false
                         (map
-                            (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                            (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                                 (fold (or) false
                                     (map
                                         (lambda (score-id:string)
@@ -4593,7 +4593,7 @@
                 (is-claimant:bool
                     (fold (or) false
                         (map
-                            (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                            (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                                 (fold (or) false
                                     (map
                                         (lambda (score-id:string)
@@ -4613,7 +4613,7 @@
             )
             true
             (map
-                (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                     (let
                         (
                             (m-entity:string (at "score-entity-id" plan))
@@ -4640,22 +4640,22 @@
     )
     ;;Protection: Class 1 — Innate protection offered by WU_RpsUser|Weight
     (defun XI_BookStakeUnclaimedCounts:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle})
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                 (distinct-fvts:[string] (at "distinct-fvts" settle-bundle))
-                (settle-plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}] (at "settle-plans" settle-bundle))
-                (pre-nz-flags:[object{AcquisitionSchemasV11.FVT|ScorePreNzFlag}] (at "pre-nz-flags" settle-bundle))
+                (settle-plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}] (at "settle-plans" settle-bundle))
+                (pre-nz-flags:[object{AcquisitionSchemasV12.FVT|ScorePreNzFlag}] (at "pre-nz-flags" settle-bundle))
             )
             (map
                 (lambda (fvt-id:string)
                     (let
                         (
-                            (plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}]
+                            (plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}]
                                 (filter
-                                    (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                                    (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                                         (= (at "fvt-id" plan) fvt-id)
                                     )
                                     settle-plans
@@ -4678,7 +4678,7 @@
             (map
                 (lambda (fvt-id:string)
                     (map
-                        (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                        (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                             (WU_RpsUser|Weight beneficiary-id fvt-id
                                 (at "score-entity-id" plan)
                                 (URC_ScoreEntityUserWeight beneficiary-id fvt-id pool-id
@@ -4686,7 +4686,7 @@
                                     (at "score-entity-id" plan))
                                 (at "reward-dptf-ids" plan)))
                         (filter
-                            (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                            (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                                 (= (at "fvt-id" plan) fvt-id))
                             settle-plans)))
                 distinct-fvts)
@@ -4700,15 +4700,15 @@
     )
     ;;Protection: Class 1 — Innate protection offered by WU_RpsUser|LastRps
     (defun XI_CheckpointStakeRps:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle})
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-                (checkpoint-plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}] (at "settle-plans" settle-bundle))
+                (checkpoint-plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}] (at "settle-plans" settle-bundle))
             )
             (map
-                (lambda (plan:object{AcquisitionSchemasV11.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV12.FVT|SettleScorePlan})
                     (let
                         (
                             (fvt-id:string (at "fvt-id" plan))
@@ -4922,7 +4922,7 @@
         (with-capability (FVT|XE>ADMIT-DELEGATION fvt-id triplet-id operator)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 )
                 (ref-SCR::XE_CreateFvtLinksForEntity triplet-id fvt-id)
                 (XI_AddScoreEntity fvt-id (ref-SCR::URC_ScoreEntityType triplet-id) triplet-id "|" 0.0)
@@ -5023,7 +5023,7 @@
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
     (defun XE_BookStakeUnclaimedCounts:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
@@ -5032,7 +5032,7 @@
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
     (defun XE_CheckpointStakeRps:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
@@ -5040,7 +5040,7 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_FvtRewardAggregate:string (fvt-id:string row:object{AcquisitionSchemasV11.FVT|RewardAggregate})
+    (defun XE_FvtRewardAggregate:string (fvt-id:string row:object{AcquisitionSchemasV12.FVT|RewardAggregate})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WI_FvtRewardAggregate fvt-id row)
@@ -5056,7 +5056,7 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_RpsGlobal:string (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV11.FVT|RPS|Global})
+    (defun XE_RpsGlobal:string (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV12.FVT|RPS|Global})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WI_RpsGlobal fvt-id dptf-id row)
@@ -5074,7 +5074,7 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_ScoreEntityLink:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV11.FVT|ScoreEntityLink})
+    (defun XE_ScoreEntityLink:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV12.FVT|ScoreEntityLink})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WI_ScoreEntityLink fvt-id score-entity-id row)
@@ -5270,7 +5270,7 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_RpsPreScore:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV11.FVT|StakeSettleBundle})
+    (defun XE_RpsPreScore:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_RpsPreScore beneficiary-id pool-id settle-bundle)
@@ -5302,7 +5302,7 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_SyncFvtTotalDebMirrors:object{IgnisCollectorV4.OutputCumulator} (pre-member-debs:[object{AcquisitionSchemasV11.FVT|MemberPreDeb}])
+    (defun XE_SyncFvtTotalDebMirrors:object{IgnisCollectorV4.OutputCumulator} (pre-member-debs:[object{AcquisitionSchemasV12.FVT|MemberPreDeb}])
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_SyncFvtTotalDebMirrors pre-member-debs)
@@ -5310,7 +5310,7 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_SyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV11.FVT|SettleScorePlan}])
+    (defun XE_SyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV12.FVT|SettleScorePlan}])
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_SyncTripletLaneWeights beneficiary-id settle-plans)

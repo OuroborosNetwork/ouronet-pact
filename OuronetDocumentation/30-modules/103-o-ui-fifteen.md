@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `GR6HVnNEL8u09KWhw0qu9VLblMKP5GyRolTQYkCE510` |
+| module hash | `idvasTF8tkc_yGDihmTtBeLAu2vWQ4gJUUI-DiO6Xmg` |
 | deployed size | 11,239 characters |
 | implements | `OUiFifteenV2` |
 | repository source | `2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact` |

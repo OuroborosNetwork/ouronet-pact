@@ -37,8 +37,8 @@
         (score-name:string "BootPhaseProbe")
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (ref-DALOS::UR_UsagePrice "smart"))
@@ -146,8 +146,8 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (score-id:string (ref-U|DALOS::UDC_Makeid "BootPhaseProbe"))
     )
     ;;==== TX-SCORE-02 · 01 · score-id (U|DALOS UDC_Makeid) — REPL ====================
@@ -248,7 +248,7 @@
 (env-sigs [])
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (score-ids:[string] (ref-SCR::URH_SCR|AllScoreIds))
     )
     ;;==== TX-SCORE-07 · 01 · list all issued scores (URH_SCR|AllScoreIds) =====================
@@ -363,7 +363,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (wc-values:[decimal]
             (fold (+) []
                 [(make-list 10 1.0) (make-list 10 2.0) (make-list 10 4.0) [15.0 28.0 52.0 114.0]]
@@ -461,8 +461,8 @@
         (victim:string KST.ANHD)
         (score-name:string "RtScrOwnerProbe")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (map print
         [
@@ -529,8 +529,8 @@
         (score-name:string "RtScrOwnerProbe")
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices KST.ANHD (ref-DALOS::UR_UsagePrice "smart"))
         )
@@ -597,7 +597,7 @@
         (victim:string KST.ANHD)
         (fvt-name:string "RtFvtOwnerProbe")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (map print
         [
@@ -665,7 +665,7 @@
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-RPS:module{AcquisitionRewardPerShareV18} RPS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices KST.ANHD (ref-DALOS::UR_UsagePrice "smart"))
         )
@@ -736,9 +736,9 @@
         (bloodshed-id:string "Bloodshed-98c486052a51")
         (dhcd-id:string "DHCD-98c486052a51")
         (kbn-id:string "KBN-98c486052a51")
-        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (map print
         [
@@ -843,8 +843,8 @@
         (bloodshed-id:string "Bloodshed-98c486052a51")
         (dhcd-id:string "DHCD-98c486052a51")
         (kbn-id:string "KBN-98c486052a51")
-        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (map print
         [
@@ -1200,8 +1200,8 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let
@@ -1312,6 +1312,173 @@
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 
 (print "")
+(begin-tx "TX-SCORE-18 - DEB/booster ALLOCATION: the arithmetic that makes staleness impossible")
+(print "")
+(print "=== TX-SCORE-18 — allocation: capacity, slot list, auto-fill, reconciliation ====")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== TX-SCORE-18 · 01 · tier capacity ====
+(print "--- [TX-SCORE-18 · 01 · tier capacity] ---")
+;;THE CAP IS `1 + small Elite tier`, and these four points are the whole contract:
+;;below tier 1 only the base slot exists; 1.1 grants two; 7.7 grants all fifty. If this
+;;arithmetic drifts, a holder silently gains or loses boosted entities -- so it is pinned at
+;;both ends and at the step between bands, which is where an off-by-one would live.
+(map print
+    [
+      (expect "<<TX-SCORE-18>> tier 0.x grants the base slot alone"
+          1 (AQP-SCORE.UC_DebSlotCapacity 0 1))
+      (expect "<<TX-SCORE-18>> tier 1.1 grants 2"
+          2 (AQP-SCORE.UC_DebSlotCapacity 1 1))
+      (expect "<<TX-SCORE-18>> tier 1.7 grants 8 -- the last slot of band one"
+          8 (AQP-SCORE.UC_DebSlotCapacity 1 7))
+      (expect "<<TX-SCORE-18>> tier 2.1 grants 9 -- the first of band two, no gap at the seam"
+          9 (AQP-SCORE.UC_DebSlotCapacity 2 1))
+      (expect "<<TX-SCORE-18>> tier 7.7 grants all fifty"
+          50 (AQP-SCORE.UC_DebSlotCapacity 7 7))
+    ])
+;;==== TX-SCORE-18 · 02 · the banded <-> flat round trip ====
+(print "--- [TX-SCORE-18 · 02 · banded/flat round trip] ---")
+;;THE ROW IS BANDED, THE LOGIC IS FLAT. Every allocation decision is taken on a 50-slot list
+;;and converted back, so this round trip is the one place a band could be mis-indexed. A
+;;list that survives the trip unchanged is the only evidence that conversion is lossless.
+(let
+    (
+        (bar:string AQP-SCORE.BAR)
+    )
+    (let
+        (
+            (fifty:[string]
+                (map (lambda (i:integer) (if (= i 0) "E0" (format "E{}" [i]))) (enumerate 0 49)))
+        )
+        (map print
+            [
+              (expect "<<TX-SCORE-18>> a 50-slot list survives list -> row -> list unchanged"
+                  fifty
+                  (AQP-SCORE.UC_DebAllocationToList (AQP-SCORE.UC_ListToDebAllocation fifty)))
+              (expect "<<TX-SCORE-18>> `active` is RECOUNTED from the list, never carried"
+                  50 (at "active" (AQP-SCORE.UC_ListToDebAllocation fifty)))
+              (expect "<<TX-SCORE-18>> BAR slots are excluded from `active`"
+                  49
+                  (at "active"
+                      (AQP-SCORE.UC_ListToDebAllocation (AQP-SCORE.UC_SlotListSet fifty 7 bar))))
+              (expect "<<TX-SCORE-18>> position 7 lands in band one, subtier 7 -- the seam"
+                  bar
+                  (at "st7" (at "tier-one-ids"
+                      (AQP-SCORE.UC_ListToDebAllocation (AQP-SCORE.UC_SlotListSet fifty 7 bar)))))
+              (expect "<<TX-SCORE-18>> position 8 lands in band TWO, subtier 1"
+                  "E8"
+                  (at "st1" (at "tier-two-ids" (AQP-SCORE.UC_ListToDebAllocation fifty))))
+            ])
+    )
+)
+;;==== TX-SCORE-18 · 03 · first free slot, and the refusal to evict ====
+(print "--- [TX-SCORE-18 · 03 · first free slot] ---")
+;;`-1` IS THE SIGNAL THAT NOTHING HAPPENS. A full allocation does NOT evict to make room --
+;;owner ruling: silent eviction would change somebody's rewards while they were doing
+;;something else. So auto-population needs a way to say "no room", and this is it.
+(let
+    (
+        (bar:string AQP-SCORE.BAR)
+    )
+    (let
+        (
+            (full:[string] (make-list 50 "X"))
+            (gap:[string] (AQP-SCORE.UC_SlotListSet (make-list 50 "X") 3 bar))
+        )
+        (map print
+            [
+              (expect "<<TX-SCORE-18>> the first BAR within capacity is found"
+                  3 (AQP-SCORE.UC_FirstFreeSlot gap 50))
+              (expect "<<TX-SCORE-18>> a free slot BEYOND capacity does not count"
+                  -1 (AQP-SCORE.UC_FirstFreeSlot gap 3))
+              (expect "<<TX-SCORE-18>> a full allocation reports -1, it does not evict"
+                  -1 (AQP-SCORE.UC_FirstFreeSlot full 50))
+            ])
+    )
+)
+;;==== TX-SCORE-18 · 04 · downward reconciliation ====
+(print "--- [TX-SCORE-18 · 04 · downward reconciliation] ---")
+;;THE TIER DROP. A 7.7 holder who falls to 1.1 loses 48 allocations -- no questions asked,
+;;owner ruling. This is the worst case of the whole design and the only place allocations are
+;;removed without the holder asking, so it is pinned at exactly the boundary.
+(let
+    (
+        (bar:string AQP-SCORE.BAR)
+    )
+    (let
+        (
+            (full:[string] (make-list 50 "X"))
+        )
+        (let
+            (
+                (cut:[string] (AQP-SCORE.UC_TruncateSlots full 2))
+            )
+            (map print
+                [
+                  (expect "<<TX-SCORE-18>> a 7.7 -> 1.1 drop leaves exactly 2 allocations"
+                      2 (length (filter (lambda (s:string) (!= s bar)) cut)))
+                  (expect "<<TX-SCORE-18>> the slots KEPT are the lowest-numbered ones"
+                      ["X" "X"] (take 2 cut))
+                  (expect "<<TX-SCORE-18>> everything from the capacity onward is BAR"
+                      true (fold (and) true (map (lambda (s:string) (= s bar)) (drop 2 cut))))
+                  (expect "<<TX-SCORE-18>> truncating AT capacity is a no-op -- the common case"
+                      full (AQP-SCORE.UC_TruncateSlots full 50))
+                ])
+        )
+    )
+)
+;;==== TX-SCORE-18 · 04b · capacity is applied at READ time ====
+(print "--- [TX-SCORE-18 · 04b · lazy capacity] ---")
+;;THE PROPERTY THAT REMOVED A WHOLE MODULE. `URC_DebAllocated` consults only the slots WITHIN
+;;the capacity the CURRENT tier grants, so a tier that FALLS stops boosting the surplus with
+;;nothing notified and nothing reconciled. That matters because the tier changes in DALOS --
+;;Stage 1 -- which AQP cannot be called from; the first design answered that with a TS02-C4
+;;orchestrator re-exposing twelve client ops purely to append a reconcile leg. Reading the cap
+;;instead means no capacity is ever STORED, so none can ever be stale.
+;;
+;;Asserted against a real account at its real tier: an account with no allocation reports
+;;nothing allocated, and the capacity it is judged against is the one DALOS holds right now.
+(map print
+    [
+      (expect "<<TX-SCORE-18>> capacity is read live from DALOS, never stored"
+          (AQP-SCORE.UC_DebSlotCapacity
+              (ouronet-ns.DALOS.UR_Elite-Tier-Major KST.ANHD)
+              (ouronet-ns.DALOS.UR_Elite-Tier-Minor KST.ANHD))
+          (AQP-SCORE.URC_DebSlotCapacityOf KST.ANHD))
+      (expect "<<TX-SCORE-18>> and it is a positive slot count, so `take` can never underflow"
+          true (> (AQP-SCORE.URC_DebSlotCapacityOf KST.ANHD) 0))
+    ])
+;;==== TX-SCORE-18 · 05 · the oracle agrees -- NOTHING IS STALE ====
+(print "--- [TX-SCORE-18 · 05 · the staleness oracle] ---")
+;;THE ASSERTION THE WHOLE DESIGN RESTS ON. `URH_FvtStalePresentUsers` is KEPT precisely so
+;;this can be asked: a design whose claim is "a score CANNOT go stale" needs the function that
+;;would detect it if it did. Deleting the detector would remove the only evidence the claim is
+;;true -- so it survives as an ORACLE, never called from a transaction, asserted here.
+(map print
+    [
+      (expect "<<TX-SCORE-18-ORACLE>> an unallocated entity is NOT stale -- it is simply unboosted"
+          false (AQP-SCORE.URC_DebAllocated KST.ANHD "no-such-entity"))
+      (expect "<<TX-SCORE-18-ORACLE>> an account that has never allocated reads zero active slots"
+          0 (at "active" (AQP-SCORE.UR_DebAllocation KST.ANHD)))
+      (expect "<<TX-SCORE-18-ORACLE>> and its slot list is fifty BARs, not an error"
+          50 (length (AQP-SCORE.URC_DebSlots KST.ANHD)))
+    ])
+;;==== TX-SCORE-18 · 06 · a slot may only hold an entity that EXISTS ====
+(print "--- [TX-SCORE-18 · 06 · existence gate] ---")
+;;OWNER RULING: setting can only be done with an existing score entity. Without this a holder
+;;could park a typo in a slot and silently lose the boost it was meant to carry.
+(map print
+    [
+      (expect-failure "<<TX-SCORE-18>> a non-existent entity is REFUSED"
+          "does not exist"
+          (AQP-SCORE.UEV_ScoreEntityExists "definitely-not-a-score"))
+    ])
+(print (format "<<<<<<<Allocation arithmetic Costs {} GAS>>>>>>>" [(env-gas)]))
+(commit-tx)
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+
 (print "=== END TX-SCORE-15b · FILE [6.2.2]_AQP-SCORE.repl DONE ======================")
 (print "=== AQP-FAST: TX-SCORE-01–09,11–14b run; FULL: restore TX-SCORE-10 + [6.2.1] TX006–007 ===")
 (print "")

@@ -131,8 +131,8 @@
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
     )
     (let
@@ -206,8 +206,8 @@
         (ref-SWP:module{SwapperV5} SWP)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV16} AQP-FVT)
     )
     (let
@@ -282,8 +282,8 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
     )
     (let
         (
@@ -383,8 +383,8 @@
         (emma:string KST.EMMA)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV21} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
     )
     (let
         (
@@ -463,7 +463,7 @@
         (anhd:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV17} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
     )
     (let
         (
