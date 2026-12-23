@@ -341,7 +341,7 @@
             \ one door, and neither set can grow a gap without the other noticing."
         (let
             (
-                (ref-ELITE:module{EliteV2} ELITE)
+                (ref-ELITE:module{EliteV3} ELITE)
             )
             (enforce (ref-ELITE::URC_IzIdEA id)
                 (format "{} is not an Elite-Auryn class token -- use the TS01-C1 DPTF entrypoints" [id]))
@@ -508,7 +508,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -530,7 +530,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -570,7 +570,7 @@
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 )
                 (ref-ELITE::XE_UpdateEliteSingle ea-id account)

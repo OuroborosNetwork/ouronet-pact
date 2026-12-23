@@ -1562,7 +1562,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-ELITE:module{EliteV2} ELITE)
+                (ref-ELITE:module{EliteV3} ELITE)
                 (elite-aurynz:decimal (ref-ELITE::URC_EliteAurynzSupply account))
             )
             (ref-DALOS::XE_UpdateElite account elite-aurynz)

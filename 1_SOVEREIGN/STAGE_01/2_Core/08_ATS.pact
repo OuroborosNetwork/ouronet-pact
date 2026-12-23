@@ -1864,7 +1864,7 @@
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-ELITE:module{EliteV2} ELITE)
+                (ref-ELITE:module{EliteV3} ELITE)
                 (positions:integer (UR_ColdRecoveryPositions atspair))
                 (c-rbt:string (UR_ColdRewardBearingToken atspair))
                 (ea-id:string (ref-DALOS::UR_EliteAurynID))

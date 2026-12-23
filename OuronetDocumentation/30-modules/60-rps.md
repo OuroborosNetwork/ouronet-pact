@@ -57,7 +57,10 @@ _To be written._
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 183 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi`, `UDC_FVT|MultipletFamily`, `UDC_FVT|RPS|Global`, `UDC_FVT|RPS|Member` …+177 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **functions** on chain only: `WU_FvtForcedFixCount|Add`, `WU_FvtForcedFixCount|Zero`, `XE_FixUserFvtDeb`, `XE_FixUserFvtDebIn`, `XE_FixUserFvtDebPenalizedIn`, `XE_FixUserMemberDeb`, `XE_FvtFixUserChunk`, `XE_FvtForcedFixCount|Zero`
+> - **functions** in the repository only: `XE_ResettleUserBoostClass`, `XE_ResettleUserDebAllocation`, `XI_ResettleUserBoostClass`, `XI_ResettleUserDebAllocation`, `XI_ResettleUserEntity`, `XI_ResettleUserMemberIn`
 
 **Capabilities** -- 12
 

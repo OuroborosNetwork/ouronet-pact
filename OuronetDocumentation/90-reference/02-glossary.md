@@ -14,36 +14,36 @@ Counts are of definitions in the tree, interface declarations included.
 | prefix | uses | what it promises |
 |---|---:|---|
 | `UR_` | 1,613 | reads one row or field by key |
-| `C_` | 1,593 | client entry — builds the bill; reachable only through Talos |
-| `URC_` | 991 | reads and derives; no `enforce` |
-| `UEV_` | 734 | reads and `enforce`s; failure aborts the transaction |
-| `URCi_` | 708 | **cost reader** — the single source both billing and the preview call |
-| `INFO_` | 694 | operation preview returning a client-facing cost and description |
+| `C_` | 1,585 | client entry — builds the bill; reachable only through Talos |
+| `URC_` | 989 | reads and derives; no `enforce` |
+| `UEV_` | 732 | reads and `enforce`s; failure aborts the transaction |
+| `URCi_` | 704 | **cost reader** — the single source both billing and the preview call |
+| `INFO_` | 686 | operation preview returning a client-facing cost and description |
 | `UC_` | 617 | pure compute on arguments only — no table reads, no `enforce` |
-| `A_` | 605 | admin-key mutation |
-| `XI_` | 439 | internal write, this module only, under a capability |
-| `XE_` | 412 | entry point for other modules only |
+| `A_` | 607 | admin-key mutation |
+| `XI_` | 435 | internal write, this module only, under a capability |
+| `XE_` | 404 | entry point for other modules only |
 | `UDC_` | 359 | data construction — a named constructor for an object |
 | `CT_` | 282 | a constant, exposed as a function |
 | `URH_` | 215 | **scan** — walks a table. Off the execution path; cost grows with data |
 | `GOV|` | 169 | governance — keysets and protocol constants |
 | `P|` | 129 | policy — inter-module authorisation |
-| `CC_` | 126 | client entry that reaches a **scan** |
-| `WU_` | 88 | write — update |
+| `CC_` | 116 | client entry that reaches a **scan** |
+| `WU_` | 85 | write — update |
 | `UCk_` | 74 | **key builder** — composes a table's composite row key. Pure; returns a string, not a table |
-| `XB_` | 64 | callable both internally and externally |
+| `XB_` | 62 | callable both internally and externally |
 | `SC_` | 54 | smart-contract account name — a constant, exposed as a function |
 | `URHC_` | 46 | scan and derive. Off the execution path |
 | `UCv_` | 44 | `UC_` whose `enforce` is intrinsic to its own computation |
 | `CAP_` | 44 | account-ownership enforcement |
 | `URCv_` | 42 | `URC_` with an intrinsic guard |
-| `Cp_` | 38 | client multi-transaction recipe, no scan |
+| `Cp_` | 34 | client multi-transaction recipe, no scan |
 | `WW_` | 32 | write — upsert |
 | `URCx_` | 27 | `URC_` auxiliary |
-| `CCp_` | 26 | client recipe that reaches a scan |
 | `WI_` | 25 | write — insert |
 | `AA_` | 23 | admin mutation that reaches a **scan** |
 | `AU_` | 22 | admin utility |
+| `CCp_` | 18 | client recipe that reaches a scan |
 | `UCx_` | 15 | pure-compute auxiliary — a helper factored out of a `UC_` |
 | `XIv_` | 13 | internal write with an intrinsic guard |
 | `XBv_` | 10 | `XB_` with an intrinsic guard |

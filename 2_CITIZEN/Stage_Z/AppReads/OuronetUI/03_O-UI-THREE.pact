@@ -159,7 +159,7 @@
               (ref-DALOS:module{OuronetDalosV4} DALOS)
               (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
               (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-              (ref-ELITE:module{EliteV2} ELITE)
+              (ref-ELITE:module{EliteV3} ELITE)
               (ea:string (ref-DALOS::UR_EliteAurynID))
               (fea:string (if (!= ea BAR) (ref-DPTF::UR_Frozen ea) BAR))
               (rea:string (if (!= ea BAR) (ref-DPTF::UR_Reservation ea) BAR))

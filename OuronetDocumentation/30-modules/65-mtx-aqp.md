@@ -43,7 +43,11 @@ _To be written._
 
 **Multi-transaction (`defpact`)** — `MTX|2|C_Inject`, `MTX|2|C_SweepRevokeAnchor`
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **capabilities** on chain only: `MTX-AQP|C>INJECT`
+> - **functions** on chain only: `C_2|Inject`
+> - **pacts** on chain only: `MTX|2|C_Inject`
 
 **Capabilities** -- 9
 

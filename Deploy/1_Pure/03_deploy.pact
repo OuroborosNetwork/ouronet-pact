@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 3 of 18
 ;; This is STEP 3 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-2 must have run first, including the init steps between deploys.
-;; 3 source file(s), 464,638 gas measured in the REPL gas model, 287,921 bytes
+;; 3 source file(s), 464,760 gas measured in the REPL gas model, 287,921 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/08_ATS.pact
@@ -1280,7 +1280,7 @@
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-ELITE:module{EliteV2} ELITE)
+                (ref-ELITE:module{EliteV3} ELITE)
                 (positions:integer (UR_ColdRecoveryPositions atspair))
                 (c-rbt:string (UR_ColdRewardBearingToken atspair))
                 (ea-id:string (ref-DALOS::UR_EliteAurynID))
@@ -3945,7 +3945,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-ELITE:module{EliteV2} ELITE)
+                (ref-ELITE:module{EliteV3} ELITE)
                 (elite-aurynz:decimal (ref-ELITE::URC_EliteAurynzSupply account))
             )
             (ref-DALOS::XE_UpdateElite account elite-aurynz)

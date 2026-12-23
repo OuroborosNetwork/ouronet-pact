@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface EliteV2
+(interface EliteV3
     @doc "Exposes Elite Account Related Functions"
 
     ;;<=========================================================================>
@@ -58,7 +58,7 @@
 )
 ;;
 (module ELITE GOV
-    @doc "ELITE — the Elite-account helper core, implementing EliteV2. It holds no domain \
+    @doc "ELITE — the Elite-account helper core, implementing EliteV3. It holds no domain \
         \ tables of its own, instead providing Elite-Aurynz supply reads (summing the \
         \ Elite-Auryn token plus its frozen/reserved/vesting/sleeping counterparts) and \
         \ XE_UpdateElite entrypoints that recompute an account's Elite tier when Elite-Auryn \
@@ -69,7 +69,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements EliteV2)
+    (implements EliteV3)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE

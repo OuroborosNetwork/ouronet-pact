@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 2 of 18
 ;; This is STEP 2 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 5 source file(s), 469,310 gas measured in the REPL gas model, 321,586 bytes
+;; 5 source file(s), 470,429 gas measured in the REPL gas model, 322,288 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
@@ -11,7 +11,7 @@
 ;;   1_SOVEREIGN/STAGE_01/2_Core/06_DPOF.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact
 ;;
-;; TOTAL: 0 interface(s), 5 module(s), 18 table(s)
+;; TOTAL: 1 interface(s), 5 module(s), 19 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
 ;;      module     IGNIS
@@ -38,9 +38,11 @@
 ;;      table      DPOF|T|VerumRoles
 ;;      table      DPOF|T|AccountRoles
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact
+;;      interface  EliteV3
 ;;      module     ELITE
 ;;      table      P|T
 ;;      table      P|MT
+;;      table      ELITE|T|Orchestration
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
 ;; and the `ouronet-ns` namespace, which the first line sets.
@@ -7189,11 +7191,18 @@
 ;; (create-table DPOF|T|AccountRoles)
 
 ;; ===== 1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact ===================
-;; EliteV2: already deployed and unchanged -- see LIVE_INTERFACES
-
+(interface EliteV3
+    @doc "Exposes Elite Account Related Functions"
+    (defun UR_OrchestrationLive:bool ())
+    (defun URC_EliteAurynzSupply (account:string))
+    (defun URC_IzIdEA:bool (id:string))
+    (defun XE_UpdateEliteSingle (id:string account:string))
+    (defun XE_UpdateElite (id:string sender:string receiver:string))
+    (defun A_SetOrchestrationLive:string (live:bool))
+)
 (module ELITE GOV
     (implements OuronetPolicyV2)
-    (implements EliteV2)
+    (implements EliteV3)
     (defconst GOV|MD_ELITE                              (keyset-ref-guard (GOV|Demiurgoi)))
     (defcap GOV ()                                      (compose-capability (GOV|ELITE_ADMIN)))
     (defcap GOV|ELITE_ADMIN ()                          (enforce-guard GOV|MD_ELITE))
@@ -7313,6 +7322,10 @@
         )
     )
     (defconst BAR                                       (CT_Bar))
+    (defconst ELITE|ORCHESTRATION:string                "orchestration")
+    (defschema ELITE|Orchestration
+        live:bool)
+    (deftable ELITE|T|Orchestration:{ELITE|Orchestration})
     (defcap SECURE ()
         true
     )
@@ -7330,6 +7343,13 @@
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
             )
             (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun UR_OrchestrationLive:bool ()
+        (with-default-read ELITE|T|Orchestration ELITE|ORCHESTRATION
+            {"live" : false}
+            {"live" := l}
+            l
         )
     )
     (defun URC_EliteAurynzSupply (account:string)
@@ -7444,14 +7464,20 @@
             )
         )
     )
+    (defun A_SetOrchestrationLive:string (live:bool)
+        (with-capability (GOV|ELITE_ADMIN)
+            (write ELITE|T|Orchestration ELITE|ORCHESTRATION {"live" : live})
+        )
+    )
 )
 
 
-;; --- tables for 07_ELITE.pact (2 defined) ---
+;; --- tables for 07_ELITE.pact (3 defined) ---
 ;; UPGRADE MODE: this module is assumed already deployed, so its
 ;; tables already exist and (create-table) would ABORT the whole
 ;; transaction. They are listed here, commented, for reference.
 ;; If any of these is NEW since the last deploy, uncomment JUST it.
 ;; (create-table P|T)
 ;; (create-table P|MT)
+;; (create-table ELITE|T|Orchestration)
 

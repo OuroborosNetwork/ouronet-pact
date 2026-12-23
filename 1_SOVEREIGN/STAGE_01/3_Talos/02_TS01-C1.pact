@@ -521,7 +521,7 @@
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 )
                 (ref-ELITE::XE_UpdateEliteSingle ea-id account)
@@ -554,7 +554,7 @@
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 )
                 (ref-ELITE::XE_UpdateElite ea-id sender receiver)
@@ -959,7 +959,7 @@
             \ account's own buckets leaves the tier -- and therefore every score -- untouched."
         (let
             (
-                (ref-ELITE:module{EliteV2} ELITE)
+                (ref-ELITE:module{EliteV3} ELITE)
             )
             ;;CONDITIONAL ON THE SWITCH, and the condition is deploy ORDER rather than taste.
             ;;TS01-C1 is Stage 1 and TS02-C4 is Stage 2, so this guard necessarily lands BEFORE
@@ -1097,7 +1097,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1130,7 +1130,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1582,7 +1582,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_WipeSlim patron executor executee id nonce amount)
@@ -1603,7 +1603,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::CC_WipeHeavy patron executor executee id)
@@ -1627,7 +1627,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_WipePure patron executor executee id removable-nonces-obj)
@@ -1644,7 +1644,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_WipeClean patron executor executee id nonces)
@@ -1665,7 +1665,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::Cp_WipeSlice id account removable-nonces-obj)
@@ -1687,7 +1687,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     ;;
                     (ss:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sr:string (ref-I|OURONET::OI|UC_ShortAccount executee))
@@ -1710,7 +1710,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     ;;
                     (ss:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sr:string (ref-I|OURONET::OI|UC_ShortAccount executee))
@@ -1734,7 +1734,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     ;;
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (l:integer (length executee-lst))

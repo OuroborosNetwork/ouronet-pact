@@ -259,7 +259,7 @@
         (let*
             ( (ref-U|CT:module{OuronetConstantsV2} U|CT)
               (ref-DALOS:module{OuronetDalosV4} DALOS)
-              (ref-ELITE:module{EliteV2} ELITE)
+              (ref-ELITE:module{EliteV3} ELITE)
               (ref-ATS:module{AutostakeV4} ATS)
               (ref-SWPI:module{SwapperIssueV5} SWPI)
               (total:decimal (ref-ELITE::URC_EliteAurynzSupply account))

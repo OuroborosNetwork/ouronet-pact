@@ -1532,7 +1532,7 @@
     (
         (patron:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-ELITE:module{EliteV2} ELITE)
+        (ref-ELITE:module{EliteV3} ELITE)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS02-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
     )

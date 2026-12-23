@@ -58,17 +58,17 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 1
 
-22 file(s) · 22 module(s) · 29 interface(s) · 43,727 lines
+22 file(s) · 22 module(s) · 29 interface(s) · 43,781 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
 | `DPMF` | `STAGE_01/2_Core/00_DPMF.pact` | 902 | 53 | 3 | 5/5 | DPMF — the legacy MetaFungible token core, implementing DemiourgosPactMetaFungibleV8. |
 | `DALOS` | `STAGE_01/2_Core/01_DALOS.pact` | 2,258 | 163 | 22 | 10/7 | DALOS — the sovereign identity, executor and ledger core of Ouronet. |
-| `IGNIS` | `STAGE_01/2_Core/02_IGNIS.pact` | 2,178 | 78 | 12 | 7/2 | IGNIS — the virtual-chain gas collector, implementing IgnisCollectorV3 and OuronetInfoV2. |
+| `IGNIS` | `STAGE_01/2_Core/02_IGNIS.pact` | 2,171 | 78 | 12 | 7/2 | IGNIS — the virtual-chain gas collector, implementing IgnisCollectorV3 and OuronetInfoV2. |
 | `BRD` | `STAGE_01/2_Core/04_BRD.pact` | 656 | 34 | 7 | 3/3 | BRD — the branding core for all Ouronet entities (DPTF, DPOF, ATS pairs, SWP pairs and future ones), implementing BrandingV2. |
 | `DPTF` | `STAGE_01/2_Core/05_DPTF.pact` | 3,548 | 208 | 40 | 2/5 | DPTF — the True-Fungible token core, implementing DemiourgosPactTrueFungibleV2 and the primary branding interface. |
 | `DPOF` | `STAGE_01/2_Core/06_DPOF.pact` | 3,504 | 199 | 39 | 7/6 | DPOF — the OrtoFungible token core, the modern successor to DPMF for metadata-rich, NFT-like fungibles; |
-| `ELITE` | `STAGE_01/2_Core/07_ELITE.pact` | 400 | 16 | 5 | 0/2 | ELITE — the Elite-account helper core, implementing EliteV2. |
+| `ELITE` | `STAGE_01/2_Core/07_ELITE.pact` | 461 | 18 | 5 | 1/3 | ELITE — the Elite-account helper core, implementing EliteV2. |
 | `ATS` | `STAGE_01/2_Core/08_ATS.pact` | 3,455 | 201 | 39 | 9/4 | ATS — the autostake pool core, implementing AutostakeV3, AutostakeComputerV2 and branding. |
 | `TFT` | `STAGE_01/2_Core/09_TFT.pact` | 2,149 | 74 | 26 | 1/2 | TFT — the True-Fungible transfer core, the movement layer over DPTF, implementing TrueFungibleTransferV2. |
 | `ATSU` | `STAGE_01/2_Core/10_ATSU.pact` | 2,494 | 55 | 27 | 0/2 | ATSU — the Autostake usage core, performing the token-moving operations on ATS pools; |
@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-26 file(s) · 25 module(s) · 26 interface(s) · 57,619 lines
+26 file(s) · 25 module(s) · 26 interface(s) · 56,673 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -103,36 +103,36 @@ is*; that section answers *what it does and why*.
 | `DPDC-N` | `STAGE_02/2_Core/01_DPDC/10_DPDC-N.pact` | 944 | 35 | 15 | 0/2 | DPDC-N is the DPDC-family module for updating the mutable metadata of existing NFT/SFT nonces (and set-classes). |
 | `EQUITY` | `STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact` | 1,528 | 53 | 14 | 0/2 | EQUITY implements OuronetPolicyV2 and EquityV5 to create and manage Shareholder DPSF (SFT) collections representing company equity, where nonce 1 is t… |
 | `DEMIPAD` | `STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact` | 1,768 | 90 | 24 | 5/4 | Demiourgos Launchpad, is a permissioned Launchpad operated by Demiourgos.Holdings allowing the Company to sell Assets (DPTFs, DPMFs, DPSFs and DPNFs)… |
-| *AcquisitionSchemasV12* | `STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact` | 1,318 | 0 | 0 | 72/0 | DPSF custody: staked balance per pool, collection, owner, beneficiary, nonce. |
+| *AcquisitionSchemasV12* | `STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact` | 1,308 | 0 | 0 | 72/0 | DPSF custody: staked balance per pool, collection, owner, beneficiary, nonce. |
 | `AQP-ANK` | `STAGE_02/2_Core/03_AQP/01_ANK.pact` | 2,692 | 126 | 21 | 0/8 | Sovereign anchor module for AQP. |
 | `AQP-SCORE` | `STAGE_02/2_Core/03_AQP/02_SCORE.pact` | 6,757 | 309 | 44 | 1/15 | AQP-SCORE — sovereign acquisition scoring for AQP pools. |
 | `AQP-POOL` | `STAGE_02/2_Core/03_AQP/03_AQP.pact` | 5,162 | 260 | 24 | 0/13 | Sovereign acquisition-pool module. |
 | `AQP-DOM` | `STAGE_02/2_Core/03_AQP/03b_DOM.pact` | 1,399 | 49 | 7 | 2/4 | THE DOMINANCE POINT -- an AQP earning algorithm tied to the Elite Account, plus the per-account capacity terms that scale it. |
-| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 5,420 | 400 | 12 | 1/22 | SHORT read of this FVT\|s ENABLED score-entity ids -- ONE point read of `FVT\|T\|ScoreEntities`. |
-| `AQP-RPSC` | `STAGE_02/2_Core/03_AQP/04b_RPSC.pact` | 1,174 | 43 | 2 | 0/0 | AQP reward-engine COST and CLIENT surface. |
-| `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 6,604 | 164 | 48 | 0/5 | THE FARM TEMPLATE GATE -- one predicate, called from every client function that can put a member into a farm: C_AddScoreEntity, C_RegisterScoreEntity,… |
+| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 5,452 | 392 | 12 | 1/22 | SHORT read of this FVT\|s ENABLED score-entity ids -- ONE point read of `FVT\|T\|ScoreEntities`. |
+| `AQP-RPSC` | `STAGE_02/2_Core/03_AQP/04b_RPSC.pact` | 1,153 | 42 | 2 | 0/0 | AQP reward-engine COST and CLIENT surface. |
+| `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 5,961 | 149 | 44 | 0/5 | THE FARM TEMPLATE GATE -- one predicate, called from every client function that can put a member into a farm: C_AddScoreEntity, C_RegisterScoreEntity,… |
 | `AQP-STAKE` | `STAGE_02/2_Core/03_AQP/05b_STAKE.pact` | 645 | 27 | 6 | 0/2 | SHORT (point-read) variants of the AQP stake-beneficiary client surface. |
 | `AQP-VCT` | `STAGE_02/2_Core/03_AQP/06_VCT.pact` | 3,891 | 144 | 15 | 0/2 | Sovereign vacate module that unwinds an AQP pool by returning every staked position to owners. |
-| `MTX-AQP` | `STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` | 603 | 16 | 9 | 0/2 | Holds all AQP multi-transaction (defpact) flows. |
+| `MTX-AQP` | `STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` | 488 | 15 | 8 | 0/2 | Holds all AQP multi-transaction (defpact) flows. |
 | `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 2,780 | 95 | 20 | 1/7 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
 | `AQP-EVCT` | `STAGE_02/2_Core/03_AQP/08b_EVCT.pact` | 1,175 | 33 | 8 | 0/2 | Reward eviction for an AQP FVT: the owner collects on behalf of every staker carrying a positive claimable. |
-| `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 3,030 | 138 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
+| `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 2,841 | 130 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
 
 ### Talos
 
-12 file(s) · 12 module(s) · 12 interface(s) · 17,063 lines
+12 file(s) · 12 module(s) · 12 interface(s) · 17,013 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
 | `TS01-A` | `STAGE_01/3_Talos/01_TS01-A.pact` | 940 | 42 | 8 | 0/2 | TALOS Stage 1 Administrator Functions Contains All Administrator functions [DALOS BRD ORBR SWP] Also contains Fueling Functions needed in all subseque… |
-| `TS01-C1` | `STAGE_01/3_Talos/02_TS01-C1.pact` | 1,636 | 73 | 5 | 0/2 | TALOS Stage 1 Client Functiones Part 1 |
+| `TS01-C1` | `STAGE_01/3_Talos/02_TS01-C1.pact` | 1,760 | 74 | 5 | 0/2 | TALOS Stage 1 Client Functiones Part 1 |
 | `TS01-C2` | `STAGE_01/3_Talos/03_TS01-C2.pact` | 2,026 | 93 | 5 | 0/2 | TALOS Client Module for Stage 1, namely ATS VST LIQUID and OUROBOROS Modules |
 | `TS01-C3` | `STAGE_01/3_Talos/04_TS01-C3.pact` | 1,419 | 45 | 5 | 0/2 | TALOS Administrator and Client Module for Stage 1 |
 | `TS01-CP` | `STAGE_01/3_Talos/05_TS01-P.pact` | 386 | 18 | 5 | 0/2 | TALOS Administrator and Client Module for Stage 1 |
 | `TS01-C4` | `STAGE_01/3_Talos/06_TS01-C4.pact` | 566 | 25 | 5 | 0/2 | TALOS Client Module for Stage 1 — CODEX + PYTHIA (Apollo keys + Pyth ledger flush). |
 | `TS02-C1` | `STAGE_02/3_Talos/01_TS02-C1.pact` | 1,882 | 83 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 1 - SFT Functions |
 | `TS02-C2` | `STAGE_02/3_Talos/02_TS02-C2.pact` | 1,499 | 71 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 2 - NFT Functions |
-| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 5,165 | 162 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
+| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 4,991 | 154 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
 | `TS02-DPAD` | `STAGE_02/3_Talos/05_TS02-DPAD.pact` | 580 | 25 | 5 | 0/2 | TALOS Stage 2 Demiourgos Launchpad SOVEREIGN Functions |
 | `TS02-C4` | `STAGE_02/3_Talos/06_TS02-C4.pact` | 587 | 20 | 6 | 0/2 | TALOS Stage 2 Client Functiones Part 4 - the ELITE-AURYN orchestrator |
 | `TS02-CPAD` | `7_Launchpad/99_TS02-CPAD.pact` | 377 | 18 | 5 | 0/2 | TALOS Stage 2 CITIZEN Launchpad User Functions (Spark/Snakes/Custodians/StoicPay/StoicIco) |
@@ -163,7 +163,7 @@ is*; that section answers *what it does and why*.
 
 ### Citizen
 
-18 file(s) · 19 module(s) · 10 interface(s) · 14,971 lines
+18 file(s) · 19 module(s) · 10 interface(s) · 14,995 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -184,7 +184,7 @@ is*; that section answers *what it does and why*.
 | `STOAICO` | `7_Launchpad/5_StoicIco/05_STOAICO.pact` | 1,156 | 67 | 13 | 2/4 | Registers <policy-guard> as a trusted inter-module caller of this module. |
 | `DPL-UR` | `Stage_Z/01_DPL-UR.pact` | 157 | 3 | 2 | 0/0 | — |
 | `EXPLORER` | `Stage_Z/02_EXPLORER.pact` | 200 | 7 | 2 | 0/0 | Token amount display helper (aligned with DPL-UR). |
-| `DSP` | `Stage_Z/03_DSP+.pact` | 4,158 | 135 | 26 | 12/11 | Dispenser Remote Governor Capability |
+| `DSP` | `Stage_Z/03_DSP+.pact` | 4,182 | 135 | 26 | 12/11 | Dispenser Remote Governor Capability |
 
 ### Interface holders (no module)
 
@@ -206,9 +206,9 @@ is*; that section answers *what it does and why*.
 | module forms | 107 |
 | interface forms | 108 |
 | lines | 149,237 |
-| `defun` forms | 6,338 |
-| `defcap` forms | 1095 |
-| schemas / tables | 232 / 261 |
+| `defun` forms | 6,300 |
+| `defcap` forms | 1090 |
+| schemas / tables | 233 / 262 |
 <!-- @end:module-map -->
 
 ---

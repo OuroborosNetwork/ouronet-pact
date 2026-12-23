@@ -324,7 +324,7 @@ writer must not orchestrate), and those callers are enumerable FROM that one fun
 
 ### 5.0 `ELITE` ALREADY EXISTS. Do not create it.
 
-`1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact`, implementing `EliteV2`. Its own `@doc`:
+`1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact`, implementing `EliteV3`. Its own `@doc`:
 
 > *"the Elite-account helper core … holds no domain tables of its own, instead providing
 > Elite-Aurynz supply reads (summing the Elite-Auryn token plus its frozen/reserved/vesting/

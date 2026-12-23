@@ -55,7 +55,9 @@ _To be written._
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
-> - **functions** in the repository only: `REPL_BootstrapLane`, `REPL_BootstrapTreasury`, `REPL_BootstrapVault`
+> - **capabilities** on chain only: `FVT|C>INJECT-FIX`, `FVT|C>LATCH-STREAM-ELIGIBLE`, `FVT|C>UNSTALE-ALL`, `FVT|C>UNSTALE-MY-SCORES`
+> - **functions** on chain only: `CC_Inject`, `CC_InjectFinalize`, `CCp_InjectFixChunk`, `CCp_UnstaleAll`, `C_LatchStreamEligible`, `C_UnstaleMyScores`, `Cp_FvtFixSlice`, `UEV_DriftLockedScoreEntity`
+> - **functions** in the repository only: `C_Inject`, `REPL_BootstrapLane`, `REPL_BootstrapTreasury`, `REPL_BootstrapVault`
 
 **Capabilities** -- 48
 

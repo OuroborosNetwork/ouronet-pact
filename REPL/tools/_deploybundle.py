@@ -6512,7 +6512,9 @@ LIVE_INTERFACES = {
     "OuronetPolicyV2": "a603c72b5e4bfa670ba65c200b3e5e68",
     "DpofUdcV2": "fea68286aeae9e59d58e34ffe9a5ddd1",
     "OUiNineV2": "0b71b875644e2fdbfcf8c3e292abf970",
-    "EliteV2": "8ffa679191ec4df3373673c47d6a0206",
+    # EliteV2 REMOVED 2026-12-23 (V80). The interface gained UR_OrchestrationLive and
+    # A_SetOrchestrationLive -- the switch that arms TS01-C1's Elite-Auryn redirect only
+    # after TS02-C4 is reachable. Bumped to V3.
     "OUiEightV2": "78ae6e6ac7f8a3adfe62fc36e7875ee3",
     "OUiSevenV1": "8e315019baebeb55ffdcf9b476943d98",
     "PUiOneV1": "4f81482b2de5a3836a2a8e2ab0729054",

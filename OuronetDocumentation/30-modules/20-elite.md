@@ -41,7 +41,11 @@ _To be written._
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 3 | carries no StoicSyntax prefix | `CT_Bar`, `CT_Namespace`, `GOV|Demiurgoi` |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **schemas** in the repository only: `ELITE|Orchestration`
+> - **tables** in the repository only: `ELITE|T|Orchestration`
+> - **functions** in the repository only: `A_SetOrchestrationLive`, `UR_OrchestrationLive`
 
 **Capabilities** -- 5
 

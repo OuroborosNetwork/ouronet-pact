@@ -36,6 +36,7 @@ _To be written._
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
+> - **functions** on chain only: `INFO_AQP-FVT|FvtFixSlice`, `INFO_AQP-FVT|InjectCurrent`, `INFO_AQP-FVT|InjectFinalize`, `INFO_AQP-FVT|InjectFixChunk`, `INFO_AQP-FVT|LatchStreamEligible`, `INFO_AQP-FVT|UnstaleAll`, `INFO_AQP-FVT|UnstaleMyScores`, `INFO_AQP-MTX|2Inject`
 > - **functions** in the repository only: `INFO_AQP-SCR|SetBoostSlot`, `INFO_AQP-SCR|SetDebSlot`
 
 **Capabilities** -- 2

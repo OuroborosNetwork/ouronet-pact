@@ -33,7 +33,7 @@
 (let
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV2} DPTF)
-        (ref-ELITE:module{EliteV2} ELITE)
+        (ref-ELITE:module{EliteV3} ELITE)
         (ref-INFO-ZERO:module{OuronetInfoV2} INFO-ZERO)
         (EaID:string "EliteAuryndex-ds4il5rO7vDC")
         (ea-accounts:[string] (ref-DPTF::URD_ExistingTrueFungibles EaID))

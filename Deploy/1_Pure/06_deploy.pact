@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 6 of 18
 ;; This is STEP 6 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-5 must have run first, including the init steps between deploys.
-;; 7 source file(s), 568,668 gas measured in the REPL gas model, 337,158 bytes
+;; 7 source file(s), 568,799 gas measured in the REPL gas model, 337,251 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact
@@ -4068,7 +4068,7 @@
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 )
                 (ref-ELITE::XE_UpdateEliteSingle ea-id account)
@@ -4086,7 +4086,7 @@
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 )
                 (ref-ELITE::XE_UpdateElite ea-id sender receiver)
@@ -4420,10 +4420,13 @@
     (defun UEV_IzNotEliteAuryn (id:string)
         (let
             (
-                (ref-ELITE:module{EliteV2} ELITE)
+                (ref-ELITE:module{EliteV3} ELITE)
             )
-            (enforce (not (ref-ELITE::URC_IzIdEA id))
-                (format "{} is an Elite-Auryn class token: use the TS02-C4 ELITE|C_* entrypoints, which recompute the affected scores" [id]))
+            (if (ref-ELITE::UR_OrchestrationLive)
+                (enforce (not (ref-ELITE::URC_IzIdEA id))
+                    (format "{} is an Elite-Auryn class token: use the TS02-C4 ELITE|C_* entrypoints, which recompute the affected scores" [id]))
+                true
+            )
         )
     )
     (defun DPTF|C_ClearDispo (patron:string executor:string)
@@ -4497,7 +4500,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -4516,7 +4519,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -4848,7 +4851,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_WipeSlim patron executor executee id nonce amount)
@@ -4863,7 +4866,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::CC_WipeHeavy patron executor executee id)
@@ -4878,7 +4881,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_WipePure patron executor executee id removable-nonces-obj)
@@ -4893,7 +4896,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_WipeClean patron executor executee id nonces)
@@ -4908,7 +4911,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::Cp_WipeSlice id account removable-nonces-obj)
@@ -4924,7 +4927,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (ss:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sr:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -4945,7 +4948,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (ss:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sr:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -4967,7 +4970,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
+                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (l:integer (length executee-lst))
                 )

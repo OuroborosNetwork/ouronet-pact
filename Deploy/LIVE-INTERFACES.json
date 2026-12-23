@@ -373,15 +373,9 @@
    "live_bytes": 6293,
    "repo_bytes": 9326
   },
-  "EliteV2": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "ac35b76cadaa1875",
-   "live_sig_count": 4,
-   "live_bytes": 1532,
-   "repo_bytes": 1532
+  "EliteV3": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact"
   },
   "EquityV7": {
    "live": true,

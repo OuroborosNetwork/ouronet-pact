@@ -370,6 +370,50 @@ and three archived scratch harnesses. Test executors are **derived** — `(ouron
 <id>)` — never hardcoded to the patron, for the reason above.
 
 
+### `1_SOVEREIGN/STAGE_02/3_Talos/06_TS02-C4.pact` — NEW MODULE (V80)
+
+**What it is.** The Elite-Auryn orchestrator. Nine client entrypoints, each of which runs an
+ordinary Stage-1 true-fungible operation and then re-settles the affected accounts' DEB-allocated
+score entities, plus `ELITE|C_ResettleScores`, the standalone leg.
+
+**WHAT AN AUDIT MUST RE-VERIFY, and it is not the arithmetic.** Nothing in this module computes a
+balance or a weight. Every `ELITE|C_*` body is TRANSPLANTED VERBATIM from its `TS01-C1` twin —
+same modref bindings, same core call, same IGNIS collection, same format string — with two
+additions: a `UEV_IzEliteAuryn` guard at the top and one or more `ELITE|C_ResettleScores` calls
+after the collection. So the money path has already been audited, under the other module's name,
+and re-auditing it here would be re-reading the same code.
+
+The three things that ARE new and must be checked:
+
+1. **The PARTITION is total and has no overlap.** `TS01-C1::UEV_IzNotEliteAuryn` and
+   `TS02-C4::UEV_IzEliteAuryn` read the SAME predicate (`ELITE::URC_IzIdEA`) from opposite sides.
+   Verify that the SET of operations carrying the first guard is exactly the set of operations
+   re-exposed with the second. A generic op that moves an Elite total and carries no guard is an
+   un-resettled path; an `ELITE|C_*` with no generic twin is an unaudited one. The set is seven
+   DPTF ops plus `DALOS|C_UpdateEliteAccount`; it is enumerated in `UEV_IzNotEliteAuryn`'s `@doc`
+   and asserted by `[6.2.2] <<SCR-19>>`.
+
+2. **The bucket-move exclusion.** Freeze / reservation / vesting / sleep / hibernation are
+   deliberately NOT guarded, because `URC_EliteAurynzSupply` sums the Elite-Auryn token together
+   with all of those counterparts — the tier is a function of the TOTAL, so a move between an
+   account's own buckets cannot change it. **An auditor should re-derive that from
+   `URC_EliteAurynzSupply` rather than take it from this note.** If any bucket is ever dropped
+   from that sum, the exclusion becomes a hole and nothing in the tree will say so.
+
+3. **WHICH ACCOUNTS each door resettles.** A transfer resettles BOTH sides; a wipe resettles the
+   WIPED account and not the wiper; a mint/burn/transmute resettles the actor. These are stated
+   per-function in the `@doc`s and are the easiest thing in the module to get wrong, because a
+   wrong answer is silent: the operation succeeds and one account's weights stay behind.
+
+**What is INVALIDATED.** Nothing in the v2 baseline, because the module did not exist. But the
+baseline's treatment of `AQP-FVT`'s inject family is now HISTORY rather than code — see that
+module's own block.
+
+**ORDERING IS PART OF THE CONTRACT.** `ELITE|T|Orchestration` must exist and the switch must be
+thrown only after this module is on chain. A review that checks the guard without checking the
+switch is checking the wrong half: an armed guard with no reachable replacement makes
+Elite-Auryn unmovable, which is a worse failure than the one it prevents.
+
 ## Changed as a DOWNSTREAM CONSEQUENCE — not yet swept in their own right
 
 These files have a changed client surface **because a module they call was swept**, not because

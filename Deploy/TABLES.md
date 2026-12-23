@@ -1,6 +1,6 @@
 # Tables, per module
 
-**Mode: `upgrade`.** 266 tables are defined across the modules in this plan.
+**Mode: `upgrade`.** 267 tables are defined across the modules in this plan.
 
 `(create-table X)` **fails if X already exists**, and which tables exist is a property of the chain that this repository cannot determine (see the note at the top of `REPL/tools/_deploybundle.py`). So ask the chain.
 
@@ -53,6 +53,7 @@ It returns a row per table that exists and errors on the first that does not, so
 ;; 1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact
 (try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
+(try "MISSING ELITE|T|Orchestration" (let ((x (describe-table ELITE|T|Orchestration))) "ELITE|T|Orchestration"))
 ;; 1_SOVEREIGN/STAGE_01/2_Core/08_ATS.pact
 (try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
@@ -369,7 +370,7 @@ It returns a row per table that exists and errors on the first that does not, so
 | `04_BRD.pact` | `P|T`, `P|MT`, `BRD|BrandingTable` |
 | `05_DPTF.pact` | `P|T`, `P|MT`, `DPTF|PropertiesTable`, `DPTF|BalanceTable`, `DPTF|RoleTable` |
 | `06_DPOF.pact` | `P|T`, `P|MT`, `DPOF|T|Properties`, `DPOF|T|Nonces`, `DPOF|T|VerumRoles`, `DPOF|T|AccountRoles` |
-| `07_ELITE.pact` | `P|T`, `P|MT` |
+| `07_ELITE.pact` | `P|T`, `P|MT`, `ELITE|T|Orchestration` |
 | `08_ATS.pact` | `P|T`, `P|MT`, `ATS|Pairs`, `ATS|Ledger` |
 | `09_TFT.pact` | `P|T`, `P|MT` |
 | `10_ATSU.pact` | `P|T`, `P|MT` |
