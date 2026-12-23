@@ -535,6 +535,151 @@
 )
 (env-sigs [])
 (commit-tx)
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;
+;; ============================================================================
+;; UV-ALLOC — CHANGING YOUR OWN ALLOCATION MUST NOT LEAVE A STALE SCORE.
+;;
+;; THIS BLOCK EXISTS BECAUSE THE ROUND HAD A HOLE AND THIS IS WHERE IT WAS.
+;;
+;; V80's claim is that a score cannot go stale. The two inputs that can move -- the Elite-DEB
+;; tier and a boost class's aggregate promile -- are propagated eagerly by the transactions that
+;; move them (TS02-C4 and the anchor-sync wrappers respectively). But there is a THIRD way the
+;; formula's answer can change, and it is not an input at all: changing WHICH ENTITIES the
+;; multipliers apply to. That is `AQP-SCR|C_SetDebSlot` / `C_SetBoostSlot` -- a user, on purpose,
+;; in one transaction.
+;;
+;; `XI_SetDebSlot` writes the allocation row and NOTHING ELSE. It cannot do more: AQP-SCORE is
+;; module 02, and settling needs RPS (04) and the FVT total-deb mirror. So as first written, a
+;; holder could allocate or de-allocate a staked score and leave the stored deb-score, the
+;; score's total mirror and the FVT mirror all holding the previous answer -- a stale score,
+;; created deliberately, in the round built to make staleness impossible. The oracle would have
+;; reported it and nothing else would.
+;;
+;; THE FIX IS A TALOS LEG, same shape as the anchor-sync one, and it must cover TWO entities:
+;; the one being PLACED (reached by the allocation walk, which reads the row after the write)
+;; and the one being DISPLACED (reached by nothing -- after the write it is in no list, so its
+;; name is read BEFORE the core call and resettled explicitly through RPS::XE_ResettleUserEntity).
+;;
+;; WHAT THIS BLOCK ASSERTS: the oracle is clean after a de-allocation AND after a re-allocation,
+;; on a score that is actually staked and actually earning. A test that allocated on an empty
+;; account would pass against the broken code, because an unstaked entity has nothing to settle --
+;; which is exactly why the fixture below uses the staked TfStakeVault member.
+;; ============================================================================
+(begin-tx "UV-ALLOC - a slot write resettles both entities")
+(print "")
+(print "=== UV-ALLOC — allocation changes settle, in the same transaction ===")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== UV-ALLOC · 01 · de-allocate a STAKED score, then put it back ==== ======================
+(print "--- [UV-ALLOC · 01 · de-allocate a STAKED score, then put it back] ---")
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
+    )
+    (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+    (let
+        (
+            (score-id:string (ref-U|DALOS::UDC_Makeid "UnityVestaScore"))
+            (fvt-id:string   (ref-U|DALOS::UDC_Makeid "UnityVestaVault"))
+        )
+        (let
+            (
+                (slots-pre:[string] (ref-SCR::URC_DebSlots patron))
+            )
+            (map print
+                [
+                    ;;THE FIXTURE IS LOAD-BEARING. This score auto-allocated when ANHD staked into
+                    ;;TfStakeVault, so slot 0 holds it and the account is a PRESENT staker. Both
+                    ;;halves are asserted, because if either were false the block below would pass
+                    ;;against the un-resettled code and prove nothing.
+                    (expect "<<UV-ALLOC>> slot 0 holds the staked score (auto-allocated at stake)"
+                        score-id (at 0 slots-pre))
+                    ;;PRESENCE, NOT STALENESS. The first draft asked `URH_FvtStalePresentUsers`
+                    ;;whether the account was present -- that reader returns only the STALE present
+                    ;;users, so on a healthy farm it answers [] and the assertion failed while the
+                    ;;fixture was perfectly good. Presence is `URH_FvtPresentUsers`.
+                    (expect "<<UV-ALLOC>> ...and the account is a PRESENT staker of that FVT"
+                        true (contains patron (ref-FVT::URH_FvtPresentUsers fvt-id)))
+                ])
+            ;;NON-VACUITY, AND IT IS THE ASSERTION THIS BLOCK TURNS ON.
+            ;;
+            ;;The first home for this test was `modules/AQP.repl`, on the TfStakeVault member. It
+            ;;PASSED, and it passed for the wrong reason: by that point in the AQP chain the VCT
+            ;;suites have vacated every holder, so the stored base was 0.0 -- and `deb x 0 = 0`
+            ;;whether the entity is allocated or not. De-allocating changed nothing, the oracle was
+            ;;trivially clean, and DELETING THE FIX DID NOT BREAK THE TEST. Found by sabotage, not
+            ;;by reading.
+            ;;
+            ;;So the fixture moved here, where the position is live: a non-zero base AND a tier
+            ;;above 1.0 are both required for an allocation change to move the answer at all.
+            ;;Asserted rather than assumed, because the same silent vacuity would return the moment
+            ;;anything upstream vacated this vault.
+            (map print
+                [
+                    (expect "<<UV-ALLOC>> the staker has a NON-ZERO base -- the test is not vacuous"
+                        true (> (ref-SCR::UR_U-SCR|UserScoreBaseScore patron
+                                    (ref-SCR::UR_SCR|ScoreAqpoolLink score-id) score-id) 0.0))
+                    (expect "<<UV-ALLOC>> ...and an Elite-DEB above 1.0, so the multiplier bites"
+                        true (> (DALOS.UR_Elite-DEB patron) 1.0))
+                ])
+            ;;THE ORACLE, BEFORE. It must already be clean -- otherwise the assertions after the
+            ;;writes are measuring a pre-existing condition rather than what the writes did.
+            (expect "<<UV-ALLOC>> the oracle is clean BEFORE any slot write"
+                false (ref-SCR::URC_U-SCR|UserScoreDebStale patron
+                          (ref-SCR::UR_SCR|ScoreAqpoolLink score-id) score-id))
+            ;;===== DE-ALLOCATE: clear slot 0. The entity is DISPLACED and lands in no list.
+            (print (format "<(AQP-SCR|C_SetDebSlot 0 BAR)> => \"{}\""
+                [(ref-TS02-C3::AQP-SCR|C_SetDebSlot patron patron 0 AQP-SCORE.BAR)]))
+            (map print
+                [
+                    (expect "<<UV-ALLOC>> slot 0 is now free" AQP-SCORE.BAR
+                        (at 0 (ref-SCR::URC_DebSlots patron)))
+                    (expect "<<UV-ALLOC>> the entity is no longer DEB-allocated"
+                        false (ref-SCR::URC_DebAllocated patron score-id))
+                    ;;THE ASSERTION THE FIX EXISTS FOR. Without the displaced-entity leg this reads
+                    ;;`true`: the formula now answers deb = 1.0 for an entity whose stored weight
+                    ;;still carries the multiplier the slot granted.
+                    (expect "<<UV-ALLOC>> the DISPLACED entity was re-settled -- oracle still clean"
+                        false (ref-SCR::URC_U-SCR|UserScoreDebStale patron
+                                  (ref-SCR::UR_SCR|ScoreAqpoolLink score-id) score-id))
+                ])
+            ;;===== RE-ALLOCATE: put it back. This time the entity is PLACED, and the allocation
+            ;;walk is what reaches it -- a different leg, so it needs its own case.
+            (print (format "<(AQP-SCR|C_SetDebSlot 0 back)> => \"{}\""
+                [(ref-TS02-C3::AQP-SCR|C_SetDebSlot patron patron 0 score-id)]))
+            (map print
+                [
+                    (expect "<<UV-ALLOC>> the entity is DEB-allocated again"
+                        true (ref-SCR::URC_DebAllocated patron score-id))
+                    (expect "<<UV-ALLOC>> the PLACED entity was re-settled -- oracle still clean"
+                        false (ref-SCR::URC_U-SCR|UserScoreDebStale patron
+                                  (ref-SCR::UR_SCR|ScoreAqpoolLink score-id) score-id))
+                    ;;AND THE FVT AS A WHOLE. The per-user oracle above can be clean while the
+                    ;;FVT's total-deb MIRROR is not, because the mirror is resynced by a separate
+                    ;;step of the same leg. This is the check that covers the divisor.
+                    (expect "<<UV-ALLOC>> and NO present staker of the FVT is stale"
+                        0 (length (ref-FVT::URH_FvtStalePresentUsers fvt-id)))
+                ])
+            ""
+        )
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "=== END UV-ALLOC ============================================================")
+(print "")
+
+
 
 ;;====  TX-UV · 08 · THE BOOST MOVES -- and UNITY must follow the boosted weight  ====
 ;;

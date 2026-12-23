@@ -1798,18 +1798,38 @@
             \ WHY THIS ENTRYPOINT EXISTS. Slots auto-populate as scores are touched, first free \
             \ first, and once full nothing is evicted automatically -- so a holder with more \
             \ boostable entities than their Elite tier grants slots needs a way to CHOOSE which \
-            \ ones their DEB multiplies. This is that way, and the only one."
+            \ ones their DEB multiplies. This is that way, and the only one. \
+            \ \
+            \ IT RESETTLES, AND WITHOUT THAT THIS ENTRYPOINT WOULD BE THE ONE HOLE IN V80. \
+            \ Changing a slot changes which entities the account's DEB multiplies, so it changes \
+            \ what the score FORMULA produces -- while the stored deb-score, the score's total \
+            \ mirror and the FVT's total-deb mirror all still hold the old answer. That is a \
+            \ stale score, created by a user on purpose, in the round whose whole claim is that \
+            \ a score cannot go stale. The core write (XI_SetDebSlot) does not and cannot fix \
+            \ it: AQP-SCORE is module 02 and the settle needs RPS (04) and the FVT mirror. So \
+            \ the leg lands here, in Talos, for the same reason the anchor-sync legs do. \
+            \ \
+            \ TWO ENTITIES, NOT ONE. The entity being PLACED is covered by the allocation walk, \
+            \ which reads the row after the write. The entity being DISPLACED is not -- after \
+            \ the write it is in no list at all, and its stored weight still carries the \
+            \ multiplier the slot used to grant. Its name is read BEFORE the core call, because \
+            \ afterwards nothing on chain remembers it."
         (with-capability (P|TS)
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                    ;;READ BEFORE THE WRITE. After it, the displaced entity is in no list.
+                    (displaced:string (at position (ref-SCR::URC_DebSlots executor)))
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_SetDebSlot patron executor position score-entity-id)
                     )
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-RPS::XE_ResettleUserEntity executor displaced)
+                (ref-RPS::XE_ResettleUserDebAllocation executor)
                 (format "DEB slot {} of {} now holds {} ({} of {} slots in use)."
                     [ position
                       (ref-I|OURONET::OI|UC_ShortAccount executor)
@@ -1825,18 +1845,30 @@
         @doc "Allocate (or clear, with BAR) one of the executor's SEVEN boost slots for one boost \
             \ class, and collect the resulting IGNIS on patron. Seven is a flat bound per class, \
             \ not tier-derived -- so unlike the DEB allocation there is nothing to reconcile when \
-            \ an Elite tier moves."
+            \ an Elite tier moves. \
+            \ \
+            \ IT RESETTLES, for the same reason its DEB sibling does and with the same two-entity \
+            \ shape -- see `AQP-SCR|C_SetDebSlot`. Changing a boost slot changes which entities \
+            \ this class's aggregate promile multiplies, so it changes what the formula produces \
+            \ while every stored weight still holds the old answer. The class walk covers the \
+            \ entity being PLACED; the DISPLACED one is read before the write, because afterwards \
+            \ nothing on chain remembers it."
         (with-capability (P|TS)
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                    ;;READ BEFORE THE WRITE. After it, the displaced entity is in no list.
+                    (displaced:string (at position (ref-SCR::URC_BoostSlots executor boost-class-id)))
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_SetBoostSlot patron executor boost-class-id position score-entity-id)
                     )
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-RPS::XE_ResettleUserEntity executor displaced)
+                (ref-RPS::XE_ResettleUserBoostClass executor boost-class-id)
                 (format "Boost slot {} of class {} for {} now holds {} ({} of 7 in use)."
                     [ position boost-class-id
                       (ref-I|OURONET::OI|UC_ShortAccount executor)

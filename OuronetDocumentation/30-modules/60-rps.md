@@ -60,7 +60,7 @@ _To be written._
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
 > - **functions** on chain only: `WU_FvtForcedFixCount|Add`, `WU_FvtForcedFixCount|Zero`, `XE_FixUserFvtDeb`, `XE_FixUserFvtDebIn`, `XE_FixUserFvtDebPenalizedIn`, `XE_FixUserMemberDeb`, `XE_FvtFixUserChunk`, `XE_FvtForcedFixCount|Zero`
-> - **functions** in the repository only: `XE_ResettleUserBoostClass`, `XE_ResettleUserDebAllocation`, `XI_ResettleUserBoostClass`, `XI_ResettleUserDebAllocation`, `XI_ResettleUserEntity`, `XI_ResettleUserMemberIn`
+> - **functions** in the repository only: `XE_ResettleUserBoostClass`, `XE_ResettleUserDebAllocation`, `XE_ResettleUserEntity`, `XI_ResettleUserBoostClass`, `XI_ResettleUserDebAllocation`, `XI_ResettleUserEntity`, `XI_ResettleUserMemberIn`
 
 **Capabilities** -- 12
 

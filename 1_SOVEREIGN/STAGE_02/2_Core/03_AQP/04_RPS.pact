@@ -75,6 +75,7 @@
     (defun XE_FvtSweepRecomputeWindow:integer (score-ids:[string] boost-class-id:string win-lo:integer win-hi:integer))
     (defun XE_ResettleUserBoostClass:object{IgnisCollectorV4.OutputCumulator} (ouronet-account:string boost-class-id:string))
     (defun XE_ResettleUserDebAllocation:object{IgnisCollectorV4.OutputCumulator} (ouronet-account:string))
+    (defun XE_ResettleUserEntity:object{IgnisCollectorV4.OutputCumulator} (ouronet-account:string score-entity-id:string))
     (defun XE_IssueMultipletFamily:string (token-0-id:string
             token-1-id:string
             token-2-id:string
@@ -5270,6 +5271,27 @@
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_ResettleUserDebAllocation ouronet-account)
+        )
+    )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
+    (defun XE_ResettleUserEntity:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string score-entity-id:string)
+        @doc "Forward entry for XI_ResettleUserEntity -- ONE named score entity, re-settled at the \
+            \ account's current inputs. \
+            \ \
+            \ WHY A SINGLE-ENTITY DOOR EXISTS BESIDE THE TWO BULK ONES. The bulk walks read the \
+            \ allocation and resettle what they find, so they cannot reach an entity that has \
+            \ just been REMOVED from it. A slot write displaces an occupant: after the write the \
+            \ displaced entity is no longer in any list, and its stored weight still carries the \
+            \ multiplier the allocation used to grant. Resettling it needs its name, which only \
+            \ the caller that displaced it still has. \
+            \ \
+            \ BAR and a not-yet-FVT-linked entity are both skipped, so a caller may pass the old \
+            \ occupant of an empty slot without checking."
+        (P|UEV_IMC)
+        (with-capability (RPS|XE>WRITE)
+            (XI_ResettleUserEntity ouronet-account score-entity-id)
         )
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):

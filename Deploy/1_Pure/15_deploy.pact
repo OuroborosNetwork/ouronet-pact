@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 15 of 18
 ;; This is STEP 15 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-14 must have run first, including the init steps between deploys.
-;; 4 source file(s), 341,591 gas measured in the REPL gas model, 322,143 bytes
+;; 4 source file(s), 341,591 gas measured in the REPL gas model, 322,752 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
@@ -1324,11 +1324,15 @@
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                    (displaced:string (at position (ref-SCR::URC_DebSlots executor)))
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_SetDebSlot patron executor position score-entity-id)
                     )
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-RPS::XE_ResettleUserEntity executor displaced)
+                (ref-RPS::XE_ResettleUserDebAllocation executor)
                 (format "DEB slot {} of {} now holds {} ({} of {} slots in use)."
                     [ position
                       (ref-I|OURONET::OI|UC_ShortAccount executor)
@@ -1347,11 +1351,15 @@
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
+                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                    (displaced:string (at position (ref-SCR::URC_BoostSlots executor boost-class-id)))
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_SetBoostSlot patron executor boost-class-id position score-entity-id)
                     )
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-RPS::XE_ResettleUserEntity executor displaced)
+                (ref-RPS::XE_ResettleUserBoostClass executor boost-class-id)
                 (format "Boost slot {} of class {} for {} now holds {} ({} of 7 in use)."
                     [ position boost-class-id
                       (ref-I|OURONET::OI|UC_ShortAccount executor)

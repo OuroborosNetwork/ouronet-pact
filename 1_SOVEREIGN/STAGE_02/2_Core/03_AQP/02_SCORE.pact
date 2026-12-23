@@ -5563,7 +5563,8 @@
     (defun XI_2|ApplySingularUserScoreDelta:string
         (ouronet-account:string pool-id:string score-id:string signed-user-base-delta:decimal)
         @doc "PHASE 4 orchestrator — UrStoa 2.2 + 2.3 NZS: 4.2 user → 4.1 vault → 4.3 nzs per score row. \
-            \ V80: AUTO-ALLOCATION RUNS FIRST, and the order is load-bearing — see the note below."
+            \ V80: AUTO-ALLOCATION RUNS FIRST ON A REAL DELTA, and both the order and the \
+            \ condition are load-bearing — see the notes below."
         ;; SECURE: granted by WW_UserScore, WU3_Score|VaultTotals, WU_Score|NzsCount (underlying W_).
         ;;AUTO-ALLOCATION, BEFORE THE DELTA IS COMPUTED. V80.
         ;;
@@ -5575,11 +5576,29 @@
         ;;
         ;;Idempotent and silent: already-allocated is a no-op, and a full allocation does NOT
         ;;evict to make room -- the entity simply is not boosted (owner ruling 2026-12-23).
-        (XI_AutoAllocateDeb ouronet-account (URC_ScoreEntityIdOf score-id))
-        (if (= (UR_SCR|ScoreBoostClassLink score-id) BAR)
-            "no boost class"
-            (XI_AutoAllocateBoost ouronet-account (UR_SCR|ScoreBoostClassLink score-id)
-                                  (URC_ScoreEntityIdOf score-id)))
+        ;;
+        ;;ONLY ON A REAL DELTA, AND THIS CONDITION IS NOT AN OPTIMISATION. A zero delta is a
+        ;;REFRESH -- `XE_RefreshUserScoreDeb` passes 0.0, and every eager resettle in V80 bottoms
+        ;;out there. Auto-allocating on a refresh makes EXPLICIT DE-ALLOCATION IMPOSSIBLE: the
+        ;;user clears a slot, the Talos wrapper resettles the displaced entity to make the stored
+        ;;weight honest, that resettle refreshes the score, and the refresh puts the entity
+        ;;straight back into the first free slot. Measured exactly that way -- the de-allocation
+        ;;assertion read back the entity it had just cleared.
+        ;;
+        ;;So auto-population belongs to STAKING, which is what it was always described as: a
+        ;;position being created or resized. A refresh changes no position and must not express
+        ;;an opinion about which entities the holder wants boosted.
+        (if (= signed-user-base-delta 0.0)
+            "refresh -- no auto-allocation"
+            (let
+                (
+                    (entity:string (URC_ScoreEntityIdOf score-id))
+                )
+                (XI_AutoAllocateDeb ouronet-account entity)
+                (if (= (UR_SCR|ScoreBoostClassLink score-id) BAR)
+                    "no boost class"
+                    (XI_AutoAllocateBoost ouronet-account (UR_SCR|ScoreBoostClassLink score-id)
+                                          entity))))
         (let
             (
                 (scr:object{AcquisitionSchemasV12.SCR|Schema} (UR_SCR|Score score-id))

@@ -22,7 +22,7 @@ Counts are of definitions in the tree, interface declarations included.
 | `UC_` | 617 | pure compute on arguments only — no table reads, no `enforce` |
 | `A_` | 607 | admin-key mutation |
 | `XI_` | 435 | internal write, this module only, under a capability |
-| `XE_` | 404 | entry point for other modules only |
+| `XE_` | 406 | entry point for other modules only |
 | `UDC_` | 359 | data construction — a named constructor for an object |
 | `CT_` | 282 | a constant, exposed as a function |
 | `URH_` | 215 | **scan** — walks a table. Off the execution path; cost grows with data |

@@ -87,7 +87,11 @@ def q(s):
 def sweep():
     """-> (per-account entity lists, per-(account,class) entity lists, tier capacities)."""
     pools = call('(ouronet-ns.AQP-POOL.URH_AQP|AllPoolIds)')
-    bar = call('(ouronet-ns.AQP-SCORE.BAR)')
+    # `BAR` IS A defconst, NOT A FUNCTION. Written as a call this aborts with
+    # `Cannot apply value to a non-closure`, which is how it failed the first time it was run
+    # against the chain -- the tool had never been exercised past its own argument parsing.
+    # Reference it bare; `UtilityCoreV2::CT_Bar` is the function form if one is ever needed.
+    bar = call('ouronet-ns.AQP-SCORE.BAR')
     pairs = []
     for p in pools:
         for s in call(f'(ouronet-ns.AQP-POOL.URC_PoolActiveScoreIds {q(p)})'):

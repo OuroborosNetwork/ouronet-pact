@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 12 of 18
 ;; This is STEP 12 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-11 must have run first, including the init steps between deploys.
-;; 2 source file(s), 530,631 gas measured in the REPL gas model, 302,314 bytes
+;; 2 source file(s), 530,631 gas measured in the REPL gas model, 302,711 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact
@@ -120,6 +120,7 @@
     (defun XE_FvtSweepRecomputeWindow:integer (score-ids:[string] boost-class-id:string win-lo:integer win-hi:integer))
     (defun XE_ResettleUserBoostClass:object{IgnisCollectorV4.OutputCumulator} (ouronet-account:string boost-class-id:string))
     (defun XE_ResettleUserDebAllocation:object{IgnisCollectorV4.OutputCumulator} (ouronet-account:string))
+    (defun XE_ResettleUserEntity:object{IgnisCollectorV4.OutputCumulator} (ouronet-account:string score-entity-id:string))
     (defun XE_IssueMultipletFamily:string (token-0-id:string
             token-1-id:string
             token-2-id:string
@@ -4949,6 +4950,13 @@
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_ResettleUserDebAllocation ouronet-account)
+        )
+    )
+    (defun XE_ResettleUserEntity:object{IgnisCollectorV4.OutputCumulator}
+        (ouronet-account:string score-entity-id:string)
+        (P|UEV_IMC)
+        (with-capability (RPS|XE>WRITE)
+            (XI_ResettleUserEntity ouronet-account score-entity-id)
         )
     )
     (defun XE_IssueMultipletFamily:string (token-0-id:string

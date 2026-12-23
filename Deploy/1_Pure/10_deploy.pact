@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 10 of 18
 ;; This is STEP 10 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-9 must have run first, including the init steps between deploys.
-;; 1 source file(s), 334,337 gas measured in the REPL gas model, 199,414 bytes
+;; 1 source file(s), 334,337 gas measured in the REPL gas model, 199,615 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact
@@ -3713,11 +3713,17 @@
     )
     (defun XI_2|ApplySingularUserScoreDelta:string
         (ouronet-account:string pool-id:string score-id:string signed-user-base-delta:decimal)
-        (XI_AutoAllocateDeb ouronet-account (URC_ScoreEntityIdOf score-id))
-        (if (= (UR_SCR|ScoreBoostClassLink score-id) BAR)
-            "no boost class"
-            (XI_AutoAllocateBoost ouronet-account (UR_SCR|ScoreBoostClassLink score-id)
-                                  (URC_ScoreEntityIdOf score-id)))
+        (if (= signed-user-base-delta 0.0)
+            "refresh -- no auto-allocation"
+            (let
+                (
+                    (entity:string (URC_ScoreEntityIdOf score-id))
+                )
+                (XI_AutoAllocateDeb ouronet-account entity)
+                (if (= (UR_SCR|ScoreBoostClassLink score-id) BAR)
+                    "no boost class"
+                    (XI_AutoAllocateBoost ouronet-account (UR_SCR|ScoreBoostClassLink score-id)
+                                          entity))))
         (let
             (
                 (scr:object{AcquisitionSchemasV12.SCR|Schema} (UR_SCR|Score score-id))

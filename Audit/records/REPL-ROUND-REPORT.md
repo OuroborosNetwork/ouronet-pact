@@ -56,7 +56,7 @@ explanation*, because stating precisely what an assertion proved exposed that it
 
 | | |
 |---|---:|
-| **distinct assertions written** | **8,531** |
+| **distinct assertions written** | **8,542** |
 | **assertions executed per full gate run** | **44,413** |
 | &nbsp;&nbsp;positive (`expect`) | 37,225 |
 | &nbsp;&nbsp;negative (`expect-failure`) | 7,188 |

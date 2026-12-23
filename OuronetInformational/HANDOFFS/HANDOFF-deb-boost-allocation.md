@@ -131,6 +131,44 @@ That file used to be a THREE-step proof whose third step was `CCp_UnstaleAll`; i
 proof now, and the idempotence case (RP-14..16) is new — nothing in the suite had ever run the
 sync twice, and the eager resettle is the thing that makes running it twice interesting.
 
+### THE THIRD WAY A SCORE COULD GO STALE — found by running the tool, 2026-12-23
+
+The design names two inputs that can move: the Elite-DEB tier and a boost class's aggregate
+promile. Both are propagated eagerly. **There is a third way the formula's answer changes, and it
+is not an input at all: changing WHICH ENTITIES the multipliers apply to.** That is
+`AQP-SCR|C_SetDebSlot` / `C_SetBoostSlot` — a user, on purpose, in one transaction.
+
+`XI_SetDebSlot` writes the allocation row and nothing else, and it cannot do more: AQP-SCORE is
+module 02 and settling needs RPS (04) and the FVT mirror. So **as first shipped, a holder could
+de-allocate a staked score and leave the stored deb-score, the score's total mirror and the FVT
+mirror all holding the previous answer** — a stale score, created deliberately, in the round built
+to make staleness impossible. The oracle would have reported it and nothing else would.
+
+**Closed by a Talos leg, same shape as the anchor-sync one, and it covers TWO entities.** The one
+being PLACED is reached by the allocation walk, which reads the row after the write. The one being
+DISPLACED is reached by nothing — after the write it is in no list, so its name is read BEFORE the
+core call and resettled through `RPS::XE_ResettleUserEntity`.
+
+**AND AUTO-POPULATION HAD TO BE NARROWED, which is the more interesting half.**
+`XI_2|ApplySingularUserScoreDelta` auto-allocated on every call, and every eager resettle bottoms
+out there with a delta of `0.0`. So the first version of the fix made **de-allocation
+impossible**: the user cleared a slot, the resettle refreshed the score, and the refresh put the
+entity straight back into the first free slot. The de-allocation assertion read back the entity it
+had just cleared.
+
+Auto-population now runs **only on a non-zero delta** — i.e. on a position being created or
+resized, which is what it was always described as. A refresh changes no position and must not
+express an opinion about which entities the holder wants boosted.
+
+**Pinned by `modules/UNITY-VESTA.repl` `<<UV-ALLOC>>`, and the fixture is the point.** The first
+home for that test was `modules/AQP.repl`, on the TfStakeVault member. It PASSED — and it passed
+for the wrong reason: by that point in the AQP chain the VCT suites have vacated every holder, so
+the stored base was `0.0`, and `deb x 0 = 0` whether the entity is allocated or not. **Deleting the
+fix did not break the test.** Found by sabotage, not by reading. The block now asserts a non-zero
+base and a tier above 1.0 *before* it asserts anything else, because the same silent vacuity
+returns the moment anything upstream vacates the vault. Both halves re-verified by sabotage:
+removing the displaced-entity leg, and forcing auto-allocation back on, each turn it red.
+
 ### What is KEPT, deliberately
 
 `URH_FvtStalePresentUsers`, `URC_FvtUserHasStaleMember(In)` and `URC_U-SCR|UserScoreDebStale`
