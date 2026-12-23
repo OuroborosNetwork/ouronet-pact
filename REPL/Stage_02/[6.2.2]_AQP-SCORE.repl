@@ -1624,6 +1624,29 @@
             ;;the 2,115,859-gas scan was not.
             (expect "<<SCR-19b>> an account with no DEB allocation resettles to a no-op"
                 KST.EMMA (ref-TS02-C4::ELITE|C_ResettleScores KST.EMMA))
+            ;;===== THE DEB GATE ITSELF, BOTH WAYS =====
+            ;;
+            ;;Every ELITE|C_* door reads the account's STORED deb before the movement and resettles
+            ;;only if the movement changed it. That is what makes it affordable to put a leg on
+            ;;EVERY Elite-moving entrypoint instead of only the ones that look dangerous: `deb` is
+            ;;a STEP function of the Elite-Aurynz total, so an ordinary transfer usually leaves the
+            ;;tier where it was and the whole leg collapses to one decimal comparison.
+            ;;
+            ;;NO NEW COLUMN STORES THAT PRE-VALUE. `deb` already lives on the account's Elite row
+            ;;and `DALOS::XE_UpdateElite` rewrites it from live supply on every movement, so the
+            ;;value read before the operation IS the deb at last interaction. A dedicated
+            ;;`deb-at-last-interaction` field would have been a second copy of a number the system
+            ;;already keeps, and a second copy is a thing that drifts.
+            ;;
+            ;;DRIVEN ON BOTH SIDES, because one input can only ever prove one half: passing the
+            ;;CURRENT deb is the "nothing moved" case and must write nothing; passing a value that
+            ;;cannot be a real deb is the "it moved" case and must run the resettle.
+            (expect "<<SCR-19b>> deb UNCHANGED -- the leg writes nothing and says so"
+                "deb unchanged -- no score update needed"
+                (ref-TS02-C4::XI_ResettleIfDebMoved KST.ANHD (DALOS.UR_Elite-DEB KST.ANHD)))
+            (expect "<<SCR-19b>> deb MOVED -- the leg runs the resettle"
+                KST.ANHD
+                (ref-TS02-C4::XI_ResettleIfDebMoved KST.ANHD -1.0))
         ])
     (env-sigs [])
     ""

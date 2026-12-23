@@ -180,6 +180,110 @@ real history, the reader keeps it readable, and **removing a `deftable` from a l
 Pact behaviour this repo has not tested.** The charge is gone, so outstanding counts are
 forgiven, which is the right outcome for a penalty whose cause no longer exists.
 
+## 0A. THE REMAINING WORKLIST — OWNER RULINGS, 2026-12-23 (evening)
+
+**V80 IS NOT SENDABLE YET AND THE OWNER HAS SAID SO.** What follows is their specification, plus
+what is built and what is not. Read §0 first for the parts that ARE done.
+
+### THE GOVERNING RULE, and it is narrower than "anything that touches Elite-Auryn"
+
+**RULED:** *"what must count are the transactions that change the amount of total elite auryn."*
+
+An account's tier is a function of `URC_EliteAurynzSupply`, which SUMS the Elite-Auryn token with
+its frozen, reserved, vesting, sleeping and hibernation counterparts. So:
+
+| | |
+|---|---|
+| **orchestrate** | anything that changes an account's TOTAL across those six |
+| **leave alone** | anything that moves BETWEEN them, or between nonces |
+
+**RULED, by example:** *"merging of Sleeping elite auryn nonces doesnt modify total EA amount, can
+still be called via the normal Merge transactions for ortofungibles."* Every ortofungible-nonce
+operation on a sleeping/vesting/hibernating EA batch stays on the generic path. That is not a
+concession — those ops genuinely cannot move the tier, so an orchestrated twin would be a second
+implementation guarding nothing.
+
+### THE OPTIMISATION — **BUILT**, and it needed no new storage
+
+**RULED:** *"it is wise to store deb at last interaction, to update the scores only when deb
+moves instead on every elite auryn movement."*
+
+**Measured: the system already stores it.** `deb` lives on the account's Elite row and
+`DALOS::XE_UpdateElite` rewrites it from live supply on every movement that touches it. So the
+value read BEFORE the operation **is** the deb at last interaction. A dedicated column would have
+been a second copy of a number the system already keeps.
+
+`TS02-C4::XI_ResettleIfDebMoved (account, deb-before)` is the leg. All nine `ELITE|C_*` doors bind
+`deb-pre-<account>` before the core call and compare after; the bulk transfer pairs a per-account
+list, because one receiver can cross a tier when another does not. On the common path the whole
+leg is **one decimal comparison and no write** — which is what makes it affordable to put on
+EVERY Elite-moving entrypoint rather than only the ones that look dangerous.
+
+Pinned both ways by `[6.2.2] <<SCR-19b>>`: passing the current deb must write nothing and say so;
+passing a value that cannot be a real deb must run the resettle.
+
+**AND THE TWO CONDITIONS ARE DIFFERENT QUESTIONS.** **RULED:** *"ADDING or REMOVING a score ID
+from its slot also triggers an in place update of said score after the ADD/REMOVE event."* A slot
+write moves no Elite-Auryn, so the deb gate would correctly do nothing — and the entity still
+needs re-settling, because WHICH entities the multiplier applies to has changed. That case is
+unconditional and lives on the slot writers (§0's "third way", already built). Neither condition
+implies the other.
+
+### WHAT IS STILL MISSING — the worklist
+
+**1. TRANSFER VARIANTS — `DPTF|C_MultiTransfer` and `DPTF|C_MultiBulkTransfer`.** Built:
+`C_Transfer`, `C_BulkTransfer`. **RULED:** *"if at least one dptf id is EA, then the Elite
+counterparts would have to be used."* So the generic guard on these two is not
+`(not (IzIdEA id))` but *"no id in the list is an Elite variant"*, and the Elite twin takes the
+whole list. Bulk and Multi are *"basically an orchestration of one and the same function."*
+
+**2. `ClearDispo` / `ClearDispoForeign`.** **RULED:** *"clear dispo involves elite auryn amount
+movement, so that has to be directly moved from where it is now (in the tft module probably)
+directly in the Talos module."* Not started.
+
+**3. THE AUTOSTAKE SURFACE — the largest piece, and the one the owner flagged from the start.**
+**RULED:** *"curl ouro pays elite-auryn / coil auryn pays elite auryn / coil and ves and curl and
+vest outputs similary elite-auryn / then freeze and sleep if available, and also reserve."*
+
+Measured against the chain, 2026-12-23: **4 ATS pairs exist and exactly one —
+`EliteAuryndex-O136CBn22ncY` — carries ELITEAURYN as its cold RBT.** The exposure is the COLD
+REWARD-BEARING TOKEN, not the reward token: `08_ATS.pact`'s own mainnet note records that
+ELITEAURYN is *"a reward token nowhere"*, so it can never be coiled IN. But `ATSU::C_Coil` mints
+the cold RBT to the executor (total RISES) and `ATSU::C_ColdRecovery` does
+`TFT::C_Transfer executor ATS|SC_NAME c-rbt ra` (total FALLS). The falling direction is the
+dangerous one — a holder keeps the higher multiplier and earns above entitlement.
+
+Candidate set to audit and re-expose: `C_Coil`, `C_Curl`, `C_VestedCoil`, `C_VestedCurl`,
+`C_Constrict`, `C_Brumate`, `C_ColdRecovery`, `C_Redeem`, `C_Reverse`, `C_Cull`, plus the hot and
+direct recovery variants if their RBT can be an Elite variant. **The guard keys on the PAIR, not
+the token:** `(not (URC_IzIdEA (ATS::UR_ColdRewardBearingToken ats)))`, because the caller names
+an ats-pair and the RBT is a property of it.
+
+**4. PART B — THE BOOSTER SIDE, in the AQP modules.** **RULED:** *"whenever an asset is staked in
+or out that is tied to an aqp class, a similar update in place has to happen as well. probably
+here would also help a promile at last interaction value."* The eager resettle on the anchor-SYNC
+pair is built (§0); the STAKE/UNSTAKE paths already recompute through
+`XI_2|ApplySingularUserScoreDelta`, so what is missing is the **promile-at-last-interaction**
+equivalent of the deb gate — the same optimisation, so a booster stake that does not move the
+aggregate writes nothing. Worth measuring whether `aggregate-promile` is already stored in a form
+that can serve, exactly as `deb` turned out to be.
+
+**5. RETIRE WHAT IS NOW UNNEEDED IN THE AQP MODULES.** **RULED:** *"AQP modules have to get rid of
+now uneeded functions, and update the involved functions properly."* §7A's deletions are done;
+this is a second pass for anything the eager design has since made dead.
+
+**6. INFO PREVIEWS — RULED, and the ruling SHRINKS the work.** *"The info previews are the same
+for the elite-auryn functions, so they dont need to be built. Or at the most update the existing
+ones to account for when a token is elite auryn, and adjust the price accordingly."* So the nine
+`ELITE|C_*` entrypoints do NOT each need an `INFO_`; the existing generic previews should gain an
+Elite branch whose extra cost follows the same complexity model that set every other IGNIS price.
+
+### WHERE THE CODE LIVES — RULED
+
+*"the update and tables are kept in the ELITE module, and TS02-C4 orchestrates from dptf tft ats
+atsu and elite modules, and of course aqp-modules."* Built that way: `ELITE|T|Orchestration` and
+the switch are in ELITE; TS02-C4 binds DPTF/TFT/DALOS/ELITE/RPS today and will add ATS/ATSU.
+
 ## 1. WHAT HAPPENED, MEASURED
 
 `AQP-FVT|CC_Inject` and `CC_InjectFinalize` both stopped fitting in a transaction on

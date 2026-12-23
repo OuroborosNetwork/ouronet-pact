@@ -84,6 +84,7 @@
     ;;{5.6}  Aux/X
     ;;{5.7}  User [A/C]
     (defun ELITE|C_ResettleScores:string (ouronet-account:string))
+    (defun XI_ResettleIfDebMoved:string (ouronet-account:string deb-before:decimal))
     (defun ELITE|C_Transfer (patron:string executor:string executee:string id:string transfer-amount:decimal method:bool))
     (defun ELITE|C_BulkTransfer (patron:string executor:string executee-lst:[string] id:string transfer-amount-lst:[decimal]))
     (defun ELITE|C_Mint (patron:string executor:string id:string amount:decimal origin:bool))
@@ -350,7 +351,44 @@
     ;;{5.5}  Write [W]
     ;;{5.6}  Aux/X
     ;; [XE]
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    ;;Protection: Class 1 — Innate protection offered by ELITE|C_ResettleScores
+    (defun XI_ResettleIfDebMoved:string (ouronet-account:string deb-before:decimal)
+        @doc "THE OPTIMISATION THAT MAKES ORCHESTRATING EVERY ELITE MOVEMENT NEARLY FREE. \
+            \ Re-settle <ouronet-account>'s allocated scores ONLY IF its Elite-DEB actually \
+            \ moved; otherwise write nothing and say so. \
+            \ \
+            \ WHY IT COSTS NO NEW STORAGE, which is the part worth knowing. `deb` is ALREADY \
+            \ stored, on the account's own Elite row, and `DALOS::XE_UpdateElite` rewrites it \
+            \ from the live Elite-Aurynz supply on every movement that touches it. So the stored \
+            \ value read BEFORE the operation IS the deb at last interaction, and the value read \
+            \ after is the new one. A `deb-at-last-interaction` column would have been a second \
+            \ copy of a number the system already keeps -- and a second copy is a thing that \
+            \ drifts (owner, 2026-12-23: store deb at last interaction so scores update only when \
+            \ deb moves; measured here as already true). \
+            \ \
+            \ WHY MOST MOVEMENTS CHANGE NOTHING. `deb` is a STEP function of the Elite-Aurynz \
+            \ total -- about fifty tiers over the whole range -- so an ordinary transfer, coil or \
+            \ recovery usually leaves the tier where it was. On that path this is ONE decimal \
+            \ comparison and no write at all, which is what makes it affordable to put a leg on \
+            \ EVERY Elite-moving entrypoint rather than only on the ones that look dangerous. \
+            \ \
+            \ WHAT IT DOES **NOT** COVER, deliberately: an allocation CHANGE. Adding or removing \
+            \ a score id from a slot moves no Elite-Auryn and therefore no deb, so this would \
+            \ correctly do nothing -- and the affected entity would still need re-settling, \
+            \ because WHICH entities the multiplier applies to has changed. That case is handled \
+            \ unconditionally by the slot writers on TS02-C3 (owner ruling: add/remove triggers \
+            \ an in-place update of said score). The two conditions are different questions and \
+            \ neither implies the other."
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+            )
+            (if (= deb-before (ref-DALOS::UR_Elite-DEB ouronet-account))
+                "deb unchanged -- no score update needed"
+                (ELITE|C_ResettleScores ouronet-account)
+            )
+        )
+    )
     (defun ELITE|C_ResettleScores:string (ouronet-account:string)
         @doc "THE LEG. Re-settle and recompute every score entity <ouronet-account> has ALLOCATED \
             \ its DEB to, at the account's CURRENT Elite tier. \
@@ -416,6 +454,11 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (receiver-amount:decimal (ref-TFT::URC_ReceiverAmount id executor executee transfer-amount))
@@ -425,8 +468,8 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_Transfer patron executor executee id transfer-amount method)
                 )
-                (ELITE|C_ResettleScores executor)
-                (ELITE|C_ResettleScores executee)
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (XI_ResettleIfDebMoved executee deb-pre-executee)
                 (if (= receiver-amount transfer-amount)
                     (format "Succesfully transfered {} {} from {} to {}, moving the Full Amount to the Receiver" [transfer-amount id sa-s sa-r])
                     (format "Succesfully transfered {} {} from {} to {}, moving only {} to the Receiver due to DPTF Fee Settings" [transfer-amount id sa-s sa-r receiver-amount])
@@ -442,6 +485,14 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;PER-ACCOUNT, PAIRED, AND READ BEFORE THE MOVE. A bulk transfer can cross a
+                    ;;tier for one receiver and not another, so a single flag would resettle all
+                    ;;of them or none. `distinct` because a list naming one account twice must
+                    ;;not pay for the leg twice.
+                    (touched:[string] (distinct (+ executee-lst [executor])))
+                    (debs-pre:[decimal]
+                        (map (lambda (a:string) (ref-DALOS::UR_Elite-DEB a)) touched))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
@@ -449,8 +500,8 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_MultiBulkTransfer patron executor [executee-lst] [id] [transfer-amount-lst])
                 )
-                (map (lambda (acct:string) (ELITE|C_ResettleScores acct))
-                    (distinct (+ executee-lst [executor])))
+                (zip (lambda (acct:string d:decimal) (XI_ResettleIfDebMoved acct d))
+                    touched debs-pre)
                 (format "Succesfully bulk-transfered {} DPTF from {} to {} Receivers" [id sa-s (length executee-lst)])
             )
         )
@@ -462,6 +513,10 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
@@ -469,7 +524,7 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_Mint patron executor id amount origin)
                 )
-                (ELITE|C_ResettleScores executor)
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (if origin
                     (format "Succesfully premined {} {} on Account {}" [amount id sa])
                     (format "Succesfully minted {} {} on Account {}" [amount id sa])
@@ -486,6 +541,10 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
@@ -493,7 +552,7 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_Burn patron executor id amount)
                 )
-                (ELITE|C_ResettleScores executor)
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully burned {} {} on Account {}" [amount id sa])
             )
         )
@@ -506,6 +565,10 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-ELITE:module{EliteV3} ELITE)
@@ -514,7 +577,7 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_Wipe patron executor executee id)
                 )
-                (ELITE|C_ResettleScores executee)
+                (XI_ResettleIfDebMoved executee deb-pre-executee)
                 ;;Update Elite Account
                 (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (format "Succesfully wiped all {} from account {}" [id sa])
@@ -528,6 +591,10 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-ELITE:module{EliteV3} ELITE)
@@ -536,7 +603,7 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_WipeSlim patron executor executee id amtbw)
                 )
-                (ELITE|C_ResettleScores executee)
+                (XI_ResettleIfDebMoved executee deb-pre-executee)
                 ;;Update Elite Account
                 (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (format "Succesfully wiped {} {} from account {}" [amtbw id sa])
@@ -550,12 +617,16 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_Transmute patron executor id transmute-amount)
                 )
-                (ELITE|C_ResettleScores executor)
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
             )
         )
     )
@@ -570,6 +641,10 @@
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-account:decimal (ref-DALOS::UR_Elite-DEB account))
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-ELITE:module{EliteV3} ELITE)
                     (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 )
@@ -577,7 +652,7 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-IGNIS::DALOS|URCi_UpdateEliteAccount patron)
                 )
-                (ELITE|C_ResettleScores account)
+                (XI_ResettleIfDebMoved account deb-pre-account)
                 (format "Elite Account Data for {} updated succesfully!" [(ref-I|OURONET::OI|UC_ShortAccount account)])
             )
         )

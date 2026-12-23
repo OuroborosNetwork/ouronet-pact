@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 15 of 18
 ;; This is STEP 15 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-14 must have run first, including the init steps between deploys.
-;; 4 source file(s), 341,591 gas measured in the REPL gas model, 322,752 bytes
+;; 4 source file(s), 341,591 gas measured in the REPL gas model, 324,700 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
@@ -5815,6 +5815,7 @@
     (defun GOV|Demiurgoi ())
     (defun UEV_IzEliteAuryn (id:string))
     (defun ELITE|C_ResettleScores:string (ouronet-account:string))
+    (defun XI_ResettleIfDebMoved:string (ouronet-account:string deb-before:decimal))
     (defun ELITE|C_Transfer (patron:string executor:string executee:string id:string transfer-amount:decimal method:bool))
     (defun ELITE|C_BulkTransfer (patron:string executor:string executee-lst:[string] id:string transfer-amount-lst:[decimal]))
     (defun ELITE|C_Mint (patron:string executor:string id:string amount:decimal origin:bool))
@@ -5975,6 +5976,17 @@
                 (format "{} is not an Elite-Auryn class token -- use the TS01-C1 DPTF entrypoints" [id]))
         )
     )
+    (defun XI_ResettleIfDebMoved:string (ouronet-account:string deb-before:decimal)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+            )
+            (if (= deb-before (ref-DALOS::UR_Elite-DEB ouronet-account))
+                "deb unchanged -- no score update needed"
+                (ELITE|C_ResettleScores ouronet-account)
+            )
+        )
+    )
     (defun ELITE|C_ResettleScores:string (ouronet-account:string)
         (with-capability (P|TS)
             (let
@@ -5992,6 +6004,9 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (receiver-amount:decimal (ref-TFT::URC_ReceiverAmount id executor executee transfer-amount))
@@ -6001,8 +6016,8 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_Transfer patron executor executee id transfer-amount method)
                 )
-                (ELITE|C_ResettleScores executor)
-                (ELITE|C_ResettleScores executee)
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (XI_ResettleIfDebMoved executee deb-pre-executee)
                 (if (= receiver-amount transfer-amount)
                     (format "Succesfully transfered {} {} from {} to {}, moving the Full Amount to the Receiver" [transfer-amount id sa-s sa-r])
                     (format "Succesfully transfered {} {} from {} to {}, moving only {} to the Receiver due to DPTF Fee Settings" [transfer-amount id sa-s sa-r receiver-amount])
@@ -6016,6 +6031,10 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (touched:[string] (distinct (+ executee-lst [executor])))
+                    (debs-pre:[decimal]
+                        (map (lambda (a:string) (ref-DALOS::UR_Elite-DEB a)) touched))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
@@ -6023,8 +6042,8 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_MultiBulkTransfer patron executor [executee-lst] [id] [transfer-amount-lst])
                 )
-                (map (lambda (acct:string) (ELITE|C_ResettleScores acct))
-                    (distinct (+ executee-lst [executor])))
+                (zip (lambda (acct:string d:decimal) (XI_ResettleIfDebMoved acct d))
+                    touched debs-pre)
                 (format "Succesfully bulk-transfered {} DPTF from {} to {} Receivers" [id sa-s (length executee-lst)])
             )
         )
@@ -6035,6 +6054,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
@@ -6042,7 +6063,7 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_Mint patron executor id amount origin)
                 )
-                (ELITE|C_ResettleScores executor)
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (if origin
                     (format "Succesfully premined {} {} on Account {}" [amount id sa])
                     (format "Succesfully minted {} {} on Account {}" [amount id sa])
@@ -6056,6 +6077,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
@@ -6063,7 +6086,7 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_Burn patron executor id amount)
                 )
-                (ELITE|C_ResettleScores executor)
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully burned {} {} on Account {}" [amount id sa])
             )
         )
@@ -6074,6 +6097,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-ELITE:module{EliteV3} ELITE)
@@ -6082,7 +6107,7 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_Wipe patron executor executee id)
                 )
-                (ELITE|C_ResettleScores executee)
+                (XI_ResettleIfDebMoved executee deb-pre-executee)
                 (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (format "Succesfully wiped all {} from account {}" [id sa])
             )
@@ -6094,6 +6119,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-ELITE:module{EliteV3} ELITE)
@@ -6102,7 +6129,7 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_WipeSlim patron executor executee id amtbw)
                 )
-                (ELITE|C_ResettleScores executee)
+                (XI_ResettleIfDebMoved executee deb-pre-executee)
                 (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (format "Succesfully wiped {} {} from account {}" [amtbw id sa])
             )
@@ -6114,12 +6141,14 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_Transmute patron executor id transmute-amount)
                 )
-                (ELITE|C_ResettleScores executor)
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
             )
         )
     )
@@ -6130,6 +6159,8 @@
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-account:decimal (ref-DALOS::UR_Elite-DEB account))
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-ELITE:module{EliteV3} ELITE)
                     (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 )
@@ -6137,7 +6168,7 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-IGNIS::DALOS|URCi_UpdateEliteAccount patron)
                 )
-                (ELITE|C_ResettleScores account)
+                (XI_ResettleIfDebMoved account deb-pre-account)
                 (format "Elite Account Data for {} updated succesfully!" [(ref-I|OURONET::OI|UC_ShortAccount account)])
             )
         )

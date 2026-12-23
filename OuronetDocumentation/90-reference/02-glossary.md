@@ -21,7 +21,7 @@ Counts are of definitions in the tree, interface declarations included.
 | `INFO_` | 686 | operation preview returning a client-facing cost and description |
 | `UC_` | 617 | pure compute on arguments only — no table reads, no `enforce` |
 | `A_` | 607 | admin-key mutation |
-| `XI_` | 435 | internal write, this module only, under a capability |
+| `XI_` | 437 | internal write, this module only, under a capability |
 | `XE_` | 406 | entry point for other modules only |
 | `UDC_` | 359 | data construction — a named constructor for an object |
 | `CT_` | 282 | a constant, exposed as a function |
