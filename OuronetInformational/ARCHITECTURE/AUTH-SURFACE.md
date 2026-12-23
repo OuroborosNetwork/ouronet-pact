@@ -6,9 +6,9 @@
 
 | metric | value |
 |---|---|
-| entrypoints scanned | 1394 |
+| entrypoints scanned | 1395 |
 | reaching at least one ownership enforce | 1030 |
-| reaching NONE | 364 |
+| reaching NONE | 365 |
 
 ## Per entrypoint
 
@@ -106,6 +106,7 @@
 | `06_DPOF` | `P|A_Define` | — |
 | `06_DPOF` | `P|A_RemoveIMP` | — |
 | `06_DPOF` | `P|A_SetIMP` | — |
+| `07_ELITE` | `A_SetOrchestrationLive` | — |
 | `07_ELITE` | `P|A_Add` | — |
 | `07_ELITE` | `P|A_AddIMP` | — |
 | `07_ELITE` | `P|A_Define` | — |

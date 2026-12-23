@@ -1,159 +1,128 @@
-# PureV80 — DEB & BOOSTER ALLOCATION (phase 1: the allocation layer)
+# PureV80 — THE INJECT BECOMES SHORT
 
-**Status: NOT COMPLETE. Do not send yet.** This round carries the ADDITIVE half of the design in
-`OuronetInformational/HANDOFFS/HANDOFF-deb-boost-allocation.md`. The half that DELETES the
-staleness subsystem is specified there and is **not implemented**. See *What is not here* below —
-that section is the point of this file.
+**Status: BUILT AND GATE-GREEN. Not sent.** This round makes a score INCAPABLE of going stale and
+then deletes the entire subsystem that existed to detect and repair staleness. Design and
+reasoning: `OuronetInformational/HANDOFFS/HANDOFF-deb-boost-allocation.md`.
 
-## What this round does
+## Why
 
-Makes `deb` and `prom` apply **only to score entities an account has ALLOCATED**, with the
-allocation bounded and maintained eagerly. That is the mechanism that makes a score incapable of
-going stale. It does not yet remove the machinery that currently detects staleness.
-
-| | |
-|---|---|
-| new tables | `SCR|T|DebAllocation` (50 slots, `1 + small Elite tier`), `SCR|T|BoostAllocation` (7 per class) |
-| new client entrypoints | `AQP-SCR|C_SetDebSlot`, `AQP-SCR|C_SetBoostSlot` (+ 2 `INFO_` previews) |
-| changed behaviour | `URC_SingularUserScoreDeltaFromSignedUserBase` consults the allocation; `XI_2|ApplySingularUserScoreDelta` auto-populates **before** computing the delta |
-| interfaces bumped | `AcquisitionSchemasV11→V12`, `AcquisitionScoresV17→V18`, `TalosStageTwo_ClientThreeV21→V22` |
-
-## Order
+`AQP-FVT|CC_Inject` on OuroLpFarm measured **2,115,859 of 2,140,625 gas — 99% of the call — on
+the freshness proof, and the proof returned ZERO.** Every door was behind it, including
+`CCp_InjectFixChunk`, the door that exists to page the work. The farm was un-injectable at 220
+members with nothing wrong in it.
 
 ```
-01   generated deploy transactions (the interface cascade + AQP-SCORE + TS02-C3 + AQP-INFO)
-02   02_MANUAL_create-allocation-tables.pact     <- AFTER AQP-SCORE lands, BEFORE any stake
-03   03_BACKFILL_allocations.pact                <- GENERATED at send time, see below
+before   CC_InjectFinalize   2,140,625 gas   ·  220 stakers  ·  0 stale
+after    C_Inject                29,222 gas   ·   50 stakers  ·  0 stale, and it repairs nothing
 ```
 
-**02 must precede any stake.** Auto-population writes on every stake, so a stake landing before
-the tables exist aborts with `Table not found`. That is loud, which is the safe direction — but
-it is still an outage, so do not interleave.
+## The two halves
 
-## The backfill is generated, under administrative pause
+**ALLOCATION (shipped in this round's first half).** `deb` and `prom` apply only to score entities
+an account has ALLOCATED — `SCR|T|DebAllocation` (1 + small Elite tier, so 2..50) and
+`SCR|T|BoostAllocation` (7 per class). Capacity is read **live** from the Elite tier and never
+stored, so no stored capacity can drift. `AQP-SCR|C_SetDebSlot` / `C_SetBoostSlot` let a user
+place an entity in a slot; a slot may only name an entity that EXISTS, and a full allocation
+never evicts to make room.
+
+**EAGER PROPAGATION (this half).** The allocation bounds the work, so the two inputs that can move
+are propagated at the moment they move, by the account that moved them:
+
+| input | where it changes | who propagates |
+|---|---|---|
+| Elite-DEB tier | DALOS / ELITE, **Stage 1** | **`TS02-C4`** (new) — runs the operation, then `RPS::XE_ResettleUserDebAllocation` |
+| aggregate promile | AQP-ANK, Stage 2 | the anchor-SYNC Talos wrappers — `RPS::XE_ResettleUserBoostClass` |
+
+Both bottom out in **one** sequence, `XI_ResettleUserMemberIn`: bank pending at the OLD weight
+across every lane, refresh the score, rewrite the RPS weight, resync the FVT mirror, refold
+triplet lanes. It is the old repair code under an honest name — the WORK was never the problem,
+the DISCOVERY was.
+
+## TS02-C4, and the switch
+
+`TS02-C4` re-exposes the eight client ops that can change an account's Elite-Auryn **total**
+(`ELITE|C_Transfer` / `BulkTransfer` / `Mint` / `Burn` / `Wipe` / `WipeSlim` / `Transmute` /
+`UpdateEliteAccount`) plus `ELITE|C_ResettleScores`. Each body is **transplanted verbatim** from
+its `TS01-C1` twin — same core call, same IGNIS collection — with a guard and a resettle leg
+added. The money path has exactly one implementation.
+
+`TS01-C1` refuses an Elite id on those same ops and names TS02-C4. **That guard is behind
+`ELITE|T|Orchestration`, a switch**, because TS01-C1 is Stage 1 and TS02-C4 is Stage 2: the guard
+necessarily lands before its replacement exists, and unconditional it would make Elite-Auryn
+unmovable for the length of the round — including by the round's own init.
+
+Movement between an account's own buckets (freeze / reserve / vest / sleep / hibernate) is
+**deliberately not guarded**: `URC_EliteAurynzSupply` sums the token together with all of those,
+so the tier is a function of the total and a bucket move cannot change it.
+
+## Order — and step 04 must be LAST
+
+```
+01   generated deploy transactions (the interface cascade + TS02-C4 + every consumer)
+02   02_MANUAL_create-allocation-tables.pact   <- the 2 allocation tables + ELITE|T|Orchestration
+03   03_APPREADS_repair.pact                   <- O-UI-FOURTEEN + FIFTEEN, rebound to V18/V19
+03b  03_BACKFILL_allocations.pact              <- GENERATED at send time, under the pause
+04   04_MANUAL_arm-elite-orchestration.pact    <- (ELITE.A_SetOrchestrationLive true)
+```
+
+**02 must precede any stake** — auto-population writes on every stake, so a stake landing before
+the tables exist aborts with `Table not found`. Loud, which is the safe direction, but still an
+outage.
+
+**03 is not optional.** The round bumps `AcquisitionScoresV18` and `AcquisitionRewardPerShareV19`,
+and the live AppReads modules bind the old names. A modref naming a superseded interface aborts
+with `The argument is modref but the expected type is modref` — which names neither version — and
+that single abort darkens Boosters, Scores, Acquisition Pools and Delegated Score Aggregators.
+That is the V78 defect; this file exists so it is not repeated.
+
+**04 must be last, and only after 01 has landed.** It arms the redirect. Arming it earlier points
+callers at a module that is not on chain.
+
+## Interfaces bumped — 9
+
+`AcquisitionSchemasV11→V12` · `AcquisitionScoresV17→V18` · `TalosStageTwo_ClientThreeV21→V22` ·
+`AcquisitionFarmsVaultsTreasuriesV16→V17` · `AcquisitionRewardPerShareV18→V19` ·
+`AcquisitionRewardCostsV5→V6` · `AcquisitionRewardEvictionV6→V7` · `AcquisitionVacateV14→V15` ·
+`AqpMtxV2→V3` · `DispenserV13→V14` · `TalosStageOne_ClientOneV4→V5` · `EliteV2→V3`
+— plus `TalosStageTwo_ClientFourV1`, new.
+
+Every one was confirmed live by `_liveinterfaces.py --probe` before bumping, and
+`_ifacecascade.py` reports a fixed point.
+
+## The backfill, under administrative pause
 
 ```bash
-python3 REPL/tools/_allocbackfill.py --scan                       # read-only, report
+python3 REPL/tools/_allocbackfill.py --scan
 python3 REPL/tools/_allocbackfill.py --emit Deploy/PureV80/03_BACKFILL_allocations.pact
 ```
 
-`SCR|T|UserScore` is keyed `<account>|<pool>|<score>` and has **no enumerator** — which is the
-same fact the whole design rests on. So the sweep runs off chain and emits literal writes, and
-the only thing that makes those literals correct is that **nothing was written between the sweep
-and the send.** Hence the pause.
+`SCR|T|UserScore` is keyed `<account>|<pool>|<score>` and has **no enumerator** — the same fact
+the whole design rests on. So the sweep runs off chain and emits literal writes, and the only
+thing that makes those literals correct is that **nothing was written between the sweep and the
+send.** `--emit` REFUSES if any holder is over either cap. Measured 2026-12-23: **0 over on both.**
 
-`--emit` **REFUSES** if any holder is over either cap, because that would be a reduction rather
-than a backfill. Measured 2026-12-23: **0 over on both**, so it is pure.
+**An account missing from the backfill reads as "DEB applies to nothing" — unboosted, never
+mis-boosted.** The failure mode of a missed row is a visibly smaller score, not a wrong divisor.
 
-An account missing from the backfill has no allocation, which reads as *"DEB applies to
-nothing"* — **unboosted, never mis-boosted.** The failure mode of a missed row is a visibly
-smaller score, not a wrong divisor. That asymmetry is why the backfill is a separate step here
-and was NOT one in V76, where an empty index made an inject divide by zero.
+## Cronotons — one rename, one dropped argument
 
-## Why no holder silently loses a boost — the property that makes this safe to ship alone
+`AA_OuroMinterStageTwoLeg`, `AA_IgnisDistributorLeg`, `AA_VestaMinterLeg` and
+`AA_CustodiansDrainStep` **lost their `fresh:bool` parameter.** There is one inject now and no
+freshness for a caller to assert, so the argument could not mean anything. Campaign definitions
+passing it will fail with an arity error at the deploy instant.
 
-The obvious fear: a pre-V80 row was written with `deb` applied unconditionally. After V80 the
-formula consults the allocation. So does an existing holder's score collapse to base the first
-time anything recomputes it?
+`AQP-FVT|CC_Inject` → **`AQP-FVT|C_Inject`**, and `C_InjectCurrent`, `CC_InjectFinalize`,
+`CCp_InjectFixChunk`, `CCp_UnstaleAll`, `Cp_FvtFixSlice`, `C_UnstaleMyScores`,
+`C_LatchStreamEligible` and `MTX-AQP|2|CC_Inject` are **gone**.
 
-**No, and it is structural rather than lucky.** Every path that RECOMPUTES a user score goes
-through `XI_2|ApplySingularUserScoreDelta`, and auto-allocation is the FIRST thing that function
-does — before the delta is computed, so the delta sees its own effect. Verified for the one path
-that could plausibly have bypassed it:
+## After the send
 
-```
-XE_RefreshUserScoreDeb -> XI_2|ApplySingularUserScoreDelta(... 0.0)   ->  auto-allocates first
-```
-
-So a holder is allocated at the moment anything would otherwise have written them an unallocated
-score. **The backfill is therefore a convenience, not a correctness requirement** — it makes the
-state explicit and deterministic up front instead of filling lazily in whatever order traffic
-happens to arrive. For a holder with more entities than slots that ordering is the only
-difference, and `AQP-SCR|C_SetDebSlot` exists to change it.
-
-What the backfill does buy: holders can SEE and reorder their allocation before it matters,
-rather than discovering it after a stake.
-
-## WHAT IS NOT HERE — and must not be assumed done
-
-Everything in §7A of the handoff. None of it is implemented:
-
-```
-the freshness gate in CC_InjectFinalize      the 2e forced-fix accounting (FVT|T|ForcedFixCount,
-CC_InjectFinalize                               UR_FVT-FFC|Count, the IGNIS reimbursement)
-CCp_InjectFixChunk                           XE_/XI_FixUserFvtDeb*, XE_/XI_FixUserMemberDeb*
-CCp_UnstaleAll                               Phase 7 of XI_1|CollectPayCore
-Cp_FvtFixSlice                               MTX|2|C_Inject (the 2-step defpact)
-C_UnstaleMyScores                            C_LatchStreamEligible + the stream-eligible field
-CC_Inject's fix phase                        CC_Inject -> C_Inject
+```bash
+python3 REPL/tools/_registrylive.py --record     # the registry snapshot
+python3 REPL/tools/_liveinterfaces.py --probe    # confirm the 12 bumps + the new interface
+python3 REPL/tools/_appreads.py --probe          # confirm the AppReads rebind
 ```
 
-**`TS02-C4` is NOT needed and is not being built.** The design originally called for it, to
-append an allocation-reconcile leg to the twelve Elite-touching client ops. Capacity is now
-applied at READ time instead:
-
-```pact
-URC_DebAllocated  ->  (contains entity (take (URC_DebSlotCapacityOf acct) (URC_DebSlots acct)))
-```
-
-A tier that FALLS stops boosting the surplus immediately, with nothing notified. **No capacity is
-ever stored, so none can ever be stale** — it is read live from DALOS, which Stage 2 may do
-freely. `XI_ReconcileDeb` survives as tidy-up (it clears dormant slots so the row and the UI
-agree), and nothing depends on it running.
-
-## Why no holder silently loses a boost — the property that makes this safe to ship alone
-
-The obvious fear: a pre-V80 row was written with `deb` applied unconditionally. After V80 the
-formula consults the allocation. So does an existing holder's score collapse to base the first
-time anything recomputes it?
-
-**No, and it is structural rather than lucky.** Every path that RECOMPUTES a user score goes
-through `XI_2|ApplySingularUserScoreDelta`, and auto-allocation is the FIRST thing that function
-does — before the delta is computed, so the delta sees its own effect. Verified for the one path
-that could plausibly have bypassed it:
-
-```
-XE_RefreshUserScoreDeb -> XI_2|ApplySingularUserScoreDelta(... 0.0)   ->  auto-allocates first
-```
-
-So a holder is allocated at the moment anything would otherwise have written them an unallocated
-score. **The backfill is therefore a convenience, not a correctness requirement** — it makes the
-state explicit and deterministic up front instead of filling lazily in whatever order traffic
-happens to arrive. For a holder with more entities than slots that ordering is the only
-difference, and `AQP-SCR|C_SetDebSlot` exists to change it.
-
-What the backfill does buy: holders can SEE and reorder their allocation before it matters,
-rather than discovering it after a stake.
-
-## WHAT IS NOT HERE — and must not be assumed done
-
-Everything in §7A of the handoff. None of it is implemented:
-
-```
-the freshness gate in CC_InjectFinalize      the 2e forced-fix accounting (FVT|T|ForcedFixCount,
-CC_InjectFinalize                               UR_FVT-FFC|Count, the IGNIS reimbursement)
-CCp_InjectFixChunk                           XE_/XI_FixUserFvtDeb*, XE_/XI_FixUserMemberDeb*
-CCp_UnstaleAll                               Phase 7 of XI_1|CollectPayCore
-Cp_FvtFixSlice                               MTX|2|C_Inject (the 2-step defpact)
-C_UnstaleMyScores                            C_LatchStreamEligible + the stream-eligible field
-CC_Inject's fix phase                        CC_Inject -> C_Inject
-```
-
-**The tier-drop gap is CLOSED** — see the lazy-capacity note above. A holder whose tier falls
-stops boosting the surplus on the very next read, so there is no window in which an over-capacity
-slot is believed. That was the one thing that made this round questionable to send alone, and it
-is no longer true.
-
-**What remains missing is only the deletion half**, and its absence costs performance, not
-correctness: the inject still runs the 2.1M-gas freshness gate it no longer needs.
-
-## Verification
-
-- Gate green with the allocation layer in, **45,805 → see REPL_SUITE_STATS.md** for the current
-  executed count.
-- `[6.2.2]_AQP-SCORE.repl` `TX-SCORE-18` covers the arithmetic: tier capacity at both ends and
-  at the band seam, the banded↔flat round trip, first-free-slot including the refusal to evict,
-  downward reconciliation at the 7.7→1.1 boundary, the existence gate, and the **staleness
-  oracle** asserting an unallocated entity is not stale.
-- `_tableevidence.py` carries both new tables queued against `02_MANUAL_*`; it will report them
-  STALE once they are on chain, which is the confirmation the step ran.
+Then remove `3_Talos/06_TS02-C4.pact` from `_deploybundle.py`'s `NEW_MODULES` and the three
+`SHIPPING` entries from `_tableevidence.py` — leaving them un-suppresses `create-table` on the
+NEXT round and aborts the first transaction that carries one.
