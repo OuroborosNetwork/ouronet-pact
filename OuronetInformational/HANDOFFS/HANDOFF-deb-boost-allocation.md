@@ -182,8 +182,9 @@ forgiven, which is the right outcome for a penalty whose cause no longer exists.
 
 ## 0A. THE REMAINING WORKLIST — OWNER RULINGS, 2026-12-23 (evening)
 
-**V80 IS NOT SENDABLE YET AND THE OWNER HAS SAID SO.** What follows is their specification, plus
-what is built and what is not. Read §0 first for the parts that ARE done.
+**ALL SIX ITEMS ARE BUILT AND GATE-GREEN (2026-12-24).** What follows is the owner's
+specification and what each item turned out to require. Read §0 first for the deletion half and
+§0B for a defect this work surfaced.
 
 ### THE GOVERNING RULE, and it is narrower than "anything that touches Elite-Auryn"
 
@@ -229,60 +230,130 @@ needs re-settling, because WHICH entities the multiplier applies to has changed.
 unconditional and lives on the slot writers (§0's "third way", already built). Neither condition
 implies the other.
 
-### WHAT IS STILL MISSING — the worklist
+### THE WORKLIST — ALL SIX ITEMS NOW CLOSED (2026-12-24)
 
-**1. TRANSFER VARIANTS — `DPTF|C_MultiTransfer` and `DPTF|C_MultiBulkTransfer`.** Built:
-`C_Transfer`, `C_BulkTransfer`. **RULED:** *"if at least one dptf id is EA, then the Elite
-counterparts would have to be used."* So the generic guard on these two is not
-`(not (IzIdEA id))` but *"no id in the list is an Elite variant"*, and the Elite twin takes the
-whole list. Bulk and Multi are *"basically an orchestration of one and the same function."*
+Every item in the owner's 2026-12-23 specification is built and gate-green. What follows replaces
+the "still missing" list; the reasoning each item taught is kept, because three of the six were
+wrong on the first attempt and the reasons are reusable.
 
-**2. `ClearDispo` / `ClearDispoForeign`.** **RULED:** *"clear dispo involves elite auryn amount
-movement, so that has to be directly moved from where it is now (in the tft module probably)
-directly in the Talos module."* Not started.
+**1 · TRANSFER VARIANTS — DONE.** `ELITE|C_MultiTransfer` and `ELITE|C_MultiBulkTransfer`, with
+`UEV_AnyEliteAuryn` / `UEV_NoEliteAuryn` as exact complements over a LIST. The owner's rule is
+`any`, not `all`, and the test drives a **mixed** list explicitly — nine ordinary ids plus one
+Elite — because a pure list would pass against an `all` implementation.
 
-**3. THE AUTOSTAKE SURFACE — the largest piece, and the one the owner flagged from the start.**
-**RULED:** *"curl ouro pays elite-auryn / coil auryn pays elite auryn / coil and ves and curl and
-vest outputs similary elite-auryn / then freeze and sleep if available, and also reserve."*
+**`C_MultiBulkTransfer` resettles ONLY the sender, stated in its `@doc` rather than hidden.**
+`executee-array` is a list of lists, so the distinct receiver set is caller-sized and resettling
+all of them is the unbounded fan-out the whole design exists to avoid. A receiver who crosses a
+tier there is repaired by their next movement, their next stake, or `ELITE|C_ResettleScores`.
+`ELITE|C_BulkTransfer` takes a flat list and does resettle every member.
 
-Measured against the chain, 2026-12-23: **4 ATS pairs exist and exactly one —
-`EliteAuryndex-O136CBn22ncY` — carries ELITEAURYN as its cold RBT.** The exposure is the COLD
-REWARD-BEARING TOKEN, not the reward token: `08_ATS.pact`'s own mainnet note records that
-ELITEAURYN is *"a reward token nowhere"*, so it can never be coiled IN. But `ATSU::C_Coil` mints
-the cold RBT to the executor (total RISES) and `ATSU::C_ColdRecovery` does
-`TFT::C_Transfer executor ATS|SC_NAME c-rbt ra` (total FALLS). The falling direction is the
-dangerous one — a holder keeps the higher multiplier and earns above entitlement.
+**2 · CLEAR DISPO — DONE,** both variants, and it has **no id to test**: it force-spends
+Elite-Auryn at 2.5x the OURO debt, so it always moves a total. The generic pair therefore refuses
+UNCONDITIONALLY rather than branching on a token — and the refusal had to be asserted, since no
+`IzIdEA` call appears on that path at all. `ClearDispoForeign` resettles the **executee**: the
+generic version's own `@doc` records that clearing spends *the executee's* Elite-Auryn. The
+executor signs and pays gas; the tier that can move is not theirs.
 
-Candidate set to audit and re-expose: `C_Coil`, `C_Curl`, `C_VestedCoil`, `C_VestedCurl`,
-`C_Constrict`, `C_Brumate`, `C_ColdRecovery`, `C_Redeem`, `C_Reverse`, `C_Cull`, plus the hot and
-direct recovery variants if their RBT can be an Elite variant. **The guard keys on the PAIR, not
-the token:** `(not (URC_IzIdEA (ATS::UR_ColdRewardBearingToken ats)))`, because the caller names
-an ats-pair and the RBT is a property of it.
+**3 · THE AUTOSTAKE SURFACE — DONE.** Five doors (`Coil`, `Curl`, `ColdRecovery`, `HotRecovery`,
+`DirectRecovery`), chosen by measurement: a scan of `10_ATSU.pact` with docs and comments
+**stripped** shows those five move a reward-bearing token, while `Cull`, `Redeem`, `Fuel` and
+`Syphon` move the REWARD token, which on `EliteAuryndex` is AURYN. The first pass of that scan
+read raw bodies and "matched" everything, because the `@doc`s discuss `c-rbt` at length — a prose
+mention is not a code path.
 
-**4. PART B — THE BOOSTER SIDE, in the AQP modules.** **RULED:** *"whenever an asset is staked in
-or out that is tied to an aqp class, a similar update in place has to happen as well. probably
-here would also help a promile at last interaction value."* The eager resettle on the anchor-SYNC
-pair is built (§0); the STAKE/UNSTAKE paths already recompute through
-`XI_2|ApplySingularUserScoreDelta`, so what is missing is the **promile-at-last-interaction**
-equivalent of the deb gate — the same optimisation, so a booster stake that does not move the
-aggregate writes nothing. Worth measuring whether `aggregate-promile` is already stored in a form
-that can serve, exactly as `deb` turned out to be.
+**THE GUARD KEYS ON THE PAIR, NOT THE TOKEN, and that is why this surface was missed twice.** A
+coil's caller names a REWARD token, and `08_ATS.pact`'s own mainnet note records that Elite-Auryn
+is *"a reward token nowhere"* — so a token-level test reads FALSE on every coil and guards
+nothing. What moves an Elite total is the reward-BEARING token the pair mints or burns, a property
+of the pair. **Both RBTs are tested, cold and hot**: only the cold one is Elite today, and keying
+the guard on that measurement would make it silently wrong the first time a pair ships with an
+Elite hot RBT.
 
-**5. RETIRE WHAT IS NOW UNNEEDED IN THE AQP MODULES.** **RULED:** *"AQP modules have to get rid of
-now uneeded functions, and update the involved functions properly."* §7A's deletions are done;
-this is a second pass for anything the eager design has since made dead.
+**AND IT SURFACED A LATENT DEFECT IN `URC_IzIdEA`** — see §0B.
 
-**6. INFO PREVIEWS — RULED, and the ruling SHRINKS the work.** *"The info previews are the same
-for the elite-auryn functions, so they dont need to be built. Or at the most update the existing
-ones to account for when a token is elite auryn, and adjust the price accordingly."* So the nine
-`ELITE|C_*` entrypoints do NOT each need an `INFO_`; the existing generic previews should gain an
-Elite branch whose extra cost follows the same complexity model that set every other IGNIS price.
+**4 · THE PROMILE GATE — DONE, and the place matters more than the gate.** `aggregate-promile`
+is already stored, exactly as `deb` turned out to be, so again no column was added. But the first
+attempt put the before/after comparison inside `RPS::XI_ResettleUserBoostClass` and **that is
+wrong**: the thing which rewrites the aggregate is the anchor SYNC CORE, which runs before that
+leg is reached. A comparison taken there compares the new value with itself, finds no change, and
+skips the very walk the sync exists to drive — measured as `deb-staleness-reprice.repl`
+`<<RP-5>>` going red with the member still stale.
+
+**A bracket has to ENCLOSE the thing that moves the value.** Only the Talos wrapper can: it calls
+the sync. `TS02-C3::XI_ResettleBoostIfPromileMoved` holds the gate, and the two sync wrappers
+capture a per-class promile list before the core and `zip` it after — per class, because one sync
+can move one class and leave another alone. Driven both ways by `<<RP-17>>` / `<<RP-18>>`, because
+RP-14..16 (a second sync changes nothing) is consistent with the gate firing AND with the gate
+being absent and the work merely idempotent — different claims, only one of them the optimisation.
+
+**5 · THE AQP RETIREMENT PASS — DONE, and the answer is ZERO.** A reachability diff between the
+V80 baseline and HEAD — every name whose only remaining occurrence is its own definition site,
+strings and comments stripped — found **0 definitions that had callers before the deletions and
+have none now.** The deletion pass took the helpers along with their callers, because the
+`XI_Fix*` family went out with the `XE_` doors and the `C_` entrypoints that reached them.
+
+What the pass DID find was stale TEST scaffolding: `[6.2.18]_AQP-EVICT`'s forced-fix branch could
+never be taken again, and its skip message named two files V80 had deleted. Replaced with the
+stronger statement — the count cannot RISE, because nothing increments it.
+
+**AND "THIS FUNCTION IS GONE" IS NOT ASSERTABLE FROM INSIDE PACT**, which is worth knowing. The
+first version tried `(expect-failure "no such member" (RPS.XE_FixUserFvtDebPenalizedIn ...))`.
+That does not fail at runtime — it fails to COMPILE, while the file is being loaded, before any
+`expect-failure` exists to catch it, and it takes the whole suite down. Absence is a property of
+the tree, enforced by the gate: every suite loading at all is the proof that no surviving caller
+names a deleted function.
+
+**6 · THE PREVIEWS — DONE, and the price adjustment is ZERO.** The owner's ruling was that the
+Elite entrypoints need no new `INFO_` of their own, *"or at the most update the existing ones to
+account for when a token is elite auryn, and adjust the price accordingly."*
+
+Measured: **no adjustment is owed.** `INFO_DPTF|Transfer` already carried an Elite branch, and the
+price already distinguishes Elite transfer classes (`URC_TransferClasses` returns the
+`CX_Class2TransferElite` / `Class3TransferElite` types). The resettle leg collects **no IGNIS** —
+`ELITE|C_ResettleScores` is one of the two deliberately free client ops in the tree — so an Elite
+transfer is quoted exactly what the generic one is.
+
+What the previews gained instead is **disclosure of the WORK**, which is a different question from
+the PRICE and was being conflated when this was first scoped. `ELITE::URC_DebWouldMove(account,
+delta)` answers, before the transaction, whether a movement will cross a tier — and `deb` being a
+step function makes "no" the common answer. The single-transfer preview asks both ends, because a
+transfer lowers the sender's total and raises the receiver's and the two can cross independently,
+in opposite directions. The BULK preview asks the **sender only, summed**: the receiver list is
+caller-sized, and a preview that scaled with it would be the same unbounded read this design
+exists to remove. Execution still resettles every receiver; it simply is not predicted.
 
 ### WHERE THE CODE LIVES — RULED
 
 *"the update and tables are kept in the ELITE module, and TS02-C4 orchestrates from dptf tft ats
 atsu and elite modules, and of course aqp-modules."* Built that way: `ELITE|T|Orchestration` and
 the switch are in ELITE; TS02-C4 binds DPTF/TFT/DALOS/ELITE/RPS today and will add ATS/ATSU.
+
+## 0B. A LATENT DEFECT THE AUTOSTAKE GUARD SURFACED — `URC_IzIdEA` ANSWERED TRUE FOR BAR
+
+Found 2026-12-23 while wiring item 3, and it is the kind of defect that cannot be found by
+reading: the function was correct-looking, had one caller, and that caller was in archived DPMF.
+
+```pact
+(contains id [ea-id fea rea vea sea hea])      ;; fea/rea/vea/sea/hea are BAR when unset
+```
+
+`UR_Frozen` / `UR_Reservation` / `UR_Vesting` / `UR_Sleeping` / `UR_Hibernation` each answer
+**BAR** when Elite-Auryn has no counterpart of that kind — which is the live state for most of
+them. So the membership test matched **every "this slot is unset" sentinel in the system**, and
+`URC_IzIdEA("|")` returned `true`.
+
+**NOT THEORETICAL.** `UR_HotRewardBearingToken` is BAR on any ATS pair without hot recovery, so
+the new autostake guard reported `Auryndex` — cold RBT AURYN, hot RBT unset — as Elite-bearing.
+Ordinary coils would have been refused by the generic door and pushed onto the Elite orchestrator
+to pay a score resettle they do not need. The operation would still have *worked*, which is why
+nothing would have complained: one door accepts, and the extra cost is gas the station absorbs.
+
+**Fixed** by excluding BAR first, and pinned by its own regression case in `[6.2.2] <<SCR-19>>`.
+The owner confirmed it as a real defect on 2026-12-24.
+
+**THE GENERAL SHAPE IS WORTH KEEPING.** A predicate built by listing optional ids will match the
+sentinel that means "there is no id here" unless it says otherwise. Any `(contains x [a b c])`
+over values that can be BAR has the same hole.
 
 ## 1. WHAT HAPPENED, MEASURED
 

@@ -33,14 +33,17 @@
 ;; an EXACT equality, not an approximation — which is why this suite asserts `=` on decimals
 ;; where the surrounding suites assert a 5% band.
 ;;
-;; THE PERMITTED DIFFERENCES ARE ASSERTED TOO, not waved past: the forced-fix count (eviction
-;; ZEROES it, by owner ruling: "i think it is better that evitRewards zeroes that penalty for
-;; him") and who paid the IGNIS. Everything else must match.
+;; THE PERMITTED DIFFERENCE USED TO BE THE FORCED-FIX COUNT, and V80 removed it. Eviction once
+;; ZEROED that count while a self-collect BILLED it (owner ruling 2026-10-29: "i think it is
+;; better that evitRewards zeroes that penalty for him"), so the two paths could legitimately pay
+;; different IGNIS. There is no count any more: the inject does not force-fix anything, so nothing
+;; accrues and Phase 7 is deleted. The only permitted difference left is WHO PAID the IGNIS.
 ;;
-;; The ZEROING ITSELF is proved by [6.2.18b]_AQP-EVICT-PENALTY, not here -- see TX-EVICT-02's
-;; output for why this chain cannot create a forced-fix count without breaking the suites after
-;; it. Here the count is deliberately zero on BOTH rounds, so the payout equality above cannot be
-;; explained by a penalty cancelling out.
+;; THE COUNT IS STILL READ HERE, and deliberately. `FVT|T|ForcedFixCount`, its key builder and
+;; `UR_FVT-FFC|Count` all survive the deletion so whatever history those rows hold stays readable
+;; -- the charge is gone, which forgives any outstanding balance, but the record is not rewritten.
+;; Asserting the count is ZERO on both rounds is what keeps the payout equality below honest: it
+;; cannot be explained by a penalty cancelling out on one side.
 ;;
 (print "")
 (print "================================================================")
@@ -204,9 +207,10 @@
                     [claim-a claim-b]) claim-a claim-b)
                 (expect (format "<<TX-EVICT-01>> the projection matched the collect it predicted (claim={} payout={})"
                     [claim-a payout-a]) claim-a payout-a)
-                ;;THE PERMITTED DIFFERENCE, stated as an assertion rather than an omission. With no
-                ;;forced fix outstanding the two paths are identical here; the zeroing itself is
-                ;;proved in TX-EVICT-02, where a count exists to zero.
+                ;;NOT A PERMITTED DIFFERENCE ANY MORE -- an IMPOSSIBLE one. Since V80 nothing
+                ;;can raise a forced-fix count, so the two paths cannot differ by one. Kept as an
+                ;;assertion rather than deleted because it is the thing that would notice a
+                ;;forced-fix charge reappearing on either path.
                 (expect (format "<<TX-EVICT-01>> no forced-fix penalty was outstanding, so neither path paid one (A={} B={})"
                     [ffc-a ffc-b]) ffc-a ffc-b)
                 (expect (format "<<TX-EVICT-01>> evict left the forced-fix count at zero (={})" [ffc-b]) 0 ffc-b)
@@ -379,24 +383,35 @@
         (ffc-before:integer (ref-FVT::UR_FVT-FFC|Count fvt-id ouro-id patron))
     )
     (print (format "<(forced-fix count before)> => {}" [ffc-before]))
-    (if (> ffc-before 0)
-        (let*
-            (
-                (run:string (ref-TS02-C3::AQP-EVCT|CC_FullEvictRewards patron patron fvt-id))
-                (ffc-after:integer (ref-FVT::UR_FVT-FFC|Count fvt-id ouro-id patron))
-            )
-            (map print
-                [
-                    (format "<(evict)> => \"{}\"" [run])
-                    (expect (format "<<TX-EVICT-02>> eviction zeroed the forced-fix count ({} -> {})"
-                        [ffc-before ffc-after]) 0 ffc-after)
-                ]
-            )
-        )
-        (print (format
-            "<(SKIPPED)> no forced-fix count outstanding on (TfStakeVault, OURO, ANHD) -- nothing to zero HERE. Raising one needs an inject that fixes a STALE score, and the only mechanism in the tree moves ANHD's Elite-DEB down a tier, which would poison every suite loaded after this one in [6.2]_AQP.repl. The ruling IS proved by execution, in the one chain that already pays for that fixture: [6.2.18b]_AQP-EVICT-PENALTY, loaded from deb-staleness-inject-cc.repl, takes a real count of 3 to 0."
-            []))
-    )
+    ;;THIS BRANCH IS GONE (V80), AND THE REASON IS THE WHOLE POINT OF THE ROUND.
+    ;;
+    ;;It read `(if (> ffc-before 0) <prove the zeroing> <print why it was skipped>)`, and the
+    ;;skip message named `[6.2.18b]_AQP-EVICT-PENALTY` and `deb-staleness-inject-cc.repl` as the
+    ;;place the ruling WAS proved. Both files are deleted, so the message pointed at nothing --
+    ;;and the branch itself could never be taken again, because nothing in the tree can raise a
+    ;;forced-fix count any more.
+    ;;
+    ;;WHAT REPLACES IT IS A STRONGER STATEMENT. The old test asked "when a count exists, does
+    ;;eviction clear it?". The question now is "can a count exist at all?", and the answer is
+    ;;asserted directly: the only entrypoint that ever incremented it
+    ;;(`XI_FixUserFvtDebPenalizedIn`, via every inject's fix phase) is deleted, so the count is
+    ;;structurally pinned at whatever history left behind and cannot grow. A conditional whose
+    ;;condition is unreachable is not a test; an assertion that the condition is unreachable is.
+    (print
+        (expect "<<TX-EVICT-02>> the forced-fix count cannot rise -- nothing increments it since V80"
+            0 ffc-before))
+    ;;AND THE ABSENCE OF THE INCREMENTER CANNOT BE ASSERTED FROM INSIDE PACT, which is worth
+    ;;knowing rather than working around. The first version of this block tried
+    ;;`(expect-failure "no such member" (RPS.XE_FixUserFvtDebPenalizedIn ...))`. That does not
+    ;;fail at RUNTIME -- it fails to COMPILE: `Module ouronet-ns.RPS has no such member` is raised
+    ;;while the file is being loaded, before any `expect-failure` exists to catch it, and it takes
+    ;;the whole suite down with it.
+    ;;
+    ;;So "this function is gone" is not a testable proposition in a REPL suite; it is a property of
+    ;;the tree, and the thing that enforces it is the GATE -- every suite loading at all is the
+    ;;proof that no surviving caller names the deleted function. The assertion above is the
+    ;;observable half: the count the deleted function used to write is zero and stays zero.
+
 )
 (env-sigs [])
 (commit-tx)

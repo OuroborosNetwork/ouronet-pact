@@ -89,6 +89,7 @@
     ;;
     ;;  [AQP-SCORE]
     ;;
+    (defun XI_ResettleBoostIfPromileMoved:string (ouronet-account:string boost-class-id:string prom-before:decimal))
     (defun AQP-SCR|C_SetDebSlot:string
         (patron:string executor:string position:integer score-entity-id:string))
     (defun AQP-SCR|C_SetBoostSlot:string
@@ -1787,6 +1788,56 @@
                     (ref-ANK::C_RevokeAnchor patron executor anchor-id)
                 )
                 (format "Successfully revoked Anchor {}." [anchor-id])
+            )
+        )
+    )
+    ;;Protection: Class 3 — Custom: P|TS
+    (defun XI_ResettleBoostIfPromileMoved:string
+        (ouronet-account:string boost-class-id:string prom-before:decimal)
+        @doc "THE PROMILE TWIN OF THE ELITE-DEB GATE. Re-settle the <=7 score entities this account \
+            \ has allocated to <boost-class-id>, but ONLY if its aggregate promile in that class \
+            \ actually moved (owner ruling, 2026-12-23: a promile-at-last-interaction value, so \
+            \ scores update only when the promile moves rather than on every booster event). \
+            \ \
+            \ NO NEW COLUMN, FOR THE SAME REASON THE DEB SIDE NEEDED NONE. `aggregate-promile` is \
+            \ already stored on `ANK|T|UserBoost`; the value read before the sync IS the promile at \
+            \ last interaction. \
+            \ \
+            \ WHY THE GATE IS HERE AND NOT IN `RPS::XI_ResettleUserBoostClass`, which is where it \
+            \ was first written and where it is WRONG: the thing that rewrites the aggregate is the \
+            \ anchor SYNC CORE, which runs before that leg is reached. A comparison taken inside \
+            \ the leg therefore compares the new value with itself, finds no change, and skips the \
+            \ very walk the sync exists to drive -- measured as `deb-staleness-reprice.repl` \
+            \ `<<RP-5>>` going red with the member still stale. A bracket has to ENCLOSE the thing \
+            \ that moves the value, and only this wrapper does: it calls the sync. \
+            \ \
+            \ WHY MOST SYNCS CHANGE NOTHING. The absolute resync is permissionless and callable at \
+            \ any time; the usual answer is that the stored aggregate already equals the re-sum of \
+            \ the per-anchor rows. On that path this is one decimal comparison and no write."
+        (let
+            (
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+            )
+            (if (= prom-before (ref-ANK::UR_UB|AggregatePromile ouronet-account boost-class-id))
+                "promile unchanged -- no score update needed"
+                ;;`P|TS` IS ACQUIRED HERE AND NOT INHERITED, which makes this callable standalone.
+                ;;RPS gates the resettle on `P|UEV_IMC`, satisfied by `P|TALOS-SUMMONER`, which
+                ;;`P|TS` composes. The sync wrappers already hold it when they reach this -- Pact
+                ;;allows the re-acquisition and it costs nothing -- but a caller driving the leg
+                ;;directly (the REPL, a cronoton re-pointing after an anchor event) holds nothing,
+                ;;and without this the call dies on "None of the guards passed" AFTER the operation
+                ;;it follows has already committed. The deb twin, `TS02-C4::ELITE|C_ResettleScores`,
+                ;;carries the same acquisition for the same reason.
+                (with-capability (P|TS)
+                    (let
+                        (
+                            (x:object{IgnisCollectorV4.OutputCumulator}
+                                (ref-RPS::XE_ResettleUserBoostClass ouronet-account boost-class-id))
+                        )
+                        boost-class-id
+                    )
+                )
             )
         )
     )
@@ -3927,7 +3978,20 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                    ;;NO `ref-RPS` HERE ANY MORE. The resettle moved behind
+                    ;;`XI_ResettleBoostIfPromileMoved`, which holds the gate and the RPS call
+                    ;;together -- so this wrapper names ANK (for the pre-read) and nothing else.
+                    ;;READ BEFORE THE SYNC. The sync core is what rewrites `aggregate-promile`, so
+                    ;;this bracket has to enclose it -- a comparison taken after it, inside the
+                    ;;resettle leg, compares the new value with itself. Paired per class because a
+                    ;;sync can move one class and leave another alone.
+                    (classes:[string]
+                        (distinct
+                            (map (lambda (aid:string) (ref-ANK::UR_ANK|BoostClassId aid))
+                                (ref-ANK::UR_ANK|AnchorsForAsset dpsf-id))))
+                    (promiles-pre:[decimal]
+                        (map (lambda (b:string) (ref-ANK::UR_UB|AggregatePromile executee b))
+                            classes))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::CC_SyncCollectableAnchors patron executee dpsf-id true)
@@ -3943,12 +4007,9 @@
                 ;;RPS (04) + AQP-SCORE's allocation + the FVT mirror, so AQP-POOL cannot reach it
                 ;;without inverting the load order. Talos sits above all of them, which is exactly
                 ;;what Talos is for. Full reasoning: HANDOFFS/HANDOFF-deb-boost-allocation.md.
-                (map
-                    (lambda (bcid:string)
-                        (ref-RPS::XE_ResettleUserBoostClass executee bcid))
-                    (distinct
-                        (map (lambda (aid:string) (ref-ANK::UR_ANK|BoostClassId aid))
-                            (ref-ANK::UR_ANK|AnchorsForAsset dpsf-id))))
+                (zip (lambda (bcid:string p:decimal)
+                         (XI_ResettleBoostIfPromileMoved executee bcid p))
+                    classes promiles-pre)
                 (format "Successfully synced SemiFungible anchors for beneficiary {} on {}."
                     [(UC_ShortAccount executee) dpsf-id]
                 )
@@ -3964,7 +4025,20 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                    ;;NO `ref-RPS` HERE ANY MORE. The resettle moved behind
+                    ;;`XI_ResettleBoostIfPromileMoved`, which holds the gate and the RPS call
+                    ;;together -- so this wrapper names ANK (for the pre-read) and nothing else.
+                    ;;READ BEFORE THE SYNC. The sync core is what rewrites `aggregate-promile`, so
+                    ;;this bracket has to enclose it -- a comparison taken after it, inside the
+                    ;;resettle leg, compares the new value with itself. Paired per class because a
+                    ;;sync can move one class and leave another alone.
+                    (classes:[string]
+                        (distinct
+                            (map (lambda (aid:string) (ref-ANK::UR_ANK|BoostClassId aid))
+                                (ref-ANK::UR_ANK|AnchorsForAsset dpnf-id))))
+                    (promiles-pre:[decimal]
+                        (map (lambda (b:string) (ref-ANK::UR_UB|AggregatePromile executee b))
+                            classes))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::CC_SyncCollectableAnchors patron executee dpnf-id false)
@@ -3980,12 +4054,9 @@
                 ;;RPS (04) + AQP-SCORE's allocation + the FVT mirror, so AQP-POOL cannot reach it
                 ;;without inverting the load order. Talos sits above all of them, which is exactly
                 ;;what Talos is for. Full reasoning: HANDOFFS/HANDOFF-deb-boost-allocation.md.
-                (map
-                    (lambda (bcid:string)
-                        (ref-RPS::XE_ResettleUserBoostClass executee bcid))
-                    (distinct
-                        (map (lambda (aid:string) (ref-ANK::UR_ANK|BoostClassId aid))
-                            (ref-ANK::UR_ANK|AnchorsForAsset dpnf-id))))
+                (zip (lambda (bcid:string p:decimal)
+                         (XI_ResettleBoostIfPromileMoved executee bcid p))
+                    classes promiles-pre)
                 (format "Successfully synced NonFungible anchors for beneficiary {} on {}."
                     [(UC_ShortAccount executee) dpnf-id]
                 )

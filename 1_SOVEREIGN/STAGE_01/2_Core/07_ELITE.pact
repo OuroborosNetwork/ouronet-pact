@@ -44,6 +44,7 @@
     ;;
     (defun UR_OrchestrationLive:bool ())
     (defun URC_EliteAurynzSupply (account:string))
+    (defun URC_DebWouldMove:bool (account:string delta:decimal))
     (defun URC_IzIdEA:bool (id:string))
     ;;{5.4}  Validate [UEV/CAP]
     ;;{5.5}  Write [W]
@@ -369,6 +370,38 @@
                 )
                 0.0
             )
+        )
+    )
+    (defun URC_DebWouldMove:bool (account:string delta:decimal)
+        @doc "Would changing <account>'s Elite-Aurynz total by <delta> move its DEB? \
+            \ \
+            \ WHAT IT IS FOR. Since V80 every Elite-Auryn movement carries a score-resettle leg, \
+            \ and that leg does real work -- up to 150 rung refreshes -- but ONLY when the tier \
+            \ actually crosses. `deb` is a STEP function of the total, so most movements cross \
+            \ nothing and the leg collapses to one comparison. This answers, BEFORE the \
+            \ transaction, which of the two a given movement will be, so a cost preview can say \
+            \ so instead of leaving the user to find out. \
+            \ \
+            \ IT CHARGES NOTHING AND PREDICTS NOTHING ABOUT IGNIS, deliberately. The resettle \
+            \ collects no IGNIS -- `ELITE|C_ResettleScores` is one of the two deliberately free \
+            \ client ops in the tree -- so the quoted price of an Elite transfer is the same as \
+            \ the generic one and no adjustment is owed. What a preview gains from this is the \
+            \ ability to disclose the WORK, which is a different thing from the PRICE and was \
+            \ being conflated when this was first scoped. \
+            \ \
+            \ A NEGATIVE <delta> IS THE SENDER'S SIDE and a positive one the receiver's, so one \
+            \ reader serves both ends of a transfer. It derives the prospective deb the same way \
+            \ `DALOS::XE_UpdateElite` derives the real one -- `U|ATS::UDC_Elite` over the summed \
+            \ total -- so a change to the tier ladder moves the prediction with it rather than \
+            \ leaving a second copy of the thresholds to drift."
+        (let
+            (
+                (ref-U|ATS:module{UtilityAtsV3} U|ATS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (now:decimal (URC_EliteAurynzSupply account))
+            )
+            (!= (ref-DALOS::UR_Elite-DEB account)
+                (at "deb" (ref-U|ATS::UDC_Elite (+ now delta))))
         )
     )
     (defun URC_IzIdEA:bool (id:string)

@@ -4011,7 +4011,25 @@
             \ `XE_RecomputeUserBoostAggregates` re-sums the account's per-anchor promiles for this \
             \ class from stored rows, so the refresh below reads an aggregate that already \
             \ reflects the anchor change. Doing it per class rather than per entity is what keeps \
-            \ it one call for a seven-entity allocation."
+            \ it one call for a seven-entity allocation. \
+            \ \
+            \ IT IS UNCONDITIONAL, AND THE GATE LIVES ONE LEVEL UP. The promile twin of the \
+            \ Elite-DEB gate CANNOT be written here, and the reason is worth recording because \
+            \ the first attempt put it here and broke the reprice proof. \
+            \ \
+            \ `aggregate-promile` is already stored, exactly as `deb` is -- but the thing that \
+            \ rewrites it is the anchor SYNC CORE, which runs BEFORE this function is reached \
+            \ (`AQP-POOL::CC_SyncCollectableAnchors` -> `ANK::XI_2|RecomputeAffectedBoostAggregates`). \
+            \ By the time this leg reads the aggregate it is ALREADY the new value, so a \
+            \ before/after comparison taken here compares the new value with itself, finds no \
+            \ change, and skips the entity walk the sync exists to drive. Measured that way: \
+            \ `deb-staleness-reprice.repl` `<<RP-5>>` went red with the member still stale. \
+            \ \
+            \ The bracket has to enclose the thing that MOVES the value, which only the Talos \
+            \ wrapper can do -- it calls the sync. See `TS02-C3::AQP-POOL|CC_Sync*Anchors`. The \
+            \ per-member `URC_FvtMemberDebNeedsFix` guard inside `XI_ResettleUserMemberIn` still \
+            \ makes each individual entity cheap when nothing moved, so this walk is bounded even \
+            \ without the class-level gate."
         (require-capability (SECURE))
         (let
             (

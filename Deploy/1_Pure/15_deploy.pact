@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 15 of 18
 ;; This is STEP 15 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-14 must have run first, including the init steps between deploys.
-;; 4 source file(s), 367,044 gas measured in the REPL gas model, 334,899 bytes
+;; 4 source file(s), 365,896 gas measured in the REPL gas model, 336,241 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
@@ -60,6 +60,7 @@
         (patron:string executor:string anchor-name:string dpnf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpnf-nonce-class:integer)
     )
     (defun AQP-ANK|C_RevokeAnchor:string (patron:string executor:string anchor-id:string))
+    (defun XI_ResettleBoostIfPromileMoved:string (ouronet-account:string boost-class-id:string prom-before:decimal))
     (defun AQP-SCR|C_SetDebSlot:string
         (patron:string executor:string position:integer score-entity-id:string))
     (defun AQP-SCR|C_SetBoostSlot:string
@@ -1313,6 +1314,27 @@
                     (ref-ANK::C_RevokeAnchor patron executor anchor-id)
                 )
                 (format "Successfully revoked Anchor {}." [anchor-id])
+            )
+        )
+    )
+    (defun XI_ResettleBoostIfPromileMoved:string
+        (ouronet-account:string boost-class-id:string prom-before:decimal)
+        (let
+            (
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+            )
+            (if (= prom-before (ref-ANK::UR_UB|AggregatePromile ouronet-account boost-class-id))
+                "promile unchanged -- no score update needed"
+                (with-capability (P|TS)
+                    (let
+                        (
+                            (x:object{IgnisCollectorV4.OutputCumulator}
+                                (ref-RPS::XE_ResettleUserBoostClass ouronet-account boost-class-id))
+                        )
+                        boost-class-id
+                    )
+                )
             )
         )
     )
@@ -2857,17 +2879,20 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                    (classes:[string]
+                        (distinct
+                            (map (lambda (aid:string) (ref-ANK::UR_ANK|BoostClassId aid))
+                                (ref-ANK::UR_ANK|AnchorsForAsset dpsf-id))))
+                    (promiles-pre:[decimal]
+                        (map (lambda (b:string) (ref-ANK::UR_UB|AggregatePromile executee b))
+                            classes))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::CC_SyncCollectableAnchors patron executee dpsf-id true)
                 )
-                (map
-                    (lambda (bcid:string)
-                        (ref-RPS::XE_ResettleUserBoostClass executee bcid))
-                    (distinct
-                        (map (lambda (aid:string) (ref-ANK::UR_ANK|BoostClassId aid))
-                            (ref-ANK::UR_ANK|AnchorsForAsset dpsf-id))))
+                (zip (lambda (bcid:string p:decimal)
+                         (XI_ResettleBoostIfPromileMoved executee bcid p))
+                    classes promiles-pre)
                 (format "Successfully synced SemiFungible anchors for beneficiary {} on {}."
                     [(UC_ShortAccount executee) dpsf-id]
                 )
@@ -2882,17 +2907,20 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
+                    (classes:[string]
+                        (distinct
+                            (map (lambda (aid:string) (ref-ANK::UR_ANK|BoostClassId aid))
+                                (ref-ANK::UR_ANK|AnchorsForAsset dpnf-id))))
+                    (promiles-pre:[decimal]
+                        (map (lambda (b:string) (ref-ANK::UR_UB|AggregatePromile executee b))
+                            classes))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::CC_SyncCollectableAnchors patron executee dpnf-id false)
                 )
-                (map
-                    (lambda (bcid:string)
-                        (ref-RPS::XE_ResettleUserBoostClass executee bcid))
-                    (distinct
-                        (map (lambda (aid:string) (ref-ANK::UR_ANK|BoostClassId aid))
-                            (ref-ANK::UR_ANK|AnchorsForAsset dpnf-id))))
+                (zip (lambda (bcid:string p:decimal)
+                         (XI_ResettleBoostIfPromileMoved executee bcid p))
+                    classes promiles-pre)
                 (format "Successfully synced NonFungible anchors for beneficiary {} on {}."
                     [(UC_ShortAccount executee) dpnf-id]
                 )

@@ -351,6 +351,27 @@
                         lane-pre (ouronet-ns.RPS.UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
                     (expect "<<RP-16>> ...and the member still reads FRESH"
                         false (ref-RPS::URC_FvtUserHasStaleMember farm-id anhd))
+                    ;;===== AND THE SKIP WAS ACTUALLY TAKEN, not merely implied =====
+                    ;;
+                    ;;RP-14/15/16 show that a second resync changes nothing, which is consistent
+                    ;;with the gate firing AND with the gate being absent and the work merely
+                    ;;idempotent. Those are different claims and only one of them is the
+                    ;;optimisation. Driving the leg directly separates them: handed the CURRENT
+                    ;;promile it must report the skip, handed a value that cannot be a real promile
+                    ;;it must do the work.
+                    ;;
+                    ;;`aggregate-promile` is already stored, so no column was added to remember the
+                    ;;"at last interaction" value -- the same thing that turned out to be true of
+                    ;;`deb`. What the promile side needed instead was the gate in the right PLACE:
+                    ;;bracketing the sync in the Talos wrapper, because the sync core rewrites the
+                    ;;aggregate before any leg beneath it can observe the old value.
+                    (expect "<<RP-17>> promile UNCHANGED -- the leg reports the skip and writes nothing"
+                        "promile unchanged -- no score update needed"
+                        (ref-TS02-C3::XI_ResettleBoostIfPromileMoved anhd silver-class
+                            (ref-ANK::UR_UB|AggregatePromile anhd silver-class)))
+                    (expect "<<RP-18>> promile MOVED -- the leg does the work"
+                        silver-class
+                        (ref-TS02-C3::XI_ResettleBoostIfPromileMoved anhd silver-class -1.0))
                 ]
             )
             ""

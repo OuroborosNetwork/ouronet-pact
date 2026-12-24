@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 7 of 18
 ;; This is STEP 7 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-6 must have run first, including the init steps between deploys.
-;; 6 source file(s), 563,816 gas measured in the REPL gas model, 292,529 bytes
+;; 6 source file(s), 566,183 gas measured in the REPL gas model, 293,983 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/06_TS01-C4.pact
@@ -1257,6 +1257,12 @@
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (sender-ouro-supply:decimal (ref-DALOS::UR_TF_AccountSupply sender true))
                 (dispo-check:bool (fold (and) true [(= id ea) (< sender-ouro-supply 0.0)]))
+                (ref-ELITE:module{EliteV3} ELITE)
+                (iz-elite:bool (ref-ELITE::URC_IzIdEA id))
+                (sender-moves:bool
+                    (and iz-elite (ref-ELITE::URC_DebWouldMove sender (* -1.0 transfer-amount))))
+                (receiver-moves:bool
+                    (and iz-elite (ref-ELITE::URC_DebWouldMove receiver transfer-amount)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
                 (if dispo-check
@@ -1270,6 +1276,16 @@
                         (if (= receiver-amount transfer-amount)
                             (format "Receiver will receiver the full amount of {} {}" [transfer-amount id])
                             (format "Due to Fee Settings, Receiver will receive only {} {}" [receiver-amount id])
+                        )
+                        (if (not iz-elite)
+                            ""
+                            (if (and (not sender-moves) (not receiver-moves))
+                                (format "{} moves here, but neither Elite tier crosses -- no score update is triggered." [ea])
+                                (format "This moves an Elite tier ({}{}{}), so every score that account has allocated its DEB to is re-settled in the same transaction."
+                                    [ (if sender-moves sa-s "")
+                                      (if (and sender-moves receiver-moves) " and " "")
+                                      (if receiver-moves sa-r "") ])
+                            )
                         )
                     ]
                 )
@@ -1342,6 +1358,13 @@
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (sender-ouro-supply:decimal (ref-DALOS::UR_TF_AccountSupply sender true))
                 (dispo-check:bool (fold (and) true [(= id ea) (< sender-ouro-supply 0.0)]))
+                (ref-ELITE:module{EliteV3} ELITE)
+                (iz-elite:bool (ref-ELITE::URC_IzIdEA id))
+                (sender-moves:bool
+                    (and iz-elite
+                         (ref-ELITE::URC_DebWouldMove sender
+                             (* -1.0 (fold (+) 0.0 transfer-amount-lst)))))
+                (receiver-moves:bool false)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
                 (if dispo-check

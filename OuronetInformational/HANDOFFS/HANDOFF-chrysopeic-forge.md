@@ -1,468 +1,411 @@
 # HANDOFF — the Chrysopeic Forge (Autonomic Forging)
 
-**Status: DESIGN, nothing built.** Opened 2026-12-24 from the owner's own spec, written down
-verbatim in intent and then checked line-by-line against what is actually on chain. The owner
-asked explicitly for suggestions and a settled shape before any Pact is written — this document
-is that negotiation, not a build plan yet. Nothing here is final until the open questions in §12
-are answered.
+**Status: DESIGN, nothing built.** Opened 2026-12-24. **Rewritten the same day** after the owner's
+first round of corrections — the architecture below replaced an earlier draft that proposed a new
+on-chain orchestration function per account. That is wrong and the reasoning for why is in §1. Six
+open questions from the first draft are answered in §12 of THIS version; a seventh subsystem
+(Elite-stake consolidation) surfaced during the correction and is written up in §10 as explicitly
+**deferred**, not designed-to-build.
 
 ---
 
 ## 0. The one-paragraph version
 
-Reward eviction pays Raw and Condensed Vesta to people. Both must be **forged** (Raw → Native /
-Sleeping / Frozen; Condensed → Blessed, its only door) and then **put to work** (staked, swapped,
-or turned into LP and staked) before they do anything for the holder — and that is somewhere
-between 4 and 9 separate user transactions depending on the door chosen, several of them
-ordered. The Chrysopeic Forge lets an account that has already handed Ouronet Master the power to
-transact on its behalf (an existing DALOS mechanism, not a new one — see §3) register a
-**Forging Profile**: a fixed set of allocation percentages answering "when Raw/Condensed arrives,
-what do you want done with it." A cronoton then walks every registered account and, for each one
-whose consent still holds, executes that account's whole chain in one sequence. Accounts are
-independent of each other and can run in parallel; one account's own chain is strictly ordered.
+Reward eviction pays Raw and Condensed Vesta to people. Both must be forged (Raw → Native /
+Sleeping / Frozen; Condensed → Blessed) and then put to work (staked, swapped, or turned into LP
+and staked) — 4 to 9 ordered transactions a user would otherwise click through by hand. An account
+that has given Ouronet Master the power to transact for it (§2) can register a **Forging Profile**
+in the **CHRYSO** module: a fixed set of allocation choices answering "when Raw/Condensed arrives,
+what do you want done with it." **CHRYSO never executes anything itself.** It only stores the
+profile and the per-account execution guardrails. The actual work is orchestration at the
+**cronoton (Hub) level**: for each registered account, the Hub reads CHRYSO's on-chain state, reads
+the account's live balances and Elite tier, computes amounts, and fires a **chained cronoton** —
+an ordered sequence of ordinary, separate transactions, each one calling an **existing Talos
+client function exactly as a human user would** (`DSP.C_MintVesta`, `VST.C_Vest`,
+`SWPLC.STOA-PID|C_AddFrozenLiquidity`, …). One account's chain is strictly sequential; different
+accounts' chains are independent and may run in parallel.
 
 ---
 
-## 1. Grounding — what already exists, cited
+## 1. Why there is no new "do everything" Pact function
 
-The spec assumes four Vesta doors and a menu of downstream destinations. All of it is real,
-already deployed, and the Forge does not reimplement any of it — it only decides, per account,
-**which of the existing entrypoints to call, with which amounts.**
+The owner's correction, stated directly: building one parametrised function that takes a whole
+profile and internally composes every leg's worth of calls would mean **one transaction per user**
+— convenient, and it removes the cronoton's own sequencing job — but it fails **atomically**: a
+late step (say, the 7th of 8 legs) reverting undoes the first six as well, and a profile exercising
+several expensive doors risks not fitting the live gas ceiling at all (see
+`CLAUDE.md`'s own measured size/gas curve — a single transaction gets expensive fast, and nothing
+makes a Vesta forging-and-staking chain exempt from that).
 
-| Spec term | Live mechanism | Source |
-|---|---|---|
-| Raw / Condensed split | the dominance-point burn-and-split at Primal collect | `OuronetInformational/UNITY-VESTA-ECONOMY.md` §3 |
-| Door A1 Native | `DSP.C_MintVesta(patron, executor, amount)` | `2_CITIZEN/Stage_Z/03_DSP+.pact:221` |
-| Door A2 Sleeping | `DSP.C_MintSleepingVesta(patron, executor, amount, years)` | `03_DSP+.pact:222-224` |
-| Door A3 Frozen | `DSP.C_MintFrozenVesta(patron, executor, amount)` — **throws below Elite tier 3** | `03_DSP+.pact:225`, `URCv_VestaFrozenOutput` |
-| Door B Blessed | `DSP.C_MintBlessedVesta(patron, executor, amount)` — 1:1, permanent 25% transfer fee | `03_DSP+.pact:225` |
-| Sleeping-years cap by tier | `AQP-DOM.UC_MaxSleepYears(maj,min)` — 0 at tier 1.7, 14 at 4.7, 25 at 7.7 | `UNITY-VESTA-ECONOMY.md` §5 |
-| "Elite stake" toggle | `ATS.C_ToggleElite(patron, executor, atspair, toggle)` and the AQP-DOM DEB/M split | `08_ATS.pact:256,3335`; `03b_DOM.pact` |
-| Swap to OURO / WSTOA / SSTOA | `SWPU.C_Swap` / `C_SmartSwap` | `19_SWPU.pact` |
-| Wrap STOA / UrStoa / Unity | `LIQUID.C_WrapStoa` / `C_WrapUrStoa` / `C_WrapUnity` | `12_LIQUID.pact` |
-| Stake to Vesta/Stoa vault, standard or Elite | `VST.C_Vest` / `C_Freeze` / `C_Sleep` family + the Elite toggle | `11_VST.pact` |
-| Asymmetric liquidity into OURO-VST (1000+ IGNIS) | `SWPLC.STOA-PID|C_Add{Standard,Sleeping,Frozen,Iced,Glacial}Liquidity` | `18_SWPLC.pact:286-290` |
-| LP staking (standard/Elite) | the LP pool's own stake entrypoint, same Elite toggle shape as ATS | `20_MTX-SWP.pact` (`C_Add*Liquidity`) |
-| "Ouronet Master can transact for this account" | DALOS **smart account** (`A_DeploySmartAccount` / `C_ControlSmartAccount` / `C_RotateGuard`) | `01_DALOS.pact:1660-1770`, `CAP_EnforceAccountOwnership` dispatch at `:1647` |
-| "walk every member, sequential-within / parallel-across" | the **fed-slice** `Cp_`/`CCp_` shape (explicit slice, order-independent) vs the **cursor-pager** shape (sequential) | `CLAUDE.md` § prefix table, "Recipe axes"; precedent: `VaultRewardsEvictor` (753 nightly per-entity legs) |
-| Gasless cronoton shape for a per-account leg | Gas-station **Case 1** — a bare `(ouronet-ns.DSP.AA_...)` call, no header | `OuronetInformational/CronotonSkills/GAS-STATION-CASES.md` |
-
-Nothing above needs to change. The Forge is a **new orchestration layer** that reads a profile and
-dispatches into this existing surface — it does not touch Vesta tokenomics, Elite tiers, or any
-existing cap.
+**Settled: the Forge is cronoton-level orchestration using the SAME client functions a human user
+would call, one transaction per leg, sequenced by the Hub.** This is exactly the shape the project
+already uses for `StoicismRewardFlow` / `OuroMinterStageTwoV2` — a `singleTxFirst` + ordered `step`
+list, each step a bare, gas-station-sponsorable Case 1 call
+(`OuronetInformational/CronotonSkills/GAS-STATION-CASES.md`). CHRYSO's own Pact surface is
+therefore much smaller than the first draft assumed: it is a **data module** (profiles + per-account
+settings), not an execution engine. The execution engine is the Hub-side resolver that reads that
+data and builds the chained-cronoton JSON.
 
 ---
 
-## 2. Naming
+## 2. Step 0 — the access precondition
 
-**"Chrysopeic Forge" is confirmed as correctly on-theme** — chrysopeia is literally the alchemical
-art of transmuting base matter into gold, which is exactly what this does to Raw/Condensed Vesta,
-and it sits next to Pythia, Codex, Talos, Khronoton, Demiourgos and DALOS without clashing. Keep
-it.
+Confirmed: this already exists as "Ouronet Master remote management" — adding a key to an account's
+`DALOS|AccountTable` guard so the Hub's chronoton can sign for it (`01_DALOS.pact:1660-1770`,
+`CAP_EnforceAccountOwnership`'s smart-account dispatch at `:1647`). Two shapes for **which** key
+gets added, both raised by the owner, open as §12.1:
 
-Proposed names for the pieces, open to the owner's preference:
+- **Shared Ouronet Master key** — every registered account adds the SAME key (the Hub's one
+  gasless-patron-style signer, already in `CronotonSkills/KEY-REGISTRY.md`). Simple; the one
+  visible cost is that the key is recognisably "the Ouronet operator" wherever it appears as a
+  signer, which is already true of every other cronoton in the registry today.
+- **Chrysopeic Seed Chainweb** — one HD seed (stored in the Hub Codex and the owner's own Codex,
+  same custody model `KEY-REGISTRY.md` already uses for every other signing secret) derives one
+  distinct key PER registering account. Externally indistinguishable from independent keys; only
+  the Hub (holding the seed) knows they share an origin. Safer against "one key, many accounts" being
+  an obviously linkable operator footprint.
 
-| Piece | Proposed name |
+**Either way, CHRYSO needs no new on-chain consent flag.** Registration enforces the account is
+already a smart account (`DALOS.UR_AccountType`); whether the signing key is the shared master key
+or a seed-derived one is entirely a Hub/Codex custody decision, invisible to Pact. Revocation
+(`C_RotateGuard` away from Master control) needs no on-chain watcher either — the next chained
+cronoton step that needs that account's authority simply fails its own
+`CAP_EnforceAccountOwnership`, and the Hub records that step (and every step after it in that
+account's chain) as skipped. No `try`-wrapped mega-function is needed for this, because there is no
+mega-function — each leg is already its own transaction and already fails independently.
+
+---
+
+## 3. Module placement — CHRYSO (Core, data-only) + TS02-C5 (Talos)
+
+Per the owner: *"CHRYSO stores the tables and profile schemas... the cronoton fires/uses TALOS
+transactions... we will be exposing CHRYSO specific transactions in a TS02-C5 module."*
+
+| | |
 |---|---|
-| The module | `CHRYSO` (short, matches the `RPS`/`DSP` one-word house style) |
-| The per-account consent/registration record | **Alembic** — the vessel an alchemist primes before a transmutation runs; "the user's Alembic is registered/primed" reads naturally |
-| The admin-minted, ID-bearing profile | **Chrysopeic Formula** (mirrors "token", has its own id, "mint a Formula") |
-| The personal, slot-bound profile | **Personal Recipe** (not minted, not transferable, lives in one of 7 slots) |
-| The cronoton | **The Chrysopeic Sweep** or **Autonomic Transmutation** |
+| **`CHRYSO`** | New Core module, proposed `1_SOVEREIGN/STAGE_02/2_Core/04_CHRYSO/01_CHRYSO.pact` — a new family directory sibling to `01_DPDC/`, `02_DEMIPAD/`, `03_AQP/`. Holds the Profile schema/tables, the Alembic table, and (later) the Elite-custody ledger from §10. No client-facing `C_` lives here directly — see the IMC note below. |
+| **`TS02-C5`** | New Talos module, proposed `1_SOVEREIGN/STAGE_02/3_Talos/07_TS02-C5.pact` — next free slot after `06_TS02-C4.pact` (already earmarked by the V80 DEB/booster work, see `HANDOFF-deb-boost-allocation.md`). Exposes: mint a Formula (admin), define/update a Personal Recipe, register an Alembic, prime a profile, set the Alembic's execution guardrails (§9). |
 
-(Table rows below use "Profile" generically for either Formula or Recipe, since they share one
-schema — see §6.)
+This mirrors the project's own rule that Talos is the only client path and the only place IGNIS is
+collected — CHRYSO's registration/profile-CRUD operations are themselves billed client ops (they
+are `C_`s with real work, just no Vesta movement), so they belong behind a Talos wrapper like
+everything else, wired with proper IMC (`P|UEV_IMC`) connectivity between TS02-C5 and CHRYSO, same
+as every other Core↔Talos pair in the tree. **Both paths need the owner's confirmation before a
+file is created** — see §12.5.
 
----
-
-## 3. Step 0 — the access precondition, and why it needs no new state
-
-The spec's step 0 — "user grants Ouronet Master the ability to transact for his account" — **is
-not new.** It is exactly DALOS's existing smart-account mechanism:
-
-- `A_DeploySmartAccount` / `C_DeploySmartAccount` writes a `DALOS|AccountTable` row with
-  `"smart-contract": true` and a `guard` the account's owner chose (`01_DALOS.pact:1660`).
-- `CAP_EnforceAccountOwnership` dispatches to `UEV_SmartAccOwn` instead of `UEV_StandardAccOwn`
-  whenever `UR_AccountType` is true (`:1647-1653`) — so whatever that guard permits is what
-  "owns" the account from every other module's point of view.
-- `C_ControlSmartAccount` / `XI_UpdateSmartAccountParameters` toggle three flags —
-  `payable-as-smart-contract`, `payable-by-smart-contract`, `payable-by-method` (`:1740-1747`) —
-  that already exist for exactly this "who besides my own key may act for me" question.
-
-**Recommendation: do not add a new boolean.** The Chrysopeic Forge's registration should read
-`DALOS.UR_AccountType`/the existing guard state as its precondition, not duplicate it in a new
-table. Concretely, registration (`C_RegisterChrysopeicAlembic`) should `enforce` that the account
-is a smart account under whichever of the three flags the owner confirms means "Ouronet Master may
-move this account's funds" (see open question §12.1 — I believe this is `payable-by-method`, by
-elimination against what the other two flags gate, but the owner should confirm against the
-codex's actual use of the flag rather than me guessing a third time on a flag I did not write).
-
-**And the revocation case needs no read at all.** If the account later rotates its guard away from
-Master control (`C_RotateGuard`), the Forge does not need to notice — the cronoton leg's own
-downstream calls (`DSP|C_Mint...`, `VST|C_Vest`, …) will themselves fail `CAP_EnforceAccountOwnership`
-the moment the guard no longer satisfies it. The leg wraps its whole per-account body in `try` (see
-§9) and a failure there **is** the no-op the spec asks for — "detected that the user no longer
-gave access" is just "the enforce that already exists threw." This is cheaper and can't drift out
-of sync with the real guard, which a mirrored boolean could.
+**What TS02-C5 does NOT do**: wrap `DSP|C_MintVesta`, `VST|C_Vest`, `SWPLC|...AddLiquidity`, or any
+other execution leg. Those are called directly by the Hub, through their OWN existing Talos modules
+(`TS01-C1`/`C2`/`C3`, `TS02-C1`/`C2`/`C3`), exactly as today. CHRYSO/TS02-C5's surface is
+registration and configuration only.
 
 ---
 
-## 4. The Forging Profile — full parameter shape
+## 4. The Forging Profile — allocation shape (revised)
 
-This is the biggest open design surface in the spec, because "how much of what goes where" is
-genuinely a lot of knobs. Proposed shape, bucket by bucket. **Every percentage bucket must sum to
-exactly 100% or 0%** (0% = "this door/destination unused by this profile") — validated once at
-profile write time, never re-checked at execution time.
+Same bucket structure as before, with two corrections from the owner's feedback.
 
-### 4.1 Raw allocation (door choice)
+### 4.1 Raw allocation — sleeping needs up to three tranches, not one
 
-```
-raw-native-pct    : decimal   -- → Door A1, stays liquid
-raw-sleeping-pct  : decimal   -- → Door A2
-raw-sleeping-years: integer   -- ONE duration for the whole profile (see open question 12.2)
-raw-frozen-pct    : decimal   -- → Door A3
-```
-Must sum to 100. `raw-frozen-pct > 0` on a profile primed by an account currently below Elite tier
-3 does not error at prime time (tier changes) — it **falls back to Native** at execution time, and
-the leg's output log says so (see §9's fallback rule). Same for `raw-sleeping-years` exceeding the
-account's current `UC_MaxSleepYears` cap: clamp down to the cap, do not throw.
-
-### 4.2 Condensed allocation
-
-```
-condensed-to-blessed-pct : decimal   -- always 100 in practice; kept as a field rather than a
-                                         constant so a future second Condensed door (none exists
-                                         today) doesn't need a schema bump
-```
-
-### 4.3 Native Vesta destination
-
-```
-native-swap-ouro-pct   : decimal
-native-wrap-wstoa-pct  : decimal
-native-wrap-sstoa-pct  : decimal
-native-vault-stake-pct : decimal
-native-vault-elite     : bool      -- standard vs Elite mode for the vault-stake slice
-native-lp-add-pct      : decimal   -- asymmetric add into OURO-VST, then LP staked
-native-lp-elite        : bool
-```
-All six `*-pct` fields sum to 100.
-
-### 4.4 Sleeping Vesta destination
-
-```
-sleeping-lp-pct          : decimal
-sleeping-lp-beneficiary  : string   -- REQUIRED when sleeping-lp-pct > 0: Sleeping LP is a
-                                        batched Ortofungible and can only be staked for ONE
-                                        beneficiary. Defaults to the profile owner but a profile
-                                        MAY name someone else (the spec allows this implicitly by
-                                        calling out "a singular beneficiary" without saying it must
-                                        be the owner).
-sleeping-vault-stake-pct : decimal
-```
-Two fields sum to 100.
-
-### 4.5 Frozen Vesta destination
-
-```
-frozen-vault-stake-pct : decimal
-frozen-vault-elite      : bool
-frozen-lp-pct           : decimal   -- Frozen LP is a true fungible, no beneficiary field needed
-frozen-lp-elite         : bool
-```
-
-### 4.6 Blessed Vesta destination
-
-```
-blessed-stake-pct       : decimal   -- normal Vesta Vault stake
-blessed-elite-stake-pct : decimal   -- Elite-Auryn-dispersed stake
-```
-Only one real destination (the Vesta Vault) with two modes, exactly per spec — no "unstaked"
-option, since Blessed has no other use.
-
-### 4.7 The threshold problem — asymmetric liquidity is not free per tick
-
-Asymmetric liquidity costs **1000+ IGNIS every time it is added** (`18_SWPLC.pact`). A profile
-with `native-lp-add-pct > 0` or `sleeping-lp-pct > 0` or `frozen-lp-pct > 0` that fires on every
-single cronoton sweep pays that cost on whatever trickle of Vesta accrued since the last sweep —
-which could be a few cents of reward paying a thousand-IGNIS fee. **This needs a guard the spec
-doesn't mention and I'm adding as a recommendation:**
-
-```
-lp-batch-minimum : decimal   -- per profile, per LP-bound door (native/sleeping/frozen each keep
-                                 their own running "pending for LP" balance in the Alembic row);
-                                 the LP leg only fires once the pending balance clears this floor,
-                                 otherwise it accumulates and the rest of the profile's legs
-                                 (stake, swap, wrap) still run normally that sweep.
-```
-Everything that is NOT a liquidity-add (swap, wrap, plain vault stake) has no minimum-economic-size
-problem the same way, since those don't carry a flat per-call fee of that size — but see open
-question §12.3 on whether a floor should exist there too, for IGNIS-cost reasons generally.
-
----
-
-## 5. Minted (Formula) vs Personal (Recipe) — the settled model
-
-The owner's own reasoning in the spec reached a conclusion I agree with, for the reason stated:
-users are already overwhelmed by DeFi surface area, and a permissionless profile market has no
-real incentive design that isn't "absolutely too much" (the owner's words). **Settled:**
-
-1. **Only Ouronet Admin mints Formulas** — unlimited count, each gets its own id (same shape as a
-   token id), and Admin seeds a starter set of defaults: `MAX-VAULT`, `MAX-LIQUIDITY`,
-   `BALANCED-VAULT`, `BALANCED-LIQUIDITY`, `CONSERVATIVE-NATIVE-ONLY`, etc. — named presets a user
-   can prime without ever filling in a single field.
-2. **A normal user may define, never mint**, up to **7 Personal Recipes**, in slots on their own
-   account row, using the identical schema as §4. They edit freely while unprimed by anyone.
-3. **A filled Recipe slot cannot be cleared**, only its parameters updated — per the spec,
-   verbatim: "once a custom profile fills a slot, it stays there, the slot cannot be cleared, only
-   its parameters can be updated."
-
-### 5.1 The escrow-mint flow — written down, SUPERSEDED, kept for the record
-
-The owner described a full permissionless path before superseding it, and asked for everything to
-be written down, so here it is — **do not build this**, it is kept only so the reasoning that
-rejected it isn't lost:
-
-> A user fills one of their 7 slots, then "orders a mint": picks a name, pays IGNIS + native STOA
-> into an escrow account. Admin either **approves** (escrow consumed, Formula minted) or **rejects**
-> (escrow released in full back to the user, request closed). The requester may also **cancel**
-> a pending request themselves, but only gets back 90% — the other 10% is kept as an anti-spam fee
-> for having filed the request at all.
-
-Rejected reason, in the owner's own words: *"there is no incentive for someone to create a minting
-profile... we could technically design one, you use my profile i earn 1% royalty on it — because
-you are using it, but that would be absolutely too fucking much."* No royalty mechanism is being
-built, and without one the escrow-approval machinery is pure overhead with no offsetting benefit —
-it is as much Pact to build and test as the entire rest of the Forge for a feature nobody asked to
-use. Settled model (§5, points 1–3) replaces it entirely.
-
----
-
-## 6. Storage — one schema, two tables, one registration table
+The owner's correction: a user should be able to choose **min sleep**, **max sleep**, **custom
+sleep**, or split Raw across up to three of these at once (or two — min+max — or just one, usually
+max). "Min" and "max" are resolved **live, at execution time**, against the account's *current*
+`AQP-DOM.UC_MaxSleepYears` cap — not stored as a fixed year count on the profile.
 
 ```pact
-(defschema ForgingProfile|Schema
-  @doc "Shared by both a minted Formula and a personal Recipe — §4's full parameter set."
-  owner             : string      ;; the account that defined it (admin account for a Formula)
-  ;; §4.1
-  raw-native-pct     : decimal
-  raw-sleeping-pct   : decimal
-  raw-sleeping-years : integer
-  raw-frozen-pct     : decimal
-  ;; §4.2
-  condensed-to-blessed-pct : decimal
-  ;; §4.3
-  native-swap-ouro-pct   : decimal
-  native-wrap-wstoa-pct  : decimal
-  native-wrap-sstoa-pct  : decimal
-  native-vault-stake-pct : decimal
-  native-vault-elite     : bool
-  native-lp-add-pct      : decimal
-  native-lp-elite        : bool
-  ;; §4.4
-  sleeping-lp-pct          : decimal
-  sleeping-lp-beneficiary  : string
-  sleeping-vault-stake-pct : decimal
-  ;; §4.5
-  frozen-vault-stake-pct : decimal
-  frozen-vault-elite      : bool
-  frozen-lp-pct           : decimal
-  frozen-lp-elite         : bool
-  ;; §4.6
-  blessed-stake-pct       : decimal
-  blessed-elite-stake-pct : decimal
-  ;; §4.7
-  lp-batch-minimum  : decimal
-  ;; bookkeeping
-  usage-count       : integer   ;; how many Alembics have this primed — only relevant for Formulas
-  locked            : bool      ;; true once usage-count > 0 AND owner is not Admin (§7)
-)
+raw-native-pct          : decimal
+raw-sleeping-min-pct    : decimal   -- years resolved live = the door's floor (1 year)
+raw-sleeping-max-pct    : decimal   -- years resolved live = account's CURRENT max-sleep cap
+raw-sleeping-custom-pct : decimal
+raw-sleeping-custom-years : integer -- only meaningful when raw-sleeping-custom-pct > 0
+raw-frozen-pct          : decimal
+```
+All five `-pct` fields sum to 100.0 or 0.0.
 
-(deftable Chryso|Formula:{ForgingProfile|Schema})      ;; key: formula-id (minted, Admin-only insert)
-(deftable Chryso|PersonalSlot:{ForgingProfile|Schema}) ;; key: (account, slot-index 1..7)
+**Fallback rule, stated by the owner and applied uniformly — DEFER, do not clamp:**
+- If the live sleep-years cap is 0 (sleeping door doesn't exist at the account's current Elite
+  tier), **all three** sleeping buckets' share is redirected to Native that sweep.
+- If `raw-sleeping-custom-years` exceeds the live cap, the **custom bucket only** is redirected to
+  Native that sweep (min/max buckets, if also selected, are unaffected since "max" tracks the live
+  cap by definition and "min" is always ≤ any nonzero cap).
+- Same rule for Frozen: below Elite tier 3, `raw-frozen-pct`'s share redirects to Native. Native is
+  always available to everyone, so it is the one safe universal fallback — never the reverse.
 
+### 4.2 – 4.6 (Native / Sleeping / Frozen / Blessed destinations) — unchanged from the first draft
+
+Still as previously specified: swap/wrap/vault-stake/LP-add percentages per Vesta variant, each
+bucket summing to 100 or 0, each stake/LP leg carrying its own `elite` flag. **One change**: per
+§9 below, the destination buckets no longer carry their own IGNIS-cost reasoning inline — that
+logic moved to a single, uniform guardrail that applies to every leg, not just LP (§9.1).
+
+---
+
+## 9. Execution guardrails — now on the Alembic, not the Profile
+
+Two different threshold ideas, both the owner's, kept distinct because they answer different
+questions and must both live on the **account**, not the shared Profile (a minted Formula can be
+primed by thousands of accounts with completely different IGNIS balances — a threshold baked into
+the Formula would be meaningless for most of them).
+
+### 9.1 IGNIS reserve floor — gates EVERY leg, not just liquidity
+
+*"The threshold should be set [as] how much IGNIS I want to be left with after the operation...
+and I think this should be for all operations. If a given operation drops me below the threshold
+I've set, it should no-op."*
+
+```pact
+ignis-reserve-floor : decimal   -- on the Alembic row, one number, applies to every leg kind
+```
+
+Mechanically, this needs **no on-chain simulation** — the project already has a standing INFO_/
+`URCi_*` cost-preview reader for every priced client entrypoint (`ouronet-info-preview` skill;
+`IGNIS-PRICING/IGNIS-PRICE-SHEET.md` is the generated price list). Before the Hub emits ANY leg's
+transaction — forge door, swap, wrap, plain stake, or LP-add — it reads that leg's own `URCi_*`
+preview for the exact amount involved, and only emits the transaction if
+`current-ignis-balance − previewed-cost ≥ ignis-reserve-floor`. Otherwise that leg is skipped for
+this sweep (the amount earmarked for it stays where it is and is retried next sweep). This applies
+uniformly — the owner was explicit that this is a general property, not an LP-specific one.
+
+### 9.2 LP minimum value — gates liquidity-adds specifically, on OUTPUT value
+
+*"We should burn 1000 IGNIS every day to add 0.001 Vesta asymmetric liquidity, that would be
+dumb... the threshold should be the STOA equivalents of the resulting LP... knowable by simulating
+the transaction."*
+
+```pact
+lp-minimum-value-stoa : decimal   -- on the Alembic row
+```
+
+This is a SEPARATE check from §9.1, because it isn't about affordability, it's about whether the
+resulting position is worth having created at all. Mechanically:
+
+1. The Hub runs the exact `C_Add*Liquidity` call as a **`/local` dry run** (non-committing) with
+   the amount currently earmarked for that door.
+2. Reads the returned LP amount from the call's own result string (the live example the owner
+   gave: `"Generated 856008.425... Frozen LP Tokens for Swpair P|OURO-...|VST-..."`).
+3. Converts that LP amount to a STOA-equivalent. `04_RPS.pact:1310` already has exactly this
+   conversion for a STAKED position — `URC_MemberStakedStoaValue`, which computes
+   `lp-amount × (SWP.UR_StoaValue(swpair) / lp-supply)` (`:1332`). The same ratio applies to a
+   **freshly-minted, not-yet-staked** LP amount; whether to call that function directly or add a
+   thin sibling reader that skips the "staked" framing is an implementation detail, not a design
+   question — see §12.2.
+4. If the result is below `lp-minimum-value-stoa`, skip the real add this sweep. The Vesta
+   earmarked for it is **not lost** — it accumulates (the Alembic keeps a running
+   `pending-native-lp` / `pending-sleeping-lp` / `pending-frozen-lp` balance per door, as the first
+   draft proposed) and is re-offered to the same dry-run check next sweep, now larger.
+
+```pact
+pending-native-lp   : decimal
+pending-sleeping-lp : decimal
+pending-frozen-lp   : decimal
+```
+
+### 9.3 The Alembic schema, revised
+
+```pact
 (defschema Chryso|AlembicSchema
-  @doc "One row per registered account. Primed target is a tagged union over the two tables."
-  registered-at    : integer
-  primed-kind      : string      ;; "formula" | "personal" | "" (BAR — not yet primed)
-  primed-id        : string      ;; formula-id, OR the slot index as a string, per primed-kind
-  pending-native-lp   : decimal  ;; §4.7 accumulators, one per LP-bound door
-  pending-sleeping-lp : decimal
-  pending-frozen-lp   : decimal
-  enabled          : bool        ;; owner's own pause switch, independent of the DALOS guard check
+  registered-at          : integer
+  primed-kind            : string   ;; "formula" | "personal" | "" (not yet primed)
+  primed-id              : string
+  enabled                : bool     ;; owner's own pause switch
+  ignis-reserve-floor    : decimal  ;; §9.1 — applies to every leg
+  lp-minimum-value-stoa  : decimal  ;; §9.2 — applies to liquidity-adds only
+  pending-native-lp      : decimal
+  pending-sleeping-lp    : decimal
+  pending-frozen-lp      : decimal
 )
-(deftable Chryso|Alembic:{Chryso|AlembicSchema})       ;; key: account
+(deftable Chryso|Alembic:{Chryso|AlembicSchema})   ;; key: account
 ```
-
-### 6.1 Who may edit a Profile row
-
-Per spec, verbatim: *"the owner if the profile is not in use... if in use, owner cannot modify
-unless it's the Ouronet Admin."* That is exactly `usage-count = 0` for the owner path, and Admin
-bypasses the check unconditionally — both already expressible as one `enforce-one` in the client
-defcap, no new mechanism needed. A Personal Recipe slot has no equivalent lock on **existence**
-(the slot itself, once filled, is permanent per the spec) but the same `usage-count` lock applies
-to **editing its parameters** once someone (even the owner priming their own Recipe) has it primed
-— re-reading the spec, the lock sentence was written about minted Formulas specifically; whether it
-should also apply to a Recipe the owner primed for THEMSELVES is open — see §12.4.
 
 ---
 
-## 7. Registration and priming — the two-step join
+## 5. Minted (Formula) vs Personal (Recipe) — editing rights, corrected
 
-```
-C_RegisterChrysopeicAlembic(account)
-    enforce: account is a Smart Account under the confirmed DALOS flag (§3)
-    enforce: account has no existing Alembic row
-    insert Chryso|Alembic  { primed-kind: "", primed-id: "", enabled: true, pending-*: 0.0, ... }
+The first draft invented a `usage-count`-based edit lock. **Wrong — drop it entirely.** The owner's
+actual rule is simpler and needs no counter:
 
-C_DefinePersonalRecipe(account, slot 1..7, params...)
-    enforce: account has an Alembic row (registered)
-    enforce: slot is either empty, OR owner == account AND usage-count == 0
-    validate every §4 bucket sums to 100 or 0 (UEV_ValidateProfileShape, one function, reused by
-      both this and A_MintFormula)
-    write Chryso|PersonalSlot (account, slot)
+- **A Personal Recipe**: the owner may edit it at any time, unconditionally, regardless of how many
+  — including zero or many — Alembics currently have it primed. Whoever has it primed reads its
+  CURRENT state live each sweep; there is nothing to protect.
+- **A minted Formula**: only Admin may ever write to it (only Admin can mint one in the first
+  place), and Admin may edit it in flight, unconditionally, at any time — expected to be rare in
+  practice (a Formula is designed once; edits are occasional refinements), but nothing on-chain
+  needs to block it.
 
-C_PrimeForgingProfile(account, kind, id)
-    enforce: account has an Alembic row
-    if kind == "formula": enforce formula-id exists; increment its usage-count
-    if kind == "personal": enforce slot (account, id) exists and belongs to account
-    if the Alembic was already primed to something else: decrement THAT target's usage-count first
-      (only meaningful for formula → formula/personal switches; a Personal Recipe's own
-      usage-count tracking only matters if §12.4 decides recipes get the same lock)
-    update Chryso|Alembic { primed-kind: kind, primed-id: id }
-```
+`usage-count` survives only as **read-only telemetry** (how many Alembics currently point at this
+Formula) — useful for an admin dashboard, enforced nowhere.
 
-`A_MintChrysopeicFormula(patron, executor, params...)` is the Admin-only mirror of
-`C_DefinePersonalRecipe`, writing into `Chryso|Formula` with a fresh generated id (same id-minting
-pattern as a token id elsewhere in the tree — reuse whatever `UDC_Makeid`-style constructor is
-already standard, not a new one).
+The permissionless escrow-mint flow from the first draft (§5.1 there) is unchanged — still written
+down, still superseded, still kept for the record. Nothing in this round of feedback revisits it.
 
 ---
 
-## 8. Module placement
+## 6. Registration and priming — unchanged in shape
 
-**Recommendation: a new citizen module alongside DSP, in `2_CITIZEN/Stage_Z/`** — e.g.
-`04_CHRYSO.pact`, deployed after `03_DSP+.pact` (it calls into DSP's forge doors and needs them
-live first).
-
-Reasoning: the Forge's own leg function is, in shape, identical to `AA_StoicismFullRewardFlow` and
-`AA_OuroMinterStageTwoLeg` — a single admin-callable orchestration entrypoint that sequences calls
-across Stage 1 Talos (`VST`, `SWPU`, `LIQUID` stake/swap/wrap) and Stage 2 Talos (LP farm staking),
-gasless-sponsored as a bare Case 1 `(ouronet-ns.DSP...)`-prefixed call or, if placed in its own
-module, needs its own prefix added to the gas station's Case 1 whitelist (see open question
-§12.5 — this is a **gate-level decision**, not a Pact-source one, since Case 1's four prefixes are
-hardcoded literals in `DALOS.GAS_PAYER`). Putting it in `DSP+` directly sidesteps that by reusing
-the prefix that is already whitelisted, at the cost of growing an already-large citizen module
-further — check `04_RPS.pact`-style headroom math (see `HANDOFF-aqp-short-long-split.md` §1) against
-`03_DSP+.pact`'s current byte count before committing to either option.
+Same two-step join as the first draft (`C_RegisterChrysopeicAlembic`, `C_DefinePersonalRecipe`,
+`C_PrimeForgingProfile`), now understood to be `TS02-C5` client entrypoints wired into `CHRYSO`
+writes via IMC, rather than bare `CHRYSO` entrypoints. The validation function
+(`UEV_ValidateProfileShape`) is unchanged: every §4 bucket sums to 100 or 0, checked once at write
+time, never re-checked at execution — the live-tier fallback rules (§4.1, and frozen/elite-minimum
+fallback) are an EXECUTION-time concern for the Hub resolver, not a write-time rejection.
 
 ---
 
-## 9. The Cronoton — per-account leg, fed-slice, no-op on revocation
+## 7. The cronoton — a Hub resolver, not a Pact function
+
+Rewriting the first draft's §9 (which proposed an on-chain `AA_ChrysopeicForgeLeg`) to match §1's
+correction:
+
+1. **Per registered, enabled account**, the Hub resolver:
+   - Reads the primed profile (Formula or Recipe) and the Alembic's guardrails.
+   - Reads the account's current Raw/Condensed balance, Elite tier, and IGNIS balance.
+   - Resolves every live-dependent choice (sleep years, frozen availability, elite-minimum) per
+     §4.1's fallback rules.
+   - Runs the §9.1 IGNIS-floor check per leg and the §9.2 LP dry-run check per LP-bound door.
+   - Builds an ordered list of **bare calls into the existing Talos surface** — forge door(s)
+     first, then each destination leg in the order §4 lists them.
+2. **Emits one chained cronoton per account** — a `singleTxFirst` + ordered `step` list, each step
+   Case 1 (`CronotonSkills/GAS-STATION-CASES.md`): e.g.
+   `(ouronet-ns.DSP.C_MintFrozenVesta <patron> <executor> <amount>)`, then
+   `(ouronet-ns.TS01-C3.SWP|C_AddFrozenLiquidity <patron> <executor> <swpair> <lp-token> <amount>)`,
+   using the Hub's signing key for that account (§2) as the step's signer.
+3. **Within one account's chain, strictly sequential** — a later step can depend on an earlier
+   step's minted amount (read back by the Hub between steps, the same way `OuroMinterStageTwo`'s
+   own multi-step flows already work).
+4. **Across accounts, independent — fire in parallel.** Bob's and Alice's chained cronotons share
+   nothing and can run as separate, concurrently-processed Hub jobs. This is a Hub-scheduling
+   property, not a Pact recipe shape — there is no `Cp_`/`CCp_` sweep function to design here,
+   because there is no single transaction walking a list of accounts. (The first draft's "fed-slice
+   vs cursor-pager" framing doesn't apply once execution moved off-chain into the Hub — it was the
+   right instinct for a DIFFERENT shape than this turned out to be.)
+5. **No-op on revocation**: if an account's guard no longer satisfies Master control, the first
+   step needing that authority fails on-chain and the Hub marks the rest of that account's chain
+   for this sweep as skipped — exactly the "detected... no-op" behaviour from the spec, now a Hub
+   bookkeeping outcome rather than a `try` inside Pact.
+
+---
+
+## 8. Validation rules, collected (updated)
+
+1. Every §4 percentage bucket sums to exactly 100.0 or 0.0 — write-time.
+2. Sleeping/frozen/elite-minimum fallbacks are **execution-time, full-bucket redirects to Native**,
+   never a partial clamp — per the owner's explicit correction.
+3. §9.1's IGNIS floor and §9.2's LP value check gate every leg / every liquidity-add respectively,
+   at Hub resolution time, per account, every sweep.
+4. A Formula may be edited by Admin only, unconditionally. A Personal Recipe may be edited by its
+   owner only, unconditionally. Neither is ever locked by usage.
+5. A filled Personal Recipe slot is never deleted, only updated (unchanged from the spec).
+
+---
+
+## 10. Elite-stake consolidation — DEFERRED, written down for later
+
+The owner's own framing: Elite staking means staking FOR OTHERS, split by their Elite-Auryn
+holdings (excluding the Demiourgos Vault account; only entities with total EA ≥ 1.0 count) — today
+that is a 200+-way split per operation. **Naively letting N Chrysopeic accounts each run their own
+Elite-mode leg scales the transaction count with N × token-types × ~220 beneficiaries**, which the
+owner correctly calls impractical daily at any real adoption (4 users × 4 token types already
+implies 880+ transactions a day).
+
+**Deferred for two independent reasons, both stated by the owner:**
+- The UI/engine side of Elite distribution isn't implemented yet ("I don't think it's ready
+  implemented on Ouronet UI"), so there is nothing to wire into even if CHRYSO were ready.
+- The consolidation mechanism below needs its own design pass and its own testing before any
+  Vesta moves through it.
+
+**The precedent for shipping the schema without the behaviour already exists in this codebase**:
+`07_ELITE.pact`'s `UR_OrchestrationLive` / `A_SetOrchestrationLive` switch (`:304`, `:463`) is
+checked by `TS01-C1`/`TS01-C2` (`UEV_OrchestrationLive`, e.g. `02_TS01-C1.pact:941`) specifically
+because, per `CLAUDE.md`'s own V80 note, *"the guard necessarily lands before its replacement
+exists."* **Recommendation: add a `CHRYSO|ELITE-CONSOLIDATION-LIVE` switch of the same shape, default
+OFF.** Profile validation can accept `*-elite: true` fields today (so the schema doesn't need a
+later bump), but the Hub resolver always treats an elite-mode leg as standard self-stake while the
+switch is off — matching the owner's stated default ("restrict to staking for oneself UNLESS the
+user opts for Elite distribution," with Elite itself gated behind readiness).
+
+### 10.1 The mechanism, as described, for when it IS built
+
+Instead of each opted-in account running its own 220-way split, **every account that opts into
+Elite mode for a given token (Native VST / Blessed VST / Native-LP / Frozen-LP) sends its committed
+amount to the CHRYSO Smart Ouronet Account**, which performs exactly ONE elite-staking operation
+per token type, for the pooled total. Transaction count then scales with **token types × ~220
+beneficiaries** (a fixed ~880), not with the number of participating accounts — the entire point.
+
+This requires CHRYSO to be the recorded staker-of-record at the AQP/score level (one account, one
+position, 220 beneficiaries), while internally knowing whose contribution is whose:
 
 ```pact
-;; Heavy (AA_) because it reads Elite tier + balances + the primed profile's own table, at depth.
-(defun AA_ChrysopeicForgeLeg (account:string)
-    (let ((outcome (try "chryso-noop" (XI_ChrysopeicForgeRun account))))
-      (format "{}: {}" [account outcome]))
+(defschema Chryso|EliteCustodySchema
+  contributor : string   ;; the account that sent funds to CHRYSO for elite staking
+  token-type  : string   ;; "native" | "blessed" | "native-lp" | "frozen-lp"
+  beneficiary : string   ;; one of the ~220 elite-split recipients
+  amount      : decimal
 )
+(deftable Chryso|EliteCustody:{Chryso|EliteCustodySchema})  ;; key: (contributor, token-type, beneficiary)
 ```
+Matching the owner's own worked example: `Bob|Alice: 23`, `Bob|Dylan: 72`, `Bob|Marcus: 33`,
+`Alice|Bob: 11`, `Alice|Marcus: 12` — CHRYSO's aggregate position shows only "CHRYSO staked 23 for
+Alice, 72 for Dylan, 11+ for Bob, 45 for Marcus" at the AQP layer; this ledger is the only place
+that can answer "how much of that is Bob's."
 
-- **Preflight inside `XI_ChrysopeicForgeRun`**: Alembic exists, `enabled = true`, `primed-kind` is
-  not BAR, and the account has a non-zero pending Raw/Condensed balance. Any of these failing is a
-  clean early return, not a `try`-caught abort — only the DOWNSTREAM calls (the actual
-  forge-door + destination calls, which are the ones that can fail on a revoked guard) go inside
-  the `try`.
-- **Within one account, strictly ordered**: forge doors first (burns Raw/Condensed, mints the four
-  Vesta variants), then each variant's destination calls, in the order §4 lists them. A later step
-  reading an earlier step's minted amount is exactly the "defpact step" shape (billing shape E) or
-  a plain sequential `let` inside one transaction — either is fine; needs an actual gas measurement
-  before choosing, since a long chain of `C_` calls in one tx is exactly the "deploy is cheap,
-  execution gas isn't" curve the rest of this repo is careful about.
-- **Across accounts, independent and parallel**: this is a **fed-slice**, not a cursor-pager — the
-  Hub-side scheduler (or an admin `Cp_ChrysopeicSweepSlice([account1, account2, ...])` wrapper) owns
-  chunking and may fire N accounts' legs as N separate cronoton transactions in the same block
-  window, exactly like the 753-per-night `evict-*` campaign already does for `VaultRewardsEvictor`.
-  **Do not build a sequential cursor-pager for this** — a cursor pager is for when later pages
-  depend on earlier ones' progress marker; nothing about Alice's leg depends on Bob's.
-- **No-op semantics**: `try` catches the enforce failure a revoked guard produces inside the
-  downstream calls, and the leg's own output string says so (`"account: SKIPPED - <error>"`) rather
-  than aborting the whole batch transaction that account happened to share with others — which is
-  one more reason each account should be its own transaction rather than N accounts folded into one
-  `let`: a hard abort inside a shared transaction would roll back every account in it, which is the
-  opposite of "no-op is a per-account outcome."
+**Recall flow, as described**: Bob asks to recall 20 of his lifetime 120 committed. CHRYSO computes,
+from Bob's own `contributor = "Bob"` rows, which specific beneficiary-legs to pull from to total
+20, then needs those amounts moved from "staked for many beneficiaries" back to CHRYSO's own
+balance before it can pay Bob. Two execution shapes were both raised, undecided (§12.6):
 
----
+1. **Prime-and-wait**: the recall is recorded as a pending instruction; the next scheduled
+   cronoton sweep executes the individual unstake legs.
+2. **A new AQP function**, something like `RecallFromMultipleBeneficiaries(list of
+   {beneficiary, amount})`, composed against CHRYSO's own aggregate position, extracting in one
+   (or several, if the beneficiary list is too large for one transaction — the same "split into
+   multiple fed transactions" problem the `Cp_`/`CCp_` recipe axis already solves elsewhere)
+   batched call, after which CHRYSO forwards the total to Bob.
 
-## 10. Validation rules, collected
-
-1. Every §4 percentage bucket sums to exactly 100.0 or 0.0 — checked once, at
-   `C_DefinePersonalRecipe` / `A_MintChrysopeicFormula` write time.
-2. `raw-sleeping-years` is clamped to the account's **live** `UC_MaxSleepYears` at execution time,
-   never at profile-write time (the cap is a function of the account's Elite tier, which moves).
-3. `raw-frozen-pct > 0` executed below Elite tier 3 redirects that slice to Native, logged, never
-   thrown.
-4. `*-elite` flags requesting Elite mode on a stake smaller than the Elite minimum (spec: "Elite
-   requires an amount greater than 1") fall back to standard mode for that slice, same
-   redirect-and-log rule as #3 — consistent handling beats two different fallback shapes for what
-   is the same kind of gate.
-5. A Formula or Recipe with `usage-count > 0` rejects an edit from anyone but Admin (§6.1).
-6. A filled Personal Recipe slot rejects deletion unconditionally — only parameter updates are ever
-   accepted (per spec, verbatim).
+Both are legitimate; which one depends on how AQP's existing unstake surface is shaped, which is
+its own research task **when this subsystem is actually scheduled** — not now.
 
 ---
 
 ## 11. Things intentionally NOT designed yet
 
-- The exact Pact representation of "percentage of a dynamically-sized Raw/Condensed amount" — likely
-  `floor(amount * pct / 100.0, precision)` with a remainder-to-last-bucket rule so six buckets of
-  16.666...% don't lose dust each sweep. Needs the same rounding discipline as
-  `UC_VestaForgeOutput`'s own floor-not-round comment in `03_DSP+.pact:3084`.
-- Whether a single cronoton leg does ALL of forge+destinations in one transaction, or splits into
-  a `defpact` (multi-step, billing shape E) the way `MTX-SWP`'s 8 pool ops already do. This is a
-  gas measurement question, not a design one — measure before deciding.
-- The IGNIS price key(s) this whole flow bills under, and whether the Forge leg is billed to the
-  account's own IGNIS balance or run under `GASLESS-PATRON` the way `AQP-EVCT|AA_FullEvictRewards`
-  already does for a comparable "admin sweeps everyone, nobody pays per-call" shape.
+- The exact Pact representation of splitting a dynamic amount across percentage buckets with no
+  dust loss (floor + remainder-to-last-bucket, as the first draft noted).
+- Whether the resolver needs a NEW on-chain reader purpose-built for "LP value of an amount not
+  yet added" (§9.2 step 3), or whether `RPS.URC_MemberStakedStoaValue` can be called as-is against
+  a hypothetical (dry-run) position.
+- The IGNIS price key(s) CHRYSO/TS02-C5's own registration and profile-CRUD operations bill under
+  — these ARE real `C_`s with real IGNIS cost per the house rule, separate from whatever each
+  individual forging/staking leg bills under its own existing Talos module.
 
 ---
 
-## 12. Open questions for the owner — answer these before any Pact is written
+## 12. Open questions for the owner
 
-1. **Which DALOS smart-account flag means "Ouronet Master may transact for me"?** §3 guesses
-   `payable-by-method` by elimination; this needs the owner's confirmation, not another guess,
-   since getting it wrong gates the whole feature on the wrong boolean.
-2. **One `raw-sleeping-years` per profile, or multiple sleeping tranches at different durations?**
-   §4.1 assumes one for simplicity. If a user wants to split Raw across two different sleep
-   durations, the schema needs a list instead of a scalar, and the execution loop changes shape.
-3. **Does `lp-batch-minimum` deserve a sibling minimum on the non-LP legs too** (plain swaps/wraps/
-   vault-stakes), for the same per-call IGNIS reason, or is LP genuinely the only cost-disproportionate
-   door? My read of the IGNIS pricing doc suggests LP is uniquely flagged ("1000+ IGNIS every
-   time") while the others are not called out the same way, but this should be checked against
-   `IGNIS-PRICING.md`'s actual price list before relying on that reading.
-4. **Does the "owner cannot edit while in use" lock also apply to a Personal Recipe the owner
-   primed for themselves**, or only to a minted Formula being used by OTHER people? The spec's
-   wording was about Formulas; extending it to self-primed Recipes is my inference, not stated.
-5. **Module placement** — inside `DSP+` (reuses the already-whitelisted gas-station Case 1 prefix,
-   costs `DSP+` byte headroom) vs a new module with its own prefix added to `DALOS.GAS_PAYER`'s
-   Case 1 list (clean separation, requires a gate-level change to the gas station itself, which is
-   a bigger ask than adding a Pact module). §8 leans toward reusing `DSP+` but this is the owner's
-   call.
-6. **Sleeping LP's named beneficiary** — should a profile be allowed to name someone OTHER than its
-   own owner as the beneficiary (as §4.4 allows per a literal reading of the spec), or should that
-   field always equal the owner and the "singular beneficiary" language just be explaining the
-   Ortofungible's own constraint rather than inviting a third-party gift? If it can be a third
-   party, this needs its own consent story (is the beneficiary notified? can they refuse?) that
-   nothing in the spec addresses.
+1. **Shared Master key vs seed-derived per-account key (§2)** — which one do we build. The owner
+   raised both without picking; my lean is the seed, for the stated privacy reason, but this
+   determines Hub Codex work this document doesn't scope.
+2. **Is `RPS.URC_MemberStakedStoaValue` reusable as-is for a not-yet-staked dry-run LP amount, or
+   does §9.2 need its own sibling reader?** Needs someone who knows RPS's "staked" framing to
+   confirm it isn't coupled to an actual stored position.
+3. **Confirm the two new file slots** before anything is written —
+   `1_SOVEREIGN/STAGE_02/2_Core/04_CHRYSO/01_CHRYSO.pact` and
+   `1_SOVEREIGN/STAGE_02/3_Talos/07_TS02-C5.pact`. Module names are permanent; get this right once.
+4. Does `ignis-reserve-floor` (§9.1) also gate the **forge doors themselves** (Native/Sleeping/
+   Frozen/Blessed minting), or only the downstream destination legs? My reading of the owner's
+   "this should be for all operations" is yes, uniformly, but worth confirming since forging is
+   cheap relative to LP and might not need the same protection.
+5. **CHRYSO as Core + TS02-C5 as Talos (§3) — confirmed shape, or does the owner want to review the
+   IMC wiring plan in more detail before file creation?**
+6. **Elite-custody recall (§10.1) — prime-and-wait vs a new batched AQP recall function?** Flagged
+   explicitly undecided by the owner; deferred along with the rest of §10, but worth deciding in
+   principle now rather than re-litigating later.
 
 ---
 
 ## 13. Suggested next step
 
-Once §12 is answered: write the schemas and the single validation function
-(`UEV_ValidateProfileShape`) first, in REPL, with no Talos wiring yet — get the percentage-sum and
-Elite-gate-fallback rules pinned by assertions before a single token moves. That is the project's
-own greenfield order (CLAUDE.md § "Greenfield feature workflow"): schemas → client surface → readers
-→ one `C_` end-to-end at a time. The Forge has an unusually large parameter surface for its first
-`C_`, so get Profile validation airtight before touching any of the eight-plus downstream door
-calls it will eventually sequence.
+Unchanged in spirit from the first draft: once §12's non-deferred questions (1–5) are answered,
+start with the Profile schema and `UEV_ValidateProfileShape` in REPL — no Talos wiring, no Hub
+resolver — and get the percentage-sum and live-fallback rules pinned by assertions first. The Hub
+resolver (§7) and the §9 guardrail checks are genuinely new territory (nothing in the repo today
+reads a Pact table to build a chained-cronoton JSON) and deserve their own design pass once the
+on-chain half is solid — not before.

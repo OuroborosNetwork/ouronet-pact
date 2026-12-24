@@ -58,7 +58,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 1
 
-22 file(s) · 22 module(s) · 29 interface(s) · 43,802 lines
+22 file(s) · 22 module(s) · 29 interface(s) · 43,835 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -68,7 +68,7 @@ is*; that section answers *what it does and why*.
 | `BRD` | `STAGE_01/2_Core/04_BRD.pact` | 656 | 34 | 7 | 3/3 | BRD — the branding core for all Ouronet entities (DPTF, DPOF, ATS pairs, SWP pairs and future ones), implementing BrandingV2. |
 | `DPTF` | `STAGE_01/2_Core/05_DPTF.pact` | 3,548 | 208 | 40 | 2/5 | DPTF — the True-Fungible token core, implementing DemiourgosPactTrueFungibleV2 and the primary branding interface. |
 | `DPOF` | `STAGE_01/2_Core/06_DPOF.pact` | 3,504 | 199 | 39 | 7/6 | DPOF — the OrtoFungible token core, the modern successor to DPMF for metadata-rich, NFT-like fungibles; |
-| `ELITE` | `STAGE_01/2_Core/07_ELITE.pact` | 482 | 18 | 5 | 1/3 | ELITE — the Elite-account helper core, implementing EliteV3. |
+| `ELITE` | `STAGE_01/2_Core/07_ELITE.pact` | 515 | 19 | 5 | 1/3 | ELITE — the Elite-account helper core, implementing EliteV3. |
 | `ATS` | `STAGE_01/2_Core/08_ATS.pact` | 3,455 | 201 | 39 | 9/4 | ATS — the autostake pool core, implementing AutostakeV3, AutostakeComputerV2 and branding. |
 | `TFT` | `STAGE_01/2_Core/09_TFT.pact` | 2,149 | 74 | 26 | 1/2 | TFT — the True-Fungible transfer core, the movement layer over DPTF, implementing TrueFungibleTransferV2. |
 | `ATSU` | `STAGE_01/2_Core/10_ATSU.pact` | 2,494 | 55 | 27 | 0/2 | ATSU — the Autostake usage core, performing the token-moving operations on ATS pools; |
@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-26 file(s) · 25 module(s) · 26 interface(s) · 56,714 lines
+26 file(s) · 25 module(s) · 26 interface(s) · 56,732 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -108,7 +108,7 @@ is*; that section answers *what it does and why*.
 | `AQP-SCORE` | `STAGE_02/2_Core/03_AQP/02_SCORE.pact` | 6,776 | 309 | 44 | 1/15 | AQP-SCORE — sovereign acquisition scoring for AQP pools. |
 | `AQP-POOL` | `STAGE_02/2_Core/03_AQP/03_AQP.pact` | 5,162 | 260 | 24 | 0/13 | Sovereign acquisition-pool module. |
 | `AQP-DOM` | `STAGE_02/2_Core/03_AQP/03b_DOM.pact` | 1,399 | 49 | 7 | 2/4 | THE DOMINANCE POINT -- an AQP earning algorithm tied to the Elite Account, plus the per-account capacity terms that scale it. |
-| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 5,474 | 393 | 12 | 1/22 | SHORT read of this FVT\|s ENABLED score-entity ids -- ONE point read of `FVT\|T\|ScoreEntities`. |
+| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 5,492 | 393 | 12 | 1/22 | SHORT read of this FVT\|s ENABLED score-entity ids -- ONE point read of `FVT\|T\|ScoreEntities`. |
 | `AQP-RPSC` | `STAGE_02/2_Core/03_AQP/04b_RPSC.pact` | 1,153 | 42 | 2 | 0/0 | AQP reward-engine COST and CLIENT surface. |
 | `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 5,961 | 149 | 44 | 0/5 | THE FARM TEMPLATE GATE -- one predicate, called from every client function that can put a member into a farm: C_AddScoreEntity, C_RegisterScoreEntity,… |
 | `AQP-STAKE` | `STAGE_02/2_Core/03_AQP/05b_STAKE.pact` | 645 | 27 | 6 | 0/2 | SHORT (point-read) variants of the AQP stake-beneficiary client surface. |
@@ -120,7 +120,7 @@ is*; that section answers *what it does and why*.
 
 ### Talos
 
-12 file(s) · 12 module(s) · 12 interface(s) · 17,561 lines
+12 file(s) · 12 module(s) · 12 interface(s) · 17,632 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -132,19 +132,19 @@ is*; that section answers *what it does and why*.
 | `TS01-C4` | `STAGE_01/3_Talos/06_TS01-C4.pact` | 566 | 25 | 5 | 0/2 | TALOS Client Module for Stage 1 — CODEX + PYTHIA (Apollo keys + Pyth ledger flush). |
 | `TS02-C1` | `STAGE_02/3_Talos/01_TS02-C1.pact` | 1,882 | 83 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 1 - SFT Functions |
 | `TS02-C2` | `STAGE_02/3_Talos/02_TS02-C2.pact` | 1,499 | 71 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 2 - NFT Functions |
-| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 5,023 | 154 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
+| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 5,094 | 155 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
 | `TS02-DPAD` | `STAGE_02/3_Talos/05_TS02-DPAD.pact` | 580 | 25 | 5 | 0/2 | TALOS Stage 2 Demiourgos Launchpad SOVEREIGN Functions |
 | `TS02-C4` | `STAGE_02/3_Talos/06_TS02-C4.pact` | 953 | 32 | 6 | 0/2 | TALOS Stage 2 Client Functiones Part 4 - the ELITE-AURYN orchestrator |
 | `TS02-CPAD` | `7_Launchpad/99_TS02-CPAD.pact` | 377 | 18 | 5 | 0/2 | TALOS Stage 2 CITIZEN Launchpad User Functions (Spark/Snakes/Custodians/StoicPay/StoicIco) |
 
 ### Reads
 
-17 file(s) · 16 module(s) · 16 interface(s) · 11,532 lines
+17 file(s) · 16 module(s) · 16 interface(s) · 11,581 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
 | `INFO-ZERO` | `STAGE_01/Z_Reads/01_INFO-ZERO.pact` | 84 | 1 | 1 | 0/0 | OBSOLETE TOMBSTONE. Empty by design — OI\|* moved to IGNIS (Phase 1.1); |
-| `INFO-ONE` | `STAGE_01/Z_Reads/02_INFO-ONE+.pact` | 4,356 | 194 | 2 | 1/0 | INFO-ONE (InfoOneV2) is a read-only Stage-1 UI info module exposing INFO_ preview functions that return ClientInfo objects (operation description, res… |
+| `INFO-ONE` | `STAGE_01/Z_Reads/02_INFO-ONE+.pact` | 4,405 | 194 | 2 | 1/0 | INFO-ONE (InfoOneV2) is a read-only Stage-1 UI info module exposing INFO_ preview functions that return ClientInfo objects (operation description, res… |
 | `INFO-TWO` | `STAGE_02/Z_Reads/01_INFO-TWO.pact` | 1,271 | 160 | 2 | 0/0 | INFO-TWO (InfoTwoV2) is the read-only Stage-2 UI info module exposing INFO_ preview functions returning ClientInfo objects (description, result, IGNIS… |
 | *OuronetIdsV1* | `Stage_Z/AppReads/00_Ids.pact` | 92 | 0 | 0 | 0/0 | Mainnet entity ids that cannot be computed: primordial tokens and the four primordial ATS pairs. |
 | `O-UI-ONE` | `Stage_Z/AppReads/OuronetUI/01_O-UI-ONE.pact` | 431 | 13 | 2 | 0/0 | The fallback a failing zone returns from URC_01\|Header. |
@@ -205,8 +205,8 @@ is*; that section answers *what it does and why*.
 | files | 113 |
 | module forms | 107 |
 | interface forms | 108 |
-| lines | 149,847 |
-| `defun` forms | 6,317 |
+| lines | 150,018 |
+| `defun` forms | 6,319 |
 | `defcap` forms | 1090 |
 | schemas / tables | 233 / 262 |
 <!-- @end:module-map -->
@@ -239,9 +239,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 10,406 | **6,223** | the front page counts the whole file; this page counts the module BODY only. The difference — **4,023** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defun` forms | 10,410 | **6,223** | the front page counts the whole file; this page counts the module BODY only. The difference — **4,023** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,091 | **1,080** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 149,847 | **149,847** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
+| lines | 150,018 | **150,018** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
 
 **THIS TABLE IS HAND-MAINTAINED AND HAS DRIFTED EVERY TIME THE TREE MOVED.** Both columns it
 compares are GENERATED — the left from `_docsfigures.py`'s tree-wide counts, the right from the

@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 2 of 18
 ;; This is STEP 2 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 5 source file(s), 470,525 gas measured in the REPL gas model, 322,351 bytes
+;; 5 source file(s), 471,535 gas measured in the REPL gas model, 322,826 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
@@ -7195,6 +7195,7 @@
     @doc "Exposes Elite Account Related Functions"
     (defun UR_OrchestrationLive:bool ())
     (defun URC_EliteAurynzSupply (account:string))
+    (defun URC_DebWouldMove:bool (account:string delta:decimal))
     (defun URC_IzIdEA:bool (id:string))
     (defun XE_UpdateEliteSingle (id:string account:string))
     (defun XE_UpdateElite (id:string sender:string receiver:string))
@@ -7404,6 +7405,17 @@
                 )
                 0.0
             )
+        )
+    )
+    (defun URC_DebWouldMove:bool (account:string delta:decimal)
+        (let
+            (
+                (ref-U|ATS:module{UtilityAtsV3} U|ATS)
+                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (now:decimal (URC_EliteAurynzSupply account))
+            )
+            (!= (ref-DALOS::UR_Elite-DEB account)
+                (at "deb" (ref-U|ATS::UDC_Elite (+ now delta))))
         )
     )
     (defun URC_IzIdEA:bool (id:string)

@@ -922,6 +922,17 @@
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (sender-ouro-supply:decimal (ref-DALOS::UR_TF_AccountSupply sender true))
                 (dispo-check:bool (fold (and) true [(= id ea) (< sender-ouro-supply 0.0)]))
+                ;;WILL THIS MOVE A TIER, AND THEREFORE A SCORE? V80 put a resettle leg on every
+                ;;Elite-Auryn movement, and the leg does real work only when the DEB actually
+                ;;crosses -- which `deb` being a STEP function makes the uncommon case. Both ends
+                ;;are asked, because a transfer lowers the sender's total and raises the
+                ;;receiver's and the two can cross independently, in opposite directions.
+                (ref-ELITE:module{EliteV3} ELITE)
+                (iz-elite:bool (ref-ELITE::URC_IzIdEA id))
+                (sender-moves:bool
+                    (and iz-elite (ref-ELITE::URC_DebWouldMove sender (* -1.0 transfer-amount))))
+                (receiver-moves:bool
+                    (and iz-elite (ref-ELITE::URC_DebWouldMove receiver transfer-amount)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
                 (if dispo-check
@@ -935,6 +946,26 @@
                         (if (= receiver-amount transfer-amount)
                             (format "Receiver will receiver the full amount of {} {}" [transfer-amount id])
                             (format "Due to Fee Settings, Receiver will receive only {} {}" [receiver-amount id])
+                        )
+                        ;;THE ELITE DISCLOSURE. Three distinct answers, not two: an ordinary token
+                        ;;says nothing at all, an Elite token that crosses no tier says so, and one
+                        ;;that crosses says WHOSE tier moves. The last is what a user needs, because
+                        ;;a tier change re-prices every score they have allocated their DEB to.
+                        ;;
+                        ;;THE IGNIS FIGURE BELOW IS UNCHANGED, AND THAT IS NOT AN OVERSIGHT. The
+                        ;;resettle collects no IGNIS -- it is one of the two deliberately free
+                        ;;client ops in the tree -- so there is no price to adjust. Saying "this
+                        ;;will also update your scores" while quoting the same number is the honest
+                        ;;report; inventing a surcharge the code does not take would not be.
+                        (if (not iz-elite)
+                            ""
+                            (if (and (not sender-moves) (not receiver-moves))
+                                (format "{} moves here, but neither Elite tier crosses -- no score update is triggered." [ea])
+                                (format "This moves an Elite tier ({}{}{}), so every score that account has allocated its DEB to is re-settled in the same transaction."
+                                    [ (if sender-moves sa-s "")
+                                      (if (and sender-moves receiver-moves) " and " "")
+                                      (if receiver-moves sa-r "") ])
+                            )
                         )
                     ]
                 )
@@ -1012,6 +1043,24 @@
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (sender-ouro-supply:decimal (ref-DALOS::UR_TF_AccountSupply sender true))
                 (dispo-check:bool (fold (and) true [(= id ea) (< sender-ouro-supply 0.0)]))
+                ;;WILL THIS MOVE A TIER, AND THEREFORE A SCORE? V80 put a resettle leg on every
+                ;;Elite-Auryn movement, and the leg does real work only when the DEB actually
+                ;;crosses -- which `deb` being a STEP function makes the uncommon case. Both ends
+                ;;are asked, because a transfer lowers the sender's total and raises the
+                ;;receiver's and the two can cross independently, in opposite directions.
+                (ref-ELITE:module{EliteV3} ELITE)
+                (iz-elite:bool (ref-ELITE::URC_IzIdEA id))
+                ;;THE SENDER ONLY, AND SUMMED. A bulk transfer debits the sender once for the
+                ;;whole list, so the delta is the total; the RECEIVERS are not asked, because the
+                ;;list is caller-sized and a preview that scaled with it would be the same
+                ;;unbounded read this design exists to remove. A receiver whose tier crosses is
+                ;;still resettled by the EXECUTION -- `ELITE|C_BulkTransfer` walks every one of
+                ;;them -- it simply is not predicted here.
+                (sender-moves:bool
+                    (and iz-elite
+                         (ref-ELITE::URC_DebWouldMove sender
+                             (* -1.0 (fold (+) 0.0 transfer-amount-lst)))))
+                (receiver-moves:bool false)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
                 (if dispo-check

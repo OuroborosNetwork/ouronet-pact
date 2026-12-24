@@ -1659,6 +1659,24 @@
                     (ref-TS02-C4::UEV_AnyEliteRbt [auryndex-id]))
                 (expect "<<SCR-19>> ...and ACCEPTS the Elite-bearing one, so it is not refusing all"
                     true (!= "" (format "{}" [(ref-TS02-C4::UEV_AnyEliteRbt [ea-idx])])))
+                ;;===== THE PREVIEW CAN PREDICT WHETHER A SCORE UPDATE WILL HAPPEN =====
+                ;;
+                ;;Owner ruling on previews: the Elite entrypoints need no new INFO_ of their own,
+                ;;"or at the most update the existing ones to account for when a token is elite
+                ;;auryn, and adjust the price accordingly."
+                ;;
+                ;;THE PRICE ADJUSTMENT IS ZERO, AND THAT IS THE MEASURED ANSWER RATHER THAN AN
+                ;;OMISSION. The resettle collects no IGNIS, so an Elite transfer is quoted exactly
+                ;;what the generic one is. What the preview gained instead is the ability to
+                ;;disclose the WORK: `ELITE::URC_DebWouldMove` answers, before the transaction,
+                ;;whether a given movement will cross a tier -- and `deb` being a step function
+                ;;makes "no" the common answer. Price and work are different questions; conflating
+                ;;them would have produced a surcharge the code does not take.
+                (expect "<<SCR-19>> a ONE-unit Elite move crosses no tier -- no score update predicted"
+                    false (ref-ELITE::URC_DebWouldMove patron -1.0))
+                (expect "<<SCR-19>> ...but surrendering the whole balance does cross one"
+                    true (ref-ELITE::URC_DebWouldMove patron
+                             (* -1.0 (ref-ELITE::URC_EliteAurynzSupply patron))))
                 ;;AND THE MODULE'S OWN VALIDATOR, POSITIVELY. The three refusals above prove the
                 ;;guard rejects; this proves it ACCEPTS the id the module exists for, so a guard
                 ;;that refused everything would not pass this block.

@@ -45,7 +45,7 @@ _To be written._
 >
 > - **schemas** in the repository only: `ELITE|Orchestration`
 > - **tables** in the repository only: `ELITE|T|Orchestration`
-> - **functions** in the repository only: `A_SetOrchestrationLive`, `UR_OrchestrationLive`
+> - **functions** in the repository only: `A_SetOrchestrationLive`, `URC_DebWouldMove`, `UR_OrchestrationLive`
 
 **Capabilities** -- 5
 
