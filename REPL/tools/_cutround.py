@@ -59,7 +59,17 @@ PENDING = [
     # The manual steps were renumbered 02/03/04 -> 11/12/13 when 01..10 were cut, because the old
     # numbers collided with `02_deploy.pact` and `03_deploy.pact`. A round folder whose filenames
     # imply the wrong order is worse than one with no order at all; the first reads as documented.
-    ("2026-12-v80-inject-goes-short", "Deploy/PureV80"),
+    #
+    # DROPPED 2026-12-24, SENT AND SEALED THE SAME DAY. `Deploy/PureV80/SHIPPED.json` records
+    # 14 interfaces confirmed live and 31 modules on chain carrying every name the round's own
+    # files declare; `_tableevidence.py --probe` finds 251 of 251 suppressed tables present,
+    # which includes the three this round created.
+    #
+    # THE ENTRY HAD TO GO THE MOMENT IT SEALED, and this tool is what said so: a sealed folder
+    # is the RECORD OF THE BYTES THAT REACHED MAINNET, and `--check-pending` re-cuts a pending
+    # folder from the CURRENT tree to compare. Leaving the entry would have made the next
+    # freshness check rewrite the record of what was actually sent -- a round folder that no
+    # longer matches the chain it was built for, reported as fresh.
     # 2026-12-v72-inject-preview-name / Deploy/PureV72 DROPPED 2026-12-19: SENT, and the
     # evidence is the registry itself. `_registry.py --probe` on 2026-12-19 (run as part of
     # PureV74's post-deploy sequence) read `AQP-INFO.INFO_AQP-FVT|InjectCurrent` OFF THE CHAIN

@@ -98,9 +98,16 @@ CLAIMS = [
     # 445/465 -> 446/466 on 2026-12-19: PureV72's rename made `INFO_AQP-FVT|InjectCurrent`
     # pair, so one more entrypoint has a preview and its param list differs like almost every
     # other. `preview_params_same` is UNCHANGED at 20 -- the new pair joined the diff side.
-    ("03-cost-preview.md", "**457 of the 477 entrypoints have a preview", "preview_params_diff", 457),
-    ("03-cost-preview.md", "Only 20 match",                          "preview_params_same", 20),
-    ("03-cost-preview.md", "carries **490** of them",                "previews",            490),
+# 457 -> 453 and same 20 -> 17 on 2026-12-24 (PureV80). `same` moved for the FIRST time
+    # since this row was written, and it moved by DELETION rather than by any pair starting to
+    # agree: ClearDispoForeign, CCp_InjectFixChunk and CCp_UnstaleAll were all matching pairs
+    # and all three are gone. Nothing crossed from diff to same.
+    ("03-cost-preview.md", "**453 of the 470 entrypoints have a preview", "preview_params_diff", 453),
+    ("03-cost-preview.md", "Only 17 match",                          "preview_params_same", 17),
+    # 490 -> 483 on 2026-12-24 (PureV80). NINE previewed entrypoints were DELETED with the
+    # staleness subsystem; nothing was added on this side, because TS02-C4's seventeen doors
+    # are previewed by their generic twins rather than by readers of their own.
+    ("03-cost-preview.md", "carries **483** of them",                "previews",            483),
     # PAIRED IS NOT THE ENTRYPOINT COUNT, and conflating them is how this line went stale once
     # already. CORRECTED 2026-10-10: the gap it described is CLOSED -- all 437 entrypoints now
     # have an `INFO_` preview, because PureV6 gave the four `CC_Vacate*` the previews they had
@@ -108,7 +115,7 @@ CLAIMS = [
     # the two look interchangeable the first time. They are still different questions; this row
     # checks `paired`, and it will diverge again the next time an entrypoint ships ahead of its
     # preview.
-    ("03-cost-preview.md", "**477 of the 478** client",            "paired",              477),
+    ("03-cost-preview.md", "**470 of the 488** client",            "paired",              470),
     # 2 -> 1 on 2026-12-19. The one that went away was never a missing reader: it was the
     # `LightInject`/`InjectCurrent` NAME mismatch, fixed by PureV72. The remaining one is
     # `AQP-FVT|C_IssueScoreFromLatchedTemplate`, genuinely without an `INFO_`.
@@ -120,26 +127,38 @@ CLAIMS = [
         # 12 -> 1 on 2026-12-22. PureV77 shipped the eleven `INFO_AQP-STAKE|*` readers V76 had left
     # behind, so `previews` went 479 -> 490 and `paired` 466 -> 477. The remaining one is
     # `AQP-FVT|C_IssueScoreFromLatchedTemplate`, unpaired since PureV63 and unrelated.
-    ("03-cost-preview.md", "**ONE IS UNPAIRED",                     "unpaired",            1),
-    ("03-cost-preview.md", "**Twenty-three** entrypoints have a reader", "alias_paired",    23),
-    ("02-signing-and-caps.md", "470 of the 478 client entrypoints",  "sponsored",           470),
-    ("02-signing-and-caps.md", "Every one of those 470",             "sponsored",           470),
+# 1 -> 18 on 2026-12-24 (PureV80), and SEVENTEEN of those are a DECISION rather than a gap.
+    # `TS02-C4`'s doors are exact twins of already-previewed ops -- same core call, same price,
+    # and the resettle leg they add collects no IGNIS -- so the twin's quote IS the quote.
+    # Owner ruling: no new readers are to be written for them. The eighteenth is the real gap,
+    # `AQP-FVT|C_IssueScoreFromLatchedTemplate`, unpaired since PureV63.
+    #
+    # THE TWO KINDS MUST NOT BE SUMMED WITHOUT SAYING SO, which is why the prose names both.
+    # A reader comparing only the headline would conclude the surface got worse at pricing
+    # itself; it did not -- the unpriceable set grew by a category priced somewhere else on
+    # purpose, and shrank by nine operations that no longer exist.
+    ("03-cost-preview.md", "**EIGHTEEN ARE UNPAIRED",                "unpaired",            18),
+# 23 -> 22: PureV80 deleted `DPTF|C_ClearDispoForeign`, whose `INFO_DPTF|ClearDispoForeign`
+    # was one of the alias-paired readers.
+    ("03-cost-preview.md", "**Twenty-two** entrypoints have a reader", "alias_paired",     22),
+    ("02-signing-and-caps.md", "480 of the 488 client entrypoints",  "sponsored",           480),
+    ("02-signing-and-caps.md", "Every one of those 480",             "sponsored",           480),
     ("02-signing-and-caps.md", "### The eight that are NOT sponsored", "unsponsored",        8),
-    ("02-signing-and-caps.md", "**439 of 478** entrypoints",         "ownership_resolved",  439),
-    ("02-signing-and-caps.md", "The remaining 39 reach an ownership", "ownership_unresolved", 39),
+    ("02-signing-and-caps.md", "**451 of 488** entrypoints",         "ownership_resolved",  451),
+    ("02-signing-and-caps.md", "The remaining 37 reach an ownership", "ownership_unresolved", 37),
     # 206 -> 207 on 2026-12-14, same cause as own_via_parameter below: PureV70 brought eleven
     # modules' DEPLOYED ownership surface to parity with the repo. Measured against the
     # committed registry: always 205->207, cond 421->423, parameter 455->459, reader 171->171.
-    ("02-signing-and-caps.md", "210 requirements always bind",       "ownership_always",    210),
-    ("02-signing-and-caps.md", "435 are reached inside an `if`",    "ownership_cond",      435),
+    ("02-signing-and-caps.md", "215 requirements always bind",       "ownership_always",    215),
+    ("02-signing-and-caps.md", "447 are reached inside an `if`",    "ownership_cond",      447),
     # 458 -> 459 on 2026-12-14, by PureV70. NOT the round's own entrypoint: `AQP-DSA` shipped
     # in transaction 02, and its DEPLOYED copy had only `executor | parameter | ALWAYS` where
     # the repo also carries `patron | parameter | CONDITIONAL`. The round brought the live
     # ownership surface to parity, so the figure moved by one. Checked before blessing, by
     # diffing per-entrypoint counts against the committed registry rather than accepting the
     # delta -- which is the whole point of pinning it here.
-    ("02-signing-and-caps.md", "474 requirements name an account",  "own_via_parameter",   474),
-    ("02-signing-and-caps.md", "171 name one the contract",          "own_via_reader",      171),
+    ("02-signing-and-caps.md", "485 requirements name an account",  "own_via_parameter",   485),
+    ("02-signing-and-caps.md", "177 name one the contract",          "own_via_reader",      177),
     ("02-signing-and-caps.md", "Four launchpad purchases require",   "external_caps",       4),
     ("05-reading-data.md", "It contains\n**zero reader functions**",     "readers_indexed",     0),
 ]

@@ -169,6 +169,79 @@ DEFPACT_DECL = re.compile(r'\(defpact\s+([A-Za-z0-9|_-]+)')
 # the post-V32 sweep, alongside emptying `NEW_MODULES` and sealing the interfaces; `stale_ex`
 # fails the gate the moment they pair, so the deletion cannot be forgotten.
 PREVIEW_EXEMPT = {
+    # ─── TS02-C4, THE ELITE-AURYN ORCHESTRATOR (PureV80) ──────────────────────────────────
+    # PREVIEWED BY TWIN, NOT UNPRICED -- and that is a DECISION, unlike the debt recorded
+    # below it. Each door here is the exact counterpart of a generic op that already exists
+    # and is already previewed. The two are partitioned by an id guard (the generic refuses an
+    # Elite-Auryn id; the orchestrated one requires at least one) and they call the SAME
+    # unmodified core function, so there is one money path with two doors onto it.
+    #
+    # THE PRICE IS IDENTICAL, MEASURED RATHER THAN ASSUMED. The resettle leg TS02-C4 adds
+    # collects NO IGNIS, and on the common path it does no work either: the stored Elite-DEB
+    # is read before the move and compared after, and a movement that does not cross a tier
+    # writes nothing. Driven both ways by `<<SCR-19b>>`.
+    #
+    # OWNER RULING 2026-12-24: *"The info previews are the same for the elite-auryn functions,
+    # so they dont need to be built."* Writing sixteen `INFO_` readers that each duplicate an
+    # existing one would be sixteen more things to keep in agreement with a figure that is the
+    # same by construction -- and each would be a place for the two to drift apart.
+    #
+    # A CONSUMER MUST READ THE TWIN'S PREVIEW. `.preview` is absent on these, so a client that
+    # does not check first gets nothing rather than a wrong number.
+    "TS02-C4.ELITE|C_BulkTransfer":
+        "Previewed by its generic twin `DPTF|C_BulkTransfer` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_Burn":
+        "Previewed by its generic twin `DPTF|C_Burn` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_ClearDispo":
+        "Previewed by its generic twin `DPTF|C_ClearDispo` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_Coil":
+        "Previewed by its generic twin `ATS|C_Coil` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_ColdRecovery":
+        "Previewed by its generic twin `ATS|C_ColdRecovery` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_Curl":
+        "Previewed by its generic twin `ATS|C_Curl` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_DirectRecovery":
+        "Previewed by its generic twin `ATS|C_DirectRecovery` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_HotRecovery":
+        "Previewed by its generic twin `ATS|C_HotRecovery` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_Mint":
+        "Previewed by its generic twin `DPTF|C_Mint` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_MultiBulkTransfer":
+        "Previewed by its generic twin `DPTF|C_MultiBulkTransfer` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_MultiTransfer":
+        "Previewed by its generic twin `DPTF|C_MultiTransfer` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_Transfer":
+        "Previewed by its generic twin `DPTF|C_Transfer` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_Transmute":
+        "Previewed by its generic twin `DPTF|C_Transmute` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_UpdateEliteAccount":
+        "Previewed by its generic twin `DALOS|C_UpdateEliteAccount` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_Wipe":
+        "Previewed by its generic twin `DPTF|C_Wipe` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_WipeSlim":
+        "Previewed by its generic twin `DPTF|C_WipeSlim` -- same core call, same price; "
+        "the resettle leg TS02-C4 adds collects no IGNIS. Owner ruling 2026-12-24.",
+    "TS02-C4.ELITE|C_ResettleScores":
+        "NO TWIN, AND NOTHING TO QUOTE. This is the bare resettle -- the leg every other door "
+        "above performs as part of its own operation, exposed on its own so a holder can "
+        "re-settle their allocated scores without moving anything. It collects no IGNIS at "
+        "all, so a preview would read 0 for every caller, which a UI can state without a "
+        "chain round trip.",
     "TS02-C3.AQP-FVT|C_IssueScoreFromLatchedTemplate":
         "PREVIEW OWED, NOT WAIVED -- and this entry is a debt with the work written down, not a "
         "decision that the op does not need a figure. It DOES: the UI's `Register LP to the "
@@ -307,8 +380,12 @@ SCHEMAS = {}
 # listed. Anything not covered is emitted with preflightUnresolved rather than guessed.
 PAGER_PREFLIGHT = {
     "AQP-FVT|CCp_SweepRecomputeChunk": ["AQP-FVT.UR_FVT|SweepProgress", "AQP-FVT.UR_FVT|SweepActive"],
-    "AQP-FVT|CCp_InjectFixChunk":      ["AQP-FVT.URH_FvtStalePresentUsers"],
-    "AQP-FVT|CCp_UnstaleAll":          ["AQP-FVT.URH_FvtStalePresentUsers"],
+    # `CCp_InjectFixChunk` and `CCp_UnstaleAll` WERE HERE AND ARE GONE, 2026-12-24 (PureV80).
+    # Both paged the staleness repair and both are deleted with it -- a score cannot go stale,
+    # so there is no set for a pager to traverse. Removed rather than left: this tool now
+    # reports an ORPHAN row (one naming a function no entrypoint carries), which is the
+    # `_patronslots.py` lesson applied here -- a registry entry that outlives its site is a
+    # waiver bound to a name, and the next function to take that name inherits it.
 }
 SLICE_PLANNER = {
     "RemovableNonces": ["URHC_BuildWipeSlicePlan", "UCv_TakePureWipe"],
@@ -339,7 +416,8 @@ LEG_PREFLIGHT = {
     # `preflightUnresolved`, which the gate refuses -- correctly: a parallel recipe a caller
     # cannot slice is an entrypoint nobody can act on, and "we forgot" looks identical to
     # "this one genuinely has no preflight" once it is in the artefact.
-    "AQP-FVT|Cp_FvtFixSlice":               ["AQP-FVT.URH_FvtStalePresentUsers"],
+    # `Cp_FvtFixSlice` WAS HERE AND IS GONE, 2026-12-24 (PureV80) -- same reason as the two
+    # pagers above: it sliced the stale-user list, and staleness is now structurally impossible.
     "AQP-POOL|CCp_BackfillScoreSlice":       ["AQP-POOL.URHC_AQP|ScoreBackfillOutstanding"],
     "AQP-POOL|Cp_DrainScoreSlice":           ["AQP-POOL.URHC_AQP|ScoreDrainOutstanding"],
     # THE THREE CUSTODIAL RECIPES TAKE A SCALAR NONCE, not a slice list, so their preflight is

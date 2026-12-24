@@ -83,38 +83,53 @@ and call it from an explicit, short, enumerated list of forge-eligible leg funct
 never call it, so a super-executor can never rotate a guard or move funds to someone else's
 account, structurally, regardless of configuration.
 
-```pact
-;; DALOS — new SHORT config row (STORAGE-PATTERNS.md, §1 of this doc's feedback round 3): a
-;; handful of entries forever, read often, written almost never by Admin — textbook SHORT, not a
-;; LONG per-row table. A `keys`/`select` scan would cost ~40,000 gas FLAT to answer a question a
-;; point read answers for ~10-20. Single row, single list column:
-(defschema DALOS|SuperExecutorEligibleSchema
-  eligible : [string])
-(deftable DALOS|SuperExecutorRegistry:{DALOS|SuperExecutorEligibleSchema})  ;; ONE row, admin-written
+**REVISED 2026-12-24, round 4 of feedback: the registry is demoted from a GATE to a LABEL.**
+Original framing required the named account to appear in an admin-curated whitelist before its
+guard could ever satisfy the OR-check. Corrected per the owner: *"any user should be able to
+allow whatever super executor he trusts to govern him... allow adding any Smart Account, but tag
+it as trusted super-executor, if it appears in our list."* This generalizes the whole mechanism —
+it is no longer CHRYSO-specific at all. **Super-executor becomes a general DALOS primitive**: "I
+delegate my true/ortofungible spending authority, within the enumerated debit gates (§2.2), to any
+Smart Account I personally choose to trust" — the same category of decision as approving a
+spending allowance to a contract on any other chain. CHRYSO is simply the first, Ouronet-blessed
+example; nothing in the mechanism is special to it.
 
-;; Field on the ONE shared DALOS|AccountTable schema every account already has — NOT a
-;; Standard-only field. Corrected per the owner, 2026-12-24: it is "a new field every Ouronet
-;; account gets, but it cannot be populated for smart accounts, its always empty" — enforced at
-;; the WRITE path (refuse a non-empty list when `smart-contract` is true), the same shape the
-;; table already uses to hold both account kinds in one row (`smart-contract:bool` already
-;; distinguishes them there; this is one more field on that same row, not a parallel schema):
-super-executors : [string]   ;; Bob's own opt-in subset of the whitelist above. ALWAYS [] for a
-                                 Smart Account — refused at write time, not merely unused.
+```pact
+;; DALOS — the SHORT config row survives, but its JOB changes: pure UI label, never consulted by
+;; enforcement. "Few entries, read often (by a client wanting to show a trust badge), written
+;; almost never by Admin" is still textbook SHORT (STORAGE-PATTERNS.md) — just no longer a gate.
+(defschema DALOS|SuperExecutorTrustedSchema
+  trusted : [string])
+(deftable DALOS|SuperExecutorRegistry:{DALOS|SuperExecutorTrustedSchema})  ;; ONE row, admin-written
+
+(defun UR_IsSuperExecutorTrusted:bool (account:string)
+    @doc "Admin-vetted, informational only. A client/UI question, never an enforcement input."
+    (contains account (at "trusted" (read DALOS|SuperExecutorRegistry DALOS|SE-KEY))))
+
+;; Field on the ONE shared DALOS|AccountTable schema every account already has. The ONLY
+;; restriction on CONTENT: every name in the list must itself be a Smart Account — enforced at
+;; the WRITE path, not by the (now-advisory) registry:
+super-executors : [string]   ;; Bob's own list, any Smart Account he chooses to trust. ALWAYS []
+                                 for a Smart Account naming its own list — refused at write time.
                                  Revoked by EDITING THIS LIST — a plain self-authorised write
-                                 proven by Bob's own ordinary guard, same as any settings change.
-                                 His real guard is never touched by this mechanism, which is why
-                                 revocation here is SAFER than the guard-based framing from the
-                                 first draft, not just simpler.
+                                 proven by Bob's own ordinary guard. His real guard is never
+                                 touched by this mechanism, which is why revocation here is SAFER
+                                 than the guard-based framing from the very first draft.
+
+(defun XI_WriteSuperExecutors (account:string new-list:[string])
+    (require-capability (SECURE))
+    (map (lambda (x:string) (enforce (ref-DALOS::UR_AccountType x)
+                                      (format "{} is not a Smart Account" [x])))
+         new-list)
+    (update DALOS|AccountTable account {"super-executors": new-list}))
 
 ;; Built from a combinator that ALREADY EXISTS — U_G.pact:124,136, UEV_Any / UEV_GuardOfAny,
-;; "succeeds if at least one guard in the list is satisfied" — this is not a new primitive, it is
-;; the existing one applied to a new list. ONE point read of the SHORT config row above, no scan.
+;; "succeeds if at least one guard in the list is satisfied." No whitelist filter anymore — try
+;; every account Bob has named, full stop.
 (defun UEV_SuperExecutorOwn (account:string)
-    (let*
-        ( (whitelisted:[string] (at "eligible" (read DALOS|SuperExecutorRegistry DALOS|SE-KEY)))
-          (eligible:[string] (filter (in whitelisted) (UR_SuperExecutors account))) )
-        (enforce (> (length eligible) 0) "No valid super-executor registered for this account")
-        (ref-U|G::UEV_Any (map (UR_AccountGuard) eligible))))  ;; tries each one's OWN stored guard
+    (let ((named:[string] (UR_SuperExecutors account)))
+        (enforce (> (length named) 0) "No super-executor registered for this account")
+        (ref-U|G::UEV_Any (map (UR_AccountGuard) named))))
 
 ;; A NEW, SEPARATE entrypoint — does not replace CAP_EnforceAccountOwnership, and nothing calls
 ;; this except the enumerated forge-eligible leg functions (§2.2).
@@ -132,10 +147,15 @@ to show the real owner whose position changed. The only new thing is *how* "`exe
 proven when Bob did not sign this particular transaction.
 
 **This is the "mind control" the owner described, and it is fine, precisely because it is scoped
-three independent ways**: (1) Bob's own opt-in list, revocable by him alone without touching his
-real guard; (2) the Admin-curated registry, so only a blessed account can ever be named at all;
-(3) the enumerated call-site list, so even a legitimate super-executor can only ever drive the
-specific forge-safe operations, never a guard rotation or an arbitrary-destination transfer.
+two independent ways — REVISED from three, since the registry is no longer a gate (above)**:
+(1) Bob's own opt-in list, revocable by him alone without touching his real guard, naming any
+Smart Account HE chooses to trust (his own risk, by design, same as approving a spending allowance
+to any contract); (2) the enumerated call-site list (§2.2), so even a fully-trusted super-executor
+can only ever drive the specific true/ortofungible-spend operations, never a guard rotation or an
+arbitrary-destination transfer. The admin registry is a THIRD thing, but informational, not a
+security layer: it tells a client which super-executors are Ouronet-vetted so it can show a trust
+badge, nothing more — removing it would change what the UI can *display*, not what the chain
+*permits*.
 
 ### 2.2 The real chokepoint map — VERIFIED by reading the actual debit/transfer bodies, not inferred
 
@@ -324,41 +344,76 @@ preview for the exact amount involved, and only emits the transaction if
 this sweep (the amount earmarked for it stays where it is and is retried next sweep). This applies
 uniformly — the owner was explicit that this is a general property, not an LP-specific one.
 
-### 9.2 LP minimum value — gates liquidity-adds specifically, on OUTPUT value
+### 9.2 LP value gate — REVISED 2026-12-24, round 4 of feedback. Dynamic multiplier, not a flat
+STOA floor; no `/local` dry run needed at all.
 
-*"We should burn 1000 IGNIS every day to add 0.001 Vesta asymmetric liquidity, that would be
-dumb... the threshold should be the STOA equivalents of the resulting LP... knowable by simulating
-the transaction."*
+The original framing (*"we should burn 1000 IGNIS every day to add 0.001 Vesta asymmetric
+liquidity, that would be dumb"*) is unchanged. Everything about HOW to check it is replaced —
+the mechanism below is cheaper, more precise, and needs no on-chain or `/local` simulation.
 
-```pact
-lp-minimum-value-stoa : decimal   -- on the Alembic row
-```
-
-This is a SEPARATE check from §9.1, because it isn't about affordability, it's about whether the
-resulting position is worth having created at all. Mechanically:
-
-1. The Hub runs the exact `C_Add*Liquidity` call as a **`/local` dry run** (non-committing) with
-   the amount currently earmarked for that door.
-2. Reads the returned LP amount from the call's own result string (the live example the owner
-   gave: `"Generated 856008.425... Frozen LP Tokens for Swpair P|OURO-...|VST-..."`).
-3. Converts that LP amount to a STOA-equivalent. `04_RPS.pact:1310` already has exactly this
-   conversion for a STAKED position — `URC_MemberStakedStoaValue`, which computes
-   `lp-amount × (SWP.UR_StoaValue(swpair) / lp-supply)` (`:1332`). The same ratio applies to a
-   **freshly-minted, not-yet-staked** LP amount; whether to call that function directly or add a
-   thin sibling reader that skips the "staked" framing is an implementation detail, not a design
-   question — see §12.2.
-4. If the result is below `lp-minimum-value-stoa`, skip the real add this sweep. The Vesta
-   earmarked for it is **not lost** — it accumulates (the Alembic keeps a running
-   `pending-native-lp` / `pending-sleeping-lp` / `pending-frozen-lp` balance per door, as the first
-   draft proposed) and is re-offered to the same dry-run check next sweep, now larger.
+**The preview function already exists, and gives both numbers in one call.**
+`SWPLC.URCi_Add{Standard,Iced,Glacial,Frozen,Sleeping}LiquidityClad` (`18_SWPLC.pact:100-104`) is a
+pure, read-only preview — not a `/local` dry run of the mutating call, a dedicated quote function
+— returning `object{SwapperLiquidityV4.CompleteLiquidityAdditionData}`
+(`17_SWPL.pact:67-87`), which already carries:
 
 ```pact
-pending-native-lp   : decimal
-pending-sleeping-lp : decimal
-pending-frozen-lp   : decimal
+primary-lp:decimal              secondary-lp:decimal      ;; the EXACT LP output
+total-ignis-tax-needed:decimal                            ;; the EXACT cost for THIS add,
+                                                           ;; asymmetric deviation fees included
 ```
 
-### 9.3 The Alembic schema, revised
+One call gives the real LP output AND the real cost for this specific add — no separate IGNIS
+preview, no simulated mutating transaction. This also makes the earlier open question ("is
+`RPS.URC_MemberStakedStoaValue` reusable for a not-yet-staked amount") moot — that function isn't
+needed; this is the purpose-built one, sitting right next to the thing it previews for.
+
+**The threshold is a DYNAMIC multiplier of THIS add's own real cost, not a flat STOA number** —
+corrected per the owner, 2026-12-24: per-account IGNIS discounts mean no single "mean cost"
+assumption holds across users, so the multiplier has to apply to the live, per-add
+`total-ignis-tax-needed`, never a hardcoded dollar/STOA figure.
+
+**The conversion uses the one canonical STOA/USD reader already used ~40 places across the
+tree** — `U|CT::UR_STOA-PID|Price` (the DIA oracle stub, cited directly inside `UC_StoaPrice`,
+`02_IGNIS.pact:1612-1636`). Its own doc comment: *"when a real price lands the AMOUNT moves but
+the VALUE holds."* **This is forward-compatible with the planned Unity migration for free**: PID
+is a hardcoded constant today (`0.1`) specifically because Ouronet is a closed ecosystem with no
+external price oracle; once Unity's own SSTOA/UNITY pool goes live (block 1,000,000 genesis, per
+`UNITY-VESTA-ECONOMY.md`), PID is superseded by a pool-derived PIU (Price In Unity) and **every
+caller of `UR_STOA-PID|Price` updates automatically, including this check** — CHRYSO depends on
+the one abstraction the rest of the system already depends on, rather than inventing its own.
+
+```
+stoa-price-usd  = U|CT::UR_STOA-PID|Price()
+lp-stoa-value   = (primary-lp or secondary-lp) × (SWP.UR_StoaValue(swpair) / lp-total-supply)
+                     -- lp-total-supply reader: NOT YET LOCATED, see §12
+ignis-cost-usd  = total-ignis-tax-needed / 100.0          -- 1 IGNIS = 1 cent
+threshold-stoa  = (K × ignis-cost-usd) / stoa-price-usd   -- same shape as UC_StoaPrice itself
+allow this sweep's add when: lp-stoa-value ≥ threshold-stoa
+```
+
+**`K` is a fixed, GLOBAL protocol constant, not a per-account Alembic field** — confirmed by the
+owner: *"we should use a 5x for K and 10x for K' as constant."*
+
+**The cooldown — per LP-bound door, resets on every successful add:**
+
+| state | K |
+|---|---|
+| no add from this door in the last **7 days** | **5** |
+| an add from this door happened within the last 7 days | **10** |
+
+Any successful add (whichever `K` cleared it) resets the 7-day window. This is deliberately a
+TIME-gate stacked on a VALUE-gate, not either alone: a door that clears the baseline 5× bar daily
+would otherwise spam-add; requiring 10× inside the cooldown forces real accumulation before a
+second add is justified within the same week, while a door that accumulates something genuinely
+large can still clear the higher bar and not wait out the full week needlessly.
+
+If the check fails, the Vesta earmarked for that door is **not lost** — it accumulates (the
+Alembic's `pending-*-lp` balance, unchanged from the first draft) and is re-offered to the same
+check next sweep, now larger, with a freshly-recomputed real cost from the Clad preview (amounts
+change, so `total-ignis-tax-needed` is recomputed each time, never cached).
+
+### 9.3 The Alembic schema, revised again
 
 ```pact
 (defschema Chryso|AlembicSchema
@@ -367,13 +422,18 @@ pending-frozen-lp   : decimal
   primed-id              : string
   enabled                : bool     ;; owner's own pause switch
   ignis-reserve-floor    : decimal  ;; §9.1 — applies to every leg
-  lp-minimum-value-stoa  : decimal  ;; §9.2 — applies to liquidity-adds only
   pending-native-lp      : decimal
   pending-sleeping-lp    : decimal
   pending-frozen-lp      : decimal
+  native-lp-last-add     : integer  ;; block-time of last successful add, per LP-bound door —
+  sleeping-lp-last-add   : integer  ;; drives the 7-day cooldown lookup in §9.2. 0 / absent means
+  frozen-lp-last-add     : integer  ;; "never added", which must read as "cooldown already elapsed"
 )
 (deftable Chryso|Alembic:{Chryso|AlembicSchema})   ;; key: account
 ```
+
+`lp-minimum-value-stoa` is REMOVED from this schema — superseded by the dynamic `K`/`K'` global
+constants in §9.2; there is nothing left for a per-account field to hold.
 
 ---
 
@@ -559,24 +619,43 @@ its own research task **when this subsystem is actually scheduled** — not now.
 - ~~`super-executors` field scope~~ — **CONFIRMED**: it is a field on the one shared
   `DALOS|AccountTable` schema every account has, not a Standard-only field; it is simply always
   `[]` for a Smart Account, enforced at the write path (§2.1).
+- ~~Keep the Admin-curated whitelist as a GATE?~~ — **RESOLVED, differently than proposed**: not
+  as a gate. Demoted to an informational "trusted" label (§2.1) — any user may name any Smart
+  Account as their super-executor at their own trust and risk; the registry only drives a UI
+  badge for the ones Ouronet itself vets.
+- ~~Is `RPS.URC_MemberStakedStoaValue` reusable for the LP-value check?~~ — **MOOT**. Replaced
+  entirely by `SWPLC.URCi_Add*LiquidityClad`'s `CompleteLiquidityAdditionData` (§9.2), which gives
+  the exact LP output AND the exact IGNIS cost in one read-only call — no RPS dependency, no
+  `/local` simulation of the mutating call needed.
+- ~~Is the LP-value threshold a flat STOA/IGNIS number?~~ — **RESOLVED**: no. It is a dynamic
+  multiplier (`K=5` baseline / `K=10` inside a 7-day per-door cooldown) of THIS add's own live
+  `total-ignis-tax-needed`, because per-account IGNIS discounts mean no flat "mean cost" holds
+  across users (§9.2).
+- ~~Does the IGNIS-to-STOA conversion need a new oracle?~~ — **RESOLVED**: no. Ouronet has no
+  external price oracle (closed ecosystem since leaving Kadena), so PID is a protocol constant
+  today (`U|CT::UR_STOA-PID|Price`, `$0.10`) and will become a Unity-pool-derived PIU after the
+  Unity genesis — CHRYSO depends on that one existing, already-used-everywhere reader, not a new
+  mechanism, and inherits the eventual migration for free (§9.2).
 
 **STILL OPEN:**
-1. **Keep the Admin-curated `DALOS|SuperExecutorRegistry` whitelist, or rely on call-site scoping
-   alone (§2.1)?** My recommendation is to keep it — it closes a phishing-shaped attack (a user
-   tricked into naming an unblessed account) that call-site scoping doesn't address, and the
-   storage cost is negligible (confirmed SHORT-shape). Needs the owner's sign-off, not just mine.
-2. **Is `RPS.URC_MemberStakedStoaValue` reusable as-is for a not-yet-staked `/local`-simulated LP
-   amount (§9.2), or does it need its own sibling reader?** Needs someone who knows RPS's "staked"
-   framing to confirm it isn't coupled to an actual stored position.
-3. Does `ignis-reserve-floor` (§9.1) also gate the **forge doors themselves** (Native/Sleeping/
+1. **The LP token's total-supply reader (§9.2)** — needed to turn `primary-lp`/`secondary-lp`
+   into a per-unit STOA ratio against `SWP.UR_StoaValue(swpair)`. Not yet located; small lookup,
+   not a design gap.
+2. Does `ignis-reserve-floor` (§9.1) also gate the **forge doors themselves** (Native/Sleeping/
    Frozen/Blessed minting), or only the downstream destination legs? My reading of the owner's
    "this should be for all operations" is yes, uniformly, but worth confirming since forging is
    cheap relative to LP and might not need the same protection.
-4. **Elite-custody recall (§10.1) — prime-and-wait vs a new batched AQP recall function?** Stays
+3. **Elite-custody recall (§10.1) — prime-and-wait vs a new batched AQP recall function?** Stays
    deferred along with the rest of §10 until V80 + Elite Staking UI land (see §10's updated
    trigger), but worth a provisional lean now rather than re-litigating from zero later.
-5. **The DPTF cleanup (§2.2.1)** — schedule it as its own, separately-reviewed work item whenever
+4. **The DPTF cleanup (§2.2.1)** — schedule it as its own, separately-reviewed work item whenever
    convenient; it is not a Forge dependency either way.
+5. **Confirm**: is the billing-side IGNIS peg (`UC_IgnisPrice`/`UC_IgnisDeter`, flat cents) truly
+   decoupled from the generation-side OURO-tied mint algorithm the owner described this round, or
+   do they interact in a way that matters for §9.2's math? Current assumption in this doc is that
+   they're independent — only the billing side (`total-ignis-tax-needed`) feeds the LP-value
+   check — but this was asserted, not verified against source, and should be before the check is
+   actually built.
 
 ---
 

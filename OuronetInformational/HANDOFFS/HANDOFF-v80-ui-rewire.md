@@ -6,6 +6,38 @@
 
 ---
 
+## STATUS: DONE, 2026-12-24 — OuronetUI 2.142.0, pushed to `origin/dev`
+
+**Everything below is IMPLEMENTED.** The document is kept as the reasoning, not as a worklist.
+Read it to understand *why* a thing was deleted; do not read it as outstanding work.
+
+What was built, against the sections below:
+
+| § | what happened |
+|---|---|
+| 1 | all four components deleted; the header button, batch bar, per-score action, pool-level Unstale, stale-holders panel and latch all gone |
+| 2 | `CC_Inject` → `C_Inject` in `aqpConsumerSpecs`; the chooser deleted outright rather than re-pointed |
+| 4 | the staleness column now reports WHICH MULTIPLIERS REACH a score; `forcedFixIgnis` removed rather than zeroed |
+| 7 | **`@ouronet/talos-registry` 2.27.0 published**, surface `13a69c45a3cddecf`; UI pinned to it |
+| 8b | `DPTF|C_ClearDispoForeign` spec, button and preview-parity block removed |
+| 9 | the registry delta landed with the republish |
+| — | **NEW, not in this document:** the CSV mass-movement now routes Elite-Auryn to `TS02-C4`, and **Score Boosting** pages were built on the Elite account and inside every booster class |
+
+**THE TWO THINGS THIS DOCUMENT DID NOT ANTICIPATE**, recorded because both were found by
+running rather than by reading:
+
+1. **The outage was wider than §1 implies.** `fvtChain.ts` read two deleted members —
+   `UR_FVT|StreamEligible` in `rowExpr` and `URC_CollectForcedFixIgnis` in `lanes` — and a
+   deleted member fails the WHOLE `/local` read, not just its field. `rowExpr` is interpolated
+   by both `catalogue` and `detail`, so one dead reader darkened every aggregator list and
+   every aggregator detail panel at once. The second failed **only for signed-in users**,
+   because its `account` ternary emitted the literal `"0.0"` when signed out.
+2. **The allocation ops needed a HOME, not just specs.** `C_SetDebSlot` / `C_SetBoostSlot` are
+   the only way a user spends the capacity the round introduces; unwired they would have made
+   the round's whole point unreachable. That is what the Score Boosting pages are.
+
+---
+
 ## 1. WHAT TO DELETE, AND WHY IT IS DELETION RATHER THAN REWIRING
 
 The UI currently contains a decision tree for choosing an inject. **There is no decision left.**

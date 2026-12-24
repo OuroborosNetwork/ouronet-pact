@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `TA7kQjCWMAivfOG5zesbX4VEV2fjD4RPOfGCj0dqaXs` |
-| deployed size | 230,920 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionRewardPerShareV18` |
+| module hash | `mSpz2-lVM8kHjQ3Jmd_KsReWZex97GsfWb9KM642UZQ` |
+| deployed size | 228,909 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionRewardPerShareV19` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact` |
 
 **Tables it owns** — 22
@@ -36,7 +36,7 @@ _To be written._
 
 `FVT|XE>ADMIT-DELEGATION`, `FVT|XE>DISPOSE-ROYALTY`, `FVT|XE>SWEEP-FIX`, `GOV`, `GOV|REPAIR-LANE-POT`, `GOV|RPS_ADMIN`, `P|RPS|CALLER`, `P|RPS|REMOTE-GOV`, `P|SECURE-CALLER`, `RPS|FEE>UNSTALED`, `RPS|XE>WRITE`, `SECURE`
 
-**Functions** — 400, grouped by what their prefix promises
+**Functions** — 393, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
@@ -51,22 +51,19 @@ _To be written._
 | `WI_` writers (insert) | 7 | one write site each | `WI_FvtRewardAggregate`, `WI_MultipletFamily`, `WI_QualitySplit`, `WI_RpsGlobal`, `WI_RpsMember`, `WI_RpsUser` …+1 |
 | `WU_` writers (update) | 4 | one write site each | `WU_AgencyFee`, `WU_FarmTemplate`, `WU_MemberCounts`, `WU_PendingMember` |
 | `WW_` writers (upsert) | 6 | one write site each | `WW_FvtScoreEntities`, `WW_MemberUserWeight`, `WW_RpsLanes`, `WW_RpsMember`, `WW_RpsStream`, `WW_UserPresence` |
-| `XI_` protected (internal) | 43 | this module only | `XI_AddRewardLink`, `XI_AddScoreEntity`, `XI_BookCollectUnclaimed`, `XI_BookStakeUnclaimedCounts`, `XI_BumpMemberCounts`, `XI_CheckpointStakeRps` …+37 |
-| `XE_` protected (external) | 48 | for other modules; opens with the IMC gate | `XE_AddRewardLink`, `XE_AddScoreEntity`, `XE_AdmitDelegationMember`, `XE_BankScorePendingRewards`, `XE_BookCollectUnclaimed`, `XE_BookStakeUnclaimedCounts` …+42 |
+| `XI_` protected (internal) | 41 | this module only | `XI_AddRewardLink`, `XI_AddScoreEntity`, `XI_BookCollectUnclaimed`, `XI_BookStakeUnclaimedCounts`, `XI_BumpMemberCounts`, `XI_CheckpointStakeRps` …+35 |
+| `XE_` protected (external) | 46 | for other modules; opens with the IMC gate | `XE_AddRewardLink`, `XE_AddScoreEntity`, `XE_AdmitDelegationMember`, `XE_BankScorePendingRewards`, `XE_BookCollectUnclaimed`, `XE_BookStakeUnclaimedCounts` …+40 |
 | `A_` admin | 1 | admin-key mutations | `A_RepairLanePot` |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
-| *(unclassified)* | 183 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi`, `UDC_FVT|MultipletFamily`, `UDC_FVT|RPS|Global`, `UDC_FVT|RPS|Member` …+177 |
+| *(unclassified)* | 180 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi`, `UDC_FVT|MultipletFamily`, `UDC_FVT|RPS|Global`, `UDC_FVT|RPS|Member` …+174 |
 
-> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
->
-> - **functions** on chain only: `WU_FvtForcedFixCount|Add`, `WU_FvtForcedFixCount|Zero`, `XE_FixUserFvtDeb`, `XE_FixUserFvtDebIn`, `XE_FixUserFvtDebPenalizedIn`, `XE_FixUserMemberDeb`, `XE_FvtFixUserChunk`, `XE_FvtForcedFixCount|Zero`
-> - **functions** in the repository only: `XE_ResettleUserBoostClass`, `XE_ResettleUserDebAllocation`, `XE_ResettleUserEntity`, `XI_ResettleUserBoostClass`, `XI_ResettleUserDebAllocation`, `XI_ResettleUserEntity`, `XI_ResettleUserMemberIn`
+> Repository and chain agree on every declared shape.
 
 **Capabilities** -- 12
 
 `FVT|XE>ADMIT-DELEGATION`, `FVT|XE>DISPOSE-ROYALTY`, `FVT|XE>SWEEP-FIX`, `GOV`, `GOV|REPAIR-LANE-POT`, `GOV|RPS_ADMIN`, `P|RPS|CALLER`, `P|RPS|REMOTE-GOV`, `P|SECURE-CALLER`, `RPS|FEE>UNSTALED`, `RPS|XE>WRITE`, `SECURE`
 
-**Functions** -- 400, grouped by what the prefix promises
+**Functions** -- 393, grouped by what the prefix promises
 
 *Cost readers* (1) — price an operation; the exec path and the preview both call these
 
@@ -104,13 +101,13 @@ _To be written._
 
 `A_RepairLanePot`, `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`
 
-*External entry* (55) — callable by other modules only
+*External entry* (52) — callable by other modules only
 
-`XE_2|SettleMemberTier2`, `XE_AddRewardLink`, `XE_AddScoreEntity`, `XE_AdmitDelegationMember`, `XE_BankScorePendingRewards`, `XE_BookCollectUnclaimed`, `XE_BookStakeUnclaimedCounts`, `XE_BurnRoyalty`, `XE_CheckpointStakeRps`, `XE_ClearFarmTemplate`, `XE_DropPending`, `XE_FixUserFvtDeb`, `XE_FixUserFvtDebIn`, `XE_FixUserFvtDebPenalizedIn`, `XE_FixUserMemberDeb`, `XE_FuelRoyalty`, `XE_FvtAddStream`, `XE_FvtFixUserChunk`, `XE_FvtForcedFixCount|Zero`, `XE_FvtInjectCore`, `XE_FvtRewardAggregate`, `XE_FvtSweepRecomputeChunk`, `XE_FvtSweepRecomputeWindow`, `XE_IssueMultipletFamily`, `XE_LatchFarmTemplate`, `XE_MemberVault|AvailableRewards`, `XE_QualitySplit`, `XE_RecomputeMemberCounts`, `XE_RegisterPending`, `XE_ReleaseStream`, `XE_RotateOwnership`, `XE_RpsGlobal`, `XE_RpsGlobal|AvailableRewards`, `XE_RpsPreScore`, `XE_RpsUser|BelowSettle`, `XE_RpsUser|LastRps`, `XE_RpsUser|PendingRewards`, `XE_ScoreEntityLink`, `XE_SetAgencyFee`, `XE_SetDsaVaultPins`, `XE_SetExternalOracle`, `XE_SetMemberCapture`, `XE_SetMemberDelegation`, `XE_SetMinInjectAmount`, `XE_SetMosaic`, `XE_SetOracleValidity`, `XE_SetSplitMode`, `XE_SweepSyncTripletLaneWeights`, `XE_SyncFvtPresence`, `XE_SyncFvtTotalDebMirrors`, `XE_SyncTripletLaneWeights`, `XE_ToggleRewardLink`, `XE_ToggleScoreEntityLink`, `XE_TransferRewardDptfFromVault`, `XE_WithdrawRoyalty`
+`XE_2|SettleMemberTier2`, `XE_AddRewardLink`, `XE_AddScoreEntity`, `XE_AdmitDelegationMember`, `XE_BankScorePendingRewards`, `XE_BookCollectUnclaimed`, `XE_BookStakeUnclaimedCounts`, `XE_BurnRoyalty`, `XE_CheckpointStakeRps`, `XE_ClearFarmTemplate`, `XE_DropPending`, `XE_FuelRoyalty`, `XE_FvtAddStream`, `XE_FvtInjectCore`, `XE_FvtRewardAggregate`, `XE_FvtSweepRecomputeChunk`, `XE_FvtSweepRecomputeWindow`, `XE_IssueMultipletFamily`, `XE_LatchFarmTemplate`, `XE_MemberVault|AvailableRewards`, `XE_QualitySplit`, `XE_RecomputeMemberCounts`, `XE_RegisterPending`, `XE_ReleaseStream`, `XE_ResettleUserBoostClass`, `XE_ResettleUserDebAllocation`, `XE_ResettleUserEntity`, `XE_RotateOwnership`, `XE_RpsGlobal`, `XE_RpsGlobal|AvailableRewards`, `XE_RpsPreScore`, `XE_RpsUser|BelowSettle`, `XE_RpsUser|LastRps`, `XE_RpsUser|PendingRewards`, `XE_ScoreEntityLink`, `XE_SetAgencyFee`, `XE_SetDsaVaultPins`, `XE_SetExternalOracle`, `XE_SetMemberCapture`, `XE_SetMemberDelegation`, `XE_SetMinInjectAmount`, `XE_SetMosaic`, `XE_SetOracleValidity`, `XE_SetSplitMode`, `XE_SweepSyncTripletLaneWeights`, `XE_SyncFvtPresence`, `XE_SyncFvtTotalDebMirrors`, `XE_SyncTripletLaneWeights`, `XE_ToggleRewardLink`, `XE_ToggleScoreEntityLink`, `XE_TransferRewardDptfFromVault`, `XE_WithdrawRoyalty`
 
-*Internal writes* (59) — this module only; writes under a capability
+*Internal writes* (57) — this module only; writes under a capability
 
-`XI_1|BankScorePendingRewards`, `XI_1|BookCollectUnclaimed`, `XI_1|BookUnclaimedForFvtRewardLine`, `XI_1|EnsureScoreRewardRows`, `XI_1|FarmSplitInject`, `XI_1|HeterogeneousLaneRoute`, `XI_1|SyncFarmGhostTvlForEmployedScores`, `XI_2|AdoptLegWeight`, `XI_2|BankUserTier1Pending`, `XI_2|BumpSelEarningUsers`, `XI_2|EnsureRpsMemberRow`, `XI_2|ReclassifyLeg`, `XI_2|RestoreMemberUnclaimedFromCounts`, `XI_2|RestoreUnclaimedFromCounts`, `XI_2|SettleMemberTier2`, `XI_2|UnstaleAgencyFees`, `XI_AddRewardLink`, `XI_AddScoreEntity`, `XI_BookCollectUnclaimed`, `XI_BookStakeUnclaimedCounts`, `XI_BumpMemberCounts`, `XI_CheckpointStakeRps`, `XI_ClearFarmTemplate`, `XI_DistributeInjectAmount`, `XI_DomBankBelow`, `XI_DomOpenEpoch`, `XI_DomRecord`, `XI_DomScalar`, `XI_DropPending`, `XI_FixUserFvtDeb`, `XI_FixUserFvtDebIn`, `XI_FixUserFvtDebPenalized`, `XI_FixUserFvtDebPenalizedIn`, `XI_FixUserMemberDeb`, `XI_FixUserMemberDebIn`, `XI_FvtInjectCore`, `XI_FvtSweepRecomputeChunk`, `XI_FvtSweepRecomputeWindow`, `XI_IssueMultipletFamily`, `XI_LatchFarmTemplate`, `XI_MarkFvtPresence`, `XI_NormalizeRoyalty`, `XI_RecomputeFvtPresence`, `XI_RegisterPending`, `XI_ReleaseStream`, `XI_RotateOwnership`, `XI_RpsPreScore`, `XI_SetMinInjectAmount`, `XI_SetMosaic`, `XI_SetSplitMode`, `XI_SweepRecomputeUserMember`, `XI_SweepRecomputeUserMemberIn`, `XI_SyncFarmGhostTvlForInject`, `XI_SyncFvtPresence`, `XI_SyncFvtTotalDebMirrors`, `XI_SyncTripletLaneWeights`, `XI_ToggleRewardLink`, `XI_ToggleScoreEntityLink`, `XI_TransferRewardDptfFromVault`
+`XI_1|BankScorePendingRewards`, `XI_1|BookCollectUnclaimed`, `XI_1|BookUnclaimedForFvtRewardLine`, `XI_1|EnsureScoreRewardRows`, `XI_1|FarmSplitInject`, `XI_1|HeterogeneousLaneRoute`, `XI_1|SyncFarmGhostTvlForEmployedScores`, `XI_2|AdoptLegWeight`, `XI_2|BankUserTier1Pending`, `XI_2|BumpSelEarningUsers`, `XI_2|EnsureRpsMemberRow`, `XI_2|ReclassifyLeg`, `XI_2|RestoreMemberUnclaimedFromCounts`, `XI_2|RestoreUnclaimedFromCounts`, `XI_2|SettleMemberTier2`, `XI_2|UnstaleAgencyFees`, `XI_AddRewardLink`, `XI_AddScoreEntity`, `XI_BookCollectUnclaimed`, `XI_BookStakeUnclaimedCounts`, `XI_BumpMemberCounts`, `XI_CheckpointStakeRps`, `XI_ClearFarmTemplate`, `XI_DistributeInjectAmount`, `XI_DomBankBelow`, `XI_DomOpenEpoch`, `XI_DomRecord`, `XI_DomScalar`, `XI_DropPending`, `XI_FvtInjectCore`, `XI_FvtSweepRecomputeChunk`, `XI_FvtSweepRecomputeWindow`, `XI_IssueMultipletFamily`, `XI_LatchFarmTemplate`, `XI_MarkFvtPresence`, `XI_NormalizeRoyalty`, `XI_RecomputeFvtPresence`, `XI_RegisterPending`, `XI_ReleaseStream`, `XI_ResettleUserBoostClass`, `XI_ResettleUserDebAllocation`, `XI_ResettleUserEntity`, `XI_ResettleUserMemberIn`, `XI_RotateOwnership`, `XI_RpsPreScore`, `XI_SetMinInjectAmount`, `XI_SetMosaic`, `XI_SetSplitMode`, `XI_SweepRecomputeUserMember`, `XI_SweepRecomputeUserMemberIn`, `XI_SyncFarmGhostTvlForInject`, `XI_SyncFvtPresence`, `XI_SyncFvtTotalDebMirrors`, `XI_SyncTripletLaneWeights`, `XI_ToggleRewardLink`, `XI_ToggleScoreEntityLink`, `XI_TransferRewardDptfFromVault`
 
 *Policy* (2) — inter-module authorisation
 
@@ -120,9 +117,9 @@ _To be written._
 
 `GOV|Demiurgoi`
 
-*Unclassified* (77) — no known prefix -- worth asking why
+*Unclassified* (75) — no known prefix -- worth asking why
 
-`CT_AqpScName`, `CT_Bar`, `UCk_FarmPending`, `UCk_ForcedFixCount`, `UCk_MemberUserWeight`, `UCk_MultipletFamily`, `UCk_RpsGlobal`, `UCk_RpsMember`, `UCk_RpsStream`, `UCk_RpsUser`, `UCk_ScoreEntityLink`, `UCk_UserPresence`, `WI_FvtRewardAggregate`, `WI_MultipletFamily`, `WI_QualitySplit`, `WI_RpsGlobal`, `WI_RpsMember`, `WI_RpsUser`, `WI_ScoreEntityLink`, `WU2_Fvt|MosaicPolicy`, `WU_AgencyFee`, `WU_FarmTemplate`, `WU_FarmTemplate|Clear`, `WU_FvtForcedFixCount|Add`, `WU_FvtForcedFixCount|Zero`, `WU_Fvt|DsaFamilyId`, `WU_Fvt|DsaUnitScore`, `WU_Fvt|EarningLegCount`, `WU_Fvt|EnabledRewardCount`, `WU_Fvt|MemberLinkCount`, `WU_Fvt|MembershipMode`, `WU_Fvt|Mosaic`, `WU_Fvt|OwnerKonto`, `WU_Fvt|SplitMode`, `WU_Fvt|TotalDebScore`, `WU_Fvt|TotalGhostTvlWeight`, `WU_MemberCounts`, `WU_MemberVault|AvailableRewards`, `WU_MemberVault|DormantClaimCount`, `WU_MemberVault|UnclaimedCount`, `WU_MemberVault|UnclaimedCountSet`, `WU_PendingMember`, `WU_PendingMember|Clear`, `WU_RpsGlobal|AvailableRewards`, `WU_RpsGlobal|CurrentRps`, `WU_RpsGlobal|DormantClaimCount`, `WU_RpsGlobal|Epoch`, `WU_RpsGlobal|MinInjectAmount`, `WU_RpsGlobal|RewardEnabled`, `WU_RpsGlobal|RoyaltyRewards`, `WU_RpsGlobal|StreamCount`, `WU_RpsGlobal|StreamLastRelease`, `WU_RpsGlobal|StreamUnreleased`, `WU_RpsGlobal|UnclaimedCount`, `WU_RpsGlobal|ZombieRewards`, `WU_RpsUser|BelowSettle`, `WU_RpsUser|LastRps`, `WU_RpsUser|PendingRewards`, `WU_RpsUser|Weight`, `WU_SEL|EarningUserCount`, `WU_ScoreEntityLink|Capture`, `WU_ScoreEntityLink|Delegation`, `WU_ScoreEntityLink|Enabled`, `WU_ScoreEntityLink|GhostTvlWeight`, `WU_ScoreEntityLink|TotalLaneWeight`, `WW_FvtScoreEntities`, `WW_MemberUserWeight`, `WW_RpsLanes`, `WW_RpsMember`, `WW_RpsStream`, `WW_UserPresence`, `XIv_1|DominanceSplitPay`, `XIv_2|BumpFvtEarningLegs`, `XIv_2|BumpMemberVaultDormant`, `XIv_2|BumpRpsGlobalDormant`, `XIv_2|BumpRpsGlobalUnclaimed`, `XIv_FvtAddStream`
+`CT_AqpScName`, `CT_Bar`, `UCk_FarmPending`, `UCk_ForcedFixCount`, `UCk_MemberUserWeight`, `UCk_MultipletFamily`, `UCk_RpsGlobal`, `UCk_RpsMember`, `UCk_RpsStream`, `UCk_RpsUser`, `UCk_ScoreEntityLink`, `UCk_UserPresence`, `WI_FvtRewardAggregate`, `WI_MultipletFamily`, `WI_QualitySplit`, `WI_RpsGlobal`, `WI_RpsMember`, `WI_RpsUser`, `WI_ScoreEntityLink`, `WU2_Fvt|MosaicPolicy`, `WU_AgencyFee`, `WU_FarmTemplate`, `WU_FarmTemplate|Clear`, `WU_Fvt|DsaFamilyId`, `WU_Fvt|DsaUnitScore`, `WU_Fvt|EarningLegCount`, `WU_Fvt|EnabledRewardCount`, `WU_Fvt|MemberLinkCount`, `WU_Fvt|MembershipMode`, `WU_Fvt|Mosaic`, `WU_Fvt|OwnerKonto`, `WU_Fvt|SplitMode`, `WU_Fvt|TotalDebScore`, `WU_Fvt|TotalGhostTvlWeight`, `WU_MemberCounts`, `WU_MemberVault|AvailableRewards`, `WU_MemberVault|DormantClaimCount`, `WU_MemberVault|UnclaimedCount`, `WU_MemberVault|UnclaimedCountSet`, `WU_PendingMember`, `WU_PendingMember|Clear`, `WU_RpsGlobal|AvailableRewards`, `WU_RpsGlobal|CurrentRps`, `WU_RpsGlobal|DormantClaimCount`, `WU_RpsGlobal|Epoch`, `WU_RpsGlobal|MinInjectAmount`, `WU_RpsGlobal|RewardEnabled`, `WU_RpsGlobal|RoyaltyRewards`, `WU_RpsGlobal|StreamCount`, `WU_RpsGlobal|StreamLastRelease`, `WU_RpsGlobal|StreamUnreleased`, `WU_RpsGlobal|UnclaimedCount`, `WU_RpsGlobal|ZombieRewards`, `WU_RpsUser|BelowSettle`, `WU_RpsUser|LastRps`, `WU_RpsUser|PendingRewards`, `WU_RpsUser|Weight`, `WU_SEL|EarningUserCount`, `WU_ScoreEntityLink|Capture`, `WU_ScoreEntityLink|Delegation`, `WU_ScoreEntityLink|Enabled`, `WU_ScoreEntityLink|GhostTvlWeight`, `WU_ScoreEntityLink|TotalLaneWeight`, `WW_FvtScoreEntities`, `WW_MemberUserWeight`, `WW_RpsLanes`, `WW_RpsMember`, `WW_RpsStream`, `WW_UserPresence`, `XIv_1|DominanceSplitPay`, `XIv_2|BumpFvtEarningLegs`, `XIv_2|BumpMemberVaultDormant`, `XIv_2|BumpRpsGlobalDormant`, `XIv_2|BumpRpsGlobalUnclaimed`, `XIv_FvtAddStream`
 <!-- @end:module-page:RPS -->
 
 ## Traps

@@ -19,55 +19,57 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `QgRIQP0gM828A1-6xgoplr1GQLAm3Xe4su0DXsAS4pM` |
-| deployed size | 8,857 characters |
-| implements | `OuronetPolicyV2`, `EliteV2` |
+| module hash | `A2QkL0ucNNV1WZxQMSSX72WwRyLkaDgMdMsLn1t1rGM` |
+| deployed size | 9,900 characters |
+| implements | `OuronetPolicyV2`, `EliteV3` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact` |
 
-**Tables it owns** — 2
+**Tables it owns** — 3
 
-`P|MT`, `P|T`
+`ELITE|T|Orchestration`, `P|MT`, `P|T`
+
+**Schemas** — 1
+
+`ELITE|Orchestration`
 
 **Capabilities** — 5
 
 `GOV`, `GOV|ELITE_ADMIN`, `P|ELITE|CALLER`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** — 16, grouped by what their prefix promises
+**Functions** — 19, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
-| `URC_` derived reads | 2 | read and derive; no enforce | `URC_EliteAurynzSupply`, `URC_IzIdEA` |
+| `URC_` derived reads | 3 | read and derive; no enforce | `URC_DebWouldMove`, `URC_EliteAurynzSupply`, `URC_IzIdEA` |
+| `UR_` readers | 1 | table reads; no enforce, no writes | `UR_OrchestrationLive` |
 | `XE_` protected (external) | 2 | for other modules; opens with the IMC gate | `XE_UpdateElite`, `XE_UpdateEliteSingle` |
+| `A_` admin | 1 | admin-key mutations | `A_SetOrchestrationLive` |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 3 | carries no StoicSyntax prefix | `CT_Bar`, `CT_Namespace`, `GOV|Demiurgoi` |
 
-> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
->
-> - **schemas** in the repository only: `ELITE|Orchestration`
-> - **tables** in the repository only: `ELITE|T|Orchestration`
-> - **functions** in the repository only: `A_SetOrchestrationLive`, `URC_DebWouldMove`, `UR_OrchestrationLive`
+> Repository and chain agree on every declared shape.
 
 **Capabilities** -- 5
 
 `GOV`, `GOV|ELITE_ADMIN`, `P|ELITE|CALLER`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** -- 16, grouped by what the prefix promises
+**Functions** -- 19, grouped by what the prefix promises
 
-*Derived reads* (2) — read and compute; no enforce
+*Derived reads* (3) — read and compute; no enforce
 
-`URC_EliteAurynzSupply`, `URC_IzIdEA`
+`URC_DebWouldMove`, `URC_EliteAurynzSupply`, `URC_IzIdEA`
 
-*Point reads* (1) — one row or field by key
+*Point reads* (2) — one row or field by key
 
-`P|UR_IMP`
+`P|UR_IMP`, `UR_OrchestrationLive`
 
 *Validators* (1) — read and enforce; failure aborts
 
 `P|UEV_IMC`
 
-*Admin* (5) — admin-key mutations
+*Admin* (6) — admin-key mutations
 
-`P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`
+`A_SetOrchestrationLive`, `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`
 
 *External entry* (2) — callable by other modules only
 

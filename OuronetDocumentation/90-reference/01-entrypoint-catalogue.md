@@ -3,18 +3,18 @@
 > **This page is GENERATED.** Edit `REPL/tools/_docsref.py`, never this file — the
 > gate regenerates it and diffs the result. It carries no prose for that reason.
 
-Every client entrypoint Ouronet exposes — **478** of them — with the preview
+Every client entrypoint Ouronet exposes — **488** of them — with the preview
 that prices it and whether the gas station pays for it.
 
 **Bind preview arguments by NAME, never by position.** A preview's parameter list
-differs from its entrypoint's in **457**
+differs from its entrypoint's in **453**
 cases. Positional binding does not fail — the values are mostly strings, so a wrong
 mapping type-checks and returns a confident price for a different question.
 
 | sponsorship | entrypoints |
 |---|---:|
-| fully sponsored | 460 |
-| step-0-only | 10 |
+| fully sponsored | 471 |
+| step-0-only | 9 |
 | not sponsored | 8 |
 
 ## ATS
@@ -74,7 +74,6 @@ mapping type-checks and returns a confident price for a different question.
 | `DPTF|C_BulkTransfer` | `INFO-ONE.INFO_DPTF|BulkTransfer` | yes |
 | `DPTF|C_Burn` | `INFO-ONE.INFO_DPTF|Burn` | yes |
 | `DPTF|C_ClearDispo` | `INFO-ONE.INFO_DPTF|ClearDispo` | yes |
-| `DPTF|C_ClearDispoForeign` | `INFO-ONE.INFO_DPTF|ClearDispoForeign` | yes |
 | `DPTF|C_Control` | `INFO-ONE.INFO_DPTF|Control` | yes |
 | `DPTF|C_DeployAccount` | `INFO-ONE.INFO_DPTF|DeployAccount` | yes |
 | `DPTF|C_DonateFees` | `INFO-ONE.INFO_DPTF|DonateFees` | yes |
@@ -425,27 +424,22 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-EVCT|C_EvictSingleReward` | `AQP-INFO.INFO_AQP-EVCT|EvictSingleReward` | yes |
 | `AQP-EVCT|Cp_EvictMultiRewards` | `AQP-INFO.INFO_AQP-EVCT|EvictMultiRewards` | yes |
 | `AQP-FVT|CC_ClearPoolSweep` | `AQP-INFO.INFO_AQP-FVT|ClearPoolSweep` | yes |
-| `AQP-FVT|CC_Inject` | `AQP-INFO.INFO_AQP-FVT|Inject` | yes |
-| `AQP-FVT|CC_InjectFinalize` | `AQP-INFO.INFO_AQP-FVT|InjectFinalize` | yes |
 | `AQP-FVT|CC_SweepBegin` | `AQP-INFO.INFO_AQP-FVT|SweepBegin` | yes |
 | `AQP-FVT|CC_SweepRevokeAnchor` | `AQP-INFO.INFO_AQP-FVT|SweepRevokeAnchor` | yes |
-| `AQP-FVT|CCp_InjectFixChunk` | `AQP-INFO.INFO_AQP-FVT|InjectFixChunk` | yes |
 | `AQP-FVT|CCp_SweepRecomputeChunk` | `AQP-INFO.INFO_AQP-FVT|SweepRecomputeChunk` | yes |
-| `AQP-FVT|CCp_UnstaleAll` | `AQP-INFO.INFO_AQP-FVT|UnstaleAll` | yes |
 | `AQP-FVT|C_AddRewardLink` | `AQP-INFO.INFO_AQP-FVT|AddRewardLink` | yes |
 | `AQP-FVT|C_AddScoreEntity` | `AQP-INFO.INFO_AQP-FVT|AddScoreEntity` | yes |
 | `AQP-FVT|C_AdmitScoreEntity` | `AQP-INFO.INFO_AQP-FVT|AdmitScoreEntity` | yes |
 | `AQP-FVT|C_ClearFarmTemplate` | `AQP-INFO.INFO_AQP-FVT|ClearFarmTemplate` | yes |
 | `AQP-FVT|C_Collect` | `AQP-INFO.INFO_AQP-FVT|Collect` | yes |
 | `AQP-FVT|C_Control` | `AQP-INFO.INFO_AQP-FVT|Control` | yes |
-| `AQP-FVT|C_InjectCurrent` | `AQP-INFO.INFO_AQP-FVT|InjectCurrent` | yes |
+| `AQP-FVT|C_Inject` | `AQP-INFO.INFO_AQP-FVT|Inject` | yes |
 | `AQP-FVT|C_InjectStream` | `AQP-INFO.INFO_AQP-FVT|InjectStream` | yes |
 | `AQP-FVT|C_Issue` | `AQP-INFO.INFO_AQP-FVT|Issue` | yes |
 | `AQP-FVT|C_IssueGenericEarningVault` | `AQP-INFO.INFO_AQP-FVT|IssueGenericEarningVault` | yes |
 | `AQP-FVT|C_IssueMultipletFamily` | `AQP-INFO.INFO_AQP-FVT|IssueMultipletFamily` | yes |
 | `AQP-FVT|C_IssueScoreFromLatchedTemplate` | `—` | yes |
 | `AQP-FVT|C_LatchFarmTemplate` | `AQP-INFO.INFO_AQP-FVT|LatchFarmTemplate` | yes |
-| `AQP-FVT|C_LatchStreamEligible` | `AQP-INFO.INFO_AQP-FVT|LatchStreamEligible` | yes |
 | `AQP-FVT|C_RecomputeMemberCounts` | `AQP-INFO.INFO_AQP-FVT|RecomputeMemberCounts` | yes |
 | `AQP-FVT|C_RegisterScoreEntity` | `AQP-INFO.INFO_AQP-FVT|RegisterScoreEntity` | yes |
 | `AQP-FVT|C_RejectScoreEntity` | `AQP-INFO.INFO_AQP-FVT|RejectScoreEntity` | yes |
@@ -457,9 +451,7 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-FVT|C_SetSplitMode` | `AQP-INFO.INFO_AQP-FVT|SetSplitMode` | yes |
 | `AQP-FVT|C_ToggleRewardLink` | `AQP-INFO.INFO_AQP-FVT|ToggleRewardLink` | yes |
 | `AQP-FVT|C_ToggleScoreEntityLink` | `AQP-INFO.INFO_AQP-FVT|ToggleScoreEntityLink` | yes |
-| `AQP-FVT|C_UnstaleMyScores` | `AQP-INFO.INFO_AQP-FVT|UnstaleMyScores` | yes |
 | `AQP-FVT|C_WithdrawScoreEntity` | `AQP-INFO.INFO_AQP-FVT|WithdrawScoreEntity` | yes |
-| `AQP-FVT|Cp_FvtFixSlice` | `AQP-INFO.INFO_AQP-FVT|FvtFixSlice` | yes |
 | `AQP-POOL|CC_FinalizeScoreRevoke` | `AQP-INFO.INFO_AQP-POOL|FinalizeScoreRevoke` | yes |
 | `AQP-POOL|CC_FullVacate` | `AQP-INFO.INFO_AQP-POOL|FullVacate` | yes |
 | `AQP-POOL|CC_ReassignCollectableStakeBeneficiary` | `AQP-INFO.INFO_AQP-POOL|ReassignCollectableStakeBeneficiary` | yes |
@@ -513,6 +505,8 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-SCR|C_IssueTrueFungibleScore` | `AQP-INFO.INFO_AQP-SCR|IssueTrueFungibleScore` | yes |
 | `AQP-SCR|C_LockScoreDrift` | `AQP-INFO.INFO_AQP-SCR|LockScoreDrift` | yes |
 | `AQP-SCR|C_RotateScoreOwnership` | `AQP-INFO.INFO_AQP-SCR|RotateScoreOwnership` | yes |
+| `AQP-SCR|C_SetBoostSlot` | `AQP-INFO.INFO_AQP-SCR|SetBoostSlot` | yes |
+| `AQP-SCR|C_SetDebSlot` | `AQP-INFO.INFO_AQP-SCR|SetDebSlot` | yes |
 | `AQP-SCR|C_SetSingleShareWeight` | `AQP-INFO.INFO_AQP-SCR|SetSingleShareWeight` | yes |
 | `AQP-STAKE|C_ReassignCollectableStakeBeneficiary` | `AQP-INFO.INFO_AQP-STAKE|ReassignCollectableStakeBeneficiary` | yes |
 | `AQP-STAKE|C_ReassignOrtoStakeBeneficiary` | `AQP-INFO.INFO_AQP-STAKE|ReassignOrtoStakeBeneficiary` | yes |
@@ -525,8 +519,29 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-STAKE|C_UnstakeOrtoFungible` | `AQP-INFO.INFO_AQP-STAKE|UnstakeOrtoFungible` | yes |
 | `AQP-STAKE|C_UnstakeSemiFungibleCollectable` | `AQP-INFO.INFO_AQP-STAKE|UnstakeSemiFungibleCollectable` | yes |
 | `AQP-STAKE|C_UnstakeTrueFungible` | `AQP-INFO.INFO_AQP-STAKE|UnstakeTrueFungible` | yes |
-| `MTX-AQP|2|CC_Inject` | `AQP-INFO.INFO_AQP-MTX|2Inject` | *step-0-only* |
 | `MTX-AQP|2|CC_SweepRevokeAnchor` | `AQP-INFO.INFO_AQP-MTX|2SweepRevokeAnchor` | *step-0-only* |
+
+## TS02-C4
+
+| entrypoint | preview | sponsored |
+|---|---|---|
+| `ELITE|C_BulkTransfer` | `—` | yes |
+| `ELITE|C_Burn` | `—` | yes |
+| `ELITE|C_ClearDispo` | `—` | yes |
+| `ELITE|C_Coil` | `—` | yes |
+| `ELITE|C_ColdRecovery` | `—` | yes |
+| `ELITE|C_Curl` | `—` | yes |
+| `ELITE|C_DirectRecovery` | `—` | yes |
+| `ELITE|C_HotRecovery` | `—` | yes |
+| `ELITE|C_Mint` | `—` | yes |
+| `ELITE|C_MultiBulkTransfer` | `—` | yes |
+| `ELITE|C_MultiTransfer` | `—` | yes |
+| `ELITE|C_ResettleScores` | `—` | yes |
+| `ELITE|C_Transfer` | `—` | yes |
+| `ELITE|C_Transmute` | `—` | yes |
+| `ELITE|C_UpdateEliteAccount` | `—` | yes |
+| `ELITE|C_Wipe` | `—` | yes |
+| `ELITE|C_WipeSlim` | `—` | yes |
 
 ## TS02-CPAD
 

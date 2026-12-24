@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `A8VvZKQEwaWme7XLGcWs8ZPv0s2N_gV3BDpmCO9Hc5c` |
+| module hash | `TEazeFXD8_-7Q4HGXudF6UUt7ZYdHhN6z61a8hGXGU4` |
 | deployed size | 46,939 characters |
 | implements | `OuronetPolicyV2`, `DemiourgosLaunchpadV3` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact` |

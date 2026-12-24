@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `4EIbLKJRbqBLniN80nzSC4eaeUYnDGOhcIdsMZhXpjQ` |
+| module hash | `pIbmLqzRukEjjH77RiPlmURGM3fNSKS1XWQ1w3tgBBc` |
 | deployed size | 103,902 characters |
 | implements | `OuronetPolicyV2`, `BrandingUsagePrimaryV4`, `AutostakeV4`, `AutostakeComputerV3` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/08_ATS.pact` |

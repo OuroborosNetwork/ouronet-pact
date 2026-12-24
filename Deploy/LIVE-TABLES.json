@@ -248,6 +248,8 @@
   "TS02-C2.P|T": true,
   "TS02-C3.P|MT": true,
   "TS02-C3.P|T": true,
+  "TS02-C4.P|MT": true,
+  "TS02-C4.P|T": true,
   "TS02-CPAD.P|MT": true,
   "TS02-CPAD.P|T": true,
   "TS02-DPAD.P|MT": true,

@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `KuSu-t1VpnSQYyMuhelZabavLG9_4gr8iwQ_-2PtIpQ` |
+| module hash | `1sXMjmCaPtEd11n_TR_ry11x5Y0ZlxJHVI3NfN-2268` |
 | deployed size | 79,853 characters |
 | implements | `OuronetPolicyV2`, `AcquisitionAnchorsV4` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact` |

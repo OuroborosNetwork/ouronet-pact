@@ -12,14 +12,38 @@ Measured against mainnet and the consumer registry on 2026-09-27. Figures were r
 
 An Ouronet price is not a constant you can look up and multiply. It is a multi-leg computation
 over live state — tier discounts, fee toggles, per-pool settings, route length — assembled by
-`URCi_` cost readers inside the contracts. `DPTF|C_ClearDispoForeign` is priced by a five-leg
+`URCi_` cost readers inside the contracts. `DPTF|C_ClearDispo` is priced by a five-leg
 concatenation that exists nowhere outside its reader.
 
 So the only honest way to show a cost is to **ask the chain**, through the `INFO_` reader paired
-with the operation. The registry carries **490** of them, paired with **477 of the 478** client
+with the operation. The registry carries **483** of them, paired with **470 of the 488** client
 entrypoints.
 
-**ONE IS UNPAIRED, down from two: the NAMING MISTAKE is fixed and shipped.** For a stretch
+**EIGHTEEN ARE UNPAIRED, AND SEVENTEEN OF THEM ARE A DECISION RATHER THAN A GAP (PureV80).**
+That distinction is the whole of this section's rule, so it has to be made before the number is
+read. `TS02-C4`, the Elite-Auryn orchestrator, carries sixteen doors that are each the EXACT
+twin of an op that already exists and is already previewed -- `ELITE|C_Transfer` against
+`DPTF|C_Transfer`, `ELITE|C_Coil` against `ATS|C_Coil` -- plus `ELITE|C_ResettleScores`, which
+has no twin and collects nothing at all. Generic and twin call the SAME unmodified core
+function and are separated only by an id guard, so the twin's quote IS the quote, and the
+resettle leg the orchestrated door adds collects **no IGNIS**.
+
+Owner ruling, 2026-12-24: *"The info previews are the same for the elite-auryn functions, so
+they dont need to be built."* Writing sixteen readers that each duplicate an existing one would
+be sixteen more things to keep in agreement with a figure that is identical by construction --
+and each a place for the two to drift apart.
+
+**SO A CONSUMER MUST STILL CHECK `.preview` FIRST**, and when it is absent for one of these,
+read the GENERIC twin's. That is a real obligation, not a footnote: the same code path that
+would render a cost renders nothing, and a client that assumes the preview exists shows an
+empty cost zone on the Elite door only.
+
+**THE EIGHTEENTH IS THE GENUINE GAP**, and it is the survivor of every round below:
+`AQP-FVT|C_IssueScoreFromLatchedTemplate`, unpaired since PureV63. **One** was unpaired before
+V80, and the history of how that number moved is kept below because it is the evidence that
+this figure is a measurement rather than a property.
+
+**IT WAS ONCE TWO, AND THE SECOND WAS A NAMING MISTAKE.** For a stretch
 after PureV71 this read TWO, and the second was never a missing reader at all --
 `AQP-FVT|CC_InjectCurrent` shipped WITH a preview that answered correctly on chain, but the
 registry pairs BY NAME and the reader was called `INFO_AQP-FVT|LightInject`. The entrypoint had
@@ -55,8 +79,9 @@ engage because the client could not quote a cost against the IGNIS they held.
 
 PureV52 gave all three a preview (`URCi_IssueAgency` on the core, three `INFO_AQP-DSA|*` readers
 on AQP-INFO), and `unpaired` reached **0** for the first time since this figure was checked. It
-held until PureV63. **ONE IS UNPAIRED** today, and that figure is a measurement, never a
-property.
+held until PureV63. **EIGHTEEN ARE UNPAIRED** today -- seventeen of them the previewed-by-twin
+decision recorded at the top of this section, one the real gap -- and that figure is a
+measurement, never a property.
 
 **DO NOT READ IT AS A GUARANTEE — THIS PARAGRAPH HAS WATCHED IT BREAK TWICE AND BE REPAIRED
 ONCE.** The sentence that stood here said a client assuming a preview exists "is relying on a
@@ -66,6 +91,13 @@ beneficiary reassigns and the eight stake/unstake pairs — ahead of their `INFO
 `unpaired` from 1 to 12. PureV77 shipped the eleven readers the following day and took it back
 to 1; `previews` went 479 → 490 and `paired` 466 → 477. The survivor is
 `AQP-FVT|C_IssueScoreFromLatchedTemplate`, unpaired since PureV63 and unrelated to either round.
+
+**PureV80 THEN MOVED EVERY ONE OF THESE FIGURES, AND NOT ALL IN THE SAME DIRECTION.** It
+DELETED nine previewed entrypoints with the staleness subsystem they belonged to, and added
+seventeen that are previewed by twin: `previews` 490 → **483**, `paired` 477 → **470**,
+`unpaired` 1 → **18**. A reader comparing only the headline would conclude the surface got
+worse at pricing itself. It did not -- the unpriceable set grew by a category that is priced
+somewhere else on purpose, and shrank by nine operations that no longer exist.
 
 **THE COST WAS NOT THEORETICAL, WHICH IS WHY IT TOOK A ROUND OF ITS OWN.**
 `generate-execution-specs.py` emits an entrypoint with no preview as the string
@@ -109,8 +141,14 @@ SEE will hide anything misnamed, and it will hide it silently.
 
 ## 1. The hazard that dominates everything else
 
-**457 of the 477 entrypoints have a preview whose parameter list differs from their own.**
-Only 20 match. Different names, different order, different arity.
+**453 of the 470 entrypoints have a preview whose parameter list differs from their own.**
+Only 17 match. Different names, different order, different arity.
+
+Both figures fell with PureV80 and NEITHER fell because a pair started agreeing. Measured
+against the previous artefact rather than inferred: the matching pairs lost were
+`DPTF|C_ClearDispoForeign`, `AQP-FVT|CCp_InjectFixChunk` and `AQP-FVT|CCp_UnstaleAll`, all
+three deleted outright. Nothing crossed from the differing side to the matching one, which is
+what would actually weaken the claim this section is built on.
 
 A live example — the two are not close:
 
@@ -240,7 +278,9 @@ The general shape is `CATEGORY|C_Action` → `INFO_CATEGORY|Action`, but it does
 - **Category aliases** — Talos says `LQD|`, the preview says `LIQUID|`.
 - **Spelling** — `C_Redem…` against `INFO_Redeem…`.
 
-**Twenty-three** entrypoints have a reader that exists but does not fit the pattern. Rather than
+**Twenty-two** entrypoints have a reader that exists but does not fit the pattern (was
+twenty-three; PureV80 deleted `DPTF|C_ClearDispoForeign`, whose `INFO_DPTF|ClearDispoForeign`
+was one of them). Rather than
 loosen the match — which risks pairing an operation with the WRONG preview, and a wrong price
 shown to a user is worse than none — each is recorded as an explicit exception, and the registry
 reports which entrypoints were paired that way.

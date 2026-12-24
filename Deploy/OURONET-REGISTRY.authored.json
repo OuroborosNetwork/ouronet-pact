@@ -294,25 +294,11 @@
    "axis": "accounts",
    "reason": "A Hydra fed slice: the Hydra canon has the UI run a URH_ preflight and partition its output into capacity-bounded slices, so cutting this list client-side IS the intended use. `execution.mode` already says the slices are order-independent; what it does not say is WHICH parameter is the slice, which is why this block is needed before any consumer may cut one. Per-holder on the same evidence: \"one read and one delta write each, so the quote tracks the slice the caller means to send\"."
   },
-  "TS02-C3.AQP-FVT|Cp_FvtFixSlice": {
-   "kind": "list",
-   "shape": "partition",
-   "axis": "users",
-   "reason": "A Hydra fed slice: the Hydra canon has the UI run a URH_ preflight and partition its output into capacity-bounded slices, so cutting this list client-side IS the intended use. `execution.mode` already says the slices are order-independent; what it does not say is WHICH parameter is the slice, which is why this block is needed before any consumer may cut one. This entrypoint EXISTS to parallelise the sequential fixer -- INFO_ calls it \"the sequential fixer it parallelises\" -- so per-user independence is the premise of its own existence. Gas-station subsidised, so splitting costs the patron nothing either."
-  },
   "TS02-C3.AQP-POOL|CCp_StakeSpecialCustodial": {
    "kind": "list",
    "shape": "partition",
    "axis": "nonces",
    "reason": "A Hydra fed slice: the Hydra canon has the UI run a URH_ preflight and partition its output into capacity-bounded slices, so cutting this list client-side IS the intended use. `execution.mode` already says the slices are order-independent; what it does not say is WHICH parameter is the slice, which is why this block is needed before any consumer may cut one. INFO_ states it is \"IDENTICAL IGNIS TO AN ORDINARY ORTO STAKE, and that is a fact about the code rather than an approximation: custody runs the SAME phase chain (XI_OrtoStakePhases)\" -- so it inherits the per-nonce independence already recorded for the ordinary collectable stakes above."
-  },
-  "TS02-C3.AQP-FVT|CC_Inject": {
-   "kind": "cursor",
-   "via": "TS02-C3.AQP-FVT|CCp_InjectFixChunk",
-   "progress": [
-    "AQP-FVT.URH_FvtStalePresentUsers"
-   ],
-   "reason": "The work is LIST-SHAPED but the list is not in the signature -- this entrypoint takes no list at all, and the set it traverses lives in chain state. So a client has nothing to cut, and `kind: list` would invite it to slice an argument that does not exist.\n\nA DEFPACT IS THE WRONG TOOL HERE, which is the distinction the taxonomy was missing (owner, 2026-10-27): a defpact's step count is FIXED by its definition while this workload has no fixed length, so a 2-step twin caps it at two steps forever. The scalable expression is the pager below -- unbounded in calls, each advancing stored progress, and STRICTLY SEQUENTIAL because two of them race the cursor. Repeat until the progress read says done.\n\nMEASURED LIVE: an inject on a 5-score pool cost ~257,000 gas, and it scales with the score and present-user sets -- so this is the first route in the registry expected to be needed in practice rather than in principle."
   },
   "TS02-C3.AQP-FVT|CC_SweepRevokeAnchor": {
    "kind": "cursor",
@@ -423,6 +409,20 @@
     "note": "One owner-leg carrying hundreds of nonces is still too large for a transaction, so that leg's own nonce list is cut too, in step with its amounts. Each nonce is an independent position."
    },
    "reason": "A Hydra fed slice: the canon has the UI run a URH_ preflight and partition its output into capacity-bounded slices, so cutting this list client-side IS the intended use. `execution.mode` already says the slices are order-independent; it does not say which parameter is the slice, which is what this block adds. A per-leg fan-out, and SAFE TO CUT ANYWHERE -- established by reading the exec rather than from the INFO_ text, which misleads. That text says settle fires \"only for beneficiaries fully drained THIS ROUND\", which reads as a per-CALL condition. The implementation is not:\n\n    (if (= (ref-AQP::UR_AQP|UserUnn pool-id beneficiary-id) 0) ...settle... (UC_EmptyOc))\n\nIt tests the RESULTING STATE after this call's legs have decremented `unn`, not whether this call happened to carry all of them. So a beneficiary with 10 legs cut 5/5 takes `unn` 10->5 (no settle) then 5->0 (settle) -- fired EXACTLY ONCE and ORDER-INDEPENDENT, whichever batch lands last for them. Cutting mid-beneficiary is therefore fine."
+  },
+  "TS02-C3.AQP-FVT|Cp_FvtFixSlice": {
+   "kind": "list",
+   "shape": "partition",
+   "axis": "users",
+   "reason": "A Hydra fed slice: the Hydra canon has the UI run a URH_ preflight and partition its output into capacity-bounded slices, so cutting this list client-side IS the intended use. `execution.mode` already says the slices are order-independent; what it does not say is WHICH parameter is the slice, which is why this block is needed before any consumer may cut one. This entrypoint EXISTS to parallelise the sequential fixer -- INFO_ calls it \"the sequential fixer it parallelises\" -- so per-user independence is the premise of its own existence. Gas-station subsidised, so splitting costs the patron nothing either.\n\nRETIRED 2026-12-24 (PureV80). The entrypoint is DELETED from the chain. V80 removes the CONDITION rather than the check: deb and booster multipliers now apply only to ALLOCATED score entities, allocation capacity is read live from the Elite tier instead of stored, and the two inputs that can move are propagated EAGERLY by the transaction that moves them. A score is therefore INCAPABLE of going stale, so the repair this block partitioned has nothing to repair. The analysis is kept because the SHAPE reasoning (which parameter is the slice; why a cursor is not cuttable) is still the model for the next Hydra, and because a reader finding the name elsewhere should learn it was removed deliberately rather than lost."
+  },
+  "TS02-C3.AQP-FVT|CC_Inject": {
+   "kind": "cursor",
+   "via": "TS02-C3.AQP-FVT|CCp_InjectFixChunk",
+   "progress": [
+    "AQP-FVT.URH_FvtStalePresentUsers"
+   ],
+   "reason": "The work is LIST-SHAPED but the list is not in the signature -- this entrypoint takes no list at all, and the set it traverses lives in chain state. So a client has nothing to cut, and `kind: list` would invite it to slice an argument that does not exist.\n\nA DEFPACT IS THE WRONG TOOL HERE, which is the distinction the taxonomy was missing (owner, 2026-10-27): a defpact's step count is FIXED by its definition while this workload has no fixed length, so a 2-step twin caps it at two steps forever. The scalable expression is the pager below -- unbounded in calls, each advancing stored progress, and STRICTLY SEQUENTIAL because two of them race the cursor. Repeat until the progress read says done.\n\nMEASURED LIVE: an inject on a 5-score pool cost ~257,000 gas, and it scales with the score and present-user sets -- so this is the first route in the registry expected to be needed in practice rather than in principle.\n\nRETIRED 2026-12-24 (PureV80). The entrypoint is DELETED from the chain. V80 removes the CONDITION rather than the check: deb and booster multipliers now apply only to ALLOCATED score entities, allocation capacity is read live from the Elite tier instead of stored, and the two inputs that can move are propagated EAGERLY by the transaction that moves them. A score is therefore INCAPABLE of going stale, so the repair this block partitioned has nothing to repair. The analysis is kept because the SHAPE reasoning (which parameter is the slice; why a cursor is not cuttable) is still the model for the next Hydra, and because a reader finding the name elsewhere should learn it was removed deliberately rather than lost."
   }
  },
  "architecturalSuperseded": {
@@ -439,12 +439,15 @@
    "list based which is why defpacts is not ideal for list based split because the list can",
    "be longer than the number of steps defined in the defpacts\" -- and, on why they exist",
    "at all: \"i dont even know why we made them in the first place\". They are the first",
-   "attempt, kept deployed because a deployed module cannot be removed."
+   "attempt, kept deployed because a deployed module cannot be removed.",
+   "",
+   "2026-12-24 (PureV80): `TS02-C3.MTX-AQP|2|CC_Inject` REMOVED outright rather than",
+   "retired. The two sections differ in what they hold: `partitionRetired` keeps an",
+   "analysis whose REASONING still teaches something, while this list exists only to",
+   "SUPPRESS a derived route for a defpact that exists. The defpact is deleted, so there",
+   "is no route to suppress and an entry here would be a suppression of nothing -- the",
+   "exact shape of stale registry entry that outlives its site."
   ],
-  "TS02-C3.MTX-AQP|2|CC_Inject": {
-   "supersededBy": "TS02-C3.AQP-FVT|CCp_InjectFixChunk",
-   "reason": "2 fixed steps against an unbounded stale-present-user set."
-  },
   "TS02-C3.MTX-AQP|2|CC_SweepRevokeAnchor": {
    "supersededBy": "TS02-C3.AQP-FVT|CCp_SweepRecomputeChunk",
    "reason": "2 fixed steps against an unbounded anchor sweep."

@@ -19,41 +19,37 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `sEToQp7Gjcw3LK8U-7jYSKLLjpp7FQY6xkBWahv7BSI` |
-| deployed size | 16,600 characters |
-| implements | `OuronetPolicyV2`, `AqpMtxV2` |
+| module hash | `Kv6m6RSpLUzqz-sgYu7kIC2D62-lv4Bmbp1iET3LtDs` |
+| deployed size | 12,448 characters |
+| implements | `OuronetPolicyV2`, `AqpMtxV3` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` |
 
 **Tables it owns** — 2
 
 `P|MT`, `P|T`
 
-**Capabilities** — 9
+**Capabilities** — 8
 
-`GOV`, `GOV|MTX-AQP_ADMIN`, `MTX-AQP|C>INJECT`, `MTX-AQP|C>SWEEP-REVOKE`, `P|DT`, `P|MTX-AQP|CALLER`, `P|MTX-AQP|REMOTE-GOV`, `P|SECURE-CALLER`, `SECURE`
+`GOV`, `GOV|MTX-AQP_ADMIN`, `MTX-AQP|C>SWEEP-REVOKE`, `P|DT`, `P|MTX-AQP|CALLER`, `P|MTX-AQP|REMOTE-GOV`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** — 16, grouped by what their prefix promises
+**Functions** — 15, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
 | `URC_` derived reads | 1 | read and derive; no enforce | `URC_SweepTotalPresent` |
 | `XI_` protected (internal) | 1 | this module only | `XI_SweepRecomputeWindow` |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
-| *(unclassified)* | 5 | carries no StoicSyntax prefix | `CT_Bar`, `CT_EmptyCumulator`, `C_2|Inject`, `C_2|SweepRevokeAnchor`, `GOV|Demiurgoi` |
+| *(unclassified)* | 4 | carries no StoicSyntax prefix | `CT_Bar`, `CT_EmptyCumulator`, `C_2|SweepRevokeAnchor`, `GOV|Demiurgoi` |
 
-**Multi-transaction (`defpact`)** — `MTX|2|C_Inject`, `MTX|2|C_SweepRevokeAnchor`
+**Multi-transaction (`defpact`)** — `MTX|2|C_SweepRevokeAnchor`
 
-> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
->
-> - **capabilities** on chain only: `MTX-AQP|C>INJECT`
-> - **functions** on chain only: `C_2|Inject`
-> - **pacts** on chain only: `MTX|2|C_Inject`
+> Repository and chain agree on every declared shape.
 
-**Capabilities** -- 9
+**Capabilities** -- 8
 
-`GOV`, `GOV|MTX-AQP_ADMIN`, `MTX-AQP|C>INJECT`, `MTX-AQP|C>SWEEP-REVOKE`, `P|DT`, `P|MTX-AQP|CALLER`, `P|MTX-AQP|REMOTE-GOV`, `P|SECURE-CALLER`, `SECURE`
+`GOV`, `GOV|MTX-AQP_ADMIN`, `MTX-AQP|C>SWEEP-REVOKE`, `P|DT`, `P|MTX-AQP|CALLER`, `P|MTX-AQP|REMOTE-GOV`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** -- 16, grouped by what the prefix promises
+**Functions** -- 15, grouped by what the prefix promises
 
 *Derived reads* (1) — read and compute; no enforce
 
@@ -67,9 +63,9 @@ _To be written._
 
 `P|UEV_IMC`
 
-*Client entry* (2) — builds the bill; reachable only through Talos
+*Client entry* (1) — builds the bill; reachable only through Talos
 
-`C_2|Inject`, `C_2|SweepRevokeAnchor`
+`C_2|SweepRevokeAnchor`
 
 *Admin* (5) — admin-key mutations
 

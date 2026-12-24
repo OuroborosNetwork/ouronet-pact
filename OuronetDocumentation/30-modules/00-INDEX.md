@@ -1,6 +1,6 @@
 # The modules
 
-One page per deployed module — **104 of them** — in **deploy order**, which
+One page per deployed module — **105 of them** — in **deploy order**, which
 is also dependency order: a module may only call what is already deployed, so reading
 downward is reading foundations first.
 
@@ -109,48 +109,49 @@ is not touched by that.
 | 70 | [`TS02-C2`](70-ts02-c2.md) |  |
 | 71 | [`TS02-C3`](71-ts02-c3.md) |  |
 | 72 | [`TS02-DPAD`](72-ts02-dpad.md) |  |
+| 73 | [`TS02-C4`](73-ts02-c4.md) |  |
 
 ## Reads — Stage 2
 
 | | module | role |
 |---:|---|---|
-| 73 | [`INFO-TWO`](73-info-two.md) |  |
+| 74 | [`INFO-TWO`](74-info-two.md) |  |
 
 ## Citizen
 
 | | module | role |
 |---:|---|---|
-| 74 | [`AOZ`](74-aoz.md) |  |
-| 75 | [`BLOODSHED-L`](75-bloodshed-l.md) |  |
-| 76 | [`BLOODSHED-E`](76-bloodshed-e.md) |  |
-| 77 | [`BLOODSHED-R`](77-bloodshed-r.md) |  |
-| 78 | [`BLOODSHED-C`](78-bloodshed-c.md) |  |
-| 79 | [`BLOODSHED-SETS`](79-bloodshed-sets.md) |  |
-| 80 | [`NOSFERATU`](80-nosferatu.md) |  |
-| 81 | [`KBN`](81-kbn.md) |  |
-| 82 | [`AQP-BOOT`](82-aqp-boot.md) |  |
-| 83 | [`DEMIPAD-SPARK`](83-demipad-spark.md) |  |
-| 84 | [`DEMIPAD-SNAKES`](84-demipad-snakes.md) |  |
-| 85 | [`DEMIPAD-CUSTODIANS`](85-demipad-custodians.md) |  |
-| 86 | [`DEMIPAD-STOICPAY`](86-demipad-stoicpay.md) |  |
-| 87 | [`STOAICO`](87-stoaico.md) |  |
-| 88 | [`TS02-CPAD`](88-ts02-cpad.md) |  |
-| 89 | [`DPL-UR`](89-dpl-ur.md) |  |
-| 90 | [`EXPLORER`](90-explorer.md) |  |
-| 91 | [`DSP`](91-dsp.md) |  |
-| 92 | [`O-UI-ONE`](92-o-ui-one.md) |  |
-| 93 | [`O-UI-TWO`](93-o-ui-two.md) |  |
-| 94 | [`O-UI-THREE`](94-o-ui-three.md) |  |
-| 95 | [`O-UI-FOUR`](95-o-ui-four.md) |  |
-| 96 | [`O-UI-SEVEN`](96-o-ui-seven.md) |  |
-| 97 | [`O-UI-EIGHT`](97-o-ui-eight.md) |  |
-| 98 | [`O-UI-NINE`](98-o-ui-nine.md) |  |
-| 99 | [`O-UI-TEN`](99-o-ui-ten.md) |  |
-| 100 | [`O-UI-TWELVE`](100-o-ui-twelve.md) |  |
-| 101 | [`O-UI-THIRTEEN`](101-o-ui-thirteen.md) |  |
-| 102 | [`O-UI-FOURTEEN`](102-o-ui-fourteen.md) |  |
-| 103 | [`O-UI-FIFTEEN`](103-o-ui-fifteen.md) |  |
-| 104 | [`P-UI-ONE`](104-p-ui-one.md) |  |
+| 75 | [`AOZ`](75-aoz.md) |  |
+| 76 | [`BLOODSHED-L`](76-bloodshed-l.md) |  |
+| 77 | [`BLOODSHED-E`](77-bloodshed-e.md) |  |
+| 78 | [`BLOODSHED-R`](78-bloodshed-r.md) |  |
+| 79 | [`BLOODSHED-C`](79-bloodshed-c.md) |  |
+| 80 | [`BLOODSHED-SETS`](80-bloodshed-sets.md) |  |
+| 81 | [`NOSFERATU`](81-nosferatu.md) |  |
+| 82 | [`KBN`](82-kbn.md) |  |
+| 83 | [`AQP-BOOT`](83-aqp-boot.md) |  |
+| 84 | [`DEMIPAD-SPARK`](84-demipad-spark.md) |  |
+| 85 | [`DEMIPAD-SNAKES`](85-demipad-snakes.md) |  |
+| 86 | [`DEMIPAD-CUSTODIANS`](86-demipad-custodians.md) |  |
+| 87 | [`DEMIPAD-STOICPAY`](87-demipad-stoicpay.md) |  |
+| 88 | [`STOAICO`](88-stoaico.md) |  |
+| 89 | [`TS02-CPAD`](89-ts02-cpad.md) |  |
+| 90 | [`DPL-UR`](90-dpl-ur.md) |  |
+| 91 | [`EXPLORER`](91-explorer.md) |  |
+| 92 | [`DSP`](92-dsp.md) |  |
+| 93 | [`O-UI-ONE`](93-o-ui-one.md) |  |
+| 94 | [`O-UI-TWO`](94-o-ui-two.md) |  |
+| 95 | [`O-UI-THREE`](95-o-ui-three.md) |  |
+| 96 | [`O-UI-FOUR`](96-o-ui-four.md) |  |
+| 97 | [`O-UI-SEVEN`](97-o-ui-seven.md) |  |
+| 98 | [`O-UI-EIGHT`](98-o-ui-eight.md) |  |
+| 99 | [`O-UI-NINE`](99-o-ui-nine.md) |  |
+| 100 | [`O-UI-TEN`](100-o-ui-ten.md) |  |
+| 101 | [`O-UI-TWELVE`](101-o-ui-twelve.md) |  |
+| 102 | [`O-UI-THIRTEEN`](102-o-ui-thirteen.md) |  |
+| 103 | [`O-UI-FOURTEEN`](103-o-ui-fourteen.md) |  |
+| 104 | [`O-UI-FIFTEEN`](104-o-ui-fifteen.md) |  |
+| 105 | [`P-UI-ONE`](105-p-ui-one.md) |  |
 
 ## Other
 

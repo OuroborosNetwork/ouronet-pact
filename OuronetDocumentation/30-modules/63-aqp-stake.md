@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `LuOdVN3Ko8ICChoBvM5z98jWwp2tLJ_y48w9l4UV344` |
+| module hash | `ukk8_ie-ACc7goOAgFnBUAGnyBkkZv7PWnTnxj2IbzI` |
 | deployed size | 12,863 characters |
 | implements | `OuronetPolicyV2`, `AcquisitionStakeV1` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05b_STAKE.pact` |
