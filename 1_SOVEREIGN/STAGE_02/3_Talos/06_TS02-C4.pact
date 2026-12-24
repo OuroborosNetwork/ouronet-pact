@@ -690,10 +690,21 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_Transmute patron executor id transmute-amount)
+                ;;THE COLLECT'S RESULT IS BOUND AND RETURNED, not the leg's. The generic twin's
+                ;;last form IS the collect, so it answers whatever that answers -- and an
+                ;;orchestrated twin that is "the same operation plus a leg" must answer the same
+                ;;thing. Appending the leg made it the last form instead, so this returned
+                ;;"deb unchanged -- no score update needed" to a caller expecting a transmute
+                ;;result. Caught by EXECUTING the door; it compiles and type-checks either way,
+                ;;and twelve of these seventeen had never been executed by anything.
+                (let
+                    (
+                        (r (ref-IGNIS::XE_CollectIgnis patron
+                               (ref-TFT::C_Transmute patron executor id transmute-amount)))
+                    )
+                    (XI_ResettleIfDebMoved executor deb-pre-executor)
+                    r
                 )
-                (XI_ResettleIfDebMoved executor deb-pre-executor)
             )
         )
     )
@@ -814,16 +825,26 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    ;;`executor` TWICE, and the core now ENFORCES the two are equal
-                    ;;(09_TFT.pact, DPTF|C>CLEAR-DISPO): a dispo clear is run by the account on
-                    ;;itself and by nobody else (owner ruling 2026-12-24). The core keeps its
-                    ;;three-argument shape -- changing it would bump a live interface to express
-                    ;;a rule an enforce already states -- so the duplication is deliberate and the
-                    ;;enforce is what makes it unfakeable.
-                    (ref-TFT::C_ClearDispo patron executor executor)
+                ;;THE COLLECT'S RESULT IS BOUND AND RETURNED, not the leg's. The generic twin's
+                ;;last form IS the collect, so it answers whatever that answers -- and an
+                ;;orchestrated twin that is "the same operation plus a leg" must answer the same
+                ;;thing. Appending the leg made it the last form instead, so the function returned
+                ;;"deb unchanged -- no score update needed" to a caller expecting the clear's
+                ;;result. Caught by EXECUTING the door; it compiles and type-checks either way.
+                (let
+                    (
+                        ;;`executor` TWICE, and the core now ENFORCES the two are equal
+                        ;;(09_TFT.pact, DPTF|C>CLEAR-DISPO): a dispo clear is run by the account on
+                        ;;itself and by nobody else (owner ruling 2026-12-24). The core keeps its
+                        ;;three-argument shape -- changing it would bump a live interface to express
+                        ;;a rule an enforce already states -- so the duplication is deliberate and
+                        ;;the enforce is what makes it unfakeable.
+                        (r (ref-IGNIS::XE_CollectIgnis patron
+                               (ref-TFT::C_ClearDispo patron executor executor)))
+                    )
+                    (XI_ResettleIfDebMoved executor deb-pre-executor)
+                    r
                 )
-                (XI_ResettleIfDebMoved executor deb-pre-executor)
             )
         )
     )

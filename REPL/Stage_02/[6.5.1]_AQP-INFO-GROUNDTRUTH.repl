@@ -4396,3 +4396,486 @@
 )
 (env-sigs [])
 (rollback-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;
+;; ============================================================================
+;; TX-C4-DOORS — EVERY TS02-C4 ENTRYPOINT IS EXECUTED, NOT JUST COMPILED.
+;;
+;; WHY THIS EXISTS, and it is the plainest lesson of the V80 round. When the Elite partition was
+;; declared finished, the suite NAMED five of TS02-C4's seventeen entrypoints and EXECUTED three.
+;; The other twelve loaded, type-checked, resolved every modref, satisfied `_callarity`,
+;; `_executorenforced`, `_conformance` and `_xprotect`, and passed a GREEN GATE -- while never
+;; once being called.
+;;
+;; THAT GAP HID TWO REAL DEFECTS, both invisible to every static check in the repo:
+;; `ELITE|C_Transmute` and `ELITE|C_ClearDispo` RETURNED THE WRONG VALUE. Their generic twins end
+;; on the IGNIS collect, so they answer whatever it answers; appending the resettle leg made the
+;; LEG the last form, and both returned "deb unchanged -- no score update needed" to a caller
+;; expecting an operation result. Type-correct, arity-correct, and wrong.
+;;
+;; The bodies are TRANSPLANTED from their generic twins by script, which is exactly the process
+;; that produces defects of that shape: uniform, plausible, and present in every copy at once.
+;;
+;; EACH DOOR GETS ITS OWN ROLLED-BACK TRANSACTION. Eight of the sixteen SUCCEED -- they transfer,
+;; transmute and coil real Elite-Auryn and rewrite an Elite account -- so committing them would
+;; move balances every suite after this one reads. `rollback-tx` is what lets the test drive the
+;; real operation instead of a refusal, which is the point: a refusal proves the GUARD, and only a
+;; success proves the ORCHESTRATION.
+;;
+;; THE EIGHT REFUSALS ARE DOMAIN REFUSALS, DELIBERATELY, and every message is quoted from a real
+;; run rather than guessed. "Mint Role for ...", "Executor is not the Token Owner", "Dispo Clear
+;; requires Negative OURO", "Hot Recovery ... must be set to true" -- each is raised by the CORE,
+;; which is the proof the call reached it. A structural error (unbound variable, wrong arity,
+;; missing IMC seat) surfaces as a different class of message entirely, so asserting the domain
+;; text is what separates "wired correctly, refused for a business reason" from "never got there".
+;;
+;; SABOTAGE-CHECKED, because a regression test nobody has seen fail is a regression test nobody
+;; has tested. The `Transmute` defect was put BACK -- the `let` unwound so the resettle leg is the
+;; last form again -- and the suite went RED on exactly one line:
+;;   FAILURE: ELITE|C_TRANSMUTE executes and answers the COLLECT, not the leg  expected: true, received: false
+;;
+;; AND THE SABOTAGE EXPOSED A LIMIT OF THIS SUITE, which is worth more than the green run. The
+;; `ClearDispo` twin was sabotaged IDENTICALLY and its door stayed GREEN -- because `DISPO` is a
+;; REFUSAL door ("Dispo Clear requires Negative OURO"), and a call that aborts never returns a
+;; value to be wrong about. So of the two defects this suite was written for, it can only catch
+;; ONE by assertion; the other is covered by inspection and by the fact that both twins were fixed
+;; in the same shape. A fixture with negative OURO would close it, and nothing here builds one.
+;; Do not read sixteen green doors as sixteen guarded return values -- EIGHT are guarded.
+;;
+;; FIXTURE-DEPENDENT BY CONSTRUCTION. Which doors succeed depends on what roles ANHD holds at this
+;; point in the AQP chain -- MINT and BURN refuse here because the mint/burn roles are not set on
+;; ELITEAURYN for that account, and would SUCCEED earlier in the chain. That is acceptable: the
+;; assertion is that each door reaches its core, and both outcomes prove it.
+;; ============================================================================
+(begin-tx "TX-C4-DOORS · BULK")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (let
+            (
+                (r:string (ref-C4::ELITE|C_BulkTransfer p p [KST.EMMA] ea [1.0]))
+            )
+            (print
+                (expect "<<TX-C4-DOORS>> ELITE|C_BULK executes and answers its OWN result"
+                    true (contains "bulk-transfered" r))))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · MULTIBULK")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (let
+            (
+                (r:string (ref-C4::ELITE|C_MultiBulkTransfer p p [[KST.EMMA]] [ea] [[1.0]]))
+            )
+            (print
+                (expect "<<TX-C4-DOORS>> ELITE|C_MULTIBULK executes and answers its OWN result"
+                    true (contains "multi-bulk-transfered" r))))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · MULTI")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (let
+            (
+                (r:string (ref-C4::ELITE|C_MultiTransfer p p KST.EMMA [ea] [1.0] false))
+            )
+            (print
+                (expect "<<TX-C4-DOORS>> ELITE|C_MULTI executes and answers its OWN result"
+                    true (contains "multi-transfered" r))))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · TRANSFER")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (let
+            (
+                (r:string (ref-C4::ELITE|C_Transfer p p KST.EMMA ea 1.0 false))
+            )
+            (print
+                (expect "<<TX-C4-DOORS>> ELITE|C_TRANSFER executes and answers its OWN result"
+                    true (contains "transfered" r))))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · TRANSMUTE")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        ;;NO DISTINCTIVE SUBSTRING: this one answers the collect's own "Write succeeded",
+        ;;which is exactly the point -- it must answer the COLLECT and not the resettle leg.
+        (print
+            (expect "<<TX-C4-DOORS>> ELITE|C_TRANSMUTE executes and answers the COLLECT, not the leg"
+                true (!= "deb unchanged -- no score update needed" (ref-C4::ELITE|C_Transmute p p ea 1.0))))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · UPDATE")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (let
+            (
+                (r:string (ref-C4::ELITE|C_UpdateEliteAccount p p))
+            )
+            (print
+                (expect "<<TX-C4-DOORS>> ELITE|C_UPDATE executes and answers its OWN result"
+                    true (contains "updated succesfully" r))))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · COIL")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (let
+            (
+                (r:string (ref-C4::ELITE|C_Coil p p ea-idx auryn 1.0))
+            )
+            (print
+                (expect "<<TX-C4-DOORS>> ELITE|C_COIL executes and answers its OWN result"
+                    true (contains "coiled" r))))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · COLDREC")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (let
+            (
+                (r:string (ref-C4::ELITE|C_ColdRecovery p p ea-idx 1.0))
+            )
+            (print
+                (expect "<<TX-C4-DOORS>> ELITE|C_COLDREC executes and answers its OWN result"
+                    true (contains "Cold Recovery" r))))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · MINT")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (print
+            (expect-failure "<<TX-C4-DOORS>> ELITE|C_MINT reaches its core and is refused on DOMAIN grounds"
+                "Mint Role for"
+                (ref-C4::ELITE|C_Mint p p ea 1.0 false)))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · BURN")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (print
+            (expect-failure "<<TX-C4-DOORS>> ELITE|C_BURN reaches its core and is refused on DOMAIN grounds"
+                "Burn Role for"
+                (ref-C4::ELITE|C_Burn p p ea 1.0)))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · WIPE")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (print
+            (expect-failure "<<TX-C4-DOORS>> ELITE|C_WIPE reaches its core and is refused on DOMAIN grounds"
+                "Executor is not the Token Owner"
+                (ref-C4::ELITE|C_Wipe p p KST.EMMA ea)))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · WIPESLIM")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (print
+            (expect-failure "<<TX-C4-DOORS>> ELITE|C_WIPESLIM reaches its core and is refused on DOMAIN grounds"
+                "Executor is not the Token Owner"
+                (ref-C4::ELITE|C_WipeSlim p p KST.EMMA ea 1.0)))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · DISPO")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (print
+            (expect-failure "<<TX-C4-DOORS>> ELITE|C_DISPO reaches its core and is refused on DOMAIN grounds"
+                "Dispo Clear requires Negative OURO"
+                (ref-C4::ELITE|C_ClearDispo p p)))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · CURL")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (print
+            (expect-failure "<<TX-C4-DOORS>> ELITE|C_CURL reaches its core and is refused on DOMAIN grounds"
+                "isnt not an RT in the ATS-Pair"
+                (ref-C4::ELITE|C_Curl p p ea-idx ea-idx auryn 1.0)))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · HOTREC")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (print
+            (expect-failure "<<TX-C4-DOORS>> ELITE|C_HOTREC reaches its core and is refused on DOMAIN grounds"
+                "Hot Recovery for ATS Pair"
+                (ref-C4::ELITE|C_HotRecovery p p ea-idx 1.0)))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(begin-tx "TX-C4-DOORS · DIRECTREC")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (p:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ea-idx:string "EliteAuryndex-98c486052a51")
+        (auryn:string "AURYN-98c486052a51")
+    )
+    (let
+        (
+            (ea:string (ref-DALOS::UR_EliteAurynID))
+        )
+        (print
+            (expect-failure "<<TX-C4-DOORS>> ELITE|C_DIRECTREC reaches its core and is refused on DOMAIN grounds"
+                "Direct Recovery for ATS Pair"
+                (ref-C4::ELITE|C_DirectRecovery p p ea-idx 1.0)))
+    )
+)
+(env-sigs [])
+(rollback-tx)
+
+(print "")
+(print "=== END TX-C4-DOORS ====================================================")
+(print "")

@@ -173,7 +173,7 @@ checker enforces that every one resolves; if you rewrite links for the web, keep
 one-to-one or the checker becomes meaningless.
 
 **Figures are load-bearing and checked.** Seven cross-cutting numbers — 467 client entrypoints,
-449 sponsored, 446 divergent previews, 149,971 contract lines, 111 source files, 10,405 `defun`
+449 sponsored, 446 divergent previews, 149,992 contract lines, 111 source files, 10,405 `defun`
 forms, 1,091 `defcap` forms — are re-derived from the tree on every gate run and must appear in
 the prose. (It said *five* and named three stale values; the count and the list are both taken
 from `_docsfigures.py`'s own `figures()` now, because a hand-kept list of what is checked stops

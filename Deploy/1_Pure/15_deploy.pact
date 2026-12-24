@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 15 of 18
 ;; This is STEP 15 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-14 must have run first, including the init steps between deploys.
-;; 4 source file(s), 365,012 gas measured in the REPL gas model, 335,700 bytes
+;; 4 source file(s), 365,012 gas measured in the REPL gas model, 335,930 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
@@ -6210,10 +6210,14 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_Transmute patron executor id transmute-amount)
+                (let
+                    (
+                        (r (ref-IGNIS::XE_CollectIgnis patron
+                               (ref-TFT::C_Transmute patron executor id transmute-amount)))
+                    )
+                    (XI_ResettleIfDebMoved executor deb-pre-executor)
+                    r
                 )
-                (XI_ResettleIfDebMoved executor deb-pre-executor)
             )
         )
     )
@@ -6294,10 +6298,14 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_ClearDispo patron executor executor)
+                (let
+                    (
+                        (r (ref-IGNIS::XE_CollectIgnis patron
+                               (ref-TFT::C_ClearDispo patron executor executor)))
+                    )
+                    (XI_ResettleIfDebMoved executor deb-pre-executor)
+                    r
                 )
-                (XI_ResettleIfDebMoved executor deb-pre-executor)
             )
         )
     )

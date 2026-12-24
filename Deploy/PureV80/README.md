@@ -197,3 +197,79 @@ way.
 - `HANDOFFS/HANDOFF-v80-cronoton-impact.md` §7 — the nine entrypoints §4 did not list, and the
   one campaign shape that must be RETIRED rather than re-pointed.
 - `HANDOFFS/HANDOFF-v80-ui-rewire.md` §8 — the routing rule per surface, and the preview lines.
+
+---
+
+# BLOCKER — 2026-12-24. **STEP 01 DOES NOT EXIST YET.**
+
+The order block above opens with:
+
+```
+01   generated deploy transactions (the interface cascade + TS02-C4 + every consumer)
+```
+
+**Nothing generates it.** `Deploy/PureV80/` holds only `02`, `03` and `04` — the two MANUAL files
+and the AppReads repair. There is no `01_deploy.pact`, and there is no
+`ROUNDS["2026-12-v80-…"]` entry in `REPL/tools/_deploybundle.py`, which is the only thing that
+emits module transactions. `_liveinterfaces.py --check` states it plainly and it reads as success:
+
+```
+live interfaces: clean -- PureV80 emits 0 interface(s), none already on chain
+```
+
+**"emits 0" is not "nothing to emit".** It is the tool reporting that the round ships no modules,
+and a round that ships no modules cannot be sent. Steps 02–04 are the *tail* of the round; they
+arm and repair what 01 deploys. Running them against the current chain would create two tables and
+arm a redirect pointing at a `TS02-C4` that is not there.
+
+## What 01 has to carry — MEASURED, not estimated
+
+**Interface cascade — 14 tree interfaces are not on chain** (`_liveinterfaces.py --probe`,
+2026-12-24; `_ifacecascade.py` independently reports a 15-interface seed and a fixed point):
+
+```
+AcquisitionSchemasV12          AcquisitionScoresV18        AcquisitionRewardPerShareV19
+AcquisitionRewardCostsV6       AcquisitionRewardEvictionV7 AcquisitionFarmsVaultsTreasuriesV17
+AcquisitionVacateV15           AqpMtxV3                    DispenserV14
+EliteV3                        TalosStageOne_ClientOneV5   TalosStageOne_ClientTwoV7
+TalosStageTwo_ClientThreeV22   TalosStageTwo_ClientFourV1  (new)
+```
+
+`DemiourgosPactMetaFungibleV8` also reads as not-live and is NOT this round's: it belongs to the
+DPMF archive-mode retirement, which is deliberately never redeployed.
+
+**Correcting this file's own count.** The heading above says *"Interfaces bumped — 9"* and then
+lists **twelve**; the addendum adds a thirteenth. The measured figure is **13 bumps + 1 new = 14**.
+Do not plan the round off the prose — run the probe.
+
+**Modules — 33 source files changed since the `dce02684` branch point**, of which
+`_livemodules.py --diff` finds **11 changed in SHAPE** against the chain (`AQP-FVT`, `AQP-INFO`,
+`AQP-RPSC`, `AQP-SCORE`, `ELITE`, `INFO-ONE`, `MTX-AQP`, `RPS`, `TS01-C1`, `TS01-C2`, `TS02-C3`)
+plus `TS02-C4` new. **The other 21 must ship anyway** — `--diff` compares shapes, and a module
+that only had `module{FooV17}` rewritten to `module{FooV18}` reads as identical while being unable
+to bind. That is the trap `HOW-DEPLOY-ROUNDS-WORK.md` names, and it is why the shape diff is a
+floor and the changed-file set is the planning input.
+
+`BLOODSHED-*` (5) and `NOSFERATU` also appear in the shape diff. They are **pre-existing drift,
+not V80** — untouched since the branch point. Leave them out; shipping them would pull the
+`Bloodshed` interface bump into this round for no reason.
+
+## And one piece of standing backlog this round must NOT absorb
+
+`OuronetDalosV4` is live and carries **one more member in the tree than on chain** — an addition
+made to a live interface without a bump. `01_DALOS.pact` is **untouched by V80**, so the round
+correctly leaves it alone, and `--check` files it as *"backlog, not blocking this round"*. But the
+moment any round ships DALOS it must become `OuronetDalosV5`, and that cascades to every consumer
+of the most-consumed interface in the system. Do not quietly fold `01_DALOS.pact` into V80's
+step 01 to tidy something up.
+
+## So the remaining work, in order
+
+1. Add `ROUNDS["2026-12-v80-inject-goes-short"]` to `REPL/tools/_deploybundle.py` with the module
+   set above and the interface cascade; `--write` to emit `Deploy/PureV80/01*`.
+2. `python3 REPL/tools/_dotpin.py --cover Deploy/PureV80` — it refuses an unregistered round, so
+   it cannot be run until step 1 is done. Its job is the closure: every module whose pinned copy
+   this round invalidates must be IN the round. Unrun, this is the V64 failure
+   (`hash not blessed`, staking and all thirteen evictor steps down).
+3. Re-run `_liveinterfaces.py --check` and confirm it now reports a non-zero emit count.
+4. Only then the owner's pause, the backfill, and steps 02 → 03 → 03b → 04.
