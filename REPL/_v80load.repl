@@ -1,5 +1,0 @@
-(load "deploy-stage00.repl")
-(load "deploy-stage01.repl")
-(load "Stage_01/[6.2+3]_DPTF-SWP_Issuance-Only.repl")
-(load "deploy-stage02.repl")
-(print "<<<V80 STAGE02 LOADS>>>")

@@ -131,3 +131,80 @@ The `@ouronet/talos-registry` publish and the UI dependency bump are **still out
 before V80** — the package is staged into `node_modules` by hand, so a fresh `npm install`
 restores the pre-V76 names. V80 adds nine deletions and a new module to that same gap. Publish
 first; rewire against the published registry, not against a hand-staged tree.
+
+---
+
+## 8. ADDED 2026-12-24 — THE ELITE SURFACE IS FOURTEEN ENTRYPOINTS, NOT EIGHT
+
+§5 above told you to move seven DPTF ops plus `UpdateEliteAccount` to `TS02-C4`. That list is
+INCOMPLETE. The full partition, as built:
+
+| generic (TS01-C1 / TS01-C2) | orchestrated (TS02-C4) | argument lists |
+|---|---|---|
+| `DPTF\|C_Transfer` | `ELITE\|C_Transfer` | identical |
+| `DPTF\|C_BulkTransfer` | `ELITE\|C_BulkTransfer` | identical |
+| `DPTF\|C_MultiTransfer` | `ELITE\|C_MultiTransfer` | identical |
+| `DPTF\|C_MultiBulkTransfer` | `ELITE\|C_MultiBulkTransfer` | identical |
+| `DPTF\|C_Mint` / `C_Burn` / `C_Wipe` / `C_WipeSlim` / `C_Transmute` | `ELITE\|C_*` same names | identical |
+| `DALOS\|C_UpdateEliteAccount` | `ELITE\|C_UpdateEliteAccount` | identical |
+| `DPTF\|C_ClearDispo` | `ELITE\|C_ClearDispo` | identical |
+| **`DPTF\|C_ClearDispoForeign`** | **GONE — no replacement** | — |
+| `ATS\|C_Coil` / `C_Curl` / `C_ColdRecovery` / `C_HotRecovery` / `C_DirectRecovery` | `ELITE\|C_*` same names | identical |
+
+### 8a · The routing rule a client needs
+
+**Single-id ops:** route on `ELITE.URC_IzIdEA(id)`.
+
+**LIST ops (`MultiTransfer`, `MultiBulkTransfer`): route on ANY, not ALL.** If *one* id in the
+list is an Elite variant, the whole call goes to `TS02-C4`. A UI that splits a mixed basket into
+"Elite" and "ordinary" transactions doubles the gas and loses atomicity for no reason — the
+orchestrated door takes mixed lists.
+
+**ATS ops: route on the PAIR, not the token.** `ATS.UR_ColdRewardBearingToken(ats)` and
+`UR_HotRewardBearingToken(ats)` — if either is an Elite variant, use `TS02-C4`. A token-level
+check reads FALSE on every coil and will silently route wrong, because the caller names a reward
+token and Elite-Auryn is a reward token nowhere. Today exactly one pair qualifies
+(`EliteAuryndex`), but do not hard-code that.
+
+### 8b · `ClearDispoForeign` must be REMOVED from the UI, not re-pointed
+
+Any screen offering "clear this account's dispo for them" has to go. Owner ruling 2026-12-24: a
+dispo clear is triggered by the user on himself and nobody may run one on someone else. The core
+enforces `executor == executee`, the Talos entrypoint is deleted, and **its `INFO_` preview is
+deleted too** (`INFO_DPTF|ClearDispoForeign`) — so a cost panel calling it will fail to resolve.
+
+`INFO_DPTF|ClearDispo` is the whole preview surface for the operation now.
+
+### 8c · Two previews gained a line, and the PRICE did not change
+
+Per the owner's ruling, the Elite entrypoints need no new `INFO_` of their own: they are quoted
+by the existing generic previews, and the figure is the same, because **the resettle collects no
+IGNIS**. Do not add a surcharge.
+
+What `INFO_DPTF|Transfer` and `INFO_DPTF|BulkTransfer` now return is an extra narrative line:
+
+- ordinary token → nothing
+- Elite token, no tier crossing → *"ELITEAURYN moves here, but neither Elite tier crosses — no
+  score update is triggered."*
+- Elite token, tier crossing → *"This moves an Elite tier (<account>), so every score that account
+  has allocated its DEB to is re-settled in the same transaction."*
+
+Backed by `ELITE.URC_DebWouldMove(account, delta)`, which a client can also call directly to
+decide whether to warn before the user signs. A **negative** delta is the sender's side, a
+positive one the receiver's.
+
+**The BULK preview predicts the SENDER only** — the receiver list is caller-sized and a `/local`
+walk over it would reintroduce the unbounded read this round removed. The EXECUTION does resettle
+every receiver. So the preview under-reports the work and never over-reports it; a UI should not
+present it as exhaustive.
+
+### 8d · One more thing to build: the slot writes resettle
+
+`AQP-SCR|C_SetDebSlot` and `C_SetBoostSlot` now re-settle the displaced AND the placed entity in
+the same transaction. Two consequences for the Boosted Scores page:
+
+- **a slot write is not free of side effects** — it can move reward weights for the account, so a
+  confirmation step should say so rather than presenting it as a bookkeeping edit;
+- **de-allocation sticks now.** Auto-population was narrowed to fire only on a real stake delta,
+  because firing it on a refresh made clearing a slot impossible — the resettle put the entity
+  straight back. If an older build observed that behaviour, it is fixed.

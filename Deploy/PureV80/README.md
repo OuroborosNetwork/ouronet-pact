@@ -126,3 +126,74 @@ python3 REPL/tools/_appreads.py --probe          # confirm the AppReads rebind
 Then remove `3_Talos/06_TS02-C4.pact` from `_deploybundle.py`'s `NEW_MODULES` and the three
 `SHIPPING` entries from `_tableevidence.py` — leaving them un-suppresses `create-table` on the
 NEXT round and aborts the first transaction that carries one.
+
+---
+
+# ADDENDUM — 2026-12-24. THE ROUND GREW, AND THIS SECTION IS WHAT CHANGED
+
+Everything above was written when `TS02-C4` carried nine entrypoints and the Elite partition
+covered the single-id DPTF ops. It now carries **seventeen** and the partition is complete across
+three surfaces. The order, the tables and the step list above are unchanged; what follows is the
+scope.
+
+## The partition, final
+
+| surface | generic door refuses | orchestrated door requires |
+|---|---|---|
+| DPTF single-id — `Transfer`, `Mint`, `Burn`, `Wipe`, `WipeSlim`, `Transmute` | the id is an Elite variant | the id IS |
+| DPTF lists — `MultiTransfer`, `MultiBulkTransfer`, `BulkTransfer` | **ANY** id in the list is | **at least one** is |
+| ATS — `Coil`, `Curl`, `ColdRecovery`, `HotRecovery`, `DirectRecovery` | the **PAIR** bears an Elite rbt | it does |
+
+Plus `DALOS|C_UpdateEliteAccount`, `ClearDispo`, and `ELITE|C_ResettleScores` (the free repair
+door). Both guards in every pair read the **same predicate** from opposite sides, so every input
+has exactly one legal door.
+
+**ONE UNMODIFIED CORE PER OPERATION.** Each orchestrated door calls the same
+`ref-TFT::C_*` / `ref-ATSU::C_*` the generic one does. What is duplicated is the shell -- modref
+bindings, IGNIS collection, format string -- transplanted verbatim. The money has one
+implementation.
+
+## `DPTF|C_ClearDispoForeign` IS DELETED — this is the only REMOVAL outside AQP
+
+Owner ruling 2026-12-24: a dispo clear is triggered by the user on himself and nobody may run one
+on someone else. `DPTF|C>CLEAR-DISPO` now enforces `executor == executee` **in the core**, and the
+entrypoint, its `INFO_` preview and its 51.0 IGNIS price key are all removed.
+
+**This is a client-visible deletion in Stage 1, not Stage 2.** Anything calling it breaks at the
+deploy instant with `no such member`, which `try` cannot catch.
+
+## What makes it affordable — the two gates
+
+Both were asked for as *"a value at last interaction"*, and **neither needed a new column**, because
+both values are already stored:
+
+| | reads | gate | where it lives |
+|---|---|---|---|
+| Elite-DEB | `DALOS` Elite row, rewritten by `XE_UpdateElite` | `TS02-C4::XI_ResettleIfDebMoved` | each `ELITE\|C_*` brackets its core call |
+| aggregate promile | `ANK\|T\|UserBoost`, rewritten by the sync core | `TS02-C3::XI_ResettleBoostIfPromileMoved` | the two anchor-SYNC wrappers bracket the sync |
+
+On the common path each is **one decimal comparison and no write**. That is what makes a leg on
+every Elite-moving entrypoint affordable rather than only on the ones that look dangerous.
+
+## Additional interface bumps since the list above
+
+`TalosStageOne_ClientOneV4→V5` · `TalosStageOne_ClientTwoV6→V7` · `EliteV2→V3`
+— on top of the twelve already listed. Every one confirmed live by `--probe` before bumping;
+`_ifacecascade.py` reports a fixed point.
+
+## Step 04 now has more to arm
+
+`04_MANUAL_arm-elite-orchestration.pact` is unchanged as a file, but what it switches on is now
+**fourteen refusals across TS01-C1 and TS01-C2** rather than seven. Its preconditions are the same
+and still have to be checked: TS02-C4 on chain, `ELITE|T|Orchestration` created (step 02), and
+TS02-C4's `P|A_Define` run so RPS and ATSU accept it.
+
+**The reverse is still one transaction.** `(ouronet-ns.ELITE.A_SetOrchestrationLive false)` reopens
+every generic door. The `ClearDispoForeign` deletion and the AQP deletions are NOT reversible that
+way.
+
+## Hand-offs to read before sending
+
+- `HANDOFFS/HANDOFF-v80-cronoton-impact.md` §7 — the nine entrypoints §4 did not list, and the
+  one campaign shape that must be RETIRED rather than re-pointed.
+- `HANDOFFS/HANDOFF-v80-ui-rewire.md` §8 — the routing rule per surface, and the preview lines.

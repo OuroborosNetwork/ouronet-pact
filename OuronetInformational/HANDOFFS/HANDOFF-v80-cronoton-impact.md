@@ -118,3 +118,79 @@ reached Phase 6 through `XE_EvictPay -> XI_CollectPay`.
 
 **If the round has to be rolled back**, `(ouronet-ns.ELITE.A_SetOrchestrationLive false)` reopens
 the generic Elite doors in one transaction. The renames and deletions are NOT reversible that way.
+
+---
+
+## 7. ADDED 2026-12-24 — THE ELITE-AURYN PARTITION IS WIDER THAN §4 SAID
+
+§4 above listed eight entrypoints to re-point. **The final surface is fourteen**, and the three
+groups below were added after that section was written. Re-read §4 as incomplete rather than wrong.
+
+### 7a · The LIST transfers — a mixed list counts
+
+```
+  TS01-C1.DPTF|C_MultiTransfer      ->  TS02-C4.ELITE|C_MultiTransfer      (same arguments)
+  TS01-C1.DPTF|C_MultiBulkTransfer  ->  TS02-C4.ELITE|C_MultiBulkTransfer  (same arguments)
+```
+
+**The rule is ANY, not ALL.** A list carrying nine ordinary token ids and one Elite-Auryn id is
+refused by the generic door and accepted by the orchestrated one. A campaign that batches an
+Elite-Auryn leg in with ordinary ones must move the WHOLE call, not split it.
+
+Refusal text from the generic side: `… contains an Elite-Auryn class token: use the TS02-C4
+ELITE|C_* entrypoints`.
+
+### 7b · The dispo clear — ONE entrypoint is DELETED, not re-pointed
+
+```
+  TS01-C1.DPTF|C_ClearDispo         ->  TS02-C4.ELITE|C_ClearDispo         (same arguments)
+  TS01-C1.DPTF|C_ClearDispoForeign  ->  GONE. No replacement.
+```
+
+**`DPTF|C_ClearDispoForeign` no longer exists at all.** Owner ruling 2026-12-24: a dispo clear is
+triggered by the user on himself and nobody may run one on someone else. `DPTF|C>CLEAR-DISPO` now
+enforces `executor == executee` in the core, so a three-account call could only abort. Its IGNIS
+price key (`DPTF|C_ClearDispoForeign`, 51.0) and its `INFO_` preview are removed too.
+
+Any campaign clearing a dispo **on behalf of another account must be retired, not re-pointed.**
+If that was a real operational flow, say so before the round goes out — there is no door for it.
+
+### 7c · The autostake surface — the guard keys on the PAIR
+
+```
+  TS01-C2.ATS|C_Coil            ->  TS02-C4.ELITE|C_Coil            (same arguments)
+  TS01-C2.ATS|C_Curl            ->  TS02-C4.ELITE|C_Curl            (same arguments)
+  TS01-C2.ATS|C_ColdRecovery    ->  TS02-C4.ELITE|C_ColdRecovery    (same arguments)
+  TS01-C2.ATS|C_HotRecovery     ->  TS02-C4.ELITE|C_HotRecovery     (same arguments)
+  TS01-C2.ATS|C_DirectRecovery  ->  TS02-C4.ELITE|C_DirectRecovery  (same arguments)
+```
+
+**It is NOT about the token you name — it is about the PAIR.** A coil's caller names a REWARD
+token, and `08_ATS.pact`'s own mainnet note records that Elite-Auryn is *"a reward token
+nowhere"*. What moves an Elite total is the reward-BEARING token the pair mints or burns.
+
+Measured on chain 2026-12-23: **4 ATS pairs exist, exactly one bears ELITEAURYN** —
+`EliteAuryndex-O136CBn22ncY`, as its COLD rbt. So in practice **only campaigns touching
+EliteAuryndex are affected**, and every other pair keeps using the TS01-C2 entrypoints.
+
+Both RBTs are tested, cold and hot, so a future pair issued with an Elite hot rbt is covered
+automatically. Refusal text: `… bears an Elite-Auryn reward-bearing token: use the TS02-C4
+ELITE|C_* entrypoints`.
+
+**NOT affected on the ATS surface:** `C_Cull`, `C_Redeem`, `C_Fuel`, `C_Syphon`. Those move the
+REWARD token, which on EliteAuryndex is AURYN.
+
+### 7d · What this costs a campaign that re-points — usually nothing
+
+Every orchestrated door reads the account's **stored** `deb` before the operation and compares
+after. `deb` is a step function of the Elite-Aurynz total, so a movement that crosses no tier
+skips the score work entirely: **one decimal comparison, no writes.** The resettle fires only on a
+genuine tier crossing, and it collects **no IGNIS** — so an Elite transfer is quoted exactly what
+the generic one was.
+
+### 7e · One free repair door, safe to schedule
+
+`TS02-C4.ELITE|C_ResettleScores <account>` — recompute one account's allocated scores at its
+current tier. Idempotent, bounded at 50 entities, charges no IGNIS, callable by anyone for
+anyone. If you want belt-and-braces after a window of uncertainty, this is the call; it will
+almost always write nothing.

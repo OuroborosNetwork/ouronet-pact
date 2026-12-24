@@ -84,25 +84,35 @@ never call it, so a super-executor can never rotate a guard or move funds to som
 account, structurally, regardless of configuration.
 
 ```pact
-;; DALOS — new table. Admin-curated, small (the owner's own "few such controllers expected").
-;; Keeps a random/attacker account from ever being nameable as a super-executor at all, even if
-;; a user's own list were somehow corrupted — a second, independent check, not a stylistic one.
-(deftable DALOS|SuperExecutorRegistry:{...})    ;; key: account name, admin-only insert
+;; DALOS — new SHORT config row (STORAGE-PATTERNS.md, §1 of this doc's feedback round 3): a
+;; handful of entries forever, read often, written almost never by Admin — textbook SHORT, not a
+;; LONG per-row table. A `keys`/`select` scan would cost ~40,000 gas FLAT to answer a question a
+;; point read answers for ~10-20. Single row, single list column:
+(defschema DALOS|SuperExecutorEligibleSchema
+  eligible : [string])
+(deftable DALOS|SuperExecutorRegistry:{DALOS|SuperExecutorEligibleSchema})  ;; ONE row, admin-written
 
-;; New field on a STANDARD account row ONLY (per the owner's own scoping — a Smart Account already
-;; has its own sovereign/governor indirection, see below):
-super-executors : [string]   ;; Bob's own opt-in subset of the whitelist above. Revoked by
-                                 EDITING THIS LIST — a plain self-authorised write proven by Bob's
-                                 own ordinary guard, same as any settings change. His real guard
-                                 is never touched by this mechanism, which is why revocation here
-                                 is SAFER than the guard-based framing from the first draft, not
-                                 just simpler.
+;; Field on the ONE shared DALOS|AccountTable schema every account already has — NOT a
+;; Standard-only field. Corrected per the owner, 2026-12-24: it is "a new field every Ouronet
+;; account gets, but it cannot be populated for smart accounts, its always empty" — enforced at
+;; the WRITE path (refuse a non-empty list when `smart-contract` is true), the same shape the
+;; table already uses to hold both account kinds in one row (`smart-contract:bool` already
+;; distinguishes them there; this is one more field on that same row, not a parallel schema):
+super-executors : [string]   ;; Bob's own opt-in subset of the whitelist above. ALWAYS [] for a
+                                 Smart Account — refused at write time, not merely unused.
+                                 Revoked by EDITING THIS LIST — a plain self-authorised write
+                                 proven by Bob's own ordinary guard, same as any settings change.
+                                 His real guard is never touched by this mechanism, which is why
+                                 revocation here is SAFER than the guard-based framing from the
+                                 first draft, not just simpler.
 
 ;; Built from a combinator that ALREADY EXISTS — U_G.pact:124,136, UEV_Any / UEV_GuardOfAny,
 ;; "succeeds if at least one guard in the list is satisfied" — this is not a new primitive, it is
-;; the existing one applied to a new list.
+;; the existing one applied to a new list. ONE point read of the SHORT config row above, no scan.
 (defun UEV_SuperExecutorOwn (account:string)
-    (let ((eligible (filter (in (keys DALOS|SuperExecutorRegistry)) (UR_SuperExecutors account))))
+    (let*
+        ( (whitelisted:[string] (at "eligible" (read DALOS|SuperExecutorRegistry DALOS|SE-KEY)))
+          (eligible:[string] (filter (in whitelisted) (UR_SuperExecutors account))) )
         (enforce (> (length eligible) 0) "No valid super-executor registered for this account")
         (ref-U|G::UEV_Any (map (UR_AccountGuard) eligible))))  ;; tries each one's OWN stored guard
 
@@ -461,6 +471,12 @@ implies 880+ transactions a day).
 - The consolidation mechanism below needs its own design pass and its own testing before any
   Vesta moves through it.
 
+**CONFIRMED 2026-12-24 — the actual trigger to revisit this, named explicitly rather than left as
+"later":** (1) V80 ships and is wired into OuronetUI (the DEB/booster allocation rework —
+`HANDOFF-deb-boost-allocation.md` / `HANDOFF-v80-ui-rewire.md`); (2) Elite Staking itself is
+finalised and live on the UI; **only then** does this section's design work start. Not "whenever
+it feels ready" — those two shipped artifacts are the actual gate.
+
 **The precedent for shipping the schema without the behaviour already exists in this codebase**:
 `07_ELITE.pact`'s `UR_OrchestrationLive` / `A_SetOrchestrationLive` switch (`:304`, `:463`) is
 checked by `TS01-C1`/`TS01-C2` (`UEV_OrchestrationLive`, e.g. `02_TS01-C1.pact:941`) specifically
@@ -529,24 +545,38 @@ its own research task **when this subsystem is actually scheduled** — not now.
 
 ## 12. Open questions for the owner
 
-1. **Shared Master key vs seed-derived per-account key (§2)** — which one do we build. The owner
-   raised both without picking; my lean is the seed, for the stated privacy reason, but this
-   determines Hub Codex work this document doesn't scope.
-2. **Is `RPS.URC_MemberStakedStoaValue` reusable as-is for a not-yet-staked dry-run LP amount, or
-   does §9.2 need its own sibling reader?** Needs someone who knows RPS's "staked" framing to
-   confirm it isn't coupled to an actual stored position.
-3. **Confirm the two new file slots** before anything is written —
-   `1_SOVEREIGN/STAGE_02/2_Core/04_CHRYSO/01_CHRYSO.pact` and
-   `1_SOVEREIGN/STAGE_02/3_Talos/07_TS02-C5.pact`. Module names are permanent; get this right once.
-4. Does `ignis-reserve-floor` (§9.1) also gate the **forge doors themselves** (Native/Sleeping/
+**CLOSED, 2026-12-24:**
+- ~~Shared Master key vs seed-derived per-account key~~ — superseded entirely by the
+  super-executor mechanism (§2.1). Neither option is built; there is no per-account key at all.
+- ~~Confirm the two new file slots~~ / ~~CHRYSO as Core + TS02-C5 as Talos~~ — **CONFIRMED**:
+  `CHRYSO` (Core) + `TS02-C5` (Talos) for every CHRYSO-facing client function. Exact file paths
+  (`1_SOVEREIGN/STAGE_02/2_Core/04_CHRYSO/01_CHRYSO.pact`,
+  `1_SOVEREIGN/STAGE_02/3_Talos/07_TS02-C5.pact`) stand as proposed in §3 unless the owner flags
+  otherwise before the first file is created.
+- ~~Is the "owner cannot edit while in use" lock also apply to a self-primed Recipe~~ —
+  **CONFIRMED**: the lock applies ONLY to minted Formulas. Personal Recipes are editable by their
+  owner at any time, unconditionally — whoever has one primed reads its current state live.
+- ~~`super-executors` field scope~~ — **CONFIRMED**: it is a field on the one shared
+  `DALOS|AccountTable` schema every account has, not a Standard-only field; it is simply always
+  `[]` for a Smart Account, enforced at the write path (§2.1).
+
+**STILL OPEN:**
+1. **Keep the Admin-curated `DALOS|SuperExecutorRegistry` whitelist, or rely on call-site scoping
+   alone (§2.1)?** My recommendation is to keep it — it closes a phishing-shaped attack (a user
+   tricked into naming an unblessed account) that call-site scoping doesn't address, and the
+   storage cost is negligible (confirmed SHORT-shape). Needs the owner's sign-off, not just mine.
+2. **Is `RPS.URC_MemberStakedStoaValue` reusable as-is for a not-yet-staked `/local`-simulated LP
+   amount (§9.2), or does it need its own sibling reader?** Needs someone who knows RPS's "staked"
+   framing to confirm it isn't coupled to an actual stored position.
+3. Does `ignis-reserve-floor` (§9.1) also gate the **forge doors themselves** (Native/Sleeping/
    Frozen/Blessed minting), or only the downstream destination legs? My reading of the owner's
    "this should be for all operations" is yes, uniformly, but worth confirming since forging is
    cheap relative to LP and might not need the same protection.
-5. **CHRYSO as Core + TS02-C5 as Talos (§3) — confirmed shape, or does the owner want to review the
-   IMC wiring plan in more detail before file creation?**
-6. **Elite-custody recall (§10.1) — prime-and-wait vs a new batched AQP recall function?** Flagged
-   explicitly undecided by the owner; deferred along with the rest of §10, but worth deciding in
-   principle now rather than re-litigating later.
+4. **Elite-custody recall (§10.1) — prime-and-wait vs a new batched AQP recall function?** Stays
+   deferred along with the rest of §10 until V80 + Elite Staking UI land (see §10's updated
+   trigger), but worth a provisional lean now rather than re-litigating from zero later.
+5. **The DPTF cleanup (§2.2.1)** — schedule it as its own, separately-reviewed work item whenever
+   convenient; it is not a Forge dependency either way.
 
 ---
 
