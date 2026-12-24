@@ -21,6 +21,10 @@ These are real transactions that no generator can emit (a schema backfill, a con
 
 - `11_MANUAL_create-allocation-tables.pact`
 - `12_APPREADS_repair.pact`
+- `12b_BACKFILL_allocations_01of04.pact`
+- `12b_BACKFILL_allocations_02of04.pact`
+- `12b_BACKFILL_allocations_03of04.pact`
+- `12b_BACKFILL_allocations_04of04.pact`
 - `13_MANUAL_arm-elite-orchestration.pact`
 
 **Nothing in `Deploy/2_Init/` belongs to this round.** That directory holds hand-authored steps from EARLIER rounds, and they are already applied. Do not work down it.

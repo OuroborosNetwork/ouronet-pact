@@ -85,9 +85,14 @@
 ;; module it names is reachable would make Elite-Auryn unmovable for the length of
 ;; the round, including by the round's own init.
 ;; ---------------------------------------------------------------------------
-(begin-tx)
-(namespace "ouronet-ns")
-(acquire-module-admin ELITE)
-(create-table ELITE|T|Orchestration)
-(describe-table ELITE|T|Orchestration)
-(commit-tx)
+;; NOTE 2026-12-24 -- this block used to open `(begin-tx)` and close `(commit-tx)`, and
+;; it used BARE module/table names. Both are REPL-only habits and both are fatal here.
+;; `begin-tx` is a REPL native with no on-chain equivalent: with a namespace in scope the
+;; evaluator reads it as a MODULE REFERENCE and the transaction dies with
+;;     Cannot find module: ouronet-ns.begin-tx
+;; which is what step 11 did on the first send attempt. A deploy FILE is already exactly
+;; one transaction -- there is no second transaction to open, so the three statements
+;; below simply continue this one.
+(acquire-module-admin ouronet-ns.ELITE)
+(create-table ouronet-ns.ELITE.ELITE|T|Orchestration)
+(describe-table ouronet-ns.ELITE.ELITE|T|Orchestration)

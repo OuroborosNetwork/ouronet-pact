@@ -7070,7 +7070,14 @@ NEW_MODULES = [
     # `P|A_AddIMP` -- which `P|A_Define` makes during the round's own init, registering the six
     # IMP seats every `ELITE|C_*` door needs. So the failure lands inside the deploy round, which
     # is the better place for it, but the operation it breaks is the one the round exists to add.
-    "3_Talos/06_TS02-C4.pact",
+    # 3_Talos/06_TS02-C4.pact WAS HERE and is REMOVED, 2026-12-24, PureV80 having SEALED the
+    # same day (`Deploy/PureV80/SHIPPED.json`, 31 modules confirmed on chain with every declared
+    # name; `_tableevidence.py --probe` reports 251 exist / 0 missing, which includes
+    # `TS02-C4.P|T` and `P|MT`). Removed AT SEAL rather than at the next round's cut, because
+    # BOTH previous entries were removed by the round that TRIPPED OVER THEM rather than by the
+    # round that landed them -- AQP-DOM in V52, AQP-STAKE in V76 -- and in V76's case the comment
+    # predicting the failure was read only afterwards, in the post-mortem. The window in which
+    # this entry is wrong opens the instant the round seals, so it closes here.
 ]
 
 NEW_KEYS = list(NEW_MODULES)

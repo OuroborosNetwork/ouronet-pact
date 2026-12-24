@@ -58,9 +58,23 @@
 ;; pass that no longer exists -- which is exactly why it is reachable deliberately
 ;; and not by accident.
 ;; ---------------------------------------------------------------------------
-(begin-tx)
+;; NOTE 2026-12-24 -- this file used to be wrapped in `(begin-tx)` / `(commit-tx)` and
+;; to assert with `(expect ...)`. ALL THREE ARE REPL NATIVES WITH NO ON-CHAIN EQUIVALENT.
+;; A deploy file IS one transaction, so there is nothing to open or commit; and with a
+;; namespace in scope the evaluator reads `begin-tx` as a module reference, so the
+;; transaction dies with `Cannot find module: ouronet-ns.begin-tx` -- which is exactly
+;; how step 11 failed on the first send attempt.
+;;
+;; `expect` has the subtler trap: it is the REPL's ASSERTION, and the on-chain way to
+;; say the same thing is `enforce`. They are not interchangeable in kind -- `expect`
+;; records a test result, `enforce` ABORTS THE TRANSACTION. Here abort is what is
+;; wanted, which is the whole point of putting the check in the same transaction as
+;; the write: a switch that silently failed to arm must not look like a success.
 (namespace "ouronet-ns")
+
 (ouronet-ns.ELITE.A_SetOrchestrationLive true)
+
 ;; EVIDENCE IN THE SAME TRANSACTION, so a silent no-op cannot look like a success.
-(expect "elite orchestration is armed" true (ouronet-ns.ELITE.UR_OrchestrationLive))
-(commit-tx)
+;; If the write did not take, this rolls the whole transaction back.
+(enforce (ouronet-ns.ELITE.UR_OrchestrationLive)
+  "V80 step 13: ELITE orchestration did NOT arm -- the redirect is still open")

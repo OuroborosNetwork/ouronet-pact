@@ -609,6 +609,23 @@ def main():
         sys.exit("GATE FAILED: an unregistered cross-module DOT call pins the callee's code "
                  "-- see _dotpin.py --check.")
 
+    # REPL-ONLY NATIVES IN DEPLOY TRANSACTIONS. Added 2026-12-24, after PureV80 step 11 was
+    # SENT and died on chain with `Cannot find module: ouronet-ns.begin-tx`.
+    #
+    # NO EXISTING CHECK COULD SEE IT, and the reason is worth keeping. This gate runs `.repl`
+    # files, where `begin-tx` and `expect` are legal by definition. `_deploybundle.py --check`
+    # diffs GENERATED files, and the manual steps are hand-written. `_livesandbox.py --round`
+    # judges only files declaring a column-0 `(module`/`(interface`, so it SKIPPED all four
+    # manual steps -- and had it replayed them it would still have passed, because it replays
+    # inside a REPL. A REPL-based simulator is STRUCTURALLY INCAPABLE of catching a REPL-only
+    # native; more thoroughness there would not have helped. The check has to be static.
+    _r = subprocess.run([sys.executable, "tools/_replnatives.py", "--check"],
+                        capture_output=True, text=True)
+    print(_r.stdout.rstrip() or _r.stderr.rstrip())
+    if _r.returncode != 0:
+        sys.exit("GATE FAILED: a Deploy transaction uses a REPL-only native "
+                 "-- see _replnatives.py --check.")
+
     # APPREADS -- the one deploy artefact that is HAND-COPIED rather than generated, because
     # `_deploybundle.py` builds from the from-scratch deploy chain and the AppReads modules are
     # not in it. A hand copy is a copy, and on 2026-12-22 PureV76's was found to have been taken

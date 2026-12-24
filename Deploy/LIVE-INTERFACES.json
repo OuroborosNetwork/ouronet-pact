@@ -24,8 +24,14 @@
    "repo_bytes": 9000
   },
   "AcquisitionFarmsVaultsTreasuriesV17": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "2debe34a5d496be2",
+   "live_sig_count": 108,
+   "live_bytes": 15105,
+   "repo_bytes": 18419
   },
   "AcquisitionPoolBootV4": {
    "live": true,
@@ -48,24 +54,54 @@
    "repo_bytes": 20821
   },
   "AcquisitionRewardCostsV6": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "d85ae9ee3d4486bf",
+   "live_sig_count": 35,
+   "live_bytes": 4333,
+   "repo_bytes": 4973
   },
   "AcquisitionRewardEvictionV7": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "426772c8fecfbe22",
+   "live_sig_count": 21,
+   "live_bytes": 2714,
+   "repo_bytes": 3354
   },
   "AcquisitionRewardPerShareV19": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "f82ce12a1138ee2f",
+   "live_sig_count": 212,
+   "live_bytes": 21512,
+   "repo_bytes": 21512
   },
   "AcquisitionSchemasV12": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "d539658df0f25d4d",
+   "live_sig_count": 72,
+   "live_bytes": 49642,
+   "repo_bytes": 84908
   },
   "AcquisitionScoresV18": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "c5fda8cd6770b725",
+   "live_sig_count": 199,
+   "live_bytes": 20320,
+   "repo_bytes": 23817
   },
   "AcquisitionStakeV1": {
    "live": true,
@@ -78,8 +114,14 @@
    "repo_bytes": 3615
   },
   "AcquisitionVacateV15": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "7d659d189dc40e0c",
+   "live_sig_count": 65,
+   "live_bytes": 7556,
+   "repo_bytes": 9680
   },
   "AgeOfZalmoxis": {
    "live": true,
@@ -92,8 +134,14 @@
    "repo_bytes": 2469
   },
   "AqpMtxV3": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "a5c6b7817427c001",
+   "live_sig_count": 1,
+   "live_bytes": 395,
+   "repo_bytes": 1589
   },
   "AutostakeComputerV3": {
    "live": true,
@@ -250,8 +298,14 @@
    "repo_bytes": 1365
   },
   "DispenserV14": {
-   "live": false,
-   "source": "2_CITIZEN/Stage_Z/03_DSP+.pact"
+   "live": true,
+   "source": "2_CITIZEN/Stage_Z/03_DSP+.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "1c175ba27fbca565",
+   "live_sig_count": 84,
+   "live_bytes": 4924,
+   "repo_bytes": 7578
   },
   "DpdcCreateV4": {
    "live": true,
@@ -374,8 +428,14 @@
    "repo_bytes": 9326
   },
   "EliteV3": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "3aa16dc9e5f79502",
+   "live_sig_count": 7,
+   "live_bytes": 451,
+   "repo_bytes": 1691
   },
   "EquityV7": {
    "live": true,
@@ -886,8 +946,14 @@
    "repo_bytes": 3474
   },
   "TalosStageOne_ClientOneV5": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_01/3_Talos/02_TS01-C1.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_01/3_Talos/02_TS01-C1.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "7cb8e248a99d6c25",
+   "live_sig_count": 65,
+   "live_bytes": 7050,
+   "repo_bytes": 8363
   },
   "TalosStageOne_ClientPactsV6": {
    "live": true,
@@ -910,12 +976,24 @@
    "repo_bytes": 6785
   },
   "TalosStageOne_ClientTwoV7": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "d290181cf828a26f",
+   "live_sig_count": 84,
+   "live_bytes": 8963,
+   "repo_bytes": 11039
   },
   "TalosStageTwo_ClientFourV1": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/3_Talos/06_TS02-C4.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/3_Talos/06_TS02-C4.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "453bc33256815bba",
+   "live_sig_count": 22,
+   "live_bytes": 2234,
+   "repo_bytes": 3420
   },
   "TalosStageTwo_ClientOneV7": {
    "live": true,
@@ -928,8 +1006,14 @@
    "repo_bytes": 13019
   },
   "TalosStageTwo_ClientThreeV22": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "169979fefa3ade6f",
+   "live_sig_count": 140,
+   "live_bytes": 22294,
+   "repo_bytes": 28025
   },
   "TalosStageTwo_ClientTwoV4": {
    "live": true,

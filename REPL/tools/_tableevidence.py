@@ -251,14 +251,25 @@ SHIPPING = {
     # that deletes the whole detect-and-repair subsystem. AQP-SCORE is an EXISTING module, so
     # its create-tables are suppressed in upgrade mode and these two must ship in a manual
     # transaction, exactly like `FVT|T|RPS|Lanes` above.
-    "AQP-SCORE.SCR|T|DebAllocation":   "Deploy/PureV80/11_MANUAL_create-allocation-tables.pact",
-    "AQP-SCORE.SCR|T|BoostAllocation": "Deploy/PureV80/11_MANUAL_create-allocation-tables.pact",
     # ELITE|T|Orchestration -- one row, one boolean: whether TS01-C1's generic true-fungible
     # client ops refuse an Elite-Auryn id and redirect to TS02-C4. ELITE is live, so the
     # create-table is suppressed; `NEW_MODULES` cannot serve because it is per-MODULE and would
     # un-suppress ELITE's two policy tables, which DO exist -- and `create-table` fails when the
     # table already exists, so that would abort the first transaction carrying one.
-    "ELITE.ELITE|T|Orchestration":     "Deploy/PureV80/11_MANUAL_create-allocation-tables.pact",
+    #
+    # EMPTIED 2026-12-24 -- THE TENTH TIME, AND AGAIN BY THIS TOOL'S OWN STALENESS REPORT.
+    # All three entries were queued behind `11_MANUAL_create-allocation-tables.pact`; that
+    # transaction has been sent and `--probe` now finds 251 of 251 suppressed tables on chain
+    # with 0 missing, so `--check` reported each of them as
+    # `STALE QUEUE ... now EXISTS on chain; remove it from SHIPPING` and went red.
+    #
+    # TEN FOR TEN. Every entry ever written here has been removed by its own staleness check,
+    # none by anybody remembering -- which remains the whole argument for the queue being a
+    # CLAIM WITH AN EXPIRY rather than a waiver list. Note the contrast with `NEW_MODULES` in
+    # `_deploybundle.py`, which has NO self-check: two of its entries outlived their rounds and
+    # were found by the round that TRIPPED OVER THEM, the second one having predicted its own
+    # failure in a comment nobody re-read. Same job, two mechanisms, and only one of them has
+    # never needed a human to notice.
 }
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case
