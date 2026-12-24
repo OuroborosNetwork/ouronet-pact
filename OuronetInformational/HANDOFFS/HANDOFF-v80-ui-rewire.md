@@ -363,26 +363,83 @@ Its own doc states the intent: *"the usual caller is the account itself, fixing 
 path left behind."* So the "re-sync for all users" is **six free transactions**, not a campaign —
 and anyone may send them, for anyone.
 
-### THE ONE THING TO CHECK BEFORE CALLING THIS CLOSED
+### CLOSED 2026-12-24, AFTER THE MASTER DEPLOY — SWEPT DIRECTLY, 1,437 ROWS, 16 STALE
 
-`C_ResettleScores` re-settles *"every score entity the account has **ALLOCATED** its DEB to … and
-only the ones inside the capacity the account's CURRENT tier grants."* The six stale accounts have
-allocation rows, but their **capacities differ sharply** — measured
-`URC_DebSlotCapacityOf`: **18, 46, 48, 6, 40, 41**.
+The section above left one question open: whether a stale row could sit OUTSIDE its account's
+tier capacity, where `C_ResettleScores` would never walk it. It cannot, measured. And the sweep
+was redone against a **broader population**, because the FVT oracle was the wrong instrument for
+the question *"are all scores correct"* — it enumerates FVT present users, so its coverage is a
+function of aggregator membership.
 
-That raises a question this note does NOT answer: a row that was multiplied before V80 and whose
-entity now sits OUTSIDE the account's tier capacity is not walked by the resettle, so it would
-keep a pre-V80 product indefinitely — over-credited, and permanently reported stale by an oracle
-with nothing left to act on it. Whether any of the six is in that position needs the allocated set
-compared against the stale member set per account. **Do not assume the backfill covered it**: the
-V80 allocation backfill wrote 220 rows up to capacity, which is precisely the boundary in
-question.
+**The authoritative population is the table.** `(keys AQP-SCORE.SCR|T|UserScore)` = **1,437 rows**
+— 221 accounts, **20 pools**, 48 scores — against the 14 aggregators the oracle reaches. Each row
+key is `account|pool|score` (`rsplit('|', 2)`; no key carries a quote or backslash), and each was
+passed through `URC_U-SCR|UserScoreDebStale`, the same predicate the oracle filters on, in batches
+of 120.
 
-Reproduce any of the above with:
+**Result: 1,437 checked, 16 stale, 0 failed batches.** The 16 are exactly the rows belonging to the
+6 users the FVT oracle reported — so nothing is stale outside its reach, and the two instruments
+agree once you account for the oracle counting USERS where this counts ROWS.
 
-```bash
-# the stale set for one aggregator (heavy -- /local only, never a transaction)
-(ouronet-ns.AQP-FVT.URH_FvtStalePresentUsers "OuroLpFarm-x_P-KU2bWWt9")
-(ouronet-ns.AQP-SCORE.URC_DebSlotCapacityOf "<account>")
-(ouronet-ns.AQP-SCORE.URC_DebSlots "<account>")
-```
+**THE SWEEP WAS PROVED NON-VACUOUS BEFORE IT WAS BELIEVED.** An empty `filter` result is
+indistinguishable from a predicate that never fires, so the 6 known-stale users were run FIRST and
+returned 16 rows. A clean sweep after that is evidence; before it, it is a null result.
+
+### The 16, characterised
+
+| | |
+|---|---|
+| accounts | 6 |
+| pools | `DHOuroLp-mRAo7_KLqsJI`, `OuroborosVestaLpPool-WT3oMpoD_g4w` |
+| scores | Bronze/Golden `SnakePower` in two triplets (`-Q8MUmoWxOGW`, `1CYOzjiwZm55`) — never Silver |
+| `ScoreDebBoost` | **true** on all four |
+| `ScoreBoostClassLink` | **set** on all four |
+
+That combination is the point: the staleness short-circuit returns false early when
+`(not ScoreDebBoost)` **and** `BoostClassLink = BAR`. All four stale scores carry BOTH movable
+inputs, so every stale row in the system is in the only category that is capable of drifting. No
+row outside that category was found stale — which is the invariant holding, not an accident.
+
+### All 16 are reachable by the free repair — each of the three gates checked
+
+`ELITE|C_ResettleScores` is not unconditional; it has three ways to skip a row, and each was
+measured rather than assumed:
+
+1. **allocated?** `URC_DebAllocated` is **true** for all 16.
+2. **inside the capacity window?** This is the one the earlier note worried about, and it is a
+   real gate: `XI_ResettleUserDebAllocation` walks
+   `(take (URC_DebSlotCapacityOf acct) (URC_DebSlots acct))`, and `URC_DebSlots` returns a
+   **fixed 50-entry list** while capacities measured 18/46/48/6/40/41. So `debAllocated = true`
+   is NOT sufficient — an entity past the cut is allocated and unreachable at the same time.
+   Measured slot indices: **2, 3, 4, 5, 6, 7** — every one inside its own account's capacity.
+   The tightest case is the `cap = 6` account, whose 6 non-BAR allocations exactly fill its
+   capacity and whose stale entities sit at indices 4 and 5.
+3. **authority rung FVT-linked?** `XI_ResettleUserEntity` skips an entity whose anchor rung has
+   `ScoreFvtLink = BAR`. For a triplet the anchor is the SILVER rung; all four resolve to
+   `OuroLpFarm-x_P-KU2bWWt9`. No skip.
+
+**So the repair is six free transactions**, one per account:
+`TS02-C4::ELITE|C_ResettleScores <account>` — no patron, no IGNIS, idempotent, and each leaf is
+guarded by `URC_FvtMemberDebNeedsFix` so an already-fresh member costs a read and no write.
+
+It could not be executed from here: `P|TS` composes `P|TALOS-SUMMONER` and an unsigned `/local`
+is refused with `None of the guards passed` — correctly.
+
+### "AND REMAINS AS SUCH" — the structural half
+
+A row can only drift through the two inputs above, and V80 propagates **both** eagerly, in the
+transaction that moves them. Both paths have live callers, which is the part worth checking rather
+than trusting:
+
+- Elite-DEB tier moves → `RPS::XE_ResettleUserDebAllocation` — `TS02-C4.pact:500`,
+  `TS02-C3.pact:1883`
+- boost-class promile moves → `RPS::XE_ResettleUserBoostClass` — `TS02-C3.pact:1836`, `:1922`
+
+So the 16 are **pre-V80 residue**, not a live leak: drift that accumulated while repair was
+on-demand, in the window before eager propagation existed. Clear them and the count should stay at
+zero without anybody maintaining it.
+
+**Re-run the whole sweep** (the batched filter over `SCR|T|UserScore` keys) to confirm zero after
+the six calls. That number going above zero afterwards would mean a write path that moves a deb or
+a promile WITHOUT its resettle leg — which is the only remaining way to make a score stale, and
+worth finding immediately rather than repairing.
