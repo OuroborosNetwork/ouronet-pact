@@ -130,7 +130,7 @@
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (dsp:string DSP.VESTA-FORGE|CONDUIT)
@@ -500,7 +500,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (native:string (ref-U|DALOS::UDC_Makeid "NVESTA"))

@@ -80,6 +80,7 @@
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     (defun UEV_IzEliteAuryn (id:string))
     (defun UEV_AnyEliteAuryn (ids:[string]))
+    (defun UEV_AnyEliteRbt (ats-pairs:[string]))
     ;;{5.4}  Validate [UEV/CAP]
     ;;{5.5}  Write [W]
     ;;{5.6}  Aux/X
@@ -97,6 +98,11 @@
     (defun ELITE|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]]))
     (defun ELITE|C_ClearDispo (patron:string executor:string))
     (defun ELITE|C_ClearDispoForeign (patron:string executor:string executee:string))
+    (defun ELITE|C_Coil (patron:string executor:string ats:string rt:string amount:decimal))
+    (defun ELITE|C_Curl (patron:string executor:string ats1:string ats2:string rt:string amount:decimal))
+    (defun ELITE|C_ColdRecovery (patron:string executor:string ats:string ra:decimal))
+    (defun ELITE|C_HotRecovery (patron:string executor:string ats:string ra:decimal))
+    (defun ELITE|C_DirectRecovery (patron:string executor:string ats:string ra:decimal))
     (defun ELITE|C_UpdateEliteAccount (patron:string account:string))
 )
 ;;
@@ -298,6 +304,7 @@
                 (ref-P|ELITE:module{OuronetPolicyV2} ELITE)
                 (ref-P|TFT:module{OuronetPolicyV2} TFT)
                 (ref-P|RPS:module{OuronetPolicyV2} RPS)
+                (ref-P|ATSU:module{OuronetPolicyV2} ATSU)
                 (mg:guard (create-capability-guard (P|TALOS-SUMMONER)))
             )
             (ref-P|DALOS::P|A_AddIMP mg)
@@ -305,8 +312,10 @@
             (ref-P|DPTF::P|A_AddIMP mg)
             (ref-P|ELITE::P|A_AddIMP mg)
             (ref-P|TFT::P|A_AddIMP mg)
-            ;;THE ONE THAT IS NOT IN TS01-C1'S SET.
+            ;;THE TWO THAT ARE NOT IN TS01-C1'S SET. RPS carries the resettle; ATSU carries the
+            ;;five autostake doors, whose `C_Coil` / `C_*Recovery` cores all open with `P|UEV_IMC`.
             (ref-P|RPS::P|A_AddIMP mg)
+            (ref-P|ATSU::P|A_AddIMP mg)
         )
     )
 
@@ -375,6 +384,36 @@
             (enforce
                 (< 0 (length (filter (lambda (i:string) (ref-ELITE::URC_IzIdEA i)) ids)))
                 (format "No id in {} is an Elite-Auryn class token -- use the TS01-C1 DPTF entrypoints" [ids]))
+        )
+    )
+    (defun UEV_AnyEliteRbt (ats-pairs:[string])
+        @doc "At least ONE of the named ATS pairs must bear an Elite variant as a reward-bearing \
+            \ token. The autostake half of the partition. \
+            \ \
+            \ IT KEYS ON THE PAIR, NOT ON THE TOKEN, and that distinction is the whole reason this \
+            \ surface was missed on the first pass. The caller of a coil names a REWARD token, and \
+            \ `08_ATS.pact`'s own mainnet note records that Elite-Auryn is *\"a reward token \
+            \ nowhere\"* -- so a token-level test reads FALSE on every coil and the guard never \
+            \ fires. What moves is the REWARD-BEARING token the pair mints or burns, which is a \
+            \ property of the pair. Measured on chain 2026-12-23: of four ATS pairs, exactly one -- \
+            \ `EliteAuryndex` -- carries ELITEAURYN, as its COLD rbt. \
+            \ \
+            \ BOTH RBTs ARE TESTED, cold and hot, deliberately. Only the cold one is an Elite \
+            \ variant today; writing the guard against that measurement would make it silently \
+            \ wrong the first time a pair is issued with an Elite HOT rbt, and nothing would say \
+            \ so. A guard keyed on a fact that can change has to test the fact, not the date."
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+                (ref-ATS:module{AutostakeV4} ATS)
+            )
+            (enforce
+                (< 0 (length
+                    (filter (lambda (p:string)
+                                (or (ref-ELITE::URC_IzIdEA (ref-ATS::UR_ColdRewardBearingToken p))
+                                    (ref-ELITE::URC_IzIdEA (ref-ATS::UR_HotRewardBearingToken p))))
+                            ats-pairs)))
+                (format "No pair in {} bears an Elite-Auryn reward-bearing token -- use the TS01-C2 ATS entrypoints" [ats-pairs]))
         )
     )
     ;;{5.5}  Write [W]
@@ -787,6 +826,125 @@
                     (ref-TFT::C_ClearDispo patron executor executee)
                 )
                 (XI_ResettleIfDebMoved executee deb-pre-executee)
+            )
+        )
+    )
+    (defun ELITE|C_Coil (patron:string executor:string ats:string rt:string amount:decimal)
+        @doc "Coil on a pair whose reward-bearing token is an Elite variant. COILING RAISES THE \
+            \ TOTAL: the pair mints its cold RBT to the executor, and on `EliteAuryndex` that \
+            \ cold RBT IS Elite-Auryn -- so coiling AURYN pays Elite-Auryn and lifts the tier."
+        (UEV_AnyEliteRbt [ats])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-ATSU::C_Coil patron executor ats rt amount)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (format "Succesfully coiled {} {} on ATS-Pair {} generating {} RBT Tokens" [amount rt ats (at 0 (at "output" ico))])
+            )
+        )
+    )
+    (defun ELITE|C_Curl (patron:string executor:string ats1:string ats2:string rt:string amount:decimal)
+        @doc "Curl between two pairs where either one bears an Elite variant. BOTH PAIRS ARE \
+            \ TESTED, because a curl reads one and writes the other -- guarding only `ats1` \
+            \ would let an Elite-bearing destination through."
+        (UEV_AnyEliteRbt [ats1 ats2])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-ATSU::C_Curl patron executor ats1 ats2 rt amount)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (format "Succesfully curled {} {} on ATS-Pairs {} and {} generating {} RBT Tokens of the second ATS-Pair" 
+                    [amount rt ats1 ats2 (at 0 (at "output" ico))]
+                )
+            )
+        )
+    )
+    (defun ELITE|C_ColdRecovery (patron:string executor:string ats:string ra:decimal)
+        @doc "Cold recovery on a pair whose RBT is an Elite variant. THE DANGEROUS DIRECTION: it \
+            \ does `TFT::C_Transfer executor ATS|SC_NAME c-rbt ra` and burns it, so the \
+            \ executor LOSES Elite-Auryn and the tier can FALL. An un-resettled fall leaves \
+            \ every allocated score carrying the higher multiplier -- a holder earning above \
+            \ their entitlement, which is the one failure the owner ruled out by name."
+        (UEV_AnyEliteRbt [ats])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-ATSU::C_ColdRecovery patron executor ats ra)
+                )
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (format "Succesfully placed {} {} ATS-Pair RBT into Cold Recovery" [ra ats])
+            )
+        )
+    )
+    (defun ELITE|C_HotRecovery (patron:string executor:string ats:string ra:decimal)
+        @doc "Hot recovery on a pair whose RBT is an Elite variant. It touches BOTH the hot and the \
+            \ cold token, which is why the guard tests both rather than only the cold one."
+        (UEV_AnyEliteRbt [ats])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-ATSU::C_HotRecovery patron executor ats ra)
+                )
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (format "Succesfully converted {} RBT to Hot-RBT on ATS-Pair {}" [ra ats])
+            )
+        )
+    )
+    (defun ELITE|C_DirectRecovery (patron:string executor:string ats:string ra:decimal)
+        @doc "Direct recovery on a pair whose RBT is an Elite variant -- same cold-token debit as \
+            \ `C_ColdRecovery`, without the position walk."
+        (UEV_AnyEliteRbt [ats])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
+                    ;;interaction, so no extra column is needed to remember it.
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-ATSU::C_DirectRecovery patron executor ats ra)
+                )
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (format "Succesfully recovered directly {} RBT Token on ATS-Pair {}" [ra ats])
             )
         )
     ))

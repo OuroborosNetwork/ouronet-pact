@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 18 of 18
 ;; This is STEP 19 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-18 must have run first, including the init steps between deploys.
-;; 1 source file(s), 160,536 gas measured in the REPL gas model, 116,873 bytes
+;; 1 source file(s), 160,574 gas measured in the REPL gas model, 116,873 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/Stage_Z/03_DSP+.pact
@@ -568,7 +568,7 @@
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                     (ouro:string (ref-DALOS::UR_OuroborosID))
                     (op:integer (ref-DPTF::UR_Decimals ouro))
                     (daily:decimal (URC_DailyOURO))
@@ -608,7 +608,7 @@
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                     (ouro:string (ref-DALOS::UR_OuroborosID))
                     (dispenser:string S2-BUCKET|SC_NAME)
                     (bh:integer (at "block-height" (chain-data)))
@@ -745,7 +745,7 @@
                 (let
                     (
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-                        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
                         (dispenser:string S2-BUCKET|SC_NAME)
                         (l:object{EmissionLeg|Schema} (UR_OuroEmissionLeg day leg))
@@ -869,7 +869,7 @@
                 (
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
                     (ref-coin:module{stoa-ns.stoic-fungible-v1} coin)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                     (dispenser:string DSP1|SC_NAME)
                 )
                 (let
@@ -994,7 +994,7 @@
                 (ref-TS01-C1::DPTF|C_Transfer GASLESS-PATRON dispenser smart-treasury PrimordialKosonID ps20 true)
                 (let
                     (
-                        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                         (PlebeicStrengthID:string       (ref-AOZ::UR_AutostakePair 1))
                         (ComatiCommandID:string         (ref-AOZ::UR_AutostakePair 2))
                         (PileatiPowerID:string          (ref-AOZ::UR_AutostakePair 3))
@@ -1056,7 +1056,7 @@
             (let
                 (
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     (PrimordialKosonID:string       (ref-AOZ::UR_PrimalTrueFungible 1))
                     (PlebeicStrengthID:string       (ref-AOZ::UR_AutostakePair 1))
@@ -1084,7 +1084,7 @@
             (let
                 (
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     (EsothericKosonID:string        (ref-AOZ::UR_PrimalTrueFungible 2))
                     (PlebeicStrengthID:string       (ref-AOZ::UR_AutostakePair 1))
@@ -1514,7 +1514,7 @@
                     (
                         (ref-DALOS:module{OuronetDalosV4} DALOS)
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-                        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
                         (ref-ORBR:module{OuroborosV4} OUROBOROS)
                         (dalos-sc:string (ref-DALOS::GOV|DALOS|SC_NAME))
@@ -2001,7 +2001,7 @@
         (let*
             (
                 (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-                (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                 (ids:[string] (URC_VestaForgeIds))
                 (raw:string (at 1 ids))
                 (native:string (at 3 ids))
@@ -2023,7 +2023,7 @@
         (let*
             (
                 (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-                (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                 (ids:[string] (URC_VestaForgeIds))
                 (raw:string (at 1 ids))
                 (native:string (at 3 ids))
@@ -2043,7 +2043,7 @@
         (let*
             (
                 (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-                (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                 (ids:[string] (URC_VestaForgeIds))
                 (condensed:string (at 2 ids))
                 (native:string (at 3 ids))

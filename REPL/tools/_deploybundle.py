@@ -6383,7 +6383,9 @@ LIVE_INTERFACES = {
     # interface did not change this round and is already on chain, so emitting it again would
     # abort the transaction and deploy nothing. This is the "co-hosted interface comes along for
     # the ride" case the rest of this registry was written for, arriving for the fourth time.
-    "TalosStageOne_ClientTwoV6": "88b958b2fa38ce456edc756a3b684e7b",
+    # TalosStageOne_ClientTwoV6 REMOVED 2026-12-24 (V80). Its interface gained
+    # UEV_NoEliteRbt + UEV_OrchestrationLive -- the autostake half of the Elite redirect,
+    # which keys on the ATS PAIR rather than on a token id. Bumped to V7.
 
     # PureV46, 2026-11-26. Both are CO-HOSTED in files this round ships and NEITHER changed:
     # `OuronetInfoV4` sits beside IGNIS in `02_IGNIS.pact`, `StoaLiquidStakingV5` beside LIQUID

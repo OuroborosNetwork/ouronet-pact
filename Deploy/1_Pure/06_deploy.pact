@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 6 of 18
 ;; This is STEP 6 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-5 must have run first, including the init steps between deploys.
-;; 7 source file(s), 570,349 gas measured in the REPL gas model, 338,597 bytes
+;; 7 source file(s), 573,001 gas measured in the REPL gas model, 340,079 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact
@@ -13,7 +13,7 @@
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact
 ;;
-;; TOTAL: 1 interface(s), 7 module(s), 24 table(s)
+;; TOTAL: 2 interface(s), 7 module(s), 24 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact
 ;;      module     MTX-SWP
@@ -47,6 +47,7 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact
+;;      interface  TalosStageOne_ClientTwoV7
 ;;      module     TS01-C2
 ;;      table      P|T
 ;;      table      P|MT
@@ -5039,11 +5040,97 @@
 ;; (create-table P|MT)
 
 ;; ===== 1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact ================
-;; TalosStageOne_ClientTwoV6: already deployed and unchanged -- see LIVE_INTERFACES
-
+(interface TalosStageOne_ClientTwoV7
+    @doc "Exposes Ouronet Stage One Second Batch of Client Functions \
+        \ Modules: ATS, VST, LQD and ORBR are included in the Second Batch"
+    (defun ATS|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
+    (defun ATS|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer))
+    (defun ATS|HOT-RBT|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
+    (defun ATS|HOT-RBT|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer))
+    (defun ATS|HOT-RBT|C_Repurpose (patron:string executor:string executee:string hot-rbt:string nonce:integer))
+    (defun ATS|C_Issue:list (patron:string executor:string ats:[string] index-decimals:[integer] reward-token:[string] rt-nfr:[bool] reward-bearing-token:[string] rbt-nfr:[bool]))
+    (defun ATS|C_RotateOwnership (patron:string executor:string executee:string ats:string))
+    (defun ATS|C_Control (patron:string executor:string ats:string can-change-owner:bool syphoning:bool hibernate:bool))
+    (defun ATS|C_UpdateRoyalty (patron:string executor:string ats:string royalty:decimal))
+    (defun ATS|C_UpdateSyphon (patron:string executor:string ats:string syphon:decimal))
+    (defun ATS|C_SetHibernationFees (patron:string executor:string ats:string peak:decimal decay:decimal))
+    (defun ATS|C_ToggleParameterLock (patron:string executor:string ats:string toggle:bool))
+    (defun ATS|C_AddSecondary (patron:string executor:string ats:string reward-token:string rt-nfr:bool))
+    (defun ATS|C_ControlColdRecoveryFees (patron:string executor:string ats:string c-nfr:bool c-fr:bool))
+    (defun ATS|C_SetColdRecoveryFees (patron:string executor:string ats:string fee-positions:integer fee-thresholds:[decimal] fee-array:[[decimal]]))
+    (defun ATS|C_SetColdRecoveryDuration (patron:string executor:string ats:string soft-or-hard:bool base:integer growth:integer))
+    (defun ATS|C_ToggleElite (patron:string executor:string ats:string toggle:bool))
+    (defun ATS|C_ToggleUpgrade (patron:string executor:string ats:string toggle:bool))
+    (defun ATS|C_SwitchColdRecovery (patron:string executor:string ats:string toggle:bool))
+    (defun ATS|C_AddHotRBT (patron:string executor:string ats:string hot-rbt:string))
+    (defun ATS|C_ControlHotRecoveryFee (patron:string executor:string ats:string h-fr:bool))
+    (defun ATS|C_SetHotRecoveryFee (patron:string executor:string ats:string promile:decimal decay:integer))
+    (defun ATS|C_SwitchHotRecovery (patron:string executor:string ats:string toggle:bool))
+    (defun ATS|C_SetDirectRecoveryFee (patron:string executor:string ats:string promile:decimal))
+    (defun ATS|C_SwitchDirectRecovery (patron:string executor:string ats:string toggle:bool))
+    (defun ATS|CC_RemoveSecondary (patron:string executor:string ats:string reward-token:string))
+    (defun ATS|C_WithdrawRoyalties (patron:string executor:string executee:string ats:string))
+    (defun ATS|C_KickStart (patron:string executor:string ats:string rt-amounts:[decimal] rbt-request-amount:decimal))
+    (defun ATS|C_Fuel (patron:string executor:string ats:string reward-token:string amount:decimal))
+    (defun UEV_NoEliteRbt (ats-pairs:[string]))
+    (defun UEV_OrchestrationLive:bool ())
+    (defun ATS|C_Coil (patron:string executor:string ats:string rt:string amount:decimal))
+    (defun ATS|C_Curl (patron:string executor:string ats1:string ats2:string rt:string amount:decimal))
+    (defun ATS|C_VestedCoil (patron:string executor:string ats:string coil-token:string amount:decimal target-account:string offset:integer duration:integer milestones:integer))
+    (defun ATS|C_VestedCurl (patron:string executor:string ats1:string ats2:string curl-token:string amount:decimal target-account:string offset:integer duration:integer milestones:integer))
+    (defun ATS|C_Constrict (patron:string executor:string ats:string rt:string amount:decimal dayz:integer))
+    (defun ATS|C_Brumate (patron:string executor:string ats1:string ats2:string rt:string amount:decimal dayz:integer))
+    (defun ATS|C_Syphon (patron:string executor:string executee:string ats:string syphon-amounts:[decimal]))
+    (defun ATS|C_ColdRecovery (patron:string executor:string ats:string ra:decimal))
+    (defun ATS|C_Cull (patron:string executor:string ats:string))
+    (defun ATS|C_HotRecovery (patron:string executor:string ats:string ra:decimal))
+    (defun ATS|C_Reverse (patron:string executor:string id:string nonce:integer))
+    (defun ATS|C_Redeem (patron:string executor:string id:string nonce:integer))
+    (defun ATS|C_DirectRecovery (patron:string executor:string ats:string ra:decimal))
+    (defun VST|C_CreateFrozenLink:[string] (patron:string executor:string dptf:string))
+    (defun VST|C_CreateReservationLink:[string] (patron:string executor:string dptf:string))
+    (defun VST|C_CreateBlessedLink:[string] (patron:string executor:string dptf:string))
+    (defun VST|C_CreateVestingLink:[string] (patron:string executor:string dptf:string))
+    (defun VST|C_CreateSleepingLink:[string] (patron:string executor:string dptf:string))
+    (defun VST|C_CreateHibernatingLink:[string] (patron:string executor:string dptf:string))
+    (defun VST|C_Freeze (patron:string executor:string freeze-output:string dptf:string amount:decimal))
+    (defun VST|C_RepurposeFrozen (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string))
+    (defun VST|C_ToggleTransferRoleFrozenDPTF (patron:string executor:string s-dptf:string target:string toggle:bool))
+    (defun VST|C_Reserve (patron:string executor:string dptf:string amount:decimal))
+    (defun VST|C_Unreserve (patron:string executor:string r-dptf:string amount:decimal))
+    (defun VST|C_RepurposeReserved (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string))
+    (defun VST|C_ToggleTransferRoleReservedDPTF (patron:string executor:string s-dptf:string target:string toggle:bool))
+    (defun VST|C_Bless (patron:string executor:string bless-output:string dptf:string amount:decimal))
+    (defun VST|C_RepurposeBlessed (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string))
+    (defun VST|C_Vest (patron:string executor:string target-account:string dptf:string amount:decimal offset:integer seconds:integer milestones:integer))
+    (defun VST|C_Unvest (patron:string executor:string dpof:string nonce:integer))
+    (defun VST|C_RepurposeVested (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string))
+    (defun VST|C_Sleep (patron:string executor:string target-account:string dptf:string amount:decimal seconds:integer))
+    (defun VST|C_Unsleep (patron:string executor:string dpof:string nonce:integer))
+    (defun VST|C_Merge(patron:string executor:string dpof:string nonces:[integer]))
+    (defun VST|C_RepurposeMerge (patron:string executor:string executee:string dpof-to-repurpose:string nonces:[integer] repurpose-to:string))
+    (defun VST|C_RepurposeSleeping (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string))
+    (defun VST|C_ToggleTransferRoleSleepingDPOF (patron:string executor:string s-dpof:string target:string toggle:bool))
+    (defun VST|C_Hibernate (patron:string executor:string target-account:string dptf:string amount:decimal dayz:integer))
+    (defun VST|C_Awake (patron:string executor:string dpof:string nonce:integer))
+    (defun VST|C_Slumber (patron:string executor:string dpof:string nonces:[integer]))
+    (defun VST|C_RepurposeSlumber (patron:string executor:string executee:string dpof-to-repurpose:string nonces:[integer] repurpose-to:string))
+    (defun VST|C_RepurposeHibernating (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string))
+    (defun VST|C_ToggleTransferRoleHibernatingDPOF (patron:string executor:string s-dpof:string target:string toggle:bool))
+    (defun LQD|C_UnwrapStoa (patron:string executor:string amount:decimal))
+    (defun LQD|C_WrapStoa (patron:string executor:string amount:decimal))
+    (defun LQD|C_UnwrapUrStoa (patron:string executor:string amount:decimal))
+    (defun LQD|C_WrapUrStoa (patron:string executor:string amount:decimal))
+    (defun ORBR|C_Compress (executor:string ignis-amount:decimal))
+    (defun ORBR|C_Sublimate (executor:string executee:string ouro-amount:decimal))
+    (defun ORBR|C_SublimateV2 (executor:string executee:string ouro-amount:decimal))
+    (defun ORBR|C_WithdrawFees (patron:string executor:string executee:string id:string))
+    (defun LQD|C_UnwrapUnity (patron:string executor:string amount:decimal))
+    (defun LQD|C_WrapUnity (patron:string executor:string amount:decimal))
+)
 (module TS01-C2 GOV
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientTwoV6)
+    (implements TalosStageOne_ClientTwoV7)
     (defconst GOV|MD_TS01-C2                            (keyset-ref-guard (GOV|Demiurgoi)))
     (defcap GOV ()                                      (compose-capability (GOV|TS01-C1_ADMIN)))
     (defcap GOV|TS01-C1_ADMIN ()                        (enforce-guard GOV|MD_TS01-C2))
@@ -5637,7 +5724,34 @@
             )
         )
     )
+    (defun UEV_OrchestrationLive:bool ()
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+            )
+            (ref-ELITE::UR_OrchestrationLive)
+        )
+    )
+    (defun UEV_NoEliteRbt (ats-pairs:[string])
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+                (ref-ATS:module{AutostakeV4} ATS)
+            )
+            (enforce
+                (= 0 (length
+                    (filter (lambda (p:string)
+                                (or (ref-ELITE::URC_IzIdEA (ref-ATS::UR_ColdRewardBearingToken p))
+                                    (ref-ELITE::URC_IzIdEA (ref-ATS::UR_HotRewardBearingToken p))))
+                            ats-pairs)))
+                (format "{} bears an Elite-Auryn reward-bearing token: use the TS02-C4 ELITE|C_* entrypoints, which recompute the affected scores" [ats-pairs]))
+        )
+    )
     (defun ATS|C_Coil (patron:string executor:string ats:string rt:string amount:decimal)
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteRbt [ats])
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -5653,6 +5767,10 @@
         )
     )
     (defun ATS|C_Curl (patron:string executor:string ats1:string ats2:string rt:string amount:decimal)
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteRbt [ats1 ats2])
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -5778,6 +5896,10 @@
         )
     )
     (defun ATS|C_ColdRecovery (patron:string executor:string ats:string ra:decimal)
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteRbt [ats])
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -5813,6 +5935,10 @@
         )
     )
     (defun ATS|C_HotRecovery (patron:string executor:string ats:string ra:decimal)
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteRbt [ats])
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -5859,6 +5985,10 @@
         )
     )
     (defun ATS|C_DirectRecovery (patron:string executor:string ats:string ra:decimal)
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteRbt [ats])
+            true
+        )
         (with-capability (P|TS)
             (let
                 (

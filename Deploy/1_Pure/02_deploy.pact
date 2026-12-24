@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 2 of 18
 ;; This is STEP 2 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 5 source file(s), 470,429 gas measured in the REPL gas model, 322,288 bytes
+;; 5 source file(s), 470,525 gas measured in the REPL gas model, 322,351 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
@@ -7418,7 +7418,10 @@
                 (sea:string (ref-DPTF::UR_Sleeping ea-id))
                 (hea:string (ref-DPTF::UR_Hibernation ea-id))
             )
-            (contains id [ea-id fea rea vea sea hea])
+            (and
+                (!= id BAR)
+                (contains id [ea-id fea rea vea sea hea])
+            )
         )
     )
     (defun XE_UpdateEliteSingle (id:string account:string)

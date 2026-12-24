@@ -6,8 +6,8 @@
 
 | metric | value |
 |---|---|
-| entrypoints scanned | 1399 |
-| reaching at least one ownership enforce | 1034 |
+| entrypoints scanned | 1404 |
+| reaching at least one ownership enforce | 1039 |
 | reaching NONE | 365 |
 
 ## Per entrypoint
@@ -1198,6 +1198,11 @@
 | `06_TS02-C4` | `ELITE|C_Burn` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron` |
 | `06_TS02-C4` | `ELITE|C_ClearDispo` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `executee`, `executor`, `id`, `id:string`, `patron` |
 | `06_TS02-C4` | `ELITE|C_ClearDispoForeign` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `executee`, `executor`, `id`, `id:string`, `patron` |
+| `06_TS02-C4` | `ELITE|C_Coil` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `06_TS02-C4` | `ELITE|C_ColdRecovery` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `recoverer`, `sender` |
+| `06_TS02-C4` | `ELITE|C_Curl` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `06_TS02-C4` | `ELITE|C_DirectRecovery` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `recoverer`, `sender` |
+| `06_TS02-C4` | `ELITE|C_HotRecovery` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `recoverer`, `sender` |
 | `06_TS02-C4` | `ELITE|C_Mint` | `DALOS|SC_NAME`, `UR_Konto`, `account:string`, `client`, `id`, `id:string`, `patron` |
 | `06_TS02-C4` | `ELITE|C_MultiBulkTransfer` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron` |
 | `06_TS02-C4` | `ELITE|C_MultiTransfer` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver` |

@@ -10376,6 +10376,108 @@
     "type": "string"
    }
   ],
+  "TS02-C4.ELITE|C_Coil": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "ats",
+    "type": "string"
+   },
+   {
+    "name": "rt",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|C_ColdRecovery": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "ats",
+    "type": "string"
+   },
+   {
+    "name": "ra",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|C_Curl": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "ats1",
+    "type": "string"
+   },
+   {
+    "name": "ats2",
+    "type": "string"
+   },
+   {
+    "name": "rt",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|C_DirectRecovery": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "ats",
+    "type": "string"
+   },
+   {
+    "name": "ra",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|C_HotRecovery": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "ats",
+    "type": "string"
+   },
+   {
+    "name": "ra",
+    "type": "decimal"
+   }
+  ],
   "TS02-C4.ELITE|C_Mint": [
    {
     "name": "patron",
@@ -20911,5 +21013,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "676c67db1b5d2517"
+ "surfaceHash": "32b0d8128a3cbef0"
 }

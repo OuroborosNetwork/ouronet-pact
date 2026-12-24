@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 7 of 18
 ;; This is STEP 7 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-6 must have run first, including the init steps between deploys.
-;; 6 source file(s), 563,804 gas measured in the REPL gas model, 292,529 bytes
+;; 6 source file(s), 563,816 gas measured in the REPL gas model, 292,529 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/06_TS01-C4.pact
@@ -4746,7 +4746,7 @@
         (let ((ref-ATS:module{AutostakeV4} ATS))
             (let
                 (
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                     (patron:string AOZ|SC_NAME)
                     (EsothericKosonID:string (UR_PrimalTrueFungible 2))
                     (AncientKosonID:string (UR_PrimalTrueFungible 3))

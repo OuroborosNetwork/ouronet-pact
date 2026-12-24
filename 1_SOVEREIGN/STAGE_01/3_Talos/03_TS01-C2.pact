@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageOne_ClientTwoV6
+(interface TalosStageOne_ClientTwoV7
     @doc "Exposes Ouronet Stage One Second Batch of Client Functions \
         \ Modules: ATS, VST, LQD and ORBR are included in the Second Batch"
 
@@ -82,6 +82,8 @@
     (defun ATS|C_WithdrawRoyalties (patron:string executor:string executee:string ats:string))
     (defun ATS|C_KickStart (patron:string executor:string ats:string rt-amounts:[decimal] rbt-request-amount:decimal))
     (defun ATS|C_Fuel (patron:string executor:string ats:string reward-token:string amount:decimal))
+    (defun UEV_NoEliteRbt (ats-pairs:[string]))
+    (defun UEV_OrchestrationLive:bool ())
     (defun ATS|C_Coil (patron:string executor:string ats:string rt:string amount:decimal))
     (defun ATS|C_Curl (patron:string executor:string ats1:string ats2:string rt:string amount:decimal))
     (defun ATS|C_VestedCoil (patron:string executor:string ats:string coil-token:string amount:decimal target-account:string offset:integer duration:integer milestones:integer))
@@ -167,7 +169,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientTwoV6)
+    (implements TalosStageOne_ClientTwoV7)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -880,9 +882,56 @@
             )
         )
     )
+    (defun UEV_OrchestrationLive:bool ()
+        @doc "Is the Elite-Auryn redirect armed? One read, wrapped so each guard below does not \
+            \ need its own ELITE modref binding."
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+            )
+            (ref-ELITE::UR_OrchestrationLive)
+        )
+    )
+    (defun UEV_NoEliteRbt (ats-pairs:[string])
+        @doc "NOT ONE of the named ATS pairs may bear an Elite variant as a reward-bearing token. \
+            \ The autostake half of the generic surface's refusal. \
+            \ \
+            \ IT KEYS ON THE PAIR, NOT ON THE TOKEN. A coil's caller names a REWARD token and \
+            \ `08_ATS.pact`'s mainnet note records that Elite-Auryn is *\"a reward token \
+            \ nowhere\"*, so a token-level test reads FALSE on every coil and guards nothing. What \
+            \ moves an Elite total here is the REWARD-BEARING token the pair mints or burns -- a \
+            \ property of the pair. Measured 2026-12-23: 4 pairs on chain, exactly one \
+            \ (`EliteAuryndex`) bears ELITEAURYN, as its cold rbt. \
+            \ \
+            \ COLD **AND** HOT are both tested. Only the cold one is Elite today; keying the guard \
+            \ on that measurement would make it silently wrong the first time a pair is issued \
+            \ with an Elite hot rbt. `TS02-C4::UEV_AnyEliteRbt` is the exact complement."
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+                (ref-ATS:module{AutostakeV4} ATS)
+            )
+            (enforce
+                (= 0 (length
+                    (filter (lambda (p:string)
+                                (or (ref-ELITE::URC_IzIdEA (ref-ATS::UR_ColdRewardBearingToken p))
+                                    (ref-ELITE::URC_IzIdEA (ref-ATS::UR_HotRewardBearingToken p))))
+                            ats-pairs)))
+                (format "{} bears an Elite-Auryn reward-bearing token: use the TS02-C4 ELITE|C_* entrypoints, which recompute the affected scores" [ats-pairs]))
+        )
+    )
     (defun ATS|C_Coil (patron:string executor:string ats:string rt:string amount:decimal)
         @doc "Coils an RT Token from a specific ATS-Pair, generating a RBT Token \
         \ Only works if <ats> has hibernation off."
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80). This pair bears an Elite variant as its
+        ;;reward-bearing token, so the operation changes an account's Elite-Aurynz TOTAL and the
+        ;;tier it derives -- route it through TS02-C4, which runs the same op and then resettles
+        ;;the affected account's DEB-allocated scores. Behind the switch for the same deploy-order
+        ;;reason as every other guard in this family: the twin is Stage 2 and lands after this.
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteRbt [ats])
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -901,6 +950,15 @@
         @doc "Curl double coils an RT Token in 2 chained ATS-Pairs \
             \ The RBT Token of <ats1> must be RBT Token in <ats2> \
             \ Both ATS-Pairs must have hibernation off for this to work."
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80). This pair bears an Elite variant as its
+        ;;reward-bearing token, so the operation changes an account's Elite-Aurynz TOTAL and the
+        ;;tier it derives -- route it through TS02-C4, which runs the same op and then resettles
+        ;;the affected account's DEB-allocated scores. Behind the switch for the same deploy-order
+        ;;reason as every other guard in this family: the twin is Stage 2 and lands after this.
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteRbt [ats1 ats2])
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -1053,6 +1111,15 @@
     (defun ATS|C_ColdRecovery (patron:string executor:string ats:string ra:decimal)
         @doc "Recovers Cold-RBT, disolving it, generating RTs cullable in the future. \
         \ Amount of RTs is determined by the ATS-Pair Index at the Cold Recovery Moment"
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80). This pair bears an Elite variant as its
+        ;;reward-bearing token, so the operation changes an account's Elite-Aurynz TOTAL and the
+        ;;tier it derives -- route it through TS02-C4, which runs the same op and then resettles
+        ;;the affected account's DEB-allocated scores. Behind the switch for the same deploy-order
+        ;;reason as every other guard in this family: the twin is Stage 2 and lands after this.
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteRbt [ats])
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -1094,6 +1161,15 @@
     ;;
     (defun ATS|C_HotRecovery (patron:string executor:string ats:string ra:decimal)
         @doc "Converts a Cold-RBT to a Hot-RBT, preparing it for Hot Recovery"
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80). This pair bears an Elite variant as its
+        ;;reward-bearing token, so the operation changes an account's Elite-Aurynz TOTAL and the
+        ;;tier it derives -- route it through TS02-C4, which runs the same op and then resettles
+        ;;the affected account's DEB-allocated scores. Behind the switch for the same deploy-order
+        ;;reason as every other guard in this family: the twin is Stage 2 and lands after this.
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteRbt [ats])
+            true
+        )
         (with-capability (P|TS)
             (let
                 (
@@ -1145,6 +1221,15 @@
     ;;
     (defun ATS|C_DirectRecovery (patron:string executor:string ats:string ra:decimal)
         @doc "Directly Recovers RBT to RTs using Direct Recovery"
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80). This pair bears an Elite variant as its
+        ;;reward-bearing token, so the operation changes an account's Elite-Aurynz TOTAL and the
+        ;;tier it derives -- route it through TS02-C4, which runs the same op and then resettles
+        ;;the affected account's DEB-allocated scores. Behind the switch for the same deploy-order
+        ;;reason as every other guard in this family: the twin is Stage 2 and lands after this.
+        (if (UEV_OrchestrationLive)
+            (UEV_NoEliteRbt [ats])
+            true
+        )
         (with-capability (P|TS)
             (let
                 (

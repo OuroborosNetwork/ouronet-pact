@@ -1535,6 +1535,10 @@
         (ref-ELITE:module{EliteV3} ELITE)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS02-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ea-idx:string  "EliteAuryndex-98c486052a51")
+        (auryndex-id:string "Auryndex-98c486052a51")
+        (auryn-id:string "AURYN-98c486052a51")
     )
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
     (let
@@ -1549,6 +1553,21 @@
                 (expect "<<SCR-19>> URC_IzIdEA answers TRUE for Elite-Auryn and FALSE for OURO"
                     [true false]
                     [(ref-ELITE::URC_IzIdEA ea-id) (ref-ELITE::URC_IzIdEA ouro-id)])
+                ;;BAR IS NOT AN ELITE TOKEN -- a REGRESSION CASE for a defect this round found.
+                ;;
+                ;;`URC_IzIdEA` builds its set from UR_Frozen / UR_Reservation / UR_Vesting /
+                ;;UR_Sleeping / UR_Hibernation, each of which answers BAR when Elite-Auryn has no
+                ;;counterpart of that kind -- the live state for most of them. The raw `contains`
+                ;;therefore answered TRUE FOR BAR, and so for every "this slot is unset" sentinel
+                ;;in the system.
+                ;;
+                ;;IT WAS NOT THEORETICAL. `UR_HotRewardBearingToken` is BAR on any ATS pair with no
+                ;;hot recovery, so the autostake guard below reported `Auryndex` -- cold rbt AURYN,
+                ;;hot rbt unset -- as Elite-bearing, and ordinary coils would have been pushed onto
+                ;;the Elite orchestrator to pay a resettle they do not need. The predicate had ONE
+                ;;caller before V80 and it was in archived DPMF, so nothing exercised it.
+                (expect "<<SCR-19>> ...and FALSE for BAR -- an unset slot is not an Elite token"
+                    false (ref-ELITE::URC_IzIdEA AQP-SCORE.BAR))
                 ;;DOOR 1 CLOSED. The generic surface refuses an Elite id -- and the message NAMES
                 ;;the replacement, which is the difference between a refusal and a dead end.
                 (expect-failure "<<SCR-19>> TS01-C1 DPTF|C_Transfer refuses Elite-Auryn, naming TS02-C4"
@@ -1604,6 +1623,42 @@
                 (expect-failure "<<SCR-19>> ...and ClearDispoForeign likewise"
                     "use the TS02-C4 ELITE|C_ClearDispo entrypoints"
                     (ref-TS01-C1::DPTF|C_ClearDispoForeign patron patron KST.EMMA))
+                ;;===== THE AUTOSTAKE HALF, WHICH KEYS ON THE PAIR AND NOT ON THE TOKEN =====
+                ;;
+                ;;This is the surface the first pass MISSED, and the reason it was missed is worth
+                ;;keeping: a coil's caller names a REWARD token, and `08_ATS.pact`'s own mainnet
+                ;;note records that Elite-Auryn is "a reward token nowhere" -- so a token-level
+                ;;guard reads FALSE on every coil and protects nothing. What moves an Elite total
+                ;;is the REWARD-BEARING token the pair mints or burns, which is a property of the
+                ;;PAIR. Coiling AURYN on EliteAuryndex pays ELITEAURYN and lifts the tier; cold
+                ;;recovery debits it and drops the tier, which is the dangerous direction.
+                ;;
+                ;;DRIVEN ON THE REAL PAIR. `EliteAuryndex` is the one pair in the fixture -- and,
+                ;;measured 2026-12-23, the one pair on mainnet -- whose cold rbt is ELITEAURYN. A
+                ;;test on a pair that bears an ordinary token would pass against a guard that does
+                ;;nothing at all.
+                (expect "<<SCR-19>> EliteAuryndex really does bear ELITEAURYN as its cold rbt"
+                    true (ref-ELITE::URC_IzIdEA (ATS.UR_ColdRewardBearingToken ea-idx)))
+                (expect-failure "<<SCR-19>> TS01-C2 ATS|C_Coil refuses an Elite-bearing pair"
+                    "bears an Elite-Auryn reward-bearing token"
+                    (ref-TS01-C2::ATS|C_Coil patron patron ea-idx auryn-id 1.0))
+                (expect-failure "<<SCR-19>> ...and ATS|C_ColdRecovery -- the tier-DROPPING direction"
+                    "bears an Elite-Auryn reward-bearing token"
+                    (ref-TS01-C2::ATS|C_ColdRecovery patron patron ea-idx 1.0))
+                (expect-failure "<<SCR-19>> ...and ATS|C_Curl, which tests BOTH named pairs"
+                    "bears an Elite-Auryn reward-bearing token"
+                    (ref-TS01-C2::ATS|C_Curl patron patron ea-idx ea-idx auryn-id 1.0))
+                ;;AND THE COMPLEMENT, ASSERTED ON THE VALIDATOR RATHER THAN THE DOOR. Driving the
+                ;;whole `ELITE|C_Coil` with a non-Elite pair reaches the guard, passes it, and then
+                ;;fails DEEPER with "Existance isnt verified for Token ... as RT with ATS Pair" --
+                ;;a real precondition of the core that has nothing to do with the partition. The
+                ;;assertion would have been green while testing the wrong refusal, which is the
+                ;;failure mode this suite exists to avoid. Calling the validator isolates it.
+                (expect-failure "<<SCR-19>> TS02-C4's pair validator refuses a NON-Elite-bearing pair"
+                    "bears an Elite-Auryn reward-bearing token"
+                    (ref-TS02-C4::UEV_AnyEliteRbt [auryndex-id]))
+                (expect "<<SCR-19>> ...and ACCEPTS the Elite-bearing one, so it is not refusing all"
+                    true (!= "" (format "{}" [(ref-TS02-C4::UEV_AnyEliteRbt [ea-idx])])))
                 ;;AND THE MODULE'S OWN VALIDATOR, POSITIVELY. The three refusals above prove the
                 ;;guard rejects; this proves it ACCEPTS the id the module exists for, so a guard
                 ;;that refused everything would not pass this block.

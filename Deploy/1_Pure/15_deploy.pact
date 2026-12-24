@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 15 of 18
 ;; This is STEP 15 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-14 must have run first, including the init steps between deploys.
-;; 4 source file(s), 352,941 gas measured in the REPL gas model, 329,278 bytes
+;; 4 source file(s), 367,044 gas measured in the REPL gas model, 334,899 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
@@ -5815,6 +5815,7 @@
     (defun GOV|Demiurgoi ())
     (defun UEV_IzEliteAuryn (id:string))
     (defun UEV_AnyEliteAuryn (ids:[string]))
+    (defun UEV_AnyEliteRbt (ats-pairs:[string]))
     (defun ELITE|C_ResettleScores:string (ouronet-account:string))
     (defun XI_ResettleIfDebMoved:string (ouronet-account:string deb-before:decimal))
     (defun ELITE|C_Transfer (patron:string executor:string executee:string id:string transfer-amount:decimal method:bool))
@@ -5828,6 +5829,11 @@
     (defun ELITE|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]]))
     (defun ELITE|C_ClearDispo (patron:string executor:string))
     (defun ELITE|C_ClearDispoForeign (patron:string executor:string executee:string))
+    (defun ELITE|C_Coil (patron:string executor:string ats:string rt:string amount:decimal))
+    (defun ELITE|C_Curl (patron:string executor:string ats1:string ats2:string rt:string amount:decimal))
+    (defun ELITE|C_ColdRecovery (patron:string executor:string ats:string ra:decimal))
+    (defun ELITE|C_HotRecovery (patron:string executor:string ats:string ra:decimal))
+    (defun ELITE|C_DirectRecovery (patron:string executor:string ats:string ra:decimal))
     (defun ELITE|C_UpdateEliteAccount (patron:string account:string))
 )
 (module TS02-C4 GOV
@@ -5959,6 +5965,7 @@
                 (ref-P|ELITE:module{OuronetPolicyV2} ELITE)
                 (ref-P|TFT:module{OuronetPolicyV2} TFT)
                 (ref-P|RPS:module{OuronetPolicyV2} RPS)
+                (ref-P|ATSU:module{OuronetPolicyV2} ATSU)
                 (mg:guard (create-capability-guard (P|TALOS-SUMMONER)))
             )
             (ref-P|DALOS::P|A_AddIMP mg)
@@ -5967,6 +5974,7 @@
             (ref-P|ELITE::P|A_AddIMP mg)
             (ref-P|TFT::P|A_AddIMP mg)
             (ref-P|RPS::P|A_AddIMP mg)
+            (ref-P|ATSU::P|A_AddIMP mg)
         )
     )
     (defcap SECURE ()
@@ -5989,6 +5997,21 @@
             (enforce
                 (< 0 (length (filter (lambda (i:string) (ref-ELITE::URC_IzIdEA i)) ids)))
                 (format "No id in {} is an Elite-Auryn class token -- use the TS01-C1 DPTF entrypoints" [ids]))
+        )
+    )
+    (defun UEV_AnyEliteRbt (ats-pairs:[string])
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+                (ref-ATS:module{AutostakeV4} ATS)
+            )
+            (enforce
+                (< 0 (length
+                    (filter (lambda (p:string)
+                                (or (ref-ELITE::URC_IzIdEA (ref-ATS::UR_ColdRewardBearingToken p))
+                                    (ref-ELITE::URC_IzIdEA (ref-ATS::UR_HotRewardBearingToken p))))
+                            ats-pairs)))
+                (format "No pair in {} bears an Elite-Auryn reward-bearing token -- use the TS01-C2 ATS entrypoints" [ats-pairs]))
         )
     )
     (defun XI_ResettleIfDebMoved:string (ouronet-account:string deb-before:decimal)
@@ -6260,6 +6283,100 @@
                     (ref-TFT::C_ClearDispo patron executor executee)
                 )
                 (XI_ResettleIfDebMoved executee deb-pre-executee)
+            )
+        )
+    )
+    (defun ELITE|C_Coil (patron:string executor:string ats:string rt:string amount:decimal)
+        (UEV_AnyEliteRbt [ats])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-ATSU::C_Coil patron executor ats rt amount)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (format "Succesfully coiled {} {} on ATS-Pair {} generating {} RBT Tokens" [amount rt ats (at 0 (at "output" ico))])
+            )
+        )
+    )
+    (defun ELITE|C_Curl (patron:string executor:string ats1:string ats2:string rt:string amount:decimal)
+        (UEV_AnyEliteRbt [ats1 ats2])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-ATSU::C_Curl patron executor ats1 ats2 rt amount)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (format "Succesfully curled {} {} on ATS-Pairs {} and {} generating {} RBT Tokens of the second ATS-Pair" 
+                    [amount rt ats1 ats2 (at 0 (at "output" ico))]
+                )
+            )
+        )
+    )
+    (defun ELITE|C_ColdRecovery (patron:string executor:string ats:string ra:decimal)
+        (UEV_AnyEliteRbt [ats])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-ATSU::C_ColdRecovery patron executor ats ra)
+                )
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (format "Succesfully placed {} {} ATS-Pair RBT into Cold Recovery" [ra ats])
+            )
+        )
+    )
+    (defun ELITE|C_HotRecovery (patron:string executor:string ats:string ra:decimal)
+        (UEV_AnyEliteRbt [ats])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-ATSU::C_HotRecovery patron executor ats ra)
+                )
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (format "Succesfully converted {} RBT to Hot-RBT on ATS-Pair {}" [ra ats])
+            )
+        )
+    )
+    (defun ELITE|C_DirectRecovery (patron:string executor:string ats:string ra:decimal)
+        (UEV_AnyEliteRbt [ats])
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-ATSU::C_DirectRecovery patron executor ats ra)
+                )
+                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (format "Succesfully recovered directly {} RBT Token on ATS-Pair {}" [ra ats])
             )
         )
     ))

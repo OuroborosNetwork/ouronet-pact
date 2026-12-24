@@ -372,6 +372,24 @@
         )
     )
     (defun URC_IzIdEA:bool (id:string)
+        @doc "Is <id> an Elite-Auryn CLASS token -- the token itself or any of its frozen, \
+            \ reserved, vesting, sleeping or hibernation counterparts? \
+            \ \
+            \ BAR IS EXCLUDED FIRST, AND THAT IS A FIX, NOT A FORMALITY (2026-12-23). The set \
+            \ below is built from `UR_Frozen` / `UR_Reservation` / `UR_Vesting` / `UR_Sleeping` / \
+            \ `UR_Hibernation`, each of which answers **BAR** when Elite-Auryn has no counterpart \
+            \ of that kind configured -- which is the live state for most of them. So the raw \
+            \ `contains` answered TRUE FOR BAR, and therefore true for every \"this slot is unset\" \
+            \ sentinel anywhere in the system. \
+            \ \
+            \ MEASURED, which is how it was found: `UR_HotRewardBearingToken` is BAR on every ATS \
+            \ pair that has no hot recovery, so the V80 autostake guard -- which asks whether a \
+            \ pair bears an Elite reward-bearing token -- answered YES for `Auryndex`, whose cold \
+            \ rbt is AURYN and whose hot rbt is unset. Ordinary coils would have been pushed onto \
+            \ the Elite orchestrator to pay a score resettle they do not need. \
+            \ \
+            \ The predicate had ONE caller before V80 and it was in archived DPMF, so nothing \
+            \ exercised it and nothing could have noticed."
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
@@ -383,7 +401,10 @@
                 (sea:string (ref-DPTF::UR_Sleeping ea-id))
                 (hea:string (ref-DPTF::UR_Hibernation ea-id))
             )
-            (contains id [ea-id fea rea vea sea hea])
+            (and
+                (!= id BAR)
+                (contains id [ea-id fea rea vea sea hea])
+            )
         )
     )
     ;;{5.4}  Validate [UEV/CAP]
