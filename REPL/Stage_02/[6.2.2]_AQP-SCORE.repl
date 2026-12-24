@@ -1579,6 +1579,33 @@
                 (expect-failure "<<SCR-19>> ...and DPTF|C_Mint"
                     "use the TS02-C4 ELITE|C_* entrypoints"
                     (ref-TS01-C1::DPTF|C_Mint patron patron ea-id 1.0 false))
+                ;;SABOTAGE-CHECKED 2026-12-24, and the result is why every one of these asserts
+                ;;the MESSAGE rather than just the failure. Deleting `(UEV_IzNotEliteAuryn id)`
+                ;;from `DPTF|C_Wipe` alone turned exactly ONE of these red -- but the call still
+                ;;REFUSED, with `Executor is not the Token Owner` from the core underneath. So a
+                ;;test written as "wiping Elite-Auryn on the generic door fails" would have stayed
+                ;;GREEN with the partition guard deleted, because the fixture happens to fail a
+                ;;second check as well. The message is the only thing that distinguishes "refused
+                ;;because it is Elite-Auryn" from "refused for an unrelated reason that will not
+                ;;hold for every caller".
+                ;;AND THE OTHER FOUR SINGLE-ID DOORS, which were SAMPLED rather than covered
+                ;;until 2026-12-24. Transfer/Burn/Mint above exercised the GUARD; they could not
+                ;;show the guard was WIRED INTO the remaining doors, and `UEV_IzNotEliteAuryn` is a
+                ;;one-line call that a transplanted body can simply omit. Three of these four are
+                ;;the ops an omission would hurt most -- wipe and wipe-slim move somebody ELSE's
+                ;;balance, and transmute moves the whole of one.
+                (expect-failure "<<SCR-19>> ...and DPTF|C_Wipe -- somebody ELSE's Elite balance"
+                    "use the TS02-C4 ELITE|C_* entrypoints"
+                    (ref-TS01-C1::DPTF|C_Wipe patron patron KST.EMMA ea-id))
+                (expect-failure "<<SCR-19>> ...and DPTF|C_WipeSlim"
+                    "use the TS02-C4 ELITE|C_* entrypoints"
+                    (ref-TS01-C1::DPTF|C_WipeSlim patron patron KST.EMMA ea-id 1.0))
+                (expect-failure "<<SCR-19>> ...and DPTF|C_Transmute"
+                    "use the TS02-C4 ELITE|C_* entrypoints"
+                    (ref-TS01-C1::DPTF|C_Transmute patron patron ea-id 1.0))
+                (expect-failure "<<SCR-19>> ...and DPTF|C_BulkTransfer, the third LIST door"
+                    "use the TS02-C4 ELITE|C_* entrypoints"
+                    (ref-TS01-C1::DPTF|C_BulkTransfer patron patron [KST.EMMA] ea-id [1.0]))
                 ;;DOOR 2 CLOSED THE OTHER WAY. Without this the orchestrated surface would be a
                 ;;second, unmetered copy of the generic one carrying a leg nobody needs -- and a
                 ;;caller could drift onto it for ordinary tokens without anything refusing.
@@ -1679,6 +1706,17 @@
                     (ref-TS02-C4::UEV_AnyEliteRbt [auryndex-id]))
                 (expect "<<SCR-19>> ...and ACCEPTS the Elite-bearing one, so it is not refusing all"
                     true (!= "" (format "{}" [(ref-TS02-C4::UEV_AnyEliteRbt [ea-idx])])))
+                ;;AND THE REMAINING TWO RECOVERY DOORS -- same reason as the four above. Coil,
+                ;;ColdRecovery and Curl exercised `UEV_NoEliteRbt`; nothing showed it was wired
+                ;;into the HOT and DIRECT doors, which are the two that read the pair's HOT rbt
+                ;;rather than its cold one. `UEV_NoEliteRbt` tests BOTH slots, so a pair issued in
+                ;;future with an Elite HOT rbt is covered -- but only if the call is present.
+                (expect-failure "<<SCR-19>> ...and ATS|C_HotRecovery"
+                    "bears an Elite-Auryn reward-bearing token"
+                    (ref-TS01-C2::ATS|C_HotRecovery patron patron ea-idx 1.0))
+                (expect-failure "<<SCR-19>> ...and ATS|C_DirectRecovery, closing the ATS surface"
+                    "bears an Elite-Auryn reward-bearing token"
+                    (ref-TS01-C2::ATS|C_DirectRecovery patron patron ea-idx 1.0))
                 ;;===== THE PREVIEW CAN PREDICT WHETHER A SCORE UPDATE WILL HAPPEN =====
                 ;;
                 ;;Owner ruling on previews: the Elite entrypoints need no new INFO_ of their own,
