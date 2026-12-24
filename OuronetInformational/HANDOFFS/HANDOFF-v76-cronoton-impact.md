@@ -8,6 +8,29 @@
 `evict-*` campaigns fire. It MUST be re-pointed in the same window V76 is deployed, or the next
 daily eviction fails on `no such member`.
 
+**DO NOT BE TALKED OUT OF `Ap_`. IT IS ABSENT FROM `Deploy/OURONET-REGISTRY.json` BY DESIGN, AND
+ITS ABSENCE THERE IS NOT EVIDENCE OF ANYTHING.** Added 2026-12-24, after a post-V80 sweep
+"discovered" that `Ap_EvictMultiRewards` does not exist on chain and recommended re-pointing the
+campaigns at `Cp_EvictMultiRewards` instead. That recommendation was wrong and acting on it would
+have broken the nightly job in the precise way this file exists to prevent -- `Cp_` is the PAID
+client slice, so 753 gasless admin legs would have started billing IGNIS to a patron, or failing
+for want of one.
+
+The registry indexes **client** entrypoints. Every gasless admin door -- every `A_`, `AA_`, `Ap_`,
+`AAp_` -- is outside its scope, so grepping it for one always returns nothing. All six evict doors
+are deployed; verify against the chain-derived source cache, which is the authority for this
+question:
+
+```bash
+python3 -c "import json; d=json.load(open('Deploy/LIVE-MODULES.json')); \
+  print(sorted(f for f in d['modules']['TS02-C3']['shapes']['functions'] if 'Evict' in f))"
+```
+
+Confirmed 2026-12-24 against a snapshot probed after V80 sealed:
+`AA_FullEvictRewards`, `A_EvictSingleReward`, **`Ap_EvictMultiRewards`**, `CC_FullEvictRewards`,
+`C_EvictSingleReward`, `Cp_EvictMultiRewards`. Refresh it with `_livemodules.py --probe`; a Pact
+module hash changes on any redeploy, so the cache is exact rather than approximate.
+
 **CORRECTED 2026-12-21.** An earlier cut of this file said *"nothing breaks"*. That was true of
 the round as it stood THEN -- V76 had renamed only three anchor-sync entrypoints, none of them in
 a cronoton. It stopped being true when the owner ruled that the prefix is the contract with no

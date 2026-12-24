@@ -308,3 +308,81 @@ weeks.
 **So the post-deploy order is not optional:** `_registrylive.py --record` →
 `_registry.py --probe` → regenerate → publish → bump the UI dependency. Rewiring against the
 staged tree before the probe reproduces the gap §7 describes, one round larger.
+
+## 10. ADDED 2026-12-24 — IS A GLOBAL SCORE RE-SYNC NEEDED? MEASURED: NO. SIX ROWS, ONE FARM.
+
+The question was asked directly after the round sealed — *"stuff reading as stale, i think that is
+redundant, nothing should be stale now, or we should re-sync all the scores for all the users"* —
+and it is answerable rather than arguable, because V80 deliberately kept
+`URH_FvtStalePresentUsers` alive **as an oracle**: read from a `/local` dirty read, never from a
+transaction. So it was read.
+
+**Measured 2026-12-24 against mainnet (`node2.stoachain.com`, `/local`), all 14 aggregators:**
+
+| aggregator | present | stale |
+|---|---:|---:|
+| OuroLpFarm | 220 | **6** |
+| CustodiansVault | 80 | 0 |
+| VestaMakerVault / VestaMinerVault | 45 / 45 | 0 / 0 |
+| SubsidiaryTreasury | 37 | 0 |
+| StoicismVault | 32 | 0 |
+| BloodshedTreasury | 30 | 0 |
+| CodingDivisionTreasury | 24 | 0 |
+| WonderCoachTreasury | 24 | 0 |
+| NosferatuTreasury | 22 | 0 |
+| CompanySharesTreasury / SnakesTreasury | 20 / 20 | 0 / 0 |
+| SilverStoaLpFarm | 11 | 0 |
+| UnityVault | 0 | 0 |
+| **TOTAL** | **610** | **6** |
+
+**So "nothing should be stale now" is very nearly true, and the UI copy was removed on the right
+grounds.** 6 of 610 is not a condition worth a badge, a panel and a repair button on every score
+row — which is what was deleted.
+
+### What the oracle actually measures, which is NOT a latched flag
+
+`URC_U-SCR|UserScoreDebStale` compares the **stored** `deb-score` against what
+`URC_SingularUserScoreDeltaFromSignedUserBase` would produce **right now at zero base delta**. It
+is a live recompute, so a row reads stale exactly while its stored product disagrees with its live
+inputs, and it stops reading stale the instant something rewrites it. Its short-circuit is the
+proof of V80's claim: a row is incapable of drifting when `(not ScoreDebBoost)` **and**
+`BoostClassLink = BAR`, i.e. when neither input can move it.
+
+### The repair door survives, and it is FREE
+
+**`TS02-C4::ELITE|C_ResettleScores <ouronet-account>`.** This is the replacement for the deleted
+`C_UnstaleMyScores`, and it is strictly better:
+
+- **no `patron`** — the account named is the SUBJECT of a refresh, not a signatory (canon 2.2);
+- **collects no IGNIS** — one of only two deliberately free client ops in the tree, the other
+  being `PYTHIA|C_Link`, and justified the same way: BOUNDED, not cheap;
+- **≤ 50 entities**, and each leaf is guarded by `URC_FvtMemberDebNeedsFix`, so an already-fresh
+  member is skipped without a write. An account with no allocation pays one row read.
+
+Its own doc states the intent: *"the usual caller is the account itself, fixing state some other
+path left behind."* So the "re-sync for all users" is **six free transactions**, not a campaign —
+and anyone may send them, for anyone.
+
+### THE ONE THING TO CHECK BEFORE CALLING THIS CLOSED
+
+`C_ResettleScores` re-settles *"every score entity the account has **ALLOCATED** its DEB to … and
+only the ones inside the capacity the account's CURRENT tier grants."* The six stale accounts have
+allocation rows, but their **capacities differ sharply** — measured
+`URC_DebSlotCapacityOf`: **18, 46, 48, 6, 40, 41**.
+
+That raises a question this note does NOT answer: a row that was multiplied before V80 and whose
+entity now sits OUTSIDE the account's tier capacity is not walked by the resettle, so it would
+keep a pre-V80 product indefinitely — over-credited, and permanently reported stale by an oracle
+with nothing left to act on it. Whether any of the six is in that position needs the allocated set
+compared against the stale member set per account. **Do not assume the backfill covered it**: the
+V80 allocation backfill wrote 220 rows up to capacity, which is precisely the boundary in
+question.
+
+Reproduce any of the above with:
+
+```bash
+# the stale set for one aggregator (heavy -- /local only, never a transaction)
+(ouronet-ns.AQP-FVT.URH_FvtStalePresentUsers "OuroLpFarm-x_P-KU2bWWt9")
+(ouronet-ns.AQP-SCORE.URC_DebSlotCapacityOf "<account>")
+(ouronet-ns.AQP-SCORE.URC_DebSlots "<account>")
+```
