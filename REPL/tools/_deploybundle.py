@@ -5301,15 +5301,15 @@ ROUNDS["2026-12-v80-inject-goes-short"] = {
 #
 # They cannot ride a generated batch: AppReads load from `modules/APPREADS-OuronetUI.repl` and are
 # in NO DEPLOY CHAIN, which is exactly what the planner reports about them. So the round carries
-# `03_APPREADS_repair.pact` instead, and these lines are what keep "shipped by hand" from reading
+# `12_APPREADS_repair.pact` instead, and these lines are what keep "shipped by hand" from reading
 # as "forgotten" -- the planner's own words for the alternative: *an absent module is
 # indistinguishable from a forgotten one.*
 ROUNDS["2026-12-v80-inject-goes-short"]["excluded"].update({
     "2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact":
-        "SHIPPED BY HAND as Deploy/PureV80/03_APPREADS_repair.pact -- in no deploy chain, and it "
+        "SHIPPED BY HAND as Deploy/PureV80/12_APPREADS_repair.pact -- in no deploy chain, and it "
         "MUST be rebound (AcquisitionScoresV17 -> V18) or every Scores/Boosters read aborts.",
     "2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact":
-        "SHIPPED BY HAND as Deploy/PureV80/03_APPREADS_repair.pact -- in no deploy chain, and it "
+        "SHIPPED BY HAND as Deploy/PureV80/12_APPREADS_repair.pact -- in no deploy chain, and it "
         "MUST be rebound (AcquisitionRewardPerShareV18 -> V19) for the same reason.",
 })
 

@@ -30,6 +30,28 @@ THE ESCAPE IS PLAIN MODE, in this order:
     3. `python3 tools/_suite_stats.py --gate`   -- optional; refreshes the EXECUTED count from a
                                                    run that passed
 Adding an assertion moves a tree-derived figure, and only step 1 is needed to clear the gate.
+
+AND IT HAPPENED ANYWAY, TWICE, ON 2026-12-24 -- by an agent that had this file available and did
+not read it. Both times the symptom was the one described above, verbatim: the gate went red on
+`claims N distinct assertions, the tree has N+k`, `--gate` was reached for, it burned a full run
+and refused with "REFUSING to generate statistics from a failed run", and the figure was then
+HAND-EDITED into the document instead.
+
+The hand-edit was not WRONG -- the value substituted is the one the checker itself prints, and
+re-running plain mode afterwards reproduced it byte for byte. It was EXPENSIVE and it was a habit
+worth not forming: two `--gate` runs at ~700s each to learn what plain mode answers in 22s, and a
+generated artefact edited by hand, which is the thing this repo forbids everywhere else.
+
+So the warning above needed no change; what it needed was to be read. If you are here because the
+gate is red on a stale figure, the whole fix is:
+
+    cd REPL && python3 tools/_suite_stats.py
+
+22 seconds, no gate, and it refreshes exactly the figure that went stale. Note also that plain
+mode REWRITES THE PROVENANCE LINE to "most recent green gate output" -- correctly, because that is
+where its executed count came from. If the committed document says "live run of `python3
+_gate.py`", plain mode's version is a DOWNGRADE of a true claim; restore it, or re-run `--gate`
+once the gate is green (step 3), which is what that step is for.
 """
 import collections, os, re, subprocess, sys, time
 import sys
@@ -362,4 +384,32 @@ def main():
           f"({len(w):,} lines, {len(rows):,} function rows)  in {time.time()-t0:.0f}s")
 
 
-main()
+# GUARDED 2026-12-24. This was a bare `main()`, so `import _suite_stats` -- done to check the tool
+# loads -- RAN it, and it REWROTE `REPL_SUITE_STATS.md`, a gate-enforced generated artefact. It
+# happened on the very day the docstring above was extended to warn about mishandling this file.
+#
+# This is the `_fvt*` incident's exact shape, which CLAUDE.md already records: five tools with no
+# `__main__` guard, imported "just to prove they load", silently deleting 111 lines of schemas
+# from `05_FVT.pact`. Those were fixed by requiring `--apply`; this one needed only the guard,
+# because running it deliberately is the normal case and `--apply` would be noise.
+#
+# The damage here was mild -- plain mode rewrites the provenance line to "most recent green gate
+# output", which is a DOWNGRADE of a true claim when the committed figure came from a live
+# `--gate` run, and `git checkout` restored it. Mild is not the point. The rule in CLAUDE.md is
+# "never run a tool to find out what it does", and an unguarded module makes IMPORTING one the
+# same act as running it.
+#
+# CENSUSED THE REST, because one instance of a class is a reason to look for the others. Eight
+# more tools in `REPL/tools/` have no `__main__` guard AND a module-level call -- `_aqpschemas`,
+# `_eagerlet`, `_fvtsplit`, `_lanesolvency`, `_livesandbox_test`, `_p33_classify`,
+# `_scale_report`, `_txchain_test`. Checked STATICALLY, without running any of them, which is the
+# rule: six are read-only reporters, so importing one wastes time and damages nothing;
+# `_lanesolvency`'s apparent `"w"` writes are Pact STRING LITERALS inside a `/local` payload, not
+# file handles; and `_aqpschemas` writes only behind `--apply`.
+#
+# So `_suite_stats.py` was the only unguarded WRITER of a gate-enforced artefact, and the class is
+# now empty rather than merely smaller. The one residual edge is `_aqpschemas`: it reads
+# `"--apply" in sys.argv`, which on import is the IMPORTER's argv -- so importing it from a script
+# itself invoked with `--apply` would write the tree. Narrow, and recorded rather than fixed.
+if __name__ == "__main__":
+    main()

@@ -105,7 +105,7 @@ Every one was confirmed live by `_liveinterfaces.py --probe` before bumping, and
 
 ```bash
 python3 REPL/tools/_allocbackfill.py --scan
-python3 REPL/tools/_allocbackfill.py --emit Deploy/PureV80/03_BACKFILL_allocations.pact
+python3 REPL/tools/_allocbackfill.py --emit Deploy/PureV80/12b_BACKFILL_allocations.pact
 ```
 
 `SCR|T|UserScore` is keyed `<account>|<pool>|<score>` and has **no enumerator** — the same fact

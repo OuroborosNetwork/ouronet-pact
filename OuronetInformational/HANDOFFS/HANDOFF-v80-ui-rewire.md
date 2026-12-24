@@ -100,7 +100,9 @@ for equality, old and new rows will differ by that key.
 
 ## 5. THE ELITE-AURYN PATHS — this is the one that can break a working screen
 
-After V80's step 04, `TS01-C1`'s generic DPTF ops **refuse an Elite-Auryn id**:
+After V80's **step 13** (renumbered from 04 on 2026-12-24, when the ten generated deploy
+transactions were cut into slots 01..10), `TS01-C1`'s generic DPTF ops **refuse an Elite-Auryn
+id**:
 
 ```
   <id> is an Elite-Auryn class token: use the TS02-C4 ELITE|C_* entrypoints,
