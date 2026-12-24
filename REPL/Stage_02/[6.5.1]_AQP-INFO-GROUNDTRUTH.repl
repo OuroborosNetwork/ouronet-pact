@@ -4879,3 +4879,82 @@
 (print "")
 (print "=== END TX-C4-DOORS ====================================================")
 (print "")
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;
+;; ============================================================================
+;; TX-BACKFILL-SHAPE — THE GENERATED BACKFILL IS A PRODUCER NO OTHER ASSERTION REACHES.
+;;
+;; `Deploy/PureV80/12b_BACKFILL_allocations_*.pact` is written by `_allocbackfill.py` from a
+;; `/local` sweep of mainnet. Nothing else in the suite executes it: `_livesandbox.py --round`
+;; SKIPS data transactions by design (its tables are empty, so a backfill has nothing to migrate),
+;; and `TX-SCORE-18` exercises the allocation API through the Talos doors rather than through
+;; literal admin `write`s. So the one thing never checked was the GENERATOR'S OUTPUT ITSELF.
+;;
+;; This is the shape PureV76 already established with `<<AQP-BF-001..006>>`, which run
+;; `04_MANUAL`'s grouping expressions character for character for the same reason.
+;;
+;; THE TWO FORMS BELOW ARE LIFTED VERBATIM out of the emitted files -- the real mainnet row keys,
+;; the real 50-element and 7-element literals, not a re-spelling. A re-spelling would test the
+;; schema, which `TX-SCORE-18` already does; only the emitted text tests the EMITTER.
+;;
+;; WHAT IT CATCHES THAT PAREN-BALANCE DOES NOT. `UC_ListToDebAllocation` indexes to element 49
+;; (`take 7 (drop 43 l)`), so a list padded to 49 or 51 is still well-formed Pact and still
+;; balances -- it fails only when the constructor runs. And `active` is RECOUNTED from the slots by
+;; the constructor rather than carried, so asserting that the stored count equals the non-BAR slots
+;; is what proves the padding is exactly right. One BAR too many or too few shows up here and
+;; nowhere else in the repo.
+;;
+;; SABOTAGE-CHECKED 2026-12-24: one `"|"` removed from the DEB literal, making it 49 elements.
+;; Result -- `Array index out of bounds. Length (6), Index (6)` out of `02_SCORE.pact:2154`, and
+;; the whole load FAILED. So the shape error is caught at EXECUTION and is invisible to everything
+;; cheaper: the 49-element form has balanced parens, a well-formed list, correct types, and passes
+;; the generator's own row-count check. Worth knowing which way it fails, too -- it ABORTS rather
+;; than writing a short row, so a mis-padded backfill cannot half-apply.
+;;
+;; IF THE BACKFILL IS REGENERATED these two rows may name accounts whose allocation has moved.
+;; Refresh them from the new files; the ASSERTIONS are about shape and stay as they are.
+;; ============================================================================
+(begin-tx "TX-BACKFILL-SHAPE · the emitted rows, verbatim")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-module-admin ouronet-ns.AQP-SCORE)
+;;VERBATIM rows lifted from Deploy/PureV80/12b_BACKFILL_allocations_*.pact -- the point is that
+;;these are the EMITTED literals, not a re-spelling of them, so this exercises the generator's
+;;output shape against the real schema rather than a convenient approximation of it.
+(write ouronet-ns.AQP-SCORE.SCR|T|DebAllocation "Ѻ.0ŤΞAKЛăÁĄαò¥£šÚDΩOg6ρДëΞΓй6QâÞæÇŽÙĐκτãWÊpŘуd6ЫŘØûпσΛЩĐŽÆPςэĂVνпÂLαÜÄÇ₱ψr0ÆáИøÙ$θoŮωIιCĆąPAtNфIÑγÍïξnŠEëpÞLĄÊιÞêWĘuмκпTμisfťÕâýЧδrñWÂ$жщдфœżÊRHδщřηÚĂИ¥€yшѺéŸÔVУæ"
+    (ouronet-ns.AQP-SCORE.UC_ListToDebAllocation ["SubsidiaryBloodshed-kzrnaRLI1ht9" "SubsidiaryBunnies-kzrnaRLI1ht9" "SubsidiaryCodingDivision-kzrnaRLI1ht9" "DemiourgosSnakes-S2KMEHRINZER" "SubsidiaryWonderCoach-kzrnaRLI1ht9" "T|BronzeSnakePower-1CYOzjiwZm55|SilverSnakePower-1CYOzjiwZm55|GoldenSnakePower-1CYOzjiwZm55" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|" "|"]))
+(write ouronet-ns.AQP-SCORE.SCR|T|BoostAllocation (ouronet-ns.AQP-SCORE.UCk_BoostAllocation "Ѻ.0ŤΞAKЛăÁĄαò¥£šÚDΩOg6ρДëΞΓй6QâÞæÇŽÙĐκτãWÊpŘуd6ЫŘØûпσΛЩĐŽÆPςэĂVνпÂLαÜÄÇ₱ψr0ÆáИøÙ$θoŮωIιCĆąPAtNфIÑγÍïξnŠEëpÞLĄÊιÞêWĘuмκпTμisfťÕâýЧδrñWÂ$жщдфœżÊRHδщřηÚĂИ¥€yшѺéŸÔVУæ" "CustodiansOgBoost-ps_bB-76OYCJ")
+    (ouronet-ns.AQP-SCORE.UC_ListToBoostAllocation ["T|AncientHoldingsBronze-zYrSXr1F0TUa|AncientHoldingsSilver-zYrSXr1F0TUa|AncientHoldingsGolden-zYrSXr1F0TUa" "T|MikkiMouseBronze-xyseesezPy3L|MikkiMouseSilver-xyseesezPy3L|MikkiMouseGolden-xyseesezPy3L" "T|MultiMarketTranzactionsBronze-C8sLttwLZaif|MultiMarketTranzactionsSilver-C8sLttwLZaif|MultiMarketTranzactionsGolden-C8sLttwLZaif" "|" "|" "|" "|"]))
+(print (format "<(TX-BACKFILL-SHAPE · gas for 2 rows)> => {}" [(env-gas)]))
+(let
+    (
+        (row:object{AcquisitionSchemasV12.SCR|DebAllocation}
+            (ouronet-ns.AQP-SCORE.UR_DebAllocation "Ѻ.0ŤΞAKЛăÁĄαò¥£šÚDΩOg6ρДëΞΓй6QâÞæÇŽÙĐκτãWÊpŘуd6ЫŘØûпσΛЩĐŽÆPςэĂVνпÂLαÜÄÇ₱ψr0ÆáИøÙ$θoŮωIιCĆąPAtNфIÑγÍïξnŠEëpÞLĄÊιÞêWĘuмκпTμisfťÕâýЧδrñWÂ$жщдфœżÊRHδщřηÚĂИ¥€yшѺéŸÔVУæ"))
+        (brow:object{AcquisitionSchemasV12.SCR|BoostAllocation}
+            (ouronet-ns.AQP-SCORE.UR_BoostAllocation "Ѻ.0ŤΞAKЛăÁĄαò¥£šÚDΩOg6ρДëΞΓй6QâÞæÇŽÙĐκτãWÊpŘуd6ЫŘØûпσΛЩĐŽÆPςэĂVνпÂLαÜÄÇ₱ψr0ÆáИøÙ$θoŮωIιCĆąPAtNфIÑγÍïξnŠEëpÞLĄÊιÞêWĘuмκпTμisfťÕâýЧδrñWÂ$жщдфœżÊRHδщřηÚĂИ¥€yшѺéŸÔVУæ" "CustodiansOgBoost-ps_bB-76OYCJ"))
+    )
+    (print (format "<(TX-BACKFILL-SHAPE · deb active / boost active)> => {} / {}"
+        [(at "active" row) (at "active" brow)]))
+    (map print
+        [
+        (expect "<<TX-BACKFILL-SHAPE>> the emitted DEB row lands with a non-zero allocation"
+            true (> (at "active" row) 0))
+        ;;`active` is RECOUNTED by the constructor from the slot list rather than carried, so this
+        ;;asserts the count the chain stores agrees with the slots the file actually listed. A
+        ;;padding mistake -- one BAR too many or too few -- shows up here and nowhere else.
+        (expect "<<TX-BACKFILL-SHAPE>> ...and `active` equals the non-BAR slots, recounted"
+            (length (filter (lambda (x:string) (!= x ouronet-ns.AQP-SCORE.BAR))
+                (ouronet-ns.AQP-SCORE.UC_DebAllocationToList row)))
+            (at "active" row))
+        (expect "<<TX-BACKFILL-SHAPE>> the emitted BOOST row lands too, and recounts the same way"
+            (length (filter (lambda (x:string) (!= x ouronet-ns.AQP-SCORE.BAR))
+                (ouronet-ns.AQP-SCORE.UC_BoostAllocationToList brow)))
+            (at "active" brow))
+        ])
+    ""
+)
+(commit-tx)
