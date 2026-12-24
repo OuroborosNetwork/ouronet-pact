@@ -210,3 +210,69 @@ the same transaction. Two consequences for the Boosted Scores page:
 - **de-allocation sticks now.** Auto-population was narrowed to fire only on a real stake delta,
   because firing it on a refresh made clearing a slot impossible — the resettle put the entity
   straight back. If an older build observed that behaviour, it is fixed.
+
+---
+
+## 9. ADDED 2026-12-24 — THE REGISTRY DELTA, MEASURED. 19 OUT, 18 IN
+
+§7 says V80 "adds nine deletions and a new module" to the publish gap. **Measured against
+`Deploy/OURONET-REGISTRY.json`: nineteen entries stop resolving and eighteen must be added.** The
+nine was the count of deleted Talos *entrypoints* and missed the previews entirely.
+
+### 9a · Invalid at the deploy instant — 10 entrypoints
+
+```
+TS01-C1.DPTF|C_ClearDispoForeign        <- DELETED OUTRIGHT. No replacement, ever.
+TS02-C3.AQP-FVT|CC_Inject
+TS02-C3.AQP-FVT|CC_InjectFinalize
+TS02-C3.AQP-FVT|CCp_InjectFixChunk
+TS02-C3.AQP-FVT|CCp_UnstaleAll
+TS02-C3.AQP-FVT|C_InjectCurrent         <- becomes AQP-FVT|C_Inject
+TS02-C3.AQP-FVT|C_LatchStreamEligible
+TS02-C3.AQP-FVT|C_UnstaleMyScores
+TS02-C3.AQP-FVT|Cp_FvtFixSlice
+TS02-C3.MTX-AQP|2|CC_Inject             <- the defpact fallback; the whole pact is gone
+```
+
+### 9b · And 9 previews, which is the half §7 missed
+
+```
+AQP-INFO.INFO_AQP-FVT|FvtFixSlice           AQP-INFO.INFO_AQP-FVT|UnstaleAll
+AQP-INFO.INFO_AQP-FVT|InjectCurrent         AQP-INFO.INFO_AQP-FVT|UnstaleMyScores
+AQP-INFO.INFO_AQP-FVT|InjectFinalize        AQP-INFO.INFO_AQP-MTX|2Inject
+AQP-INFO.INFO_AQP-FVT|InjectFixChunk        INFO-ONE.INFO_DPTF|ClearDispoForeign
+AQP-INFO.INFO_AQP-FVT|LatchStreamEligible
+```
+
+**A cost panel fails differently from an action button, which is why the previews matter
+separately.** An action that no longer resolves fails when the user presses it; a preview that no
+longer resolves fails when the screen RENDERS, before the user has done anything, and typically
+takes the whole panel with it.
+
+### 9c · 18 additions
+
+The seventeen `TS02-C4.ELITE|C_*` entrypoints — `Transfer`, `BulkTransfer`, `MultiTransfer`,
+`MultiBulkTransfer`, `Mint`, `Burn`, `Wipe`, `WipeSlim`, `Transmute`, `ClearDispo`,
+`UpdateEliteAccount`, `Coil`, `Curl`, `ColdRecovery`, `HotRecovery`, `DirectRecovery`,
+`ResettleScores` — plus the renamed `TS02-C3.AQP-FVT|C_Inject`.
+
+**Sixteen of the seventeen take argument lists IDENTICAL to their generic twins** (§8a has the
+routing rule). `ELITE|C_ResettleScores` is the exception and has no twin: `(account)`, free,
+idempotent, callable by anyone for anyone.
+
+**No new previews.** Owner ruling: the Elite entrypoints are quoted by the existing generic
+previews and the figure is unchanged, because the resettle collects no IGNIS. Do not add a
+surcharge. See §8c for the two narrative lines that WERE added.
+
+### 9d · Why the artefact still shows the old surface, and why that is not drift
+
+`Deploy/OURONET-REGISTRY.json` is generated **from the chain**, and V80 has not been sent — so it
+is currently CORRECT about a surface that is about to change. Both guards on it (`_pkgsync.py`
+here, `sync-registry.mjs` in the package) compare it to a **copy of itself**, so after the deploy
+they will both report "in sync" while everything derived from it agrees with itself about the OLD
+surface. That is this repo's own documented trap, and it is what made the V72 drift invisible for
+weeks.
+
+**So the post-deploy order is not optional:** `_registrylive.py --record` →
+`_registry.py --probe` → regenerate → publish → bump the UI dependency. Rewiring against the
+staged tree before the probe reproduces the gap §7 describes, one round larger.
