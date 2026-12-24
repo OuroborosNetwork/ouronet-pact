@@ -43,6 +43,23 @@ import tempfile
 # explicitly about what is PENDING rather than about what exists on disk.
 # ---------------------------------------------------------------------------------------------
 PENDING = [
+    # 2026-12-v80-inject-goes-short / Deploy/PureV80 -- CUT 2026-12-24, NOT SENT.
+    # Ten generated transactions, 30 modules, 3,808,600 gas, plus three hand-written steps at
+    # 11/12/13. The round deletes the deb-staleness subsystem and adds TS02-C4.
+    #
+    # WHY IT EXISTS AS AN ENTRY AT ALL, and it is the fault this check was written for: for the
+    # length of its build the folder held ONLY the manual steps 02/03/04, against a step 01 that
+    # was never cut, because no `ROUNDS` entry existed for it in `_deploybundle.py`. Nothing went
+    # red. `_liveinterfaces.py --check` even reported it in the affirmative -- "PureV80 emits 0
+    # interface(s), none already on chain" -- which is the tool stating the round ships no modules
+    # in the grammar of success. A round that ships no modules cannot be sent, and the three steps
+    # that WERE present are the TAIL: run against the chain as it stands they would create two
+    # tables and arm a redirect pointing at a module that is not there.
+    #
+    # The manual steps were renumbered 02/03/04 -> 11/12/13 when 01..10 were cut, because the old
+    # numbers collided with `02_deploy.pact` and `03_deploy.pact`. A round folder whose filenames
+    # imply the wrong order is worse than one with no order at all; the first reads as documented.
+    ("2026-12-v80-inject-goes-short", "Deploy/PureV80"),
     # 2026-12-v72-inject-preview-name / Deploy/PureV72 DROPPED 2026-12-19: SENT, and the
     # evidence is the registry itself. `_registry.py --probe` on 2026-12-19 (run as part of
     # PureV74's post-deploy sequence) read `AQP-INFO.INFO_AQP-FVT|InjectCurrent` OFF THE CHAIN

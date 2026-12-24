@@ -55,28 +55,40 @@ Movement between an account's own buckets (freeze / reserve / vest / sleep / hib
 **deliberately not guarded**: `URC_EliteAurynzSupply` sums the token together with all of those,
 so the tier is a function of the total and a bucket move cannot change it.
 
-## Order — and step 04 must be LAST
+## Order — and the LAST step must be last
+
+**RENUMBERED 2026-12-24, when step 01 was finally cut.** The manual steps used to be numbered
+`02/03/04` against a step 01 that did not exist. The generated batch is **ten transactions**, so
+they now sit at `11/12/13` — their old numbers collided with `02_deploy.pact` and
+`03_deploy.pact`, and a round folder whose filenames imply the wrong order is a trap that reads
+as documentation.
 
 ```
-01   generated deploy transactions (the interface cascade + TS02-C4 + every consumer)
-02   02_MANUAL_create-allocation-tables.pact   <- the 2 allocation tables + ELITE|T|Orchestration
-03   03_APPREADS_repair.pact                   <- O-UI-FOURTEEN + FIFTEEN, rebound to V18/V19
-03b  03_BACKFILL_allocations.pact              <- GENERATED at send time, under the pause
-04   04_MANUAL_arm-elite-orchestration.pact    <- (ELITE.A_SetOrchestrationLive true)
+01..10  NN_deploy.pact                              <- GENERATED. 30 modules, 3,808,600 gas
+11      11_MANUAL_create-allocation-tables.pact     <- 2 allocation tables + ELITE|T|Orchestration
+12      12_APPREADS_repair.pact                     <- O-UI-FOURTEEN + FIFTEEN, rebound to V18/V19
+12b     12b_BACKFILL_allocations.pact               <- GENERATED at send time, under the pause
+13      13_MANUAL_arm-elite-orchestration.pact      <- (ELITE.A_SetOrchestrationLive true)
 ```
 
-**02 must precede any stake** — auto-population writes on every stake, so a stake landing before
+`MANIFEST-round.md` carries the per-transaction gas and byte figures and the module list for each
+of the ten. The fullest batch is **608,022 gas — 30% of a block**, and the largest is
+**337,828 bytes** against the 376,000-byte cap, so no transaction is close to either limit.
+
+**11 must precede any stake** — auto-population writes on every stake, so a stake landing before
 the tables exist aborts with `Table not found`. Loud, which is the safe direction, but still an
 outage.
 
-**03 is not optional.** The round bumps `AcquisitionScoresV18` and `AcquisitionRewardPerShareV19`,
+**12 is not optional.** The round bumps `AcquisitionScoresV18` and `AcquisitionRewardPerShareV19`,
 and the live AppReads modules bind the old names. A modref naming a superseded interface aborts
 with `The argument is modref but the expected type is modref` — which names neither version — and
 that single abort darkens Boosters, Scores, Acquisition Pools and Delegated Score Aggregators.
-That is the V78 defect; this file exists so it is not repeated.
+That is the V78 defect; this file exists so it is not repeated. The two modules are **excluded
+from the generated batch by name**, in `_deploybundle.py`, each with that reason written out —
+because they are in no deploy chain and an absent module is indistinguishable from a forgotten one.
 
-**04 must be last, and only after 01 has landed.** It arms the redirect. Arming it earlier points
-callers at a module that is not on chain.
+**13 must be last, and only after 01–10 have landed.** It arms the redirect. Arming it earlier
+points every generic door at a module that is not on chain.
 
 ## Interfaces bumped — 9
 
@@ -181,11 +193,11 @@ every Elite-moving entrypoint affordable rather than only on the ones that look 
 — on top of the twelve already listed. Every one confirmed live by `--probe` before bumping;
 `_ifacecascade.py` reports a fixed point.
 
-## Step 04 now has more to arm
+## Step 13 now has more to arm
 
-`04_MANUAL_arm-elite-orchestration.pact` is unchanged as a file, but what it switches on is now
+`13_MANUAL_arm-elite-orchestration.pact` (renumbered from `04`) is unchanged as a file, but what it switches on is now
 **fourteen refusals across TS01-C1 and TS01-C2** rather than seven. Its preconditions are the same
-and still have to be checked: TS02-C4 on chain, `ELITE|T|Orchestration` created (step 02), and
+and still have to be checked: TS02-C4 on chain, `ELITE|T|Orchestration` created (step 11), and
 TS02-C4's `P|A_Define` run so RPS and ATSU accept it.
 
 **The reverse is still one transaction.** `(ouronet-ns.ELITE.A_SetOrchestrationLive false)` reopens
@@ -200,76 +212,102 @@ way.
 
 ---
 
-# BLOCKER — 2026-12-24. **STEP 01 DOES NOT EXIST YET.**
+# STEP 01 IS CUT — 2026-12-24. WHAT THE CUT ITSELF FOUND
 
-The order block above opens with:
-
-```
-01   generated deploy transactions (the interface cascade + TS02-C4 + every consumer)
-```
-
-**Nothing generates it.** `Deploy/PureV80/` holds only `02`, `03` and `04` — the two MANUAL files
-and the AppReads repair. There is no `01_deploy.pact`, and there is no
-`ROUNDS["2026-12-v80-…"]` entry in `REPL/tools/_deploybundle.py`, which is the only thing that
-emits module transactions. `_liveinterfaces.py --check` states it plainly and it reads as success:
+The order block above used to open on `01 generated deploy transactions` with nothing that could
+emit them: there was no `ROUNDS` entry in `REPL/tools/_deploybundle.py`, so the folder held only
+the manual steps. `_liveinterfaces.py --check` reported it **in the grammar of success** —
 
 ```
 live interfaces: clean -- PureV80 emits 0 interface(s), none already on chain
 ```
 
-**"emits 0" is not "nothing to emit".** It is the tool reporting that the round ships no modules,
-and a round that ships no modules cannot be sent. Steps 02–04 are the *tail* of the round; they
-arm and repair what 01 deploys. Running them against the current chain would create two tables and
-arm a redirect pointing at a `TS02-C4` that is not there.
+— which is a check with nothing to inspect, not a verdict. It now reads `emits 14 interface(s)`.
 
-## What 01 has to carry — MEASURED, not estimated
+**Cut with `_cutround.py`, not by hand.** `_deploybundle.py` has one output directory and no
+`--out`, so cutting a round folder is three steps and the middle one is the only memorable one;
+doing it by hand overwrites `Deploy/1_Pure` and leaves the gate red with a misleading message.
+That happened once here before the tool was used.
 
-**Interface cascade — 14 tree interfaces are not on chain** (`_liveinterfaces.py --probe`,
-2026-12-24; `_ifacecascade.py` independently reports a 15-interface seed and a fixed point):
+## The round, measured
 
-```
-AcquisitionSchemasV12          AcquisitionScoresV18        AcquisitionRewardPerShareV19
-AcquisitionRewardCostsV6       AcquisitionRewardEvictionV7 AcquisitionFarmsVaultsTreasuriesV17
-AcquisitionVacateV15           AqpMtxV3                    DispenserV14
-EliteV3                        TalosStageOne_ClientOneV5   TalosStageOne_ClientTwoV7
-TalosStageTwo_ClientThreeV22   TalosStageTwo_ClientFourV1  (new)
-```
+| | |
+|---|---|
+| generated transactions | **10** (`01..10_deploy.pact`) |
+| modules | **30** |
+| measured gas | **3,808,600** |
+| fullest batch | 608,022 gas — **30% of a block** |
+| largest batch | 337,828 B against the 376,000 cap |
+| hand-written steps | 3, at **11 / 12 / 13** |
 
-`DemiourgosPactMetaFungibleV8` also reads as not-live and is NOT this round's: it belongs to the
-DPMF archive-mode retirement, which is deliberately never redeployed.
+`python3 REPL/tools/_dotpin.py --cover 2026-12-v80-inject-goes-short` →
+**clean, the round contains its own closure.** That check was impossible to run while the round
+was unregistered, and leaving it unrun is the V64 `hash not blessed` failure.
 
-**Correcting this file's own count.** The heading above says *"Interfaces bumped — 9"* and then
-lists **twelve**; the addendum adds a thirteenth. The measured figure is **13 bumps + 1 new = 14**.
-Do not plan the round off the prose — run the probe.
+`python3 REPL/tools/_livesandbox.py --round Deploy/PureV80` →
+**ROUND OK, 11 transactions composed clean against live content.**
 
-**Modules — 33 source files changed since the `dce02684` branch point**, of which
-`_livemodules.py --diff` finds **11 changed in SHAPE** against the chain (`AQP-FVT`, `AQP-INFO`,
-`AQP-RPSC`, `AQP-SCORE`, `ELITE`, `INFO-ONE`, `MTX-AQP`, `RPS`, `TS01-C1`, `TS01-C2`, `TS02-C3`)
-plus `TS02-C4` new. **The other 21 must ship anyway** — `--diff` compares shapes, and a module
-that only had `module{FooV17}` rewritten to `module{FooV18}` reads as identical while being unable
-to bind. That is the trap `HOW-DEPLOY-ROUNDS-WORK.md` names, and it is why the shape diff is a
-floor and the changed-file set is the planning input.
+## TWO REAL DEFECTS THE CUT EXPOSED, both invisible to every static check
 
-`BLOODSHED-*` (5) and `NOSFERATU` also appear in the shape diff. They are **pre-existing drift,
-not V80** — untouched since the branch point. Leave them out; shipping them would pull the
-`Bloodshed` interface bump into this round for no reason.
+**1 — three live interfaces would have shipped again, aborting transactions 05 and 07.**
+`03b_DOM.pact`, `03_AQP.pact` and `05b_STAKE.pact` are in the round for **cascade reasons only**
+(each names a bumped interface), and they CO-HOST `AcquisitionDominanceV4`, `AcquisitionPoolsV7`
+and `AcquisitionStakeV1` — which this round does **not** bump. Pact cannot upgrade an interface
+even to an identical body, so both transactions would have aborted and deployed nothing. Fixed by
+pinning all three in `LIVE_INTERFACES`, after checking the two things a pin claims: `--probe`
+reports all three `signatures_match: true`, and none declares a member typed on any interface this
+round bumps. Had one done so, the answer would have been a bump, not a pin. **This is the fourth
+round to hit this** — V62 died on it, V70 and V73 caught it one round early.
 
-## And one piece of standing backlog this round must NOT absorb
+**2 — a stale `NEW_MODULES` entry would have aborted transaction 07.** `03_AQP/05b_STAKE.pact` was
+still registered as a new module from PureV76, which **sealed on 2026-12-22**. Its own comment
+predicted this in so many words — *"leaving it un-suppresses `P|T` / `P|MT` on the NEXT round and
+aborts the first transaction that carries one"* — and V80 is the next round, so `07_deploy.pact`
+emitted `(create-table P|T)` ACTIVE and the replay died on
+`Table ouronet-ns.AQP-STAKE_P|T already exists`.
+
+**Note what did not catch either one.** The gate was green. `--cover` was clean. `_livetables.py`
+was satisfied. Un-suppressing a `create-table` produces well-formed Pact that is wrong only
+against a chain, and re-emitting a live interface is wrong only against a chain. **The round
+replay found both.** `_tableevidence.py --probe` afterwards confirms `AQP-STAKE`'s two tables are
+on chain — 247 of 251 suppressed tables confirmed — which is the independent evidence that
+retiring the entry was right rather than merely convenient.
+
+## The manual steps were RENUMBERED
+
+`02/03/04` → **`11/12/13`**, because the old numbers collided with `02_deploy.pact` and
+`03_deploy.pact`. A round folder whose filenames imply the wrong order is worse than one with no
+order, because the first reads as documentation. Every cross-reference inside the three files was
+re-pointed, and the three `SHIPPING` paths in `_tableevidence.py` with them.
+
+## Interfaces — the count this file got wrong twice
+
+The heading below says *"Interfaces bumped — 9"* and then lists **twelve**; the addendum adds a
+thirteenth. **Measured: 13 bumps + 1 new = 14**, and the round emits exactly that. Do not plan off
+the prose — run `_liveinterfaces.py --probe`.
+
+`DemiourgosPactMetaFungibleV8` also reads as not-live and is **not this round's**: it belongs to
+the DPMF archive-mode retirement, which is deliberately never redeployed.
+
+## One piece of standing backlog this round must NOT absorb
 
 `OuronetDalosV4` is live and carries **one more member in the tree than on chain** — an addition
 made to a live interface without a bump. `01_DALOS.pact` is **untouched by V80**, so the round
-correctly leaves it alone, and `--check` files it as *"backlog, not blocking this round"*. But the
-moment any round ships DALOS it must become `OuronetDalosV5`, and that cascades to every consumer
-of the most-consumed interface in the system. Do not quietly fold `01_DALOS.pact` into V80's
-step 01 to tidy something up.
+correctly leaves it alone and `--check` files it as *"backlog, not blocking this round"*. The
+moment any round ships DALOS it must become `OuronetDalosV5`, cascading to every consumer of the
+most-consumed interface in the system. Do not fold `01_DALOS.pact` into step 01 to tidy something.
 
-## So the remaining work, in order
+Likewise `BLOODSHED-*` (5) and `NOSFERATU` appear in `_livemodules.py --diff` but are **untouched
+since the branch point** — pre-existing drift, excluded by name, and shipping them would pull the
+`Bloodshed` interface bump into this round for nothing.
 
-1. Add `ROUNDS["2026-12-v80-inject-goes-short"]` to `REPL/tools/_deploybundle.py` with the module
-   set above and the interface cascade; `--write` to emit `Deploy/PureV80/01*`.
-2. `python3 REPL/tools/_dotpin.py --cover Deploy/PureV80` — it refuses an unregistered round, so
-   it cannot be run until step 1 is done. Its job is the closure: every module whose pinned copy
-   this round invalidates must be IN the round. Unrun, this is the V64 failure
-   (`hash not blessed`, staking and all thirteen evictor steps down).
-3. Re-run `_liveinterfaces.py --check` and confirm it now reports a non-zero emit count.
-4. Only then the owner's pause, the backfill, and steps 02 → 03 → 03b → 04.
+## What is left before sending
+
+1. `python3 REPL/tools/_mocknet.py --presend Deploy/PureV80` — V80 does not touch `coin`, so this
+   should pass without a node run; confirm rather than assume.
+2. The owner throws **administrative pause**, then `_allocbackfill.py --emit` produces `12b`.
+3. Send `01..10`, then `11 → 12 → 12b → 13`.
+4. Post-deploy: `_registrylive.py --record`, `_liveinterfaces.py --seal PureV80`,
+   `_appreads.py --probe`, drop the `PENDING` entry in `_cutround.py`, and remove
+   `3_Talos/06_TS02-C4.pact` from `NEW_MODULES` — which is the exact entry whose staleness broke
+   this round's own transaction 07.

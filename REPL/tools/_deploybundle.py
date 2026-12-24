@@ -5188,6 +5188,131 @@ ROUNDS["2026-12-v76-aqp-short-long"] = {
 }
 
 
+ROUNDS["2026-12-v80-inject-goes-short"] = {
+    "why": "THE INJECT BECOMES SHORT, AND A SUBSYSTEM IS DELETED TO DO IT. The deb-staleness "
+           "machinery -- latch, unstale, fix-chunk, forced-fix penalty -- is gone, replaced by "
+           "eager propagation at the moment the inputs move. "
+           "\n\n"
+           "THE MEASUREMENT THAT FORCED IT, and it is not a slowness complaint. On OuroLpFarm the "
+           "freshness GATE inside `CC_Inject` measured 2,115,859 of 2,140,625 gas -- 99% of the "
+           "call -- AND RETURNED ZERO. Every door was behind that gate, including "
+           "`CCp_InjectFixChunk`, the door whose entire reason to exist is paging the work the "
+           "gate found. The call was IMPOSSIBLE, not expensive, and no cheaper check exists: "
+           "conservation forces the inject divisor to be exact, so the RPS-style laziness that "
+           "works everywhere else in AQP cannot apply here. "
+           "\n\n"
+           "SO THE CONDITION IS REMOVED RATHER THAN THE CHECK. Deb and boost multipliers apply "
+           "only to ALLOCATED score entities, allocation capacity is read LIVE from the Elite "
+           "tier instead of stored, and the two inputs that can move -- Elite-DEB and the anchor "
+           "aggregate promile -- are propagated by the transaction that moves them. A score "
+           "becomes INCAPABLE of going stale rather than cheap to check. Measured after: "
+           "`<<SCALE-INJ-SHORT>> gas=29222 (50 stakers, 0 stale)`, O(1) in membership, against "
+           "2,140,625 before. The scale fixture's PREMISE inverted -- it existed to prove the "
+           "scan found staleness, and now asserts there is none to find. "
+           "\n\n"
+           "`TS02-C4` IS A NEW MODULE AND THE LAYER CAKE IS WHY. The Elite-DEB tier lives in "
+           "Stage 1 and the scores it multiplies live in Stage 2, so \"refresh when the tier "
+           "moves\" cannot be a hook inside DPTF or DALOS -- Stage 1 calling Stage 2 is the "
+           "forbidden direction and deploy order makes it literally impossible. Talos sits above "
+           "both, so an orchestrated leg is the ONE legal shape. Hence seventeen `ELITE|C_*` "
+           "entrypoints that are the generic op PLUS a resettle leg. "
+           "\n\n"
+           "THE PARTITION IS TOTAL AND BOTH SIDES READ THE SAME PREDICATE. `TS01-C1`/`TS01-C2` "
+           "refuse when an id (or ANY id in a list, or EITHER rbt of a pair) is an Elite variant "
+           "and NAME the replacement; `TS02-C4` requires that at least one IS. Exact "
+           "complements, so every input has exactly one legal door and no input has two. Owner "
+           "ruling 2026-12-23 on the list form: *\"if at least one dptf id is EA, then the Elite "
+           "counterparts would have to be used\"* -- ANY, not ALL, because one Elite id among "
+           "nine ordinary ones moves an Elite total just as surely. "
+           "\n\n"
+           "ONE UNMODIFIED CORE PER OPERATION. Every orchestrated door calls the same "
+           "`ref-TFT::C_*` / `ref-ATSU::C_*` the generic one does; what is duplicated is the "
+           "shell. The money has ONE implementation, and the difference between the two doors is "
+           "orchestration only. "
+           "\n\n"
+           "THE GUARD NECESSARILY LANDS BEFORE ITS REPLACEMENT EXISTS, which is what "
+           "`ELITE|T|Orchestration` is for. `TS01-C1` is Stage 1 and `TS02-C4` is Stage 2, so an "
+           "unconditional refusal would make every Elite-Auryn movement impossible for the "
+           "length of the round -- INCLUDING THE ROUND'S OWN INIT. It broke nineteen "
+           "Stage-1-only REPL suites on seeding transfers that run before any score exists to "
+           "protect. `04_MANUAL` throws the switch LAST, and `A_SetOrchestrationLive false` "
+           "reopens every generic door in one transaction. "
+           "\n\n"
+           "WHAT MAKES THE LEG AFFORDABLE: BOTH \"AT LAST INTERACTION\" VALUES WERE ALREADY "
+           "STORED. The Elite-DEB sits on the DALOS Elite row and the aggregate promile on "
+           "`ANK|T|UserBoost`, each rewritten by the very core the leg brackets -- so reading "
+           "before and comparing after needs NO new column. On the common path each gate is one "
+           "decimal comparison and no write, and the resettle collects NO IGNIS, so an Elite "
+           "transfer is quoted exactly what the generic one was. "
+           "\n\n"
+           "THE PROMILE GATE HAD TO MOVE, and the bug is instructive. Placed inside "
+           "`XI_ResettleUserBoostClass` it was DEAD: the sync core had already rewritten the "
+           "aggregate, so pre == post always and the walk was always skipped. It belongs in the "
+           "Talos wrapper, which BRACKETS the sync rather than living inside it. Caught by "
+           "`<<RP-5>>` going red, not by review. "
+           "\n\n"
+           "`DPTF|C_ClearDispoForeign` IS DELETED WITH NO REPLACEMENT -- the only client-visible "
+           "removal outside AQP, and it is in STAGE 1. Owner ruling 2026-12-24: *\"the executor "
+           "and executee is one and the same ... No one can execute a dispo clearing on someone "
+           "else.\"* `DPTF|C>CLEAR-DISPO` now enforces `executor == executee` IN THE CORE, which "
+           "made the three-account door unable to do anything but abort. Its IGNIS price key "
+           "(51.0) and its `INFO_` preview go with it. Naming a deleted member is a LOAD-TIME "
+           "error that `try` cannot catch, so anything calling it breaks at the deploy instant. "
+           "\n\n"
+           "TWELVE OF SEVENTEEN NEW ENTRYPOINTS HAD NEVER BEEN EXECUTED when the partition was "
+           "declared finished -- they compiled, type-checked, resolved every modref, satisfied "
+           "`_callarity`/`_executorenforced`/`_conformance`/`_xprotect` and passed a GREEN GATE "
+           "while never being called. That gap hid TWO REAL DEFECTS: `ELITE|C_Transmute` and "
+           "`ELITE|C_ClearDispo` returned the resettle leg's string instead of the collect's "
+           "result, because appending the leg made the LEG the last form. Type-correct, "
+           "arity-correct, and wrong. `TX-C4-DOORS` now EXECUTES all seventeen -- eight succeed "
+           "and move real Elite-Auryn under `rollback-tx`, eight are domain refusals quoted from "
+           "real runs. Sabotage-checked, and the sabotage found the suite's own limit: the "
+           "`ClearDispo` door stays GREEN under the identical defect, because a refusal door "
+           "never returns a value to be wrong about. "
+           "\n\n"
+           "THE ALLOCATION TABLES MUST EXIST BEFORE ANY STAKE (`02_MANUAL`), the AppReads must be "
+           "rebound before any read (`03`), and the switch must be thrown only after `01` has "
+           "landed (`04`). Arming it earlier points every generic door at a module that is not "
+           "on chain.",
+    "interfaces": ["AcquisitionSchemasV12", "AcquisitionScoresV18",
+                   "AcquisitionRewardPerShareV19", "AcquisitionRewardCostsV6",
+                   "AcquisitionRewardEvictionV7", "AcquisitionFarmsVaultsTreasuriesV17",
+                   "AcquisitionVacateV15", "AqpMtxV3", "DispenserV14", "EliteV3",
+                   "TalosStageOne_ClientOneV5", "TalosStageOne_ClientTwoV7",
+                   "TalosStageTwo_ClientThreeV22", "TalosStageTwo_ClientFourV1",
+    ],
+    # `02_IGNIS.pact` NAMES NO BUMPED INTERFACE and must ship anyway: the round DELETES eight of
+    # its price keys (seven inject/unstale doors plus `DPTF|C_ClearDispoForeign` at 51.0), removes
+    # the "unstale" deterrence category, and adds `AQP-FVT|C_Inject : 11.0`. A price key for a
+    # deleted entrypoint is not merely stale -- `_pricesync.py` is gate-fatal on it, and more to
+    # the point a priced-but-absent door is a quotable operation that cannot be run.
+    "also": ["1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact"],
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", "04_TS02-C3.pact")],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-12-v76-aqp-short-long"]["excluded"]),
+}
+# THE TWO APPREADS THIS ROUND BREAKS ARE SHIPPED BY HAND, AND THAT IS WHY THEY ARE EXCLUDED HERE
+# RATHER THAN MISSING. `14_O-UI-FOURTEEN` binds `AcquisitionScoresV17` and `15_O-UI-FIFTEEN` binds
+# `AcquisitionRewardPerShareV18`; this round bumps both, so a modref naming the superseded version
+# cannot bind and aborts with `The argument is modref but the expected type is modref` -- an error
+# that names NEITHER version. That single abort darkens Boosters, Scores, Acquisition Pools and
+# Delegated Score Aggregators at once. It is the V78 defect, verbatim.
+#
+# They cannot ride a generated batch: AppReads load from `modules/APPREADS-OuronetUI.repl` and are
+# in NO DEPLOY CHAIN, which is exactly what the planner reports about them. So the round carries
+# `03_APPREADS_repair.pact` instead, and these lines are what keep "shipped by hand" from reading
+# as "forgotten" -- the planner's own words for the alternative: *an absent module is
+# indistinguishable from a forgotten one.*
+ROUNDS["2026-12-v80-inject-goes-short"]["excluded"].update({
+    "2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact":
+        "SHIPPED BY HAND as Deploy/PureV80/03_APPREADS_repair.pact -- in no deploy chain, and it "
+        "MUST be rebound (AcquisitionScoresV17 -> V18) or every Scores/Boosters read aborts.",
+    "2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact":
+        "SHIPPED BY HAND as Deploy/PureV80/03_APPREADS_repair.pact -- in no deploy chain, and it "
+        "MUST be rebound (AcquisitionRewardPerShareV18 -> V19) for the same reason.",
+})
+
 
 def round_modules(rnd):
     """Modules that must redeploy this round: those naming any bumped interface."""
@@ -6258,6 +6383,29 @@ DEPLOYABLE_RE = re.compile(r'^\((interface|module)\s+([A-Za-z0-9|_\-\.]+)', re.M
 # instruction to version-bump instead. An unversioned interface that changes has exactly one
 # correct answer, and it is not "skip it".
 LIVE_INTERFACES = {
+    # PINNED 2026-12-24 by PureV80, and it is THE SAME MISS A FOURTH TIME -- V62 died on it, V70
+    # and V73 caught it one round early, and this round reproduced it exactly. All three are
+    # CO-HOSTED by modules the round ships for cascade reasons only: `03b_DOM.pact`, `03_AQP.pact`
+    # and `05b_STAKE.pact` name a bumped interface, so they redeploy, and their own interfaces --
+    # which this round does NOT bump -- went out with them. Unpinned, transactions 05 and 07 would
+    # have ABORTED and deployed nothing.
+    #
+    # IT WAS CAUGHT BY THE ROUND REPLAY, NOT BY A CHECK, and that ordering is the lesson. While
+    # the round folder held no generated files, `_liveinterfaces.py --check` reported
+    # *"PureV80 emits 0 interface(s), none already on chain"* -- the affirmative grammar of a
+    # check with nothing to inspect. The defect appeared the instant there was something to look
+    # at; `_livesandbox.py --round` failed at `05_deploy.pact`, 5 of 11 reached.
+    #
+    # CHECKED BEFORE PINNING, because a pin is a CLAIM THAT NOTHING IN THE BLOCK CHANGED and a
+    # false pin ships modules against a contract the chain does not have. Two questions, both
+    # answered: (1) `--probe` dated 2026-12-24 reports all three as `signatures_match: true` with
+    # comment-only size drift (8,672/18,168/3,283 B live against 9,000/20,821/3,615 in tree --
+    # `@doc` is stripped at emit); (2) with strings and comments removed, NONE of the three
+    # declares a member typed on ANY interface this round bumps, so no signature could have moved
+    # underneath them. Had one named e.g. `AcquisitionScoresV17`, the answer would be a BUMP.
+    "AcquisitionDominanceV4": "86222bb676c0086097790cad5f03b9c7",
+    "AcquisitionPoolsV7": "f768fc6db6bc3827c4a724b1387d377b",
+    "AcquisitionStakeV1": "7fc978056fc90b3704947b1656d87600",
 
     # PureV65's NINETEEN, pinned 2026-12-05 the day it shipped, straight after
     # `_liveinterfaces.py --seal` confirmed all 19 live and 67 modules on chain. THIS IS THE
@@ -6895,7 +7043,22 @@ NEW_MODULES = [
     # made by `P|A_Define` during init, so the failure would have landed in the init
     # transaction of the round rather than in front of a user -- but the shape is the V1
     # outage's, and nothing except this entry prevents it.
-    "03_AQP/05b_STAKE.pact",
+    # 03_AQP/05b_STAKE.pact WAS HERE and is REMOVED, 2026-12-24, PureV76 having SEALED on
+    # 2026-12-22 (`Deploy/PureV76/SHIPPED.json`). The note above predicted this failure in its
+    # own words -- *"leaving it un-suppresses `P|T` / `P|MT` on the NEXT round and aborts the
+    # first transaction that carries one"* -- and PureV80 IS the next round, so it happened:
+    # `07_deploy.pact` emitted `(create-table P|T)` ACTIVE, and `_livesandbox.py --round` died
+    # on `Table ouronet-ns.AQP-STAKE_P|T already exists`, 7 of 11 transactions reached. On
+    # mainnet that aborts transaction 07 and deploys NOTHING -- losing AQP-STAKE, AQP-VCT and
+    # everything else batched with it.
+    #
+    # NOTE WHAT DID *NOT* CATCH IT. The gate was green, `_livetables.py --check` was satisfied,
+    # `--cover` reported a clean closure and `_liveinterfaces.py --check` called the round clean.
+    # A stale entry here is INVISIBLE to every static check, because un-suppressing a
+    # create-table produces a file that is still well-formed Pact -- it is only wrong against a
+    # chain. `NEW_MODULES` has no self-check, which the AQP-DOM note above already says, and
+    # this is the second time the prediction in a comment came true rather than the comment
+    # being acted on. The ROUND REPLAY is what found it, both times.
     #
     # TS02-C4, the ELITE-AURYN orchestrator. ADDED 2026-12-23 for PureV80 and REMOVE IT once that
     # round lands, for the reason the AQP-DOM note above gives.

@@ -1,5 +1,5 @@
 ;; ---------------------------------------------------------------------------
-;; PureV80 · STEP 04 · ARM THE ELITE-AURYN REDIRECT
+;; PureV80 · STEP 13 · ARM THE ELITE-AURYN REDIRECT
 ;;
 ;; THIS MUST BE THE LAST TRANSACTION OF THE ROUND. One line, and the ordering is
 ;; the entire content of this file.
@@ -38,7 +38,7 @@
 ;; PRECONDITIONS -- CHECK THEM, DO NOT ASSUME THEM
 ;; ──────────────────────────────────────────────────────────────────────────────
 ;;   1. `ouronet-ns.TS02-C4` is on chain          (step 01)
-;;   2. `ELITE|T|Orchestration` exists            (step 02)
+;;   2. `ELITE|T|Orchestration` exists            (step 11)
 ;;   3. TS02-C4's `P|A_Define` has run, so RPS accepts it as an IMC caller --
 ;;      without that seat every ELITE|C_* door computes the transfer and then dies
 ;;      on the resettle, which aborts the whole transaction. Nothing is corrupted,

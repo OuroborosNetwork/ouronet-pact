@@ -1,5 +1,5 @@
 ;; ---------------------------------------------------------------------------
-;; PureV80 · STEP 02 · CREATE THE TWO ALLOCATION TABLES
+;; PureV80 · STEP 11 · CREATE THE TWO ALLOCATION TABLES
 ;;
 ;; ONE TRANSACTION, AND THE BACKFILL IS A SEPARATE STEP ON PURPOSE -- see below,
 ;; because this is the OPPOSITE choice from PureV76's `03b` and the reason matters.
@@ -44,7 +44,7 @@
 ;;    reason this design exists. The backfill is therefore built OFF CHAIN, from a
 ;;    `/local` sweep, and emitted as explicit writes.
 ;;
-;; THE BACKFILL IS STEP 03, generated at send time under administrative pause, so
+;; THE BACKFILL IS STEP 12b, generated at send time under administrative pause, so
 ;; the sweep that produces it sees a chain nobody is writing to. Scan, generate,
 ;; send; the window is the write, not the read.
 ;;
@@ -77,9 +77,9 @@
 ;; It holds ONE row and ONE boolean: whether TS01-C1's generic true-fungible client
 ;; ops refuse an Elite-Auryn id and redirect to TS02-C4.
 ;;
-;; IT MUST EXIST BEFORE THE SWITCH IS THROWN, and the switch is thrown in step 04 --
+;; IT MUST EXIST BEFORE THE SWITCH IS THROWN, and the switch is thrown in step 13 --
 ;; not here. `UR_OrchestrationLive` reads it with `with-default-read` and answers
-;; FALSE on an absent row, so between this transaction and step 04 the behaviour is
+;; FALSE on an absent row, so between this transaction and step 13 the behaviour is
 ;; unchanged: the generic doors stay open and nothing has been redirected yet.
 ;; That window is deliberate. TS02-C4 lands in step 01; arming the guard before the
 ;; module it names is reachable would make Elite-Auryn unmovable for the length of

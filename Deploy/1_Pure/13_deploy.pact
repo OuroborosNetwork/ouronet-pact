@@ -10,7 +10,7 @@
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact
 ;;
-;; TOTAL: 4 interface(s), 4 module(s), 11 table(s)
+;; TOTAL: 3 interface(s), 4 module(s), 11 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact
 ;;      interface  AcquisitionFarmsVaultsTreasuriesV17
@@ -21,7 +21,6 @@
 ;;      table      FVT|T|VacateFreeze
 ;;      table      FVT|T|SweepProgress
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05b_STAKE.pact
-;;      interface  AcquisitionStakeV1
 ;;      module     AQP-STAKE
 ;;      table      P|T
 ;;      table      P|MT
@@ -3624,53 +3623,8 @@
 ;; (create-table FVT|T|SweepProgress)
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05b_STAKE.pact ===========
-(interface AcquisitionStakeV1
-    @doc "The SHORT (point-read) client variants of the AQP stake-beneficiary surface. Every \
-        \ function here has a LONG twin on `AcquisitionFarmsVaultsTreasuriesV16`; see the file \
-        \ header for the pair table and the measured crossover."
-    (defun C_ReassignOrtoStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string owner:string pool-id:string dpof-id:string nonce:integer
-         current-beneficiary:string new-beneficiary:string))
-    (defun C_ReassignTrueFungibleStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string owner:string pool-id:string dptf-id:string amount:decimal
-         current-beneficiary:string new-beneficiary:string))
-    (defun C_ReassignCollectableStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
-         current-beneficiary:string new-beneficiary:string))
-    (defun C_StakeTrueFungible:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string pool-id:string dptf-id:string
-         amount:decimal))
-    (defun C_UnstakeTrueFungible:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string pool-id:string dptf-id:string
-         amount:decimal))
-    (defun C_StakeOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string pool-id:string dpof-id:string
-         nonces:[integer] nonce-amounts:[decimal]))
-    (defun C_UnstakeOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string pool-id:string dpof-id:string
-         nonces:[integer] nonce-amounts:[decimal]))
-    (defun C_StakeSemiFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string pool-id:string collectable-id:string
-         nonces:[integer] nonce-amounts:[integer]))
-    (defun C_UnstakeSemiFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string pool-id:string collectable-id:string
-         nonces:[integer] nonce-amounts:[integer]))
-    (defun C_StakeNonFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string pool-id:string collectable-id:string
-         nonces:[integer] nonce-amounts:[integer]))
-    (defun C_UnstakeNonFungibleCollectable:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string pool-id:string collectable-id:string
-         nonces:[integer] nonce-amounts:[integer]))
-    (defun URCi_ReassignOrtoStakeBeneficiary:decimal
-        (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
-         dpof-id:string nonce:integer))
-    (defun URCi_ReassignTrueFungibleStakeBeneficiary:decimal
-        (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
-         dptf-id:string amount:decimal))
-    (defun URCi_ReassignCollectableStakeBeneficiary:decimal
-        (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
-         collectable-id:string son:bool nonce:integer nonce-amount:integer))
-)
+;; AcquisitionStakeV1: already deployed and unchanged -- see LIVE_INTERFACES
+
 (module AQP-STAKE GOV
     (implements OuronetPolicyV2)
     (implements AcquisitionStakeV1)
@@ -3981,10 +3935,12 @@
 
 
 ;; --- tables for 05b_STAKE.pact (2 defined) ---
-;; NEW MODULE this round -- not live on chain, so its tables do
-;; not exist yet and these create-table calls are ACTIVE.
-(create-table P|T)
-(create-table P|MT)
+;; UPGRADE MODE: this module is assumed already deployed, so its
+;; tables already exist and (create-table) would ABORT the whole
+;; transaction. They are listed here, commented, for reference.
+;; If any of these is NEW since the last deploy, uncomment JUST it.
+;; (create-table P|T)
+;; (create-table P|MT)
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact ==============
 (interface AcquisitionVacateV15

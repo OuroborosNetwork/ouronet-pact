@@ -251,14 +251,14 @@ SHIPPING = {
     # that deletes the whole detect-and-repair subsystem. AQP-SCORE is an EXISTING module, so
     # its create-tables are suppressed in upgrade mode and these two must ship in a manual
     # transaction, exactly like `FVT|T|RPS|Lanes` above.
-    "AQP-SCORE.SCR|T|DebAllocation":   "Deploy/PureV80/02_MANUAL_create-allocation-tables.pact",
-    "AQP-SCORE.SCR|T|BoostAllocation": "Deploy/PureV80/02_MANUAL_create-allocation-tables.pact",
+    "AQP-SCORE.SCR|T|DebAllocation":   "Deploy/PureV80/11_MANUAL_create-allocation-tables.pact",
+    "AQP-SCORE.SCR|T|BoostAllocation": "Deploy/PureV80/11_MANUAL_create-allocation-tables.pact",
     # ELITE|T|Orchestration -- one row, one boolean: whether TS01-C1's generic true-fungible
     # client ops refuse an Elite-Auryn id and redirect to TS02-C4. ELITE is live, so the
     # create-table is suppressed; `NEW_MODULES` cannot serve because it is per-MODULE and would
     # un-suppress ELITE's two policy tables, which DO exist -- and `create-table` fails when the
     # table already exists, so that would abort the first transaction carrying one.
-    "ELITE.ELITE|T|Orchestration":     "Deploy/PureV80/02_MANUAL_create-allocation-tables.pact",
+    "ELITE.ELITE|T|Orchestration":     "Deploy/PureV80/11_MANUAL_create-allocation-tables.pact",
 }
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case

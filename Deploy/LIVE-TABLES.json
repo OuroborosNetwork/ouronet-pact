@@ -1,5 +1,5 @@
 {
- "probed": "2026-12-23",
+ "probed": "2026-12-24",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _livetables.py --probe. Editing by hand reintroduces the assumption that lost eight tables in round V1.",
  "tables": {
@@ -61,6 +61,8 @@
   "AQP-SCORE.SCR|T|SleepStake": true,
   "AQP-SCORE.SCR|T|Triplet": true,
   "AQP-SCORE.SCR|T|UserScore": true,
+  "AQP-STAKE.P|MT": true,
+  "AQP-STAKE.P|T": true,
   "AQP-VCT.P|MT": true,
   "AQP-VCT.P|T": true,
   "ATS.ATS|Ledger": true,
