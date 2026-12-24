@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 15 of 18
 ;; This is STEP 15 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-14 must have run first, including the init steps between deploys.
-;; 4 source file(s), 365,896 gas measured in the REPL gas model, 336,241 bytes
+;; 4 source file(s), 365,012 gas measured in the REPL gas model, 335,700 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
@@ -5856,7 +5856,6 @@
     (defun ELITE|C_MultiTransfer (patron:string executor:string executee:string id-lst:[string] transfer-amount-lst:[decimal] method:bool))
     (defun ELITE|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]]))
     (defun ELITE|C_ClearDispo (patron:string executor:string))
-    (defun ELITE|C_ClearDispoForeign (patron:string executor:string executee:string))
     (defun ELITE|C_Coil (patron:string executor:string ats:string rt:string amount:decimal))
     (defun ELITE|C_Curl (patron:string executor:string ats1:string ats2:string rt:string amount:decimal))
     (defun ELITE|C_ColdRecovery (patron:string executor:string ats:string ra:decimal))
@@ -6269,15 +6268,19 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                    (touched:[string]
+                        (distinct (+ (fold (+) [] executee-array) [executor])))
+                    (debs-pre:[decimal]
+                        (map (lambda (a:string) (ref-DALOS::UR_Elite-DEB a)) touched))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_MultiBulkTransfer patron executor executee-array id-lst transfer-amount-array)
                 )
-                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (zip (lambda (acct:string d:decimal) (XI_ResettleIfDebMoved acct d))
+                    touched debs-pre)
                 (format "Succesfully multi-bulk-transfered {} DPTFs from Sender {} to {} Individual Receiver Lists" [(length id-lst) sa-s (length executee-array)])
             )
         )
@@ -6295,22 +6298,6 @@
                     (ref-TFT::C_ClearDispo patron executor executor)
                 )
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
-            )
-        )
-    )
-    (defun ELITE|C_ClearDispoForeign (patron:string executor:string executee:string)
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_ClearDispo patron executor executee)
-                )
-                (XI_ResettleIfDebMoved executee deb-pre-executee)
             )
         )
     )

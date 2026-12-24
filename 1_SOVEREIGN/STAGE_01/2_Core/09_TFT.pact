@@ -417,10 +417,27 @@
             ;;would be turned away by "requires Negative OURO" and the ownership check would
             ;;never be reached. That is exactly the GOV|WIPE_ALL-TREASURY-DEBT shape.
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
-            (if (!= executor executee)
-                (ref-DALOS::CAP_EnforceAccountOwnership executee)
-                true
-            )
+            ;;AND THEY MUST BE THE SAME ACCOUNT. Owner ruling, 2026-12-24: *"the Clear Dispo is
+            ;;triggered by the user on himself... No one can execute a dispo clearing on someone
+            ;;else."*
+            ;;
+            ;;WHAT THIS REPLACES, and why the old form was not already enough. It read
+            ;;`(if (!= executor executee) (CAP_EnforceAccountOwnership executee) true)` -- a
+            ;;FOREIGN clear was permitted provided BOTH accounts signed. That was itself the
+            ;;security fix of the canon sweep (before it, neither side was checked and any caller
+            ;;could liquidate any qualifying account), so the conditional looked like the finished
+            ;;answer. It is not: two signatures make a foreign clear CONSENTED, not NECESSARY, and
+            ;;the owner's position is that the operation has no legitimate third party at all --
+            ;;anyone able to run it as the executee could simply run it AS the executee.
+            ;;
+            ;;IT IS ENFORCED HERE, IN THE CORE, AND NOT ONLY IN TALOS. The dispo clear force-spends
+            ;;Elite-Auryn at 2.5x the debt, which moves the holder's Elite tier and therefore every
+            ;;score their DEB multiplies -- so since V80 it must run through TS02-C4, which appends
+            ;;the resettle. A Talos-only rule would be sufficient against any supported client, but
+            ;;this one is cheap, names no new member, and makes the property true of the operation
+            ;;rather than of one route to it.
+            (enforce (= executor executee)
+                "A dispo clear can only be run by the account on itself")
             ;;2]Business rules
             ;;#66L: dropped the dead `ouro-id` and `treasury` bindings -- bound here, referenced
             ;;nowhere in this capability. Same class as the #58L/#61L removals.

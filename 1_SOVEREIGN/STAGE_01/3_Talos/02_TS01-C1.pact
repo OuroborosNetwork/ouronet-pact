@@ -84,7 +84,6 @@
     (defun UEV_OrchestrationLive:bool ())
     (defun UEV_NoEliteAuryn (ids:[string]))
     (defun DPTF|C_ClearDispo (patron:string executor:string))
-    (defun DPTF|C_ClearDispoForeign (patron:string executor:string executee:string))
     (defun DPTF|C_Burn (patron:string executor:string id:string amount:decimal))
     (defun DPTF|C_Mint (patron:string executor:string id:string amount:decimal origin:bool))
     (defun DPTF|C_WipeSlim (patron:string executor:string executee:string id:string amtbw:decimal))
@@ -1006,13 +1005,21 @@
             )
         )
     )
+    ;;THE **FOREIGN** DISPO-CLEAR WRAPPER IS GONE FROM HERE (V80), AND THE SELF ONE IS GATED.
+    ;;
+    ;;`DPTF|C_ClearDispoForeign` is deleted outright -- owner ruling 2026-12-24: a dispo clear is
+    ;;triggered by the user on himself and nobody may run one on someone else. The core enforces
+    ;;`executor == executee` now (09_TFT.pact, DPTF|C>CLEAR-DISPO), so a three-account entrypoint
+    ;;could only ever abort. `DPTF|C_ClearDispo` survives below, refused behind the orchestration
+    ;;switch and redirected to `TS02-C4::ELITE|C_ClearDispo`.
     (defun DPTF|C_ClearDispo (patron:string executor:string)
         @doc "SELF clear: <executor> settles their OWN OURO dispo by leveraging their existing \
         \ Elite-Auryn. This is the variant every real user wants, and the reason it exists as \
         \ its own name is that the core takes three roles while the self case has only two -- \
         \ making the caller write the same account twice would be an invitation to write two \
         \ different ones by accident. Ownership of <executor> is enforced in TFT's \
-        \ DPTF|C>CLEAR-DISPO. See DPTF|C_ClearDispoForeign for the delegated variant."
+        \ DPTF|C>CLEAR-DISPO, which since 2026-12-24 also enforces that the two are the SAME \
+        \ account -- there is no delegated variant any more, and no legitimate third party."
         ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80), UNCONDITIONALLY ON THE TOKEN -- a dispo clear
         ;;FORCE-SPENDS Elite-Auryn at 2.5x the OURO debt, so it always moves an Elite total. There
         ;;is no id to test; the orchestrated twin is `TS02-C4::ELITE|C_ClearDispo{,Foreign}`. Still
@@ -1020,6 +1027,22 @@
         (if (UEV_OrchestrationLive)
             (enforce false
                 "A dispo clear spends Elite-Auryn: use the TS02-C4 ELITE|C_ClearDispo entrypoints, which recompute the affected scores")
+            true
+        )
+        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80), UNCONDITIONALLY ON THE TOKEN -- a dispo clear
+        ;;FORCE-SPENDS Elite-Auryn at 2.5x the OURO debt, so it always moves an Elite total and
+        ;;the DEB that multiplies every score the account has allocated it to. There is no id to
+        ;;test; the orchestrated twin is `TS02-C4::ELITE|C_ClearDispo`.
+        ;;
+        ;;IT IS REFUSED BEHIND THE SWITCH AND NOT DELETED, and the distinction cost a gate run.
+        ;;Deleting it was the first attempt -- "it belongs in TS02-C4" read as "it belongs ONLY
+        ;;there" -- and it broke every Stage-1-only suite, because `Stage_01/[6.2]_DPTF.repl`
+        ;;clears a dispo long before Stage 2 exists and there is no TS02-C4 to send it to. The
+        ;;FOREIGN variant is genuinely gone (owner ruling: nobody may clear someone else's dispo);
+        ;;the self variant is gated, exactly like the transfer family.
+        (if (UEV_OrchestrationLive)
+            (enforce false
+                "A dispo clear spends Elite-Auryn: use TS02-C4 ELITE|C_ClearDispo, which recomputes the affected scores")
             true
         )
         (with-capability (P|TS)
@@ -1030,37 +1053,6 @@
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_ClearDispo patron executor executor)
-                )
-            )
-        )
-    )
-    (defun DPTF|C_ClearDispoForeign (patron:string executor:string executee:string)
-        @doc "FOREIGN clear: <executor> settles <executee>'s OURO dispo. BOTH ownerships are \
-        \ enforced in TFT's DPTF|C>CLEAR-DISPO, because clearing a dispo force-spends the \
-        \ executee's Elite-Auryn at 2.5x the debt -- so this is not a favour the executor can \
-        \ do unilaterally, it is one the executee must sign for. \
-        \ \
-        \ The use case is narrow and the owner named it: the executee is stranded without \
-        \ connectivity and has handed their key to someone who can execute for them. Anyone \
-        \ able to run this could equally run DPTF|C_ClearDispo as the executee, so it adds no \
-        \ authority -- what it adds is an AUDIT TRAIL naming who actually executed."
-        ;;ELITE-AURYN IS NOT TRANSACTED HERE (V80), UNCONDITIONALLY ON THE TOKEN -- a dispo clear
-        ;;FORCE-SPENDS Elite-Auryn at 2.5x the OURO debt, so it always moves an Elite total. There
-        ;;is no id to test; the orchestrated twin is `TS02-C4::ELITE|C_ClearDispo{,Foreign}`. Still
-        ;;behind the switch, because the twin is Stage 2 and lands after this guard does.
-        (if (UEV_OrchestrationLive)
-            (enforce false
-                "A dispo clear spends Elite-Auryn: use the TS02-C4 ELITE|C_ClearDispo entrypoints, which recompute the affected scores")
-            true
-        )
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_ClearDispo patron executor executee)
                 )
             )
         )

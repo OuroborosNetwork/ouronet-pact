@@ -6,8 +6,8 @@
 
 | metric | value |
 |---|---|
-| entrypoints scanned | 1404 |
-| reaching at least one ownership enforce | 1039 |
+| entrypoints scanned | 1402 |
+| reaching at least one ownership enforce | 1037 |
 | reaching NONE | 365 |
 
 ## Per entrypoint
@@ -142,7 +142,7 @@
 | `08_ATS` | `P|A_Define` | — |
 | `08_ATS` | `P|A_RemoveIMP` | — |
 | `08_ATS` | `P|A_SetIMP` | — |
-| `09_TFT` | `C_ClearDispo` | `UR_Konto`, `account`, `account:string`, `executee`, `executor`, `id`, `id:string` |
+| `09_TFT` | `C_ClearDispo` | `UR_Konto`, `account`, `account:string`, `executor`, `id`, `id:string` |
 | `09_TFT` | `C_MultiBulkTransfer` | `UR_Konto`, `account`, `account:string`, `id`, `id:string` |
 | `09_TFT` | `C_MultiTransfer` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `receiver` |
 | `09_TFT` | `C_Transfer` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
@@ -401,8 +401,7 @@
 | `02_TS01-C1` | `DPOF|Cp_WipeSlice` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron` |
 | `02_TS01-C1` | `DPTF|C_BulkTransfer` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron` |
 | `02_TS01-C1` | `DPTF|C_Burn` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron` |
-| `02_TS01-C1` | `DPTF|C_ClearDispo` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `executee`, `executor`, `id`, `id:string`, `patron` |
-| `02_TS01-C1` | `DPTF|C_ClearDispoForeign` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `executee`, `executor`, `id`, `id:string`, `patron` |
+| `02_TS01-C1` | `DPTF|C_ClearDispo` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `executor`, `id`, `id:string`, `patron` |
 | `02_TS01-C1` | `DPTF|C_Control` | `DALOS|SC_NAME`, `UR_Konto`, `account:string`, `id`, `id:string`, `patron` |
 | `02_TS01-C1` | `DPTF|C_DeployAccount` | `DALOS|SC_NAME`, `account:string`, `executor`, `patron` |
 | `02_TS01-C1` | `DPTF|C_DonateFees` | `DALOS|SC_NAME`, `UR_Konto`, `account:string`, `id`, `id:string`, `patron` |
@@ -1196,8 +1195,7 @@
 | `05_TS02-DPAD` | `P|A_SetIMP` | — |
 | `06_TS02-C4` | `ELITE|C_BulkTransfer` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron` |
 | `06_TS02-C4` | `ELITE|C_Burn` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron` |
-| `06_TS02-C4` | `ELITE|C_ClearDispo` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `executee`, `executor`, `id`, `id:string`, `patron` |
-| `06_TS02-C4` | `ELITE|C_ClearDispoForeign` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `executee`, `executor`, `id`, `id:string`, `patron` |
+| `06_TS02-C4` | `ELITE|C_ClearDispo` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `executor`, `id`, `id:string`, `patron` |
 | `06_TS02-C4` | `ELITE|C_Coil` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `06_TS02-C4` | `ELITE|C_ColdRecovery` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `recoverer`, `sender` |
 | `06_TS02-C4` | `ELITE|C_Curl` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |

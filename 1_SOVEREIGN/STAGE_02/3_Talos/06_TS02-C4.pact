@@ -97,7 +97,6 @@
     (defun ELITE|C_MultiTransfer (patron:string executor:string executee:string id-lst:[string] transfer-amount-lst:[decimal] method:bool))
     (defun ELITE|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]]))
     (defun ELITE|C_ClearDispo (patron:string executor:string))
-    (defun ELITE|C_ClearDispoForeign (patron:string executor:string executee:string))
     (defun ELITE|C_Coil (patron:string executor:string ats:string rt:string amount:decimal))
     (defun ELITE|C_Curl (patron:string executor:string ats1:string ats2:string rt:string amount:decimal))
     (defun ELITE|C_ColdRecovery (patron:string executor:string ats:string ra:decimal))
@@ -756,31 +755,46 @@
     (defun ELITE|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]])
         @doc "Multi-bulk transfer where at least ONE id is Elite-Auryn. \
             \ \
-            \ ONLY THE SENDER IS RESETTLED HERE, and the receivers are NOT -- which is a gap \
-            \ stated rather than hidden. `executee-array` is a list of lists, so the distinct \
-            \ receiver set is unbounded by construction and resettling all of them is exactly \
-            \ the unbounded fan-out this whole design exists to avoid. A receiver whose tier \
-            \ crosses on this path is repaired by their next Elite movement, their next \
-            \ stake, or `ELITE|C_ResettleScores` -- which is free, idempotent and callable by \
-            \ anyone for anyone. Use `ELITE|C_BulkTransfer` when the receiver set matters: \
-            \ it takes a flat list and resettles every member of it."
+            \ THE SENDER AND EVERY RECEIVER ARE RESETTLED. An earlier cut did the sender only, on \
+            \ the reasoning that `executee-array` is caller-sized and resettling all of it is the \
+            \ unbounded fan-out this design exists to avoid. That was wrong, and the owner said so: \
+            \ the transfer moves THEIR Elite accounts too, so leaving them behind is the same \
+            \ defect in somebody else's rows. \
+            \ \
+            \ WHAT MAKES IT AFFORDABLE IS THE DEB GATE, not a smaller set. Each account costs one \
+            \ decimal comparison unless its tier actually crossed, and `deb` is a step function -- \
+            \ so a hundred receivers who all stay in tier cost a hundred comparisons and no \
+            \ writes. The caller sizes their own list and pays for what it moves."
         (UEV_AnyEliteAuryn id-lst)
         (with-capability (P|TS)
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
-                    ;;interaction, so no extra column is needed to remember it.
-                    (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                    ;;THE SENDER **AND** EVERY RECEIVER. Owner ruling, 2026-12-24: a multi-bulk
+                    ;;carrying Elite-Auryn moves the Elite accounts of the sender and of all its
+                    ;;receivers, so all of them are resettled -- an earlier cut did the sender only
+                    ;;and that was wrong.
+                    ;;
+                    ;;`executee-array` IS A LIST OF LISTS, one per token, so the receiver set is the
+                    ;;concatenation. `fold (+) []` is the flatten; `distinct` is what stops an
+                    ;;account named under two different tokens paying for the leg twice.
+                    (touched:[string]
+                        (distinct (+ (fold (+) [] executee-array) [executor])))
+                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction, so no
+                    ;;extra column is needed to remember it. Paired per account, because a bulk can
+                    ;;cross a tier for one party and leave another untouched.
+                    (debs-pre:[decimal]
+                        (map (lambda (a:string) (ref-DALOS::UR_Elite-DEB a)) touched))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_MultiBulkTransfer patron executor executee-array id-lst transfer-amount-array)
                 )
-                (XI_ResettleIfDebMoved executor deb-pre-executor)
+                (zip (lambda (acct:string d:decimal) (XI_ResettleIfDebMoved acct d))
+                    touched debs-pre)
                 (format "Succesfully multi-bulk-transfered {} DPTFs from Sender {} to {} Individual Receiver Lists" [(length id-lst) sa-s (length executee-array)])
             )
         )
@@ -801,31 +815,15 @@
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
+                    ;;`executor` TWICE, and the core now ENFORCES the two are equal
+                    ;;(09_TFT.pact, DPTF|C>CLEAR-DISPO): a dispo clear is run by the account on
+                    ;;itself and by nobody else (owner ruling 2026-12-24). The core keeps its
+                    ;;three-argument shape -- changing it would bump a live interface to express
+                    ;;a rule an enforce already states -- so the duplication is deliberate and the
+                    ;;enforce is what makes it unfakeable.
                     (ref-TFT::C_ClearDispo patron executor executor)
                 )
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
-            )
-        )
-    )
-    (defun ELITE|C_ClearDispoForeign (patron:string executor:string executee:string)
-        @doc "DELEGATED dispo clear. THE EXECUTEE IS RESETTLED, NOT THE EXECUTOR, and that is the \
-            \ whole asymmetry of this entrypoint: the generic version's own @doc records that \
-            \ clearing force-spends *the executee's* Elite-Auryn at 2.5x the debt. The executor \
-            \ signs and pays gas; the tier that can move is not theirs."
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
-                    ;;interaction, so no extra column is needed to remember it.
-                    (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_ClearDispo patron executor executee)
-                )
-                (XI_ResettleIfDebMoved executee deb-pre-executee)
             )
         )
     )

@@ -48,31 +48,180 @@ data and builds the chained-cronoton JSON.
 
 ---
 
-## 2. Step 0 — the access precondition
+## 2. Step 0 — the access precondition: the SUPER-EXECUTOR
 
-Confirmed: this already exists as "Ouronet Master remote management" — adding a key to an account's
-`DALOS|AccountTable` guard so the Hub's chronoton can sign for it (`01_DALOS.pact:1660-1770`,
-`CAP_EnforceAccountOwnership`'s smart-account dispatch at `:1647`). Two shapes for **which** key
-gets added, both raised by the owner, open as §12.1:
+**SUPERSEDED (2026-12-24, same day): the shared-master-key and HD-seed-per-account-key options
+below were the first idea and both are replaced by the super-executor mechanism in §2.1.** Kept
+for the record because the reasoning that rejected them matters: both required knowing, in
+advance, which keys would ever need to exist, which meant pre-generating key material before
+anyone had registered to use it — real key-management overhead for a problem that turns out not to
+need any new keys at all.
 
-- **Shared Ouronet Master key** — every registered account adds the SAME key (the Hub's one
-  gasless-patron-style signer, already in `CronotonSkills/KEY-REGISTRY.md`). Simple; the one
-  visible cost is that the key is recognisably "the Ouronet operator" wherever it appears as a
-  signer, which is already true of every other cronoton in the registry today.
-- **Chrysopeic Seed Chainweb** — one HD seed (stored in the Hub Codex and the owner's own Codex,
-  same custody model `KEY-REGISTRY.md` already uses for every other signing secret) derives one
-  distinct key PER registering account. Externally indistinguishable from independent keys; only
-  the Hub (holding the seed) knows they share an origin. Safer against "one key, many accounts" being
-  an obviously linkable operator footprint.
+> *Original options, superseded:* a **shared Ouronet Master key** every registered account adds to
+> its own guard (simple, but "one key, many accounts" is an obviously linkable operator
+> footprint); or a **Chrysopeic Seed Chainweb**, one HD seed deriving a distinct key per
+> registering account (safer-looking externally, but requires a key ledger and pre-provisioning
+> keys ahead of registration — the exact circularity the owner flagged: *"we'd need to have a
+> list at hand with the keys that were to be assigned... meaning the keys must be created in
+> advance."*)
 
-**Either way, CHRYSO needs no new on-chain consent flag.** Registration enforces the account is
-already a smart account (`DALOS.UR_AccountType`); whether the signing key is the shared master key
-or a seed-derived one is entirely a Hub/Codex custody decision, invisible to Pact. Revocation
-(`C_RotateGuard` away from Master control) needs no on-chain watcher either — the next chained
-cronoton step that needs that account's authority simply fails its own
-`CAP_EnforceAccountOwnership`, and the Hub records that step (and every step after it in that
-account's chain) as skipped. No `try`-wrapped mega-function is needed for this, because there is no
-mega-function — each leg is already its own transaction and already fails independently.
+### 2.1 The super-executor — one account, no new keys, scoped by which functions may use it
+
+The fix is to stop asking "which key does Bob's guard trust" and ask instead "who else may PROVE
+account ownership for Bob, for a narrow, enumerated set of operations." That is a change to
+**where ownership gets proven**, not to Bob's guard at all — and it needs exactly one new
+account-wide identity (`CHRYSO`, the Chrysopeic Smart Ouronet Account), never one per registrant.
+
+**Why this also fixes the danger in the owner's own first sketch.** Baking a
+`compose-capability (ChrysopeicController)` into a shared Talos function (e.g. the swap function)
+would widen or gate that function **for every caller**, not just CHRYSO — the owner caught this
+themselves ("anyone calling that swap function could make the swap for anyone... I'm not sure how
+we can pull this off"). The fix is not a bigger capability-ledger, it's narrower: don't touch the
+shared function's capability graph at all. Add a **second, separate** ownership-proof function,
+and call it from an explicit, short, enumerated list of forge-eligible leg functions ONLY —
+`C_RotateGuard`, `C_RotateGovernor`, plain transfers to a third party, and every admin function
+never call it, so a super-executor can never rotate a guard or move funds to someone else's
+account, structurally, regardless of configuration.
+
+```pact
+;; DALOS — new table. Admin-curated, small (the owner's own "few such controllers expected").
+;; Keeps a random/attacker account from ever being nameable as a super-executor at all, even if
+;; a user's own list were somehow corrupted — a second, independent check, not a stylistic one.
+(deftable DALOS|SuperExecutorRegistry:{...})    ;; key: account name, admin-only insert
+
+;; New field on a STANDARD account row ONLY (per the owner's own scoping — a Smart Account already
+;; has its own sovereign/governor indirection, see below):
+super-executors : [string]   ;; Bob's own opt-in subset of the whitelist above. Revoked by
+                                 EDITING THIS LIST — a plain self-authorised write proven by Bob's
+                                 own ordinary guard, same as any settings change. His real guard
+                                 is never touched by this mechanism, which is why revocation here
+                                 is SAFER than the guard-based framing from the first draft, not
+                                 just simpler.
+
+;; Built from a combinator that ALREADY EXISTS — U_G.pact:124,136, UEV_Any / UEV_GuardOfAny,
+;; "succeeds if at least one guard in the list is satisfied" — this is not a new primitive, it is
+;; the existing one applied to a new list.
+(defun UEV_SuperExecutorOwn (account:string)
+    (let ((eligible (filter (in (keys DALOS|SuperExecutorRegistry)) (UR_SuperExecutors account))))
+        (enforce (> (length eligible) 0) "No valid super-executor registered for this account")
+        (ref-U|G::UEV_Any (map (UR_AccountGuard) eligible))))  ;; tries each one's OWN stored guard
+
+;; A NEW, SEPARATE entrypoint — does not replace CAP_EnforceAccountOwnership, and nothing calls
+;; this except the enumerated forge-eligible leg functions (§2.2).
+(defun CAP_EnforceAccountOwnershipOrSuperExecutor (account:string)
+    (enforce-one "ownership-or-delegated"
+        [ (CAP_EnforceAccountOwnership account)
+        , (UEV_SuperExecutorOwn account) ]))
+```
+
+**No new parameter on any of the 700+ existing client entrypoints.** The existing
+`patron`/`executor`/`executee` trio already covers this: CHRYSO is `patron` (already a solved
+pattern — exactly what `GASLESS-PATRON` already does for gas sponsorship today); Bob stays
+`executor` AND `executee`, exactly as if he had clicked the button himself, so Explorer continues
+to show the real owner whose position changed. The only new thing is *how* "`executor` = Bob" gets
+proven when Bob did not sign this particular transaction.
+
+**This is the "mind control" the owner described, and it is fine, precisely because it is scoped
+three independent ways**: (1) Bob's own opt-in list, revocable by him alone without touching his
+real guard; (2) the Admin-curated registry, so only a blessed account can ever be named at all;
+(3) the enumerated call-site list, so even a legitimate super-executor can only ever drive the
+specific forge-safe operations, never a guard rotation or an arbitrary-destination transfer.
+
+### 2.2 The real chokepoint map — VERIFIED by reading the actual debit/transfer bodies, not inferred
+
+The naive version of this ("find where `CAP_EnforceAccountOwnership` is called and add the
+OR-path there") is wrong at the granularity it was first stated. There are **~150 direct call
+sites across 31 files**, and most of them gate entity administration (FVT/SCORE's `owner`,
+`owner-konto` checks — who may rebrand or reconfigure a position, not who may spend a balance),
+which must **never** accept a super-executor. The real surface is only the sites that gate an
+actual **true-fungible or ortofungible balance debit**, and that surface is **asymmetric between
+the two token kinds** — verified by reading `05_DPTF.pact`, `09_TFT.pact` and `06_DPOF.pact`
+directly, not by sampling grep hits.
+
+**True-fungible (DPTF) — collapses to ONE real gate, and a genuine redundancy falls out along the
+way.** `DPTF|C>X-TRANSFER` (`09_TFT.pact:512-524`) is composed **only** by the six
+`CLASS-*-TRANSFER` capabilities, which are used **only** by `C_Transfer`. `C_Transfer`'s own write
+(`:1522`) **always** calls `XB_DebitTrueFungible` → `DPTF|C>DEBIT` (`05_DPTF.pact:1044`), which
+**independently re-derives and re-checks the identical sender** at `:1079`. `DPTF|C>CREDIT`
+(`:1097`) has **no** ownership check at all, which is why `X-TRANSFER`'s *receiver*-side
+conditional check (lines 521-524, for a `method`-flagged smart-account receiver) is the only
+protection for that half and must stay. **Net: `X-TRANSFER`'s sender-side line 520 is dead weight
+for its one and only caller — safe to remove, as a separate, deliberately-scoped cleanup (see
+§2.2.1) — leaving `DPTF|C>DEBIT` as the single sender gate for every true-fungible debit path**
+(plain transfer, multi-transfer, transmute, and wipe all already relied on it alone; multi-transfer
+never duplicated the check the way single-transfer did, confirmed by `:467`'s own comment,
+*"Ownership (included in the <XB_DebitTrueFungible>)"*).
+
+**Ortofungible (DPOF) — does NOT collapse, because whole-nonce movement bypasses the debit/credit
+pair entirely.** `XI_TransferWholeNonces` (`06_DPOF.pact:2412`) — the write shared by both
+`C_Transfer` and `C_BulkTransfer` — does **raw** supply/nonce-holder writes
+(`XI_UpdateAccountSupply`, `XI_UpdateNonceHolder`) and never composes `DPOF|C>DEBIT` at all. So:
+
+| capability | line | is this redundant with something else? |
+|---|---|---|
+| `DPOF\|C>TRANSFER` (whole-nonce, used by `C_Transfer`) | `:1105` | **NO** — the only ownership proof `XI_TransferWholeNonces` ever gets |
+| `DPOF\|C>BULK-TRANSFER` (used by `C_BulkTransfer`, confirmed calling the SAME raw write in a loop) | `:1128` | **NO** — same reason |
+| `DPOF\|C>DEBIT` (used only by `DPOF\|C>TRANSMIT`, the amount-based split/combine path) | `:997` | already clean — `C>TRANSMIT` itself (`:1083`) has no direct check of its own, relies purely on this |
+
+**None of these three can be collapsed into the others — they protect three structurally
+different write shapes, not three copies of one check.** This matters concretely: Sleeping LP is a
+batched Ortofungible (§4.4), so whichever of these three paths it actually moves through must be
+on the list the Forge patches — it cannot be assumed covered by "the debit function" the way true-
+fungible can.
+
+**The confirmed, final shape:**
+
+| token kind | real sender-ownership gates (after the DPTF cleanup) | where the OR-variant goes |
+|---|---|---|
+| True-fungible | **1** — `DPTF\|C>DEBIT` | 1 place |
+| Ortofungible | **3** — `DPOF\|C>TRANSFER`, `DPOF\|C>BULK-TRANSFER`, `DPOF\|C>DEBIT` | 3 places |
+
+#### 2.2.1 The DPTF cleanup is real, safe, and separate from the Forge — do not bundle it
+
+Removing `X-TRANSFER` line 520 is a legitimate gas optimization (every plain transfer in the
+system currently pays `CAP_EnforceAccountOwnership`'s full cost — a table read plus
+`enforce-guard` — **twice**) that fell out of this investigation, but it is an edit to the single
+most security-critical code path in the repository, and the project's own history
+(`DPTF|C>CLEAR-DISPO`'s ownership-order bug, the coinbase schema-column mainnet halt, the PureV64
+dot-call incident) is a record of exactly this class of "small, locally-reasonable" edit going
+wrong when rushed. **Before it is ever touched**: confirm no other caller composes `X-TRANSFER`
+outside the six `CLASS-*-TRANSFER` capabilities (verified for the ones found; not exhaustively
+re-verified against future additions), pin current behaviour with a REPL assertion first, make the
+edit, confirm the suite is still green, and run it through the normal deploy-round discipline
+(`HOW-DEPLOY-ROUNDS-WORK.md`) like any other sovereign change. **This is its own work item, not a
+Forge dependency** — the Forge needs the OR-variant added wherever the real gates are, whether or
+not the DPTF duplicate is ever cleaned up. If it never gets cleaned up, the Forge still works; it
+just means patching 2 true-fungible lines instead of 1.
+
+### 2.2.2 The enumerated call-site list — needs the same discipline as `_patronslots.py`
+
+The four (soon, after §2.2.1, four-or-five) real gates above are now known by name and line
+number, but keeping that list CORRECT over time — as the codebase evolves, as new debit-style
+capabilities get added — is itself a small, dangerous, must-stay-enumerated surface, exactly the
+shape `_patronslots.py` already exists to police for a different exception list (`CLAUDE.md`'s own
+words: *"a registry of every such site... fatal on an unregistered new one"*). **Recommendation: a
+sibling check, not a new idea** — whatever enumerates `_patronslots.py`'s sites should gain (or be
+joined by) an equivalent for this list, fatal in the gate the moment a new true/ortofungible debit
+capability is added without a deliberate decision about whether it needs the OR-path too.
+
+### 2.3 What this removes from scope
+
+No Hub Codex HD-derivation work, no per-account key ledger, no pre-provisioning problem — the
+entire concern from the superseded §2 options evaporates, because every registered account names
+the SAME one super-executor account by string, and that account's own guard is CHRYSO's business
+alone, decoupled from how many thousands of accounts ever point at it.
+
+Revocation needs no on-chain watcher: the next chained-cronoton step that needs an account's
+authority simply fails `CAP_EnforceAccountOwnershipOrSuperExecutor` the moment Bob has removed
+`CHRYSO` from his list, and the Hub records that step (and the rest of that account's chain for
+the sweep) as skipped — the same no-op behaviour as before, now resting on a safer revocation
+primitive.
+
+**New open question this raises, replacing §12.1**: this is a change to DALOS's own public
+surface (a new table, a new account field, two new functions), which means an **interface version
+bump and the cascade check** (`ouronet-interface-cascade`) before a line of it is written — small
+in scope, but DALOS is named by a lot of interfaces, so the cascade should be measured, not
+assumed, the same way `HOW-DEPLOY-ROUNDS-WORK.md` insists on for any sovereign change.
 
 ---
 

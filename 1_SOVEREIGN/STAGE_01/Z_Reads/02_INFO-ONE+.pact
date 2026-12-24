@@ -1050,12 +1050,16 @@
                 ;;receiver's and the two can cross independently, in opposite directions.
                 (ref-ELITE:module{EliteV3} ELITE)
                 (iz-elite:bool (ref-ELITE::URC_IzIdEA id))
-                ;;THE SENDER ONLY, AND SUMMED. A bulk transfer debits the sender once for the
-                ;;whole list, so the delta is the total; the RECEIVERS are not asked, because the
-                ;;list is caller-sized and a preview that scaled with it would be the same
-                ;;unbounded read this design exists to remove. A receiver whose tier crosses is
-                ;;still resettled by the EXECUTION -- `ELITE|C_BulkTransfer` walks every one of
-                ;;them -- it simply is not predicted here.
+                ;;THE SENDER ONLY, AND SUMMED -- A PREVIEW CHOICE, NOT AN EXECUTION ONE. A bulk
+                ;;transfer debits the sender once for the whole list, so the delta is the total.
+                ;;The RECEIVERS are not asked here because a /local preview that walked a
+                ;;caller-sized list would reintroduce exactly the read this design removed from the
+                ;;transaction path.
+                ;;
+                ;;THE EXECUTION DOES RESETTLE THEM, every one -- `ELITE|C_BulkTransfer` and
+                ;;`ELITE|C_MultiBulkTransfer` both walk the full receiver set. So this preview
+                ;;UNDER-reports the work, never over-reports it, which is the safe direction for a
+                ;;quote whose IGNIS figure is unaffected either way.
                 (sender-moves:bool
                     (and iz-elite
                          (ref-ELITE::URC_DebWouldMove sender
@@ -1171,67 +1175,10 @@
             )
         )
     )
-    (defun INFO_DPTF|ClearDispoForeign:object{OuronetInfoV4.ClientInfo}
-        (patron:string executor:string executee:string)
-        @doc "Cost + narrative preview for TS01-C1's DPTF|C_ClearDispoForeign -- the DELEGATED \
-            \ dispo clear, where <executor> settles <executee>'s negative OURO. \
-            \ \
-            \ The FIGURES are identical to INFO_DPTF|ClearDispo's, and deliberately so: both \
-            \ Talos wrappers call the same TFT::C_ClearDispo, and the cost single-source \
-            \ URCi_ClearDispo is keyed on the account being CLEARED. So this reader passes \
-            \ <executee>, not <executor> -- passing the executor would price the wrong \
-            \ account's debt, and since both are valid account ids it would price something \
-            \ plausible rather than fail. Both are 51.0 IGNIS flat in the price table. \
-            \ \
-            \ What differs is the NARRATIVE: it names who executes, because that audit trail \
-            \ is the only thing the foreign variant adds over the self variant."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                ;;
-                (ouro-id:string (ref-DALOS::UR_OuroborosID))
-                (a-id:string (ref-DALOS::UR_AurynID))
-                (ea-id:string (ref-DALOS::UR_EliteAurynID))
-                (ouro-a:decimal (ref-DPTF::UR_AccountSupply ouro-id executee))
-                (ouro-amount:decimal (abs ouro-a))
-            )
-            (enforce (< ouro-a 0.0) "Dispo Clear requires Negative OURO")
-            (let
-                (
-                    ;;
-                    (auryndex:string (at 0 (ref-DPTF::UR_RewardToken ouro-id)))
-                    (elite-auryndex:string (at 0 (ref-DPTF::UR_RewardToken a-id)))
-                    (auryndex-value:decimal (ref-ATS::URC_Index auryndex))
-                    (elite-auryndex-value:decimal (ref-ATS::URC_Index elite-auryndex))
-                    ;;
-                    (a-prec:integer (ref-DPTF::UR_Decimals a-id))
-                    (ea-prec:integer (ref-DPTF::UR_Decimals ea-id))
-                    ;;
-                    (burn-auryn-amount:decimal (floor (/ ouro-amount auryndex-value) a-prec))
-                    (burn-elite-auryn-amount:decimal (floor (/ burn-auryn-amount elite-auryndex-value) ea-prec))
-                    (total-ea:decimal (floor (* burn-elite-auryn-amount 2.5) ea-prec))
-                    ;;
-                    (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-TFT::URCi_ClearDispo executee)))
-                )
-                (ref-I|OURONET::OI|UDC_ClientInfo
-                    [
-                        (format "Operation: {} clears the Negative Dispo of {} {} held by {}, by leveraging that account's EliteAuryn Supply" [(ref-I|OURONET::OI|UC_ShortAccount executor) ouro-amount ouro-id (ref-I|OURONET::OI|UC_ShortAccount executee)])
-                        (format "{} {} is used to cover the Debt" [burn-elite-auryn-amount ea-id])
-                        (format "{} {} is used as extra cost for the operation set to increase the {} Index" [(- total-ea burn-elite-auryn-amount) ea-id elite-auryndex])
-                        "Both ownerships are enforced on execution: this force-spends the executee's EliteAuryn at 2.5x the debt, so it is not a favour the executor can do unilaterally"
-                    ]
-                    [(format "Succesfully cleared negative {} of {} using {} {}" [ouro-id (ref-I|OURONET::OI|UC_ShortAccount executee) total-ea ea-id])]
-                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron ifp)
-                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
-                    []
-                )
-            )
-        )
-    )
+    ;;INFO_DPTF|ClearDispoForeign IS GONE (V80), with the entrypoint it priced. Owner ruling
+    ;;2026-12-24: a dispo clear is run by the account on itself and nobody may run one on someone
+    ;;else, so the delegated variant has no subject -- and `09_TFT.pact`'s DPTF|C>CLEAR-DISPO now
+    ;;enforces `executor == executee`. `INFO_DPTF|ClearDispo` below is the whole surface.
     (defun INFO_DPTF|ToggleBurnRole:object{OuronetInfoV4.ClientInfo}
         (patron:string id:string account:string toggle:bool)
         (let

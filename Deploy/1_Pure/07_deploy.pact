@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 7 of 18
 ;; This is STEP 7 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-6 must have run first, including the init steps between deploys.
-;; 6 source file(s), 566,183 gas measured in the REPL gas model, 293,983 bytes
+;; 6 source file(s), 562,074 gas measured in the REPL gas model, 291,060 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/06_TS01-C4.pact
@@ -1461,50 +1461,6 @@
                         (format "{} {} is used as extra cost for the operation set to increase the {} Index" [(- total-ea burn-elite-auryn-amount) ea-id elite-auryndex])
                     ]
                     [(format "Succesfully cleared negative {} using {} {}" [ouro-id total-ea ea-id])]
-                    (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron ifp)
-                    (ref-I|OURONET::OI|UDC_NoStoaCosts)
-                    []
-                )
-            )
-        )
-    )
-    (defun INFO_DPTF|ClearDispoForeign:object{OuronetInfoV4.ClientInfo}
-        (patron:string executor:string executee:string)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (ouro-id:string (ref-DALOS::UR_OuroborosID))
-                (a-id:string (ref-DALOS::UR_AurynID))
-                (ea-id:string (ref-DALOS::UR_EliteAurynID))
-                (ouro-a:decimal (ref-DPTF::UR_AccountSupply ouro-id executee))
-                (ouro-amount:decimal (abs ouro-a))
-            )
-            (enforce (< ouro-a 0.0) "Dispo Clear requires Negative OURO")
-            (let
-                (
-                    (auryndex:string (at 0 (ref-DPTF::UR_RewardToken ouro-id)))
-                    (elite-auryndex:string (at 0 (ref-DPTF::UR_RewardToken a-id)))
-                    (auryndex-value:decimal (ref-ATS::URC_Index auryndex))
-                    (elite-auryndex-value:decimal (ref-ATS::URC_Index elite-auryndex))
-                    (a-prec:integer (ref-DPTF::UR_Decimals a-id))
-                    (ea-prec:integer (ref-DPTF::UR_Decimals ea-id))
-                    (burn-auryn-amount:decimal (floor (/ ouro-amount auryndex-value) a-prec))
-                    (burn-elite-auryn-amount:decimal (floor (/ burn-auryn-amount elite-auryndex-value) ea-prec))
-                    (total-ea:decimal (floor (* burn-elite-auryn-amount 2.5) ea-prec))
-                    (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-TFT::URCi_ClearDispo executee)))
-                )
-                (ref-I|OURONET::OI|UDC_ClientInfo
-                    [
-                        (format "Operation: {} clears the Negative Dispo of {} {} held by {}, by leveraging that account's EliteAuryn Supply" [(ref-I|OURONET::OI|UC_ShortAccount executor) ouro-amount ouro-id (ref-I|OURONET::OI|UC_ShortAccount executee)])
-                        (format "{} {} is used to cover the Debt" [burn-elite-auryn-amount ea-id])
-                        (format "{} {} is used as extra cost for the operation set to increase the {} Index" [(- total-ea burn-elite-auryn-amount) ea-id elite-auryndex])
-                        "Both ownerships are enforced on execution: this force-spends the executee's EliteAuryn at 2.5x the debt, so it is not a favour the executor can do unilaterally"
-                    ]
-                    [(format "Succesfully cleared negative {} of {} using {} {}" [ouro-id (ref-I|OURONET::OI|UC_ShortAccount executee) total-ea ea-id])]
                     (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron ifp)
                     (ref-I|OURONET::OI|UDC_NoStoaCosts)
                     []

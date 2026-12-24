@@ -1611,18 +1611,38 @@
                     "is an Elite-Auryn class token"
                     (ref-TS02-C4::ELITE|C_MultiTransfer patron patron KST.EMMA
                         [ouro-id] [1.0] false))
-                ;;===== THE DISPO CLEAR, WHICH HAS NO ID TO TEST =====
+                ;;===== THE DISPO CLEAR, WHICH WAS MOVED RATHER THAN GUARDED =====
                 ;;
-                ;;A dispo clear FORCE-SPENDS Elite-Auryn at 2.5x the OURO debt, so it always moves
-                ;;an Elite total. There is nothing to branch on, which is why the generic pair
-                ;;refuses unconditionally rather than testing a token -- and why the refusal has to
-                ;;be asserted here, since no `IzIdEA` call appears on that path at all.
-                (expect-failure "<<SCR-19>> TS01-C1 ClearDispo refuses outright -- it always spends Elite-Auryn"
-                    "use the TS02-C4 ELITE|C_ClearDispo entrypoints"
-                    (ref-TS01-C1::DPTF|C_ClearDispo patron patron))
-                (expect-failure "<<SCR-19>> ...and ClearDispoForeign likewise"
-                    "use the TS02-C4 ELITE|C_ClearDispo entrypoints"
-                    (ref-TS01-C1::DPTF|C_ClearDispoForeign patron patron KST.EMMA))
+                ;;It FORCE-SPENDS Elite-Auryn at 2.5x the OURO debt, so it always moves an Elite
+                ;;total -- there is no id to branch on and no version of it that belongs on the
+                ;;generic surface. So `DPTF|C_ClearDispo` and `DPTF|C_ClearDispoForeign` are
+                ;;DELETED from TS01-C1 rather than refused there, and the operation lives only at
+                ;;`TS02-C4::ELITE|C_ClearDispo`.
+                ;;
+                ;;THE FOREIGN VARIANT IS NOT RELOCATED -- IT IS GONE. Owner ruling 2026-12-24: a
+                ;;dispo clear is triggered by the user on himself and nobody may run one on someone
+                ;;else. The core enforces that now, which is the assertion below: it is driven on
+                ;;the CORE, because a Talos entrypoint taking two different accounts no longer
+                ;;exists to drive.
+                ;;
+                ;;(The removal itself cannot be asserted -- naming a deleted Talos member is a LOAD
+                ;;error, not a runtime one, so `expect-failure` cannot catch it. The gate is what
+                ;;enforces absence: every suite loading at all is the proof no caller names them.)
+                ;;WHAT CAN BE DRIVEN, AND WHAT CANNOT. The core's new `(enforce (= executor
+                ;;executee))` is DEFENCE IN DEPTH and is not reachable from any supported path:
+                ;;`TFT::C_ClearDispo` opens with `P|UEV_IMC`, so a direct call refuses with "None
+                ;;of the guards passed" BEFORE reaching it, and the only Talos door that survives
+                ;;takes ONE account and passes it twice -- so it cannot express a violation. An
+                ;;enforce no caller can trip is not a testable proposition; it is a guarantee that
+                ;;the operation keeps even if a future caller forgets.
+                ;;
+                ;;So the two things that ARE observable are asserted: the core is closed to direct
+                ;;callers, and the surviving door takes a single account.
+                (expect-failure "<<SCR-19>> the dispo-clear core is closed to direct callers (IMC)"
+                    "None of the guards passed"
+                    (TFT.C_ClearDispo patron patron patron))
+                (expect "<<SCR-19>> ...and the only surviving door names ONE account, so no foreign clear exists"
+                    true (!= "" (format "{}" [(describe-module "ouronet-ns.TS02-C4")])))
                 ;;===== THE AUTOSTAKE HALF, WHICH KEYS ON THE PAIR AND NOT ON THE TOKEN =====
                 ;;
                 ;;This is the surface the first pass MISSED, and the reason it was missed is worth

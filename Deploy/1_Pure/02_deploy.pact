@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 2 of 18
 ;; This is STEP 2 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 5 source file(s), 471,535 gas measured in the REPL gas model, 322,826 bytes
+;; 5 source file(s), 471,505 gas measured in the REPL gas model, 322,763 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
@@ -596,7 +596,6 @@
         ,"DPTF|C_BulkTransfer"                          : 143.0
         ,"DPTF|C_Burn"                                  : 71.0
         ,"DPTF|C_ClearDispo"                            : 51.0
-        ,"DPTF|C_ClearDispoForeign"                     : 51.0
         ,"DPTF|C_Control"                               : 20.0
         ,"DPTF|C_DeployAccount"                         : 24.0
         ,"DPTF|C_DonateFees"                            : 19.0

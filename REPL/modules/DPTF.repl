@@ -1431,13 +1431,23 @@
                     [false -500.0]
                     [(ref-DALOS::UR_AccountType KST.EMMA)
                      (ref-DPTF::UR_AccountSupply ouro KST.EMMA)])
-                ;;THE ATTACK. Nothing about EMMA refuses this except her signature.
-                (expect-failure "<<DPTF-G10c>> ANHD cannot clear EMMA's dispo: her ownership is enforced"
-                    "Keyset failure"
-                    (ref-TS01-C1::DPTF|C_ClearDispoForeign KST.ANHD KST.ANHD KST.EMMA))
-                ;;...and the SELF door is no way around it either: the executor is the subject there,
-                ;;so an unsigned subject is refused by the very same gate.
-                (expect-failure "<<DPTF-G10c>> ...and the self door refuses him too, for the same reason"
+                ;;THE ATTACK NO LONGER HAS A DOOR (V80). This block was the regression test for
+                ;;the canon sweep's security fix: before that sweep `DPTF|C>CLEAR-DISPO` enforced
+                ;;ownership of NEITHER account, so any caller could clear any qualifying account's
+                ;;dispo -- force-spending the victim's Elite-Auryn at 2.5x a debt they never asked
+                ;;to settle. The fix made it require BOTH signatures, and this asserted that.
+                ;;
+                ;;Owner ruling 2026-12-24 went further: a dispo clear is triggered by the user on
+                ;;himself and NOBODY may run one on someone else. So `DPTF|C_ClearDispoForeign` is
+                ;;deleted and the core enforces `executor == executee` -- two signatures made a
+                ;;foreign clear CONSENTED, which is not the same as NECESSARY, and the operation has
+                ;;no legitimate third party at all.
+                ;;
+                ;;WHAT IS ASSERTED NOW IS THE SAME PROPERTY THROUGH THE SURVIVING DOOR. The self
+                ;;entrypoint takes the SUBJECT as its executor, so clearing EMMA's dispo means
+                ;;naming EMMA -- and an unsigned subject is refused by the very same ownership gate.
+                ;;ANHD paying the gas does not help him; the patron is not the subject.
+                (expect-failure "<<DPTF-G10c>> ANHD cannot clear EMMA's dispo -- her ownership is enforced"
                     "Keyset failure"
                     (ref-TS01-C1::DPTF|C_ClearDispo KST.ANHD KST.EMMA))
             ]
@@ -1458,9 +1468,13 @@
         [
             ;;It gets PAST ownership and dies on the EliteAuryn cost floor instead -- a different
             ;;message from a deeper layer, which is what shows the gate was the only thing in the way.
+            ;;
+            ;;THROUGH THE SELF DOOR, since the foreign one is deleted. The pair is what makes the
+            ;;refusal above meaningful: identical call, one signature added, a different and deeper
+            ;;failure. Without this half, "Keyset failure" could have been caused by anything.
             (expect-failure "<<DPTF-G10c>> ...with EMMA signing, the gate opens and the COST refuses instead"
                 "Cannot Debit DPTF"
-                (ref-TS01-C1::DPTF|C_ClearDispoForeign KST.ANHD KST.ANHD KST.EMMA))
+                (ref-TS01-C1::DPTF|C_ClearDispo KST.ANHD KST.EMMA))
         ]
     )
     ""

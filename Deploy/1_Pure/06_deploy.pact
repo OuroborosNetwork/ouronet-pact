@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 6 of 18
 ;; This is STEP 6 of 19 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-5 must have run first, including the init steps between deploys.
-;; 7 source file(s), 573,035 gas measured in the REPL gas model, 340,079 bytes
+;; 7 source file(s), 572,250 gas measured in the REPL gas model, 339,514 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact
@@ -3778,7 +3778,6 @@
     (defun UEV_OrchestrationLive:bool ())
     (defun UEV_NoEliteAuryn (ids:[string]))
     (defun DPTF|C_ClearDispo (patron:string executor:string))
-    (defun DPTF|C_ClearDispoForeign (patron:string executor:string executee:string))
     (defun DPTF|C_Burn (patron:string executor:string id:string amount:decimal))
     (defun DPTF|C_Mint (patron:string executor:string id:string amount:decimal origin:bool))
     (defun DPTF|C_WipeSlim (patron:string executor:string executee:string id:string amtbw:decimal))
@@ -4456,22 +4455,9 @@
                 "A dispo clear spends Elite-Auryn: use the TS02-C4 ELITE|C_ClearDispo entrypoints, which recompute the affected scores")
             true
         )
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_ClearDispo patron executor executor)
-                )
-            )
-        )
-    )
-    (defun DPTF|C_ClearDispoForeign (patron:string executor:string executee:string)
         (if (UEV_OrchestrationLive)
             (enforce false
-                "A dispo clear spends Elite-Auryn: use the TS02-C4 ELITE|C_ClearDispo entrypoints, which recompute the affected scores")
+                "A dispo clear spends Elite-Auryn: use TS02-C4 ELITE|C_ClearDispo, which recomputes the affected scores")
             true
         )
         (with-capability (P|TS)
@@ -4481,7 +4467,7 @@
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_ClearDispo patron executor executee)
+                    (ref-TFT::C_ClearDispo patron executor executor)
                 )
             )
         )

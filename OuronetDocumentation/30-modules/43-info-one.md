@@ -40,7 +40,9 @@ _To be written._
 | `UC_` pure compute | 3 | arguments only -- no reads, no enforce | `UC_GasPrice`, `UC_LiquidityTaxDeclaration`, `UC_TrimDecimalTrailingZeros` |
 | *(unclassified)* | 190 | carries no StoicSyntax prefix | `CT_Bar`, `CT_EmptyCumulator`, `GOV|Demiurgoi`, `GOV|SWP|SC_NAME`, `INFO_ATS|AddHotRBT`, `INFO_ATS|AddSecondary` …+184 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **functions** on chain only: `INFO_DPTF|ClearDispoForeign`
 
 **Capabilities** -- 2
 
