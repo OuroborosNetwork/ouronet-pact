@@ -4462,7 +4462,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4490,7 +4490,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4518,7 +4518,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4546,7 +4546,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4574,7 +4574,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4600,7 +4600,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4628,7 +4628,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4656,7 +4656,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4684,7 +4684,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4709,7 +4709,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4734,7 +4734,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4759,7 +4759,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4784,7 +4784,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4809,7 +4809,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4834,7 +4834,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )
@@ -4859,7 +4859,7 @@
     (
         (p:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ea-idx:string "EliteAuryndex-98c486052a51")
         (auryn:string "AURYN-98c486052a51")
     )

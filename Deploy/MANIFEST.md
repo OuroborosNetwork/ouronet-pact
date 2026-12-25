@@ -3,7 +3,7 @@
 **Generated** by `python3 REPL/tools/_deploybundle.py --write`. Do not hand-edit; regenerate.
 
 - per-transaction gas budget: **1,700,000** (StoaChain block limit 2,000,000)
-- module-deploy transactions: **18**
+- module-deploy transactions: **19**
 - modules deployed: **90**
 - measured module gas: **7,383,344**
 
@@ -95,7 +95,7 @@ All six `Step7` sites are in `modules/DPDC.repl` and all six are `expect-failure
 
 ## The sequence
 
-Read top to bottom. **`step`** is the position in the full sequence; **`file`** is the deploy file to paste, numbered `01`..`18` in the order you use them. Init steps have no file -- their source is given instead.
+Read top to bottom. **`step`** is the position in the full sequence; **`file`** is the deploy file to paste, numbered `01`..`19` in the order you use them. Init steps have no file -- their source is given instead.
 
 | step | file | what | gas | source |
 |---:|:---:|---|---:|---|
@@ -113,8 +113,9 @@ Read top to bottom. **`step`** is the position in the full sequence; **`file`** 
 | 12 | **12** | DEPLOY 2 modules: 04_RPS, 04b_RPSC | 531,399 | `Deploy/1_Pure/12_deploy.pact` |
 | 13 | **13** | DEPLOY 4 modules: 05_FVT, 05b_STAKE, 06_VCT, 07_MTX-AQP | 603,324 | `Deploy/1_Pure/13_deploy.pact` |
 | 14 | **14** | DEPLOY 4 modules: 08_DSA, 08b_EVCT, 01_TS02-C1, 02_TS02-C2 | 411,617 | `Deploy/1_Pure/14_deploy.pact` |
-| 15 | **15** | DEPLOY 4 modules: 04_TS02-C3, 09_AQP-INFO, 06_TS02-C4, 05_TS02-DPAD | 365,012 | `Deploy/1_Pure/15_deploy.pact` |
-| 16 | **16** | DEPLOY 8 modules: 01_Spark, 02_Snakes, 03_Custodians, 04_STOICPAY, 05_STOAICO, 99_TS02-CPAD, 01_INFO-TWO, 02_KBunnies | 229,029 | `Deploy/1_Pure/16_deploy.pact` |
-| 17 | **17** | DEPLOY 1 modules: 04_AQP-BOOT | 0 | `Deploy/1_Pure/17_deploy.pact` |
-| 18 | — | *init* — deploy-stage02 · AQP-BOOT Step0 WireImcAndGovernor | — | `Deploy/2_Init/` · `REPL/deploy-stage02.repl:63` |
-| 19 | **18** | DEPLOY 1 modules: 03_DSP+ | 160,573 | `Deploy/1_Pure/18_deploy.pact` |
+| 15 | **15** | DEPLOY 2 modules: 04_TS02-C3, 09_AQP-INFO | 285,770 | `Deploy/1_Pure/15_deploy.pact` |
+| 16 | **16** | DEPLOY 2 modules: 06_TS02-C4, 05_TS02-DPAD | 79,242 | `Deploy/1_Pure/16_deploy.pact` |
+| 17 | **17** | DEPLOY 8 modules: 01_Spark, 02_Snakes, 03_Custodians, 04_STOICPAY, 05_STOAICO, 99_TS02-CPAD, 01_INFO-TWO, 02_KBunnies | 229,029 | `Deploy/1_Pure/17_deploy.pact` |
+| 18 | **18** | DEPLOY 1 modules: 04_AQP-BOOT | 0 | `Deploy/1_Pure/18_deploy.pact` |
+| 19 | — | *init* — deploy-stage02 · AQP-BOOT Step0 WireImcAndGovernor | — | `Deploy/2_Init/` · `REPL/deploy-stage02.repl:63` |
+| 20 | **19** | DEPLOY 1 modules: 03_DSP+ | 160,573 | `Deploy/1_Pure/19_deploy.pact` |

@@ -101,7 +101,7 @@
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TS02-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-TS02-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjPool"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjScore"))

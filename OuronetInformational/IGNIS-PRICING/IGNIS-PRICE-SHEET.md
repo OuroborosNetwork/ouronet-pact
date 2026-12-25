@@ -517,21 +517,55 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 
 | Talos function | core op | role | IGNIS | STOA | $ (ignis) | charge breakdown |
 |----------------|---------|------|------:|-----:|----------:|------------------|
+| `C_AddQuantityOrtoFungible` | `C_AddQuantity` | SETUP | **≥ 83** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_AddQuantity 78 |
+| `C_Awake` | `C_Awake` | SETUP | **≥ 128** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_Burn 45 + deter:usage 1 + components:DPTF|C_Burn 71 + small 2 + smallest 1 + medium 3 |
+| `C_Bless` | `C_Bless` | USAGE | **≥ 93** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Mint 86 + smallest 1 + small 2 + medium 3 |
+| `C_Brumate` | `C_Brumate` | USAGE | **≥ 178** | — | COMPLEX | charge multiplies by an item count; legs: deter:usage 1 + components:DPTF|C_Mint 86 + deter:setup 5 + components:DPOF|C_Mint 80 + small 2 + smallest 1 + medium 3 |
 | `C_BulkTransfer` | `C_MultiBulkTransfer` | USAGE | **≥ 6** | — | COMPLEX | per-nonce / per-item work; legs: small 2 + smallest 1 + medium 3 |
+| `C_BulkTransferOrtoFungible` | `C_BulkTransfer` | USAGE | **≥ 3** | — | COMPLEX | per-nonce / per-item work; legs: small 2 + smallest 1 |
 | `C_Burn` | `C_Burn` | USAGE | **72** | — | $0.72 | deter:usage 1 + components:DPTF|C_Burn 71 |
+| `C_BurnOrtoFungible` | `C_Burn` | SETUP | **≥ 50** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_Burn 45 |
 | `C_ClearDispo` | `C_ClearDispo` | SETUP | **≥ 215** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:setup 5 + components:DPTF|C_ToggleFreezeAccount 58 + components:DPTF|C_WipeSlim 80 + deter:usage 1 + components:DPTF|C_Burn 71 |
 | `C_Coil` | `C_Coil` | USAGE | **≥ 93** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Mint 86 + smallest 1 + small 2 + medium 3 |
 | `C_ColdRecovery` | `C_ColdRecovery` | USAGE | **≥ 201** | — | COMPLEX | charge multiplies by an item count; legs: deter:usage 1 + components:ATS|C_ColdRecovery 123 + components:DPTF|C_Burn 71 + smallest 1 + small 2 + medium 3 |
+| `C_Constrict` | `C_Constrict` | USAGE | **≥ 178** | — | COMPLEX | charge multiplies by an item count; legs: deter:usage 1 + components:DPTF|C_Mint 86 + deter:setup 5 + components:DPOF|C_Mint 80 + small 2 + smallest 1 + medium 3 |
 | `C_Curl` | `C_Curl` | USAGE | **≥ 93** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Mint 86 + smallest 1 + small 2 + medium 3 |
 | `C_DirectRecovery` | `C_DirectRecovery` | USAGE | **≥ 78** | — | COMPLEX | charge multiplies by an item count; legs: deter:usage 1 + components:DPTF|C_Burn 71 + smallest 1 + small 2 + medium 3 |
+| `C_Freeze` | `C_Freeze` | USAGE | **≥ 93** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Mint 86 + smallest 1 + small 2 + medium 3 |
+| `C_Hibernate` | `C_Hibernate` | SETUP | **≥ 91** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_Mint 80 + small 2 + smallest 1 + medium 3 |
 | `C_HotRecovery` | `C_HotRecovery` | SETUP | **≥ 188** | — | COMPLEX | charge multiplies by an item count; legs: deter:usage 1 + components:ATS|C_HotRecovery 25 + components:DPTF|C_Burn 71 + deter:setup 5 + components:DPOF|C_Mint 80 + small 2 + smallest 1 + medium 3 |
+| `C_KickStart` | `C_KickStart` | USAGE | **87** | — | $0.87 | deter:usage 1 + components:DPTF|C_Mint 86 |
+| `C_Merge` | `C_Merge` | SETUP | **≥ 146** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_ToggleFreezeAccount 53 + components:DPOF|C_Mint 80 + biggest 5 + small 2 + smallest 1 |
 | `C_Mint` | `C_Mint` | USAGE | **87** | — | $0.87 | deter:usage 1 + components:DPTF|C_Mint 86 |
+| `C_MintOrtoFungible` | `C_Mint` | SETUP | **≥ 85** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_Mint 80 |
 | `C_MultiBulkTransfer` | `C_MultiBulkTransfer` | USAGE | **≥ 6** | — | COMPLEX | per-nonce / per-item work; legs: small 2 + smallest 1 + medium 3 |
 | `C_MultiTransfer` | `C_MultiTransfer` | USAGE | **≥ 6** | — | COMPLEX | per-nonce / per-item work; legs: smallest 1 + small 2 + medium 3 |
+| `C_RepurposeBlessed` | `C_RepurposeBlessed` | SETUP | **230** | — | $2.30 | deter:setup 5 + components:DPTF|C_ToggleFreezeAccount 58 + components:DPTF|C_Wipe 80 + deter:usage 1 + components:DPTF|C_Mint 86 |
+| `C_RepurposeFrozen` | `C_RepurposeFrozen` | SETUP | **230** | — | $2.30 | deter:setup 5 + components:DPTF|C_ToggleFreezeAccount 58 + components:DPTF|C_Wipe 80 + deter:usage 1 + components:DPTF|C_Mint 86 |
+| `C_RepurposeHibernating` | `C_RepurposeHibernating` | SETUP | **≥ 141** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_ToggleFreezeAccount 53 + components:DPOF|C_Mint 80 + small 2 + smallest 1 |
+| `C_RepurposeMerge` | `C_RepurposeMerge` | SETUP | **≥ 146** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_ToggleFreezeAccount 53 + components:DPOF|C_Mint 80 + biggest 5 + small 2 + smallest 1 |
+| `C_RepurposeReserved` | `C_RepurposeReserved` | SETUP | **230** | — | $2.30 | deter:setup 5 + components:DPTF|C_ToggleFreezeAccount 58 + components:DPTF|C_Wipe 80 + deter:usage 1 + components:DPTF|C_Mint 86 |
+| `C_RepurposeSleeping` | `C_RepurposeSleeping` | SETUP | **≥ 141** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_ToggleFreezeAccount 53 + components:DPOF|C_Mint 80 + small 2 + smallest 1 |
+| `C_RepurposeSlumber` | `C_RepurposeSlumber` | SETUP | **≥ 146** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_ToggleFreezeAccount 53 + components:DPOF|C_Mint 80 + biggest 5 + small 2 + smallest 1 |
+| `C_RepurposeVested` | `C_RepurposeVested` | SETUP | **≥ 141** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_ToggleFreezeAccount 53 + components:DPOF|C_Mint 80 + small 2 + smallest 1 |
+| `C_Reverse` | `C_Recover` | SETUP | **≥ 143** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_Burn 45 + deter:usage 1 + components:DPTF|C_Mint 86 + small 2 + smallest 1 + medium 3 |
+| `C_Sleep` | `C_Sleep` | SETUP | **≥ 91** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_Mint 80 + small 2 + smallest 1 + medium 3 |
+| `C_Slumber` | `C_Slumber` | SETUP | **≥ 146** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_ToggleFreezeAccount 53 + components:DPOF|C_Mint 80 + biggest 5 + small 2 + smallest 1 |
 | `C_Transfer` | `C_Transfer` | USAGE | **≥ 6** | — | COMPLEX | charge multiplies by an item count; legs: smallest 1 + small 2 + medium 3 |
+| `C_TransferOrtoFungible` | `C_Transfer` | USAGE | **≥ 3** | — | COMPLEX | charge multiplies by an item count; legs: small 2 + smallest 1 |
+| `C_TransmitOrtoFungible` | `C_Transmit` | SETUP | **≥ 3** | — | COMPLEX | charge multiplies by an item count; legs: small 2 + smallest 1 |
 | `C_Transmute` | `C_Transmute` | SETUP | **5** | — | $0.05 | medium 3 + small 2 |
+| `C_Unvest` | `C_Unvest` | SETUP | **≥ 136** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_Mint 80 + components:DPOF|C_Burn 45 + smallest 1 + small 2 + medium 3 |
+| `C_Vest` | `C_Vest` | SETUP | **≥ 91** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_Mint 80 + small 2 + smallest 1 + medium 3 |
+| `C_VestedCoil` | `C_Coil` ×2 | USAGE | **≥ 93** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Mint 86 + smallest 1 + small 2 + medium 3 |
+| `C_VestedCurl` | `C_Curl` ×2 | USAGE | **≥ 93** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Mint 86 + smallest 1 + small 2 + medium 3 |
 | `C_Wipe` | `C_Wipe` | SETUP | **≥ 85** | — | COMPLEX | per-nonce / per-item work; legs: deter:setup 5 + components:DPTF|C_Wipe 80 |
+| `C_WipeCleanOrtoFungible` | `C_WipeClean` | SETUP | **≥ 5** | — | COMPLEX | per-nonce / per-item work; legs: weight:wipe-nonce 5 |
+| `C_WipePureOrtoFungible` | `C_WipePure` | SETUP | **≥ 5** | — | COMPLEX | per-nonce / per-item work; legs: weight:wipe-nonce 5 |
 | `C_WipeSlim` | `C_WipeSlim` | SETUP | **≥ 85** | — | COMPLEX | per-nonce / per-item work; legs: deter:setup 5 + components:DPTF|C_WipeSlim 80 |
+| `C_WipeSlimOrtoFungible` | `C_WipeSlim` | SETUP | **≥ 50** | — | COMPLEX | per-nonce / per-item work; legs: deter:setup 5 + components:DPOF|C_WipeSlim 45 |
+| `CC_WipeHeavyOrtoFungible` | `CC_WipeHeavy` | SETUP | **≥ 5** | — | COMPLEX | heavy / parallel-slice op; legs: weight:wipe-nonce 5 |
+| `Cp_WipeSliceOrtoFungible` | `Cp_WipeSlice` | USAGE | **≥ 5** | — | COMPLEX | heavy / parallel-slice op; legs: weight:wipe-nonce 5 |
 
 ## KPAY
 
@@ -718,6 +752,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | DPTF\|C_DeployAccount | billed by the wrapper itself (shape B) through `URCi_DeployAccount` — no core op to key a row on; read the cost there |
 | ELITE\|C_ResettleScores | no core client op reached from body |
 | ELITE\|C_UpdateEliteAccount | billed by the wrapper itself (shape B) through `DALOS\|URCi_UpdateEliteAccount` — no core op to key a row on; read the cost there |
+| ELITE\|C_UpdateEliteAccountSquared | billed by the wrapper itself (shape B) through `DALOS\|URCi_UpdateEliteAccountSquared` — no core op to key a row on; read the cost there |
 | ORBR\|A_Fuel | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 | P\|A_Add | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 | P\|A_AddIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
@@ -725,7 +760,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | P\|A_SetIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 
 ---
-238 simple (exact price) · 198 complex (floor price) · 2 STOA-only · 63 exempt · 5 unresolved · 18 unpriced · 501 Talos client functions
+242 simple (exact price) · 228 complex (floor price) · 2 STOA-only · 63 exempt · 5 unresolved · 19 unpriced · 535 Talos client functions
 
 `×N` on a core op = the wrapper drives N priced core ops in a FIXED composition (still exactly knowable).
 

@@ -335,6 +335,25 @@
                         (vea:string (ref-DPTF::UR_Vesting ea-id))
                         (sea:string (ref-DPTF::UR_Sleeping ea-id))
                         (hea:string (ref-DPTF::UR_Hibernation ea-id))
+                        ;;BLESSED IS THE SEVENTH BUCKET, added 2026-12-25 on an owner ruling, and
+                        ;;its absence was a WRONG TOTAL rather than a missing feature:
+                        ;;  "Account holds 1000 elite auryn, blesses 100. Would have 900 native
+                        ;;   and 100 blessed. Still 1000 total. What needs updated is that total
+                        ;;   elite auryn also counts the blessed amount."
+                        ;;`VST::C_Bless` sends the native to VST|SC_NAME -- a SMART account, which
+                        ;;carries no deb -- and mints `B|` to the blesser. So without this term the
+                        ;;stored total read 900 of 1000 and the DEB FELL WITH IT, on a
+                        ;;permissionless op, with no transaction having left the account.
+                        ;;It reads correct today only because `UR_Blessing(ELITEAURYN)` is BAR:
+                        ;;no blessed Elite counterpart has ever been created. The first
+                        ;;`VST|C_CreateBlessedLink` on Elite-Auryn would have made it live.
+                        (bea:string (ref-DPTF::UR_Blessing ea-id))
+                        (bea-supply:decimal
+                            (if (!= bea BAR)
+                                (ref-DPTF::UR_AccountSupply bea account)
+                                0.0
+                            )
+                        )
                         (fea-supply:decimal
                             (if (!= fea BAR)
                                 (ref-DPTF::UR_AccountSupply fea account)
@@ -366,7 +385,7 @@
                             )
                         )
                     )
-                    (fold (+) 0.0 [ea-supply fea-supply rea-supply vea-supply sea-supply hea-supply])
+                    (fold (+) 0.0 [ea-supply fea-supply rea-supply vea-supply sea-supply hea-supply bea-supply])
                 )
                 0.0
             )
@@ -433,10 +452,16 @@
                 (vea:string (ref-DPTF::UR_Vesting ea-id))
                 (sea:string (ref-DPTF::UR_Sleeping ea-id))
                 (hea:string (ref-DPTF::UR_Hibernation ea-id))
+                ;;BLESSED, added 2026-12-25 with the seventh term in URC_EliteAurynzSupply above.
+                ;;The two MUST agree: this predicate decides whether a guard fires, that one
+                ;;decides what the tier is computed from. A counterpart counted by the sum but
+                ;;unrecognised here is one the guards wave through while it moves the total --
+                ;;which is exactly what `VST|C_RepurposeBlessed` does, between two accounts.
+                (bea:string (ref-DPTF::UR_Blessing ea-id))
             )
             (and
                 (!= id BAR)
-                (contains id [ea-id fea rea vea sea hea])
+                (contains id [ea-id fea rea vea sea hea bea])
             )
         )
     )

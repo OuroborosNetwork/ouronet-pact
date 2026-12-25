@@ -974,6 +974,20 @@
         )
     )
     (defun URC_AreTrueFungiblesEliteAurynz:bool (id:string)
+        @doc "Is <id> an Elite-Auryn TRUE-fungible -- the token itself, or its frozen or \
+            \ reservation counterpart? \
+            \ \
+            \ BAR IS EXCLUDED FIRST, AND THIS IS THE SECOND COPY OF A FIX (2026-12-25). \
+            \ `ELITE::URC_IzIdEA` was given exactly this guard on 2026-12-23 after the raw \
+            \ `contains` answered TRUE for BAR -- and therefore for every \"this slot is unset\" \
+            \ sentinel in the system. This predicate had the identical fault and did not get the \
+            \ fix, because nothing connected the two copies. Live, `rea` IS BAR, so before this \
+            \ line the function answered TRUE for `id = BAR`. No live caller passes BAR, which is \
+            \ why it was never seen -- the same thing that was true of the first copy until a \
+            \ measurement found it. \
+            \ \
+            \ TWO COPIES OF A PREDICATE IS THE DEFECT; the guard is only the symptom. Prefer \
+            \ `ELITE::URC_IzIdEA` in new code -- it covers all SIX buckets rather than three."
         (let
             (
                 (ref-DALOS:module{OuronetDalosV4} DALOS)
@@ -981,8 +995,15 @@
                 (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 (fea:string (ref-DPTF::UR_Frozen ea-id))
                 (rea:string (ref-DPTF::UR_Reservation ea-id))
+                ;;BLESSED, added 2026-12-25. It belongs HERE and not in the DPOF half because the
+                ;;`B|` sibling is a TRUE fungible -- `UR_Blessing` is declared on DPTF, next to
+                ;;`UR_Frozen` and `UR_Reservation`, while vesting/sleeping/hibernation resolve to
+                ;;DPOF tokens and are outside this predicate's remit by construction.
+                ;;`VST::C_Bless` leg 3 is a `TFT::C_Transfer` of `B|dptf`, so without this term
+                ;;THIS MODULE did not recognise the token it was being asked to move.
+                (bea:string (ref-DPTF::UR_Blessing ea-id))
             )
-            (contains id [ea-id fea rea])
+            (and (!= id BAR) (contains id [ea-id fea rea bea]))
         )
     )
     ;;

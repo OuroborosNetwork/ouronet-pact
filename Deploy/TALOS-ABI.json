@@ -10298,6 +10298,116 @@
     "type": "string"
    }
   ],
+  "TS02-C4.ELITE|CC_WipeHeavyOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_AddQuantityOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "nonce",
+    "type": "integer"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|C_Awake": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "dpof",
+    "type": "string"
+   },
+   {
+    "name": "nonce",
+    "type": "integer"
+   }
+  ],
+  "TS02-C4.ELITE|C_Bless": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "bless-output",
+    "type": "string"
+   },
+   {
+    "name": "dptf",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|C_Brumate": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "ats1",
+    "type": "string"
+   },
+   {
+    "name": "ats2",
+    "type": "string"
+   },
+   {
+    "name": "rt",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   },
+   {
+    "name": "dayz",
+    "type": "integer"
+   }
+  ],
   "TS02-C4.ELITE|C_BulkTransfer": [
    {
     "name": "patron",
@@ -10320,6 +10430,32 @@
     "type": "[decimal]"
    }
   ],
+  "TS02-C4.ELITE|C_BulkTransferOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee-lst",
+    "type": "[string]"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "nonces-array",
+    "type": "[[integer]]"
+   },
+   {
+    "name": "method",
+    "type": "bool"
+   }
+  ],
   "TS02-C4.ELITE|C_Burn": [
    {
     "name": "patron",
@@ -10332,6 +10468,28 @@
    {
     "name": "id",
     "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|C_BurnOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "nonce",
+    "type": "integer"
    },
    {
     "name": "amount",
@@ -10388,6 +10546,32 @@
     "type": "decimal"
    }
   ],
+  "TS02-C4.ELITE|C_Constrict": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "ats",
+    "type": "string"
+   },
+   {
+    "name": "rt",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   },
+   {
+    "name": "dayz",
+    "type": "integer"
+   }
+  ],
   "TS02-C4.ELITE|C_Curl": [
    {
     "name": "patron",
@@ -10432,6 +10616,54 @@
     "type": "decimal"
    }
   ],
+  "TS02-C4.ELITE|C_Freeze": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "freeze-output",
+    "type": "string"
+   },
+   {
+    "name": "dptf",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|C_Hibernate": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "target-account",
+    "type": "string"
+   },
+   {
+    "name": "dptf",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   },
+   {
+    "name": "dayz",
+    "type": "integer"
+   }
+  ],
   "TS02-C4.ELITE|C_HotRecovery": [
    {
     "name": "patron",
@@ -10448,6 +10680,46 @@
    {
     "name": "ra",
     "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|C_KickStart": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "ats",
+    "type": "string"
+   },
+   {
+    "name": "rt-amounts",
+    "type": "[decimal]"
+   },
+   {
+    "name": "rbt-request-amount",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|C_Merge": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "dpof",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
    }
   ],
   "TS02-C4.ELITE|C_Mint": [
@@ -10470,6 +10742,28 @@
    {
     "name": "origin",
     "type": "bool"
+   }
+  ],
+  "TS02-C4.ELITE|C_MintOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   },
+   {
+    "name": "meta-data-chain",
+    "type": "[object]"
    }
   ],
   "TS02-C4.ELITE|C_MultiBulkTransfer": [
@@ -10520,10 +10814,268 @@
     "type": "bool"
    }
   ],
+  "TS02-C4.ELITE|C_RepurposeBlessed": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "dptf-to-repurpose",
+    "type": "string"
+   },
+   {
+    "name": "repurpose-to",
+    "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_RepurposeFrozen": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "dptf-to-repurpose",
+    "type": "string"
+   },
+   {
+    "name": "repurpose-to",
+    "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_RepurposeHibernating": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "dpof-to-repurpose",
+    "type": "string"
+   },
+   {
+    "name": "nonce",
+    "type": "integer"
+   },
+   {
+    "name": "repurpose-to",
+    "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_RepurposeMerge": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "dpof-to-repurpose",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   },
+   {
+    "name": "repurpose-to",
+    "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_RepurposeReserved": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "dptf-to-repurpose",
+    "type": "string"
+   },
+   {
+    "name": "repurpose-to",
+    "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_RepurposeSleeping": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "dpof-to-repurpose",
+    "type": "string"
+   },
+   {
+    "name": "nonce",
+    "type": "integer"
+   },
+   {
+    "name": "repurpose-to",
+    "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_RepurposeSlumber": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "dpof-to-repurpose",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   },
+   {
+    "name": "repurpose-to",
+    "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_RepurposeVested": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "dpof-to-repurpose",
+    "type": "string"
+   },
+   {
+    "name": "nonce",
+    "type": "integer"
+   },
+   {
+    "name": "repurpose-to",
+    "type": "string"
+   }
+  ],
   "TS02-C4.ELITE|C_ResettleScores": [
    {
     "name": "ouronet-account",
     "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_Reverse": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "nonce",
+    "type": "integer"
+   }
+  ],
+  "TS02-C4.ELITE|C_Sleep": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "target-account",
+    "type": "string"
+   },
+   {
+    "name": "dptf",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   },
+   {
+    "name": "seconds",
+    "type": "integer"
+   }
+  ],
+  "TS02-C4.ELITE|C_Slumber": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "dpof",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
    }
   ],
   "TS02-C4.ELITE|C_Transfer": [
@@ -10552,6 +11104,62 @@
     "type": "bool"
    }
   ],
+  "TS02-C4.ELITE|C_TransferOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   },
+   {
+    "name": "method",
+    "type": "bool"
+   }
+  ],
+  "TS02-C4.ELITE|C_TransmitOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   },
+   {
+    "name": "amounts",
+    "type": "[decimal]"
+   },
+   {
+    "name": "method",
+    "type": "bool"
+   }
+  ],
   "TS02-C4.ELITE|C_Transmute": [
    {
     "name": "patron",
@@ -10570,6 +11178,24 @@
     "type": "decimal"
    }
   ],
+  "TS02-C4.ELITE|C_Unvest": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "dpof",
+    "type": "string"
+   },
+   {
+    "name": "nonce",
+    "type": "integer"
+   }
+  ],
   "TS02-C4.ELITE|C_UpdateEliteAccount": [
    {
     "name": "patron",
@@ -10578,6 +11204,134 @@
    {
     "name": "account",
     "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_UpdateEliteAccountSquared": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "sender",
+    "type": "string"
+   },
+   {
+    "name": "receiver",
+    "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_Vest": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "target-account",
+    "type": "string"
+   },
+   {
+    "name": "dptf",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   },
+   {
+    "name": "offset",
+    "type": "integer"
+   },
+   {
+    "name": "seconds",
+    "type": "integer"
+   },
+   {
+    "name": "milestones",
+    "type": "integer"
+   }
+  ],
+  "TS02-C4.ELITE|C_VestedCoil": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "ats",
+    "type": "string"
+   },
+   {
+    "name": "coil-token",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   },
+   {
+    "name": "target-account",
+    "type": "string"
+   },
+   {
+    "name": "offset",
+    "type": "integer"
+   },
+   {
+    "name": "duration",
+    "type": "integer"
+   },
+   {
+    "name": "milestones",
+    "type": "integer"
+   }
+  ],
+  "TS02-C4.ELITE|C_VestedCurl": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "ats1",
+    "type": "string"
+   },
+   {
+    "name": "ats2",
+    "type": "string"
+   },
+   {
+    "name": "curl-token",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   },
+   {
+    "name": "target-account",
+    "type": "string"
+   },
+   {
+    "name": "offset",
+    "type": "integer"
+   },
+   {
+    "name": "duration",
+    "type": "integer"
+   },
+   {
+    "name": "milestones",
+    "type": "integer"
    }
   ],
   "TS02-C4.ELITE|C_Wipe": [
@@ -10596,6 +11350,50 @@
    {
     "name": "id",
     "type": "string"
+   }
+  ],
+  "TS02-C4.ELITE|C_WipeCleanOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "nonces",
+    "type": "[integer]"
+   }
+  ],
+  "TS02-C4.ELITE|C_WipePureOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "removable-nonces-obj",
+    "type": "object{DpofUdcV2.RemovableNonces}"
    }
   ],
   "TS02-C4.ELITE|C_WipeSlim": [
@@ -10618,6 +11416,50 @@
    {
     "name": "amtbw",
     "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|C_WipeSlimOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "nonce",
+    "type": "integer"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "TS02-C4.ELITE|Cp_WipeSliceOrtoFungible": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "id",
+    "type": "string"
+   },
+   {
+    "name": "account",
+    "type": "string"
+   },
+   {
+    "name": "removable-nonces-obj",
+    "type": "object{DpofUdcV2.RemovableNonces}"
    }
   ],
   "TS02-CPAD.CUSTODIANS|C_Acquire": [
@@ -20970,5 +21812,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "347a3098b61259e1"
+ "surfaceHash": "f4d92c3f40ca1704"
 }

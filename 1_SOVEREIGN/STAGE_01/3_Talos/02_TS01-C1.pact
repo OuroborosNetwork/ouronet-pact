@@ -1577,6 +1577,19 @@
     ;;
     (defun DPOF|C_AddQuantity (patron:string executor:string id:string nonce:integer amount:decimal)
         @doc "Similar to its DPTF Variant"
+        ;;ELITE-AURYN IS REFUSED HERE, as of 2026-12-25, under the owner master rule: a function
+        ;;that leaves an account holding a DIFFERENT TOTAL of Elite-Auryn must update the Elite
+        ;;tier and recompute the scores that tier multiplies. This door cannot -- the resettle
+        ;;leg lives on TS02-C4 and a Stage-1 module calling Stage 2 is the forbidden direction.
+        ;;So the generic door refuses and NAMES its replacement, exactly as the true-fungible
+        ;;half has since V80.
+        ;;
+        ;;THE VESTING/SLEEPING/HIBERNATION COUNTERPARTS OF ELITE-AURYN ARE ORTOFUNGIBLES, which
+        ;;is why this half needed the same treatment and did not get it: `URC_IzIdEA` covers all
+        ;;seven buckets, but the nine V80 guard sites were all DPTF. Measured 2026-12-25: of 106
+        ;;`DPTF|`/`DPOF|` doors on this module, 21 reach a supply-moving core call -- 10 true
+        ;;fungible, all guarded, and 11 ortofungible, none of them guarded until now.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1594,6 +1607,8 @@
     )
     (defun DPOF|C_Burn (patron:string executor:string id:string nonce:integer amount:decimal)
         @doc "Similar to its DPTF Variant"
+        ;;ELITE-AURYN REFUSED -- see `DPOF|C_AddQuantity` for the rule and the measurement.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1612,6 +1627,8 @@
     (defun DPOF|C_Mint (patron:string executor:string id:string amount:decimal meta-data-chain:[object])
         @doc "Mints a DPOF Token, creating it and adding quantity to it \
         \ Outputs the nonce of the created DPOF"
+        ;;ELITE-AURYN REFUSED -- see `DPOF|C_AddQuantity` for the rule and the measurement.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1634,6 +1651,8 @@
         @doc "Wipes a specific DPOF <id> <nonce> on <executee> by <amount> \
             \ Amount may be lower or equal to the nonce amount. \
             \ Requires <id> has <segmentation> set to true"
+        ;;ELITE-AURYN REFUSED -- see `DPOF|C_AddQuantity` for the rule and the measurement.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1655,6 +1674,8 @@
             \ |Heavy| reffers to the usage of expensive functions like <select> or <keys> \
             \ (that arent meant to be used in transactional context) to get the Account Nonces; \
             \ May fit in a single Transaction for Small Data Sets"
+        ;;ELITE-AURYN REFUSED -- see `DPOF|C_AddQuantity` for the rule and the measurement.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1679,6 +1700,8 @@
         \ <(URHC_WipePure executee id)> ; to get the whole object \
         \ <(UCv_TakePureWipe (URHC_WipePure executee id) 165)> ; to get only the first 165 units \
         \ Aproximately xx Individual Wipes fit inside one TX (for NFTs)."
+        ;;ELITE-AURYN REFUSED -- see `DPOF|C_AddQuantity` for the rule and the measurement.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1696,6 +1719,8 @@
     )
     (defun DPOF|C_WipeClean (patron:string executor:string executee:string id:string nonces:[integer])
         @doc "Wipes <id> select <nonces> of a DPOF <executee>"
+        ;;ELITE-AURYN REFUSED -- see `DPOF|C_AddQuantity` for the rule and the measurement.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1717,6 +1742,8 @@
             \ parallel; slices are disjoint, order-independent and retryable (replay REVERTS). \
             \ Elite re-rank runs per slice — it recomputes from live state, so whichever slice \
             \ lands last leaves the correct final rank under any arrival order."
+        ;;ELITE-AURYN REFUSED -- see `DPOF|C_AddQuantity` for the rule and the measurement.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1738,6 +1765,8 @@
             \ This debits the <executor> nonces by <amount> and creates new nonces on executee of <amount> \
             \ Requires <segmentation> set to <true> \
             \ Using an <amount> equal to the nonce supply, will take nonce out of the circulation"
+        ;;ELITE-AURYN REFUSED -- see `DPOF|C_AddQuantity` for the rule and the measurement.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1761,6 +1790,8 @@
     )
     (defun DPOF|C_Transfer (patron:string executor:string executee:string id:string nonces:[integer] method:bool)
         @doc "Transfer DPOF <id> <nonces> from <executor> to <executee> by changing their Ownership"
+        ;;ELITE-AURYN REFUSED -- see `DPOF|C_AddQuantity` for the rule and the measurement.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1785,6 +1816,8 @@
     (defun DPOF|C_BulkTransfer
         (patron:string executor:string executee-lst:[string] id:string nonces-array:[[integer]] method:bool)
         @doc "Bulk whole-nonce DPOF transfer — one executor, many standard-account receivers (TalosStageOne_ClientOneV2)."
+        ;;ELITE-AURYN REFUSED -- see `DPOF|C_AddQuantity` for the rule and the measurement.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (

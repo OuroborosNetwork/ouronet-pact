@@ -1534,7 +1534,7 @@
         (ref-DALOS:module{OuronetDalosV4} DALOS)
         (ref-ELITE:module{EliteV3} ELITE)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TS02-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-TS02-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ea-idx:string  "EliteAuryndex-98c486052a51")
         (auryndex-id:string "Auryndex-98c486052a51")
@@ -1769,7 +1769,7 @@
 (print "--- [TX-SCORE-19b · 01 · reachable, idempotent, and cheap on an unallocated account] ---")
 (let
     (
-        (ref-TS02-C4:module{TalosStageTwo_ClientFourV1} TS02-C4)
+        (ref-TS02-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)
     )
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
     (map print

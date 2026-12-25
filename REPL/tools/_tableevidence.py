@@ -270,6 +270,25 @@ SHIPPING = {
     # were found by the round that TRIPPED OVER THEM, the second one having predicted its own
     # failure in a comment nobody re-read. Same job, two mechanisms, and only one of them has
     # never needed a human to notice.
+    #
+    # FILLED 2026-12-25 FOR PureV81, the Elite-total choke-point round. `DPTF|EliteIdSetTable`
+    # caches the set of Elite-Auryn-class token ids so the per-account balance choke point
+    # (`DPTF::XI_UpdateBalance`) can answer "is this id Elite-class" in ONE local read instead of
+    # the SEVEN counterpart reads `URC_IzIdEA` costs. That predicate runs on every per-account
+    # balance write in the system -- every transfer, mint, swap leg and LP move -- so seven reads
+    # would have been a chain-wide tax levied to protect one token.
+    #
+    # DPTF is live, so its create-tables are suppressed in upgrade mode, and `NEW_MODULES` cannot
+    # serve because it is per-MODULE: using it would un-suppress `P|T`, `P|MT`,
+    # `DPTF|PropertiesTable`, `DPTF|BalanceTable` and `DPTF|RoleTable`, all of which exist, and
+    # `create-table` aborts the whole transaction on the first one that already does.
+    #
+    # ORDERING MATTERS HERE AND THE REASON IS THE V76 LESSON ABOVE: an EMPTY cache does not
+    # degrade, it LIES. `URC_IzEliteAurynClass` reads it with `with-default-read` and an absent
+    # row is indistinguishable from "no token is Elite-class", which would make the choke point
+    # skip every Elite-Auryn movement silently. So the create and the first `A_RefreshEliteIdSet`
+    # must be ONE transaction, and the choke point stays behind its switch until both have run.
+    "DPTF.DPTF|EliteIdSetTable":       "Deploy/PureV81/02_MANUAL_create-elite-tables.pact",
 }
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case

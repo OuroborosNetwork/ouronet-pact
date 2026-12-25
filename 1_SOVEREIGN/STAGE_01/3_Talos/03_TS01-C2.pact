@@ -82,6 +82,7 @@
     (defun ATS|C_WithdrawRoyalties (patron:string executor:string executee:string ats:string))
     (defun ATS|C_KickStart (patron:string executor:string ats:string rt-amounts:[decimal] rbt-request-amount:decimal))
     (defun ATS|C_Fuel (patron:string executor:string ats:string reward-token:string amount:decimal))
+    (defun UEV_IzNotEliteAuryn (id:string))
     (defun UEV_NoEliteRbt (ats-pairs:[string]))
     (defun UEV_OrchestrationLive:bool ())
     (defun ATS|C_Coil (patron:string executor:string ats:string rt:string amount:decimal))
@@ -849,6 +850,15 @@
     (defun ATS|C_KickStart (patron:string executor:string ats:string rt-amounts:[decimal] rbt-request-amount:decimal)
         @doc "Kickstarst an ATSPair, so that it starts at a given Index \
             \ Can only be done on a freshly created ATS-Pair"
+        ;;ELITE-AURYN REFUSED, PAIR-KEYED (2026-12-25). This door moves the pair's COLD
+        ;;REWARD-BEARING TOKEN, which on `EliteAuryndex` IS `ELITEAURYN` -- and the user never
+        ;;types it, so an id-keyed guard would read false on every call. `10_ATSU.pact:1486`
+        ;;credits `rbt-id` out of `ATS|SC_NAME` (a smart account, no deb) into `kickstarter`
+        ;;(real), with the offsetting debit being the pair's REWARD token at :1471 -- so the
+        ;;account is left holding a strictly LARGER Elite total and nothing resettled.
+        ;;Reachable on a live pair once `URC_Index` returns -1.0 (a full unwind), or on any
+        ;;second pair issued with `ELITEAURYN` as its reward-bearing token.
+        (if (UEV_OrchestrationLive) (UEV_NoEliteRbt [ats]) true)
         (with-capability (P|TS)
             (let
                 (
@@ -890,6 +900,33 @@
                 (ref-ELITE:module{EliteV3} ELITE)
             )
             (ref-ELITE::UR_OrchestrationLive)
+        )
+    )
+    (defun UEV_IzNotEliteAuryn (id:string)
+        @doc "Refuse an Elite-Auryn class token on the GENERIC vesting client surface. \
+            \ Added 2026-12-25 -- the ID-KEYED sibling of `UEV_NoEliteRbt` below. \
+            \ \
+            \ TWO GUARDS ON ONE MODULE, BECAUSE THE VST AND ATS HALVES KEY ON DIFFERENT THINGS. \
+            \ An autostake op names a PAIR and the Elite exposure is the pair's reward-bearing \
+            \ token, which the user never types -- that is `UEV_NoEliteRbt`. A vesting op names \
+            \ the TOKEN directly, so the id in the call IS the subject, exactly as on the \
+            \ true-fungible surface. Conflating the two would have left every `VST|C_*` door \
+            \ unguarded, because the pair predicate reads false for every vesting call. \
+            \ \
+            \ IT COVERS ALL SEVEN BUCKETS, true-fungible and ortofungible alike, because \
+            \ `ELITE::URC_IzIdEA` does -- native, frozen, reservation, blessed (DPTF) and \
+            \ vesting, sleeping, hibernation (DPOF). So one predicate serves `C_Freeze` (a DPTF \
+            \ id) and `C_Unvest` (a DPOF id) without the caller distinguishing them. \
+            \ \
+            \ WHY A REFUSAL AND NOT A REDIRECT: rerouting would be a Stage-1 module calling \
+            \ Stage 2, which the layer cake forbids outright. The refusal NAMES its replacement."
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+            )
+            (enforce
+                (not (ref-ELITE::URC_IzIdEA id))
+                (format "{} is an Elite-Auryn class token: use the TS02-C4 ELITE|C_* entrypoints, which recompute the affected scores" [id]))
         )
     )
     (defun UEV_NoEliteRbt (ats-pairs:[string])
@@ -984,6 +1021,8 @@
             \ Outputs the resulted Vested Cold-RBT Amount \
             \ Only the Owner of <coil-token> can execute thi function, \
             \ as this is prerequisite for Vesting"
+        ;;ELITE-AURYN REFUSED, PAIR-KEYED -- see `ATS|C_KickStart`.
+        (if (UEV_OrchestrationLive) (UEV_NoEliteRbt [ats]) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1019,6 +1058,8 @@
             \ *]That Cold-RBT of <ats2> has a vested counterpat \
             \ \
             \ Outputs the resulted Vested Cold-RBT of <ats2>"
+        ;;ELITE-AURYN REFUSED, PAIR-KEYED -- see `ATS|C_KickStart`.
+        (if (UEV_OrchestrationLive) (UEV_NoEliteRbt [ats1 ats2]) true)
         (with-capability (P|TS)
             (let*
                 (
@@ -1053,6 +1094,8 @@
     (defun ATS|C_Constrict (patron:string executor:string ats:string rt:string amount:decimal dayz:integer)
         @doc "Constricts an RT Token from a specific ATS-Pair, generating a RBT Token in HIbernated Form \
         \ Only works if <ats> has hibernation on."
+        ;;ELITE-AURYN REFUSED, PAIR-KEYED -- see `ATS|C_KickStart`.
+        (if (UEV_OrchestrationLive) (UEV_NoEliteRbt [ats]) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1073,6 +1116,8 @@
         @doc "Brumate double coils an RT Token in 2 chained ATS-Pairs \
             \ The RBT Token of <ats1> must be RBT Token in <ats2> \
             \ Second ATS-Pair must have hibernation on for this to work."
+        ;;ELITE-AURYN REFUSED, PAIR-KEYED -- see `ATS|C_KickStart`.
+        (if (UEV_OrchestrationLive) (UEV_NoEliteRbt [ats1 ats2]) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1194,6 +1239,23 @@
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ats:string (ref-DPOF::UR_RewardBearingToken id))
                 )
+                ;;ELITE-AURYN REFUSED, PAIR-KEYED -- and it must sit INSIDE the `let`,
+                ;;because this door takes a hot-RBT `id` and not an `ats`, so the pair is
+                ;;DERIVED above. The id itself can never be Elite-class (`ATS|C>ADD-HOT-RBT`
+                ;;bars the `V|`/`Z|`/`H|` prefixes, which is exactly the Elite DPOF set), so
+                ;;guarding the argument would guard nothing. The exposure is the COLD rbt
+                ;;credited at `10_ATSU.pact:2301`. THIS IS THE EXACT INVERSE OF
+                ;;`ATS|C_HotRecovery`, which has been guarded since V80 under the identical
+                ;;latency precondition -- so the Elite OUTFLOW was guarded and the INFLOW
+                ;;was not.
+                ;;`!= ats BAR` IS LOAD-BEARING, not defensive. `UR_RewardBearingToken` answers
+                ;;BAR for an id that is not a hot-RBT at all, and `UEV_NoEliteRbt` READS THE PAIR
+                ;;ROW -- so without this the guard died on "No value found in table ATS|Pairs for
+                ;;key: |" and SHADOWED the core's own `Invalid Hot-RBT` message. Caught by
+                ;;`<<ATS-G14>>`, which asserts that message by its TEXT: a guard that aborts first
+                ;;turns a precise error into a confusing one, which is the same harm as a
+                ;;shadowed authorisation gate.
+                (if (and (UEV_OrchestrationLive) (!= ats BAR)) (UEV_NoEliteRbt [ats]) true)
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-ATSU::C_Recover patron executor id nonce)
                 )
@@ -1479,6 +1541,13 @@
     ;;  [VST Freezing]
     (defun VST|C_Freeze (patron:string executor:string freeze-output:string dptf:string amount:decimal)
         @doc "Freezes a DPTF Token"
+        ;;ELITE-AURYN IS REFUSED HERE (2026-12-25) -- owner master rule: a function that
+        ;;leaves an account holding a DIFFERENT TOTAL of Elite-Auryn must update the tier and
+        ;;recompute the scores it multiplies. This door cannot; the resettle lives on TS02-C4
+        ;;and Stage 1 calling Stage 2 is the forbidden direction. So it refuses and NAMES the
+        ;;replacement. NOTE THE ID KEY, not the pair key: a vesting op names its token, so
+        ;;`UEV_NoEliteRbt` would read false on every call here.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1496,6 +1565,8 @@
     )
     (defun VST|C_RepurposeFrozen (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string)
         @doc "Repurposes a Frozen DPTF to another account"
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1564,6 +1635,8 @@
     )
     (defun VST|C_RepurposeReserved (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string)
         @doc "Repurposes a Reserved DPTF to another account"
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1598,6 +1671,8 @@
     ;;  [VST Vesting]
     (defun VST|C_Bless (patron:string executor:string bless-output:string dptf:string amount:decimal)
         @doc "Blesses a DPTF Token"
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1615,6 +1690,8 @@
     )
     (defun VST|C_RepurposeBlessed (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string)
         @doc "Repurposes a Blessed DPTF to another account"
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1633,6 +1710,8 @@
     )
     (defun VST|C_Vest (patron:string executor:string target-account:string dptf:string amount:decimal offset:integer seconds:integer milestones:integer)
         @doc "Vests a DPTF Token, generating ist Vested DPOF Counterspart"
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1651,6 +1730,8 @@
     )
     (defun VST|C_Unvest (patron:string executor:string dpof:string nonce:integer)
         @doc "Culls the Vested DPOF Token, recovering its DPTF counterpart."
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1668,6 +1749,8 @@
     )
     (defun VST|C_RepurposeVested (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string)
         @doc "Repurposes a Vested DPOF to another account"
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1687,6 +1770,8 @@
     ;;  [VST Sleeping]
     (defun VST|C_Sleep (patron:string executor:string target-account:string dptf:string amount:decimal seconds:integer)
         @doc "Sleeps a DPTF Token, generating its Sleeping DPOF Counterpart"
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1723,6 +1808,8 @@
         @doc "Merges selected sleeping Tokens of an account, \
             \ releasing them if expired sleeping dpof-s exist within the selected tokens \
             \ Multiple existing Batches can be merged this way."
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1740,6 +1827,8 @@
     )
     (defun VST|C_RepurposeMerge (patron:string executor:string executee:string dpof-to-repurpose:string nonces:[integer] repurpose-to:string)
         @doc "Repurposes multiple Sleeping DPOFs from <executee> to <repurpose-to>, while merging them"
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1760,6 +1849,8 @@
     )
     (defun VST|C_RepurposeSleeping (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string)
         @doc "Repurposes a single Sleeping DPOF from <executee> to <repurpose-to>"
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1796,6 +1887,8 @@
     ;;  [VST Hibernating]
     (defun VST|C_Hibernate (patron:string executor:string target-account:string dptf:string amount:decimal dayz:integer)
         @doc "Hibernates a DPTF Token, generating its Hibernated DPOF Counterpart"
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1813,6 +1906,8 @@
     )
     (defun VST|C_Awake (patron:string executor:string dpof:string nonce:integer)
         @doc "Culls the Hibernated DPOF Token, recovering its DPTF counterpart."
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1840,6 +1935,8 @@
         @doc "Merges selected hibernated Tokens of an account, \
             \ releasing them if expired sleeping dpof-s exist within the selected tokens \
             \ Multiple existing Batches can be merged this way."
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1857,6 +1954,8 @@
     )
     (defun VST|C_RepurposeSlumber (patron:string executor:string executee:string dpof-to-repurpose:string nonces:[integer] repurpose-to:string)
         @doc "Repurposes multiple Hibernated DPOFs from <executee> to <repurpose-to>, while merging them"
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -1877,6 +1976,8 @@
     )
     (defun VST|C_RepurposeHibernating (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string)
         @doc "Repurposes a single Hibernating DPOF from <executee> to <repurpose-to>"
+        ;;ELITE-AURYN REFUSED -- see `VST|C_Freeze` for the rule.
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (

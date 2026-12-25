@@ -626,6 +626,7 @@
             (ref-DALOS::GOV|OUROBOROS|SC_NAME)
         )
     )
+    (defconst ELITE|ID-SET                              "ELITE|ID-SET")
     ;;{3.2}  schemas
     ;;
     (defschema DPTF|PropertiesSchema
@@ -680,7 +681,31 @@
         r-fee-exemption:[string]
         r-transfer:[string]
     )
+    ;;ELITE-AURYN CLASS CACHE. One row, one key, holding every id that counts toward an
+    ;;account's Elite-Auryn TOTAL -- the native id plus whichever of its six counterparts exist.
+    ;;
+    ;;WHY A CACHE AND NOT A COMPUTATION. The choke point in `XI_UpdateBalance` has to ask "is
+    ;;this id Elite-class" on EVERY per-account balance write in the system -- every transfer,
+    ;;mint, swap leg and LP move, for every token that exists. Computed, that question is SEVEN
+    ;;TABLE READS: one for the native id and one per counterpart, each a separate
+    ;;`(read DPTF|PropertiesTable ...)`. Cached, it is one read and a `contains`.
+    ;;
+    ;;IT IS SAFE TO CACHE BECAUSE THE SET IS NEARLY STATIC: a counterpart id appears only when a
+    ;;VST link is CREATED, links are create-only, and creation is admin-gated. So the set changes
+    ;;on an operation measured in single digits over the system's lifetime, and is read on every
+    ;;balance write. That is the ratio a cache exists for.
+    ;;
+    ;;AND IT IS RECONCILABLE, which is what makes it a cache rather than a second source of
+    ;;truth. `DPTF|PropertiesTable` remains authoritative; `A_RefreshEliteIdSet` recomputes from
+    ;;it, and the Z_Reads reconciliation compares the two. A cache that cannot be checked against
+    ;;its source is just a duplicate.
+    (defschema DPTF|EliteIdSetSchema
+        @doc "Every Elite-Auryn-class id, cached. `ids` holds the native id and the counterparts \
+            \ that exist; BAR is never a member -- see `URC_IzEliteAurynClass`."
+        ids:[string]
+    )
     ;;{3.3}  tables
+    (deftable DPTF|EliteIdSetTable:{DPTF|EliteIdSetSchema})             ;;Key = ELITE|ID-SET
     (deftable DPTF|PropertiesTable:{DPTF|PropertiesSchema})             ;;Key = <DPTF-id>
     (deftable DPTF|RoleTable:{DPTF|RoleSchema})                         ;;Key = <DPTF-id>
     (deftable DPTF|BalanceTable:{OuronetDalosV4.DPTF|BalanceSchema})    ;;Key = <DPTF-id> + BAR + <account> 
@@ -1357,6 +1382,36 @@
     )
     (defun UR_Reservation:string (id:string)
         (at "reservation-link" (read DPTF|PropertiesTable id ["reservation-link"]))
+    )
+    (defun UR_EliteIdSet:[string] ()
+        @doc "The cached Elite-Auryn-class id set. `with-default-read` and not `read`: the row \
+            \ does not exist until `A_RefreshEliteIdSet` is first called, and an absent row must \
+            \ answer EMPTY rather than abort -- otherwise every balance write in the system dies \
+            \ on a missing row the moment this ships, which is the deploy-window failure the \
+            \ orchestration switch was invented for."
+        (with-default-read DPTF|EliteIdSetTable ELITE|ID-SET
+            {"ids" : []}
+            {"ids" := i}
+            i
+        )
+    )
+    (defun URC_IzEliteAurynClass:bool (id:string)
+        @doc "Is <id> an Elite-Auryn CLASS token -- the native id or any of its frozen, \
+            \ reservation, vesting, sleeping, hibernation or blessed counterparts? \
+            \ \
+            \ THE SINGLE COPY. This predicate used to exist THREE TIMES -- `ELITE::URC_IzIdEA`, \
+            \ `TFT::URC_AreTrueFungiblesEliteAurynz`, and implicitly in every guard -- each with \
+            \ its own hand-written counterpart list. On 2026-12-25 two of the three omitted \
+            \ BLESSING, so blessing 100 of 1000 read as a total of 900 and the DEB FELL WITH IT. \
+            \ Three copies of one list is the defect; a missing entry is only the symptom. It \
+            \ lives HERE because this module owns the registry those lists were copying. \
+            \ \
+            \ BAR IS EXCLUDED, and that is a fix rather than a formality: the counterpart readers \
+            \ answer BAR when no counterpart of that kind is configured, which is the live state \
+            \ for most of them, so a raw `contains` answers TRUE for every \"this slot is unset\" \
+            \ sentinel in the system. `A_RefreshEliteIdSet` filters BAR out of the cache, so the \
+            \ guard here is belt-and-braces against a hand-written row."
+        (and (!= id BAR) (contains id (UR_EliteIdSet)))
     )
     (defun UR_Blessing:string (id:string)
         @doc "Blessed <B|> sibling of <id>, or BAR when it has none."
@@ -3544,6 +3599,7 @@
 
 (create-table P|T)
 (create-table P|MT)
+(create-table DPTF|EliteIdSetTable)
 (create-table DPTF|PropertiesTable)
 (create-table DPTF|BalanceTable)
 (create-table DPTF|RoleTable)

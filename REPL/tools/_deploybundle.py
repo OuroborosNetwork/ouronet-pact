@@ -5280,7 +5280,7 @@ ROUNDS["2026-12-v80-inject-goes-short"] = {
                    "AcquisitionRewardEvictionV7", "AcquisitionFarmsVaultsTreasuriesV17",
                    "AcquisitionVacateV15", "AqpMtxV3", "DispenserV14", "EliteV3",
                    "TalosStageOne_ClientOneV5", "TalosStageOne_ClientTwoV7",
-                   "TalosStageTwo_ClientThreeV22", "TalosStageTwo_ClientFourV1",
+                   "TalosStageTwo_ClientThreeV22", "TalosStageTwo_ClientFourV2",
     ],
     # `02_IGNIS.pact` NAMES NO BUMPED INTERFACE and must ship anyway: the round DELETES eight of
     # its price keys (seven inject/unstale doors plus `DPTF|C_ClearDispoForeign` at 51.0), removes

@@ -290,7 +290,7 @@ STOA; the constants-only conversion (65 table reads lifted); the `define-set` / 
 
 ## What is open
 
-**501** Talos client functions carry a price; **18** carry no row
+**535** Talos client functions carry a price; **19** carry no row
 *(2026-12-23, V80: eight AQP-FVT entrypoints and the MTX inject defpact starter were DELETED with the deb-staleness subsystem, and two allocation entrypoints added -- so the census falls by seven. The deleted set is `CC_Inject` (which became the short `C_Inject`), `C_InjectCurrent`, `CC_InjectFinalize`, `CCp_InjectFixChunk`, `CCp_UnstaleAll`, `Cp_FvtFixSlice`, `C_UnstaleMyScores`, `C_LatchStreamEligible` and `MTX-AQP|2|CC_Inject`; the added pair is `AQP-SCR|C_SetDebSlot` / `AQP-SCR|C_SetBoostSlot`. The whole `"unstale"` deterrence category went with them. Then
 **TS02-C4** added nine: the eight `ELITE|C_*` orchestrated true-fungible ops that can change an
 account's Elite-Auryn TOTAL, plus `ELITE|C_ResettleScores`. The eight quote the SAME figures as
@@ -356,7 +356,7 @@ that a price classification driven by prose will move when prose moves, so a flo
 fixed charge should be confirmed against the cumulator rather than trusted.)*
 
 ```
-238 exact  ·  198 floor  ·  2 STOA-only  ·  63 exempt  ·  5 unresolved  ·  18 unpriced
+242 exact  ·  228 floor  ·  2 STOA-only  ·  63 exempt  ·  5 unresolved  ·  19 unpriced
 ```
 
 **NEW OP, 2026-12-14: `AQP-FVT|C_InjectCurrent`.** UNPRICED, taking the tally from 16 to 17, and it is

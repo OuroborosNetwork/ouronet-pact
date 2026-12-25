@@ -1,8 +1,8 @@
 ;; ---------------------------------------------------------------------------
-;; OURONET DEPLOY -- file 2 of 18
-;; This is STEP 2 of 19 in the full sequence (see Deploy/MANIFEST.md).
+;; OURONET DEPLOY -- file 2 of 19
+;; This is STEP 2 of 20 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 5 source file(s), 471,505 gas measured in the REPL gas model, 322,763 bytes
+;; 5 source file(s), 471,505 gas measured in the REPL gas model, 323,693 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
@@ -11,7 +11,7 @@
 ;;   1_SOVEREIGN/STAGE_01/2_Core/06_DPOF.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact
 ;;
-;; TOTAL: 1 interface(s), 5 module(s), 19 table(s)
+;; TOTAL: 1 interface(s), 5 module(s), 20 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
 ;;      module     IGNIS
@@ -26,6 +26,7 @@
 ;;      module     DPTF
 ;;      table      P|T
 ;;      table      P|MT
+;;      table      DPTF|EliteIdSetTable
 ;;      table      DPTF|PropertiesTable
 ;;      table      DPTF|BalanceTable
 ;;      table      DPTF|RoleTable
@@ -2211,6 +2212,7 @@
             (ref-DALOS::GOV|OUROBOROS|SC_NAME)
         )
     )
+    (defconst ELITE|ID-SET                              "ELITE|ID-SET")
     (defschema DPTF|PropertiesSchema
         id:string
         owner-konto:string
@@ -2252,6 +2254,10 @@
         r-fee-exemption:[string]
         r-transfer:[string]
     )
+    (defschema DPTF|EliteIdSetSchema
+        ids:[string]
+    )
+    (deftable DPTF|EliteIdSetTable:{DPTF|EliteIdSetSchema})             
     (deftable DPTF|PropertiesTable:{DPTF|PropertiesSchema})             
     (deftable DPTF|RoleTable:{DPTF|RoleSchema})                         
     (deftable DPTF|BalanceTable:{OuronetDalosV4.DPTF|BalanceSchema})    
@@ -2829,6 +2835,16 @@
     )
     (defun UR_Reservation:string (id:string)
         (at "reservation-link" (read DPTF|PropertiesTable id ["reservation-link"]))
+    )
+    (defun UR_EliteIdSet:[string] ()
+        (with-default-read DPTF|EliteIdSetTable ELITE|ID-SET
+            {"ids" : []}
+            {"ids" := i}
+            i
+        )
+    )
+    (defun URC_IzEliteAurynClass:bool (id:string)
+        (and (!= id BAR) (contains id (UR_EliteIdSet)))
     )
     (defun UR_Blessing:string (id:string)
         (let
@@ -4635,13 +4651,14 @@
 )
 
 
-;; --- tables for 05_DPTF.pact (5 defined) ---
+;; --- tables for 05_DPTF.pact (6 defined) ---
 ;; UPGRADE MODE: this module is assumed already deployed, so its
 ;; tables already exist and (create-table) would ABORT the whole
 ;; transaction. They are listed here, commented, for reference.
 ;; If any of these is NEW since the last deploy, uncomment JUST it.
 ;; (create-table P|T)
 ;; (create-table P|MT)
+;; (create-table DPTF|EliteIdSetTable)
 ;; (create-table DPTF|PropertiesTable)
 ;; (create-table DPTF|BalanceTable)
 ;; (create-table DPTF|RoleTable)
@@ -7369,6 +7386,13 @@
                         (vea:string (ref-DPTF::UR_Vesting ea-id))
                         (sea:string (ref-DPTF::UR_Sleeping ea-id))
                         (hea:string (ref-DPTF::UR_Hibernation ea-id))
+                        (bea:string (ref-DPTF::UR_Blessing ea-id))
+                        (bea-supply:decimal
+                            (if (!= bea BAR)
+                                (ref-DPTF::UR_AccountSupply bea account)
+                                0.0
+                            )
+                        )
                         (fea-supply:decimal
                             (if (!= fea BAR)
                                 (ref-DPTF::UR_AccountSupply fea account)
@@ -7400,7 +7424,7 @@
                             )
                         )
                     )
-                    (fold (+) 0.0 [ea-supply fea-supply rea-supply vea-supply sea-supply hea-supply])
+                    (fold (+) 0.0 [ea-supply fea-supply rea-supply vea-supply sea-supply hea-supply bea-supply])
                 )
                 0.0
             )
@@ -7428,10 +7452,11 @@
                 (vea:string (ref-DPTF::UR_Vesting ea-id))
                 (sea:string (ref-DPTF::UR_Sleeping ea-id))
                 (hea:string (ref-DPTF::UR_Hibernation ea-id))
+                (bea:string (ref-DPTF::UR_Blessing ea-id))
             )
             (and
                 (!= id BAR)
-                (contains id [ea-id fea rea vea sea hea])
+                (contains id [ea-id fea rea vea sea hea bea])
             )
         )
     )

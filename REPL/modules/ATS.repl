@@ -1018,12 +1018,46 @@
 ;;prove nothing about authority.
 (map print
     [
+        ;;THE V81 ELITE GUARD NOW FIRES FIRST ON THIS PAIR, and that is correct -- so it is pinned
+        ;;here as its own assertion rather than allowed to swallow the authority one below.
+        ;;`ATS|C_VestedCoil` gained `UEV_NoEliteRbt` on 2026-12-25, and `EliteAuryndex` is exactly
+        ;;the pair it refuses.
+        (expect-failure "<<ATS-G11a>> VestedCoil refuses an Elite-bearing pair on the generic door"
+            "bears an Elite-Auryn reward-bearing token"
+            (TS01-C2.ATS|C_VestedCoil KST.EMMA KST.ANHD "EliteAuryndex-98c486052a51"
+                "AURYN-98c486052a51" 100.0 KST.EMMA 3600 7200 5))
+    ]
+)
+(commit-tx)
+
+;;|| NEXT >
+;;
+;;ORCHESTRATION OFF FOR ONE TRANSACTION, so the AUTHORITY gate is reachable again.
+;;
+;;WHY THIS, AND NOT A DIFFERENT PAIR. The comment above records that `Auryndex` was already
+;;rejected for this test because its HIBERNATION check fires first -- "the test would then pass on
+;;the wrong error and prove nothing about authority". The V81 Elite guard shadows the same
+;;assertion from the other side, so picking a third pair would just be waiting for the next guard
+;;to land in front of it. Toggling the switch the guard is explicitly behind leaves the authority
+;;property as the ONLY thing that can refuse this call, which is what `<<ATS-G11>>` exists to
+;;prove. Same shape as `modules/DISPENSER.repl:46` and `ZALL.repl:80`.
+(begin-tx "ATS-G11 -- VestedCoil: whose signature is actually required (orchestration off)")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(ouronet-ns.ELITE.A_SetOrchestrationLive false)
+(env-sigs [{ "key": "PK_Emma", "caps": [] }])
+(map print
+    [
         (expect-failure "<<ATS-G11>> a third party cannot coil and vest another account's tokens"
             "Keyset failure (keys-all)"
             (TS01-C2.ATS|C_VestedCoil KST.EMMA KST.ANHD "EliteAuryndex-98c486052a51"
                 "AURYN-98c486052a51" 100.0 KST.EMMA 3600 7200 5))
     ]
 )
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(ouronet-ns.ELITE.A_SetOrchestrationLive true)
+(env-sigs [])
 (commit-tx)
 
 ;;|| NEXT >
@@ -3161,7 +3195,20 @@
 ;;the op actually charges. Template and rationale: `modules/ATS.repl <<ATS-I1>>`.
 ;;A TWO-LEG composer: `URCi_Coil` + `URCi_Vest`. EliteAuryndex, not Auryndex — a vested coil still
 ;;needs an AWAKE pair, and Auryndex hibernates here.
+;;
+;;ORCHESTRATION IS TOGGLED OFF FOR THIS TRANSACTION, and the reason is the one the comment above
+;;already records from the other side. `ATS|C_VestedCoil` gained `UEV_NoEliteRbt` in V81, and the
+;;only AWAKE pair this test can use is the one that bears an Elite reward-bearing token — so the
+;;guard now answers before the price does, and the assertion would pass on a refusal while proving
+;;nothing about `INFO_ATS|VestedCoil`. Picking a different pair is not available: Auryndex
+;;hibernates here, which is why EliteAuryndex was chosen in the first place.
+;;
+;;WHAT THIS DOES **NOT** GIVE UP. The Elite refusal of this same door is pinned positively by
+;;`<<ATS-G11a>>`, and `ELITE|C_VestedCoil` on TS02-C4 is the door that carries it. This block is
+;;about COST PARITY of the generic entrypoint, which must still hold for every non-Elite pair.
+;;The toggle is reverted by the `rollback-tx` at the end of this transaction, not by hand.
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(ouronet-ns.ELITE.A_SetOrchestrationLive false)
 (let*
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)

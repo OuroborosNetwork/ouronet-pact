@@ -882,6 +882,7 @@
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-ELITE:module{EliteV3} ELITE)
                 (n:integer (length (UR_RewardTokens atspair)))
             )
             (enforce (<= n 6) "An ATS Pair can have a maximum of 7 RTs")
@@ -889,6 +890,27 @@
             ;;
             (CAP_Owner atspair)
             (UEV_RewardTokenExistance atspair reward-token false)
+            ;;ELITE-AURYN CAN NEVER BE A REWARD TOKEN (2026-12-25, owner master rule).
+            ;;
+            ;;WHY THIS IS AN INVARIANT AND NOT A PREFERENCE. An RT is what a pool PAYS OUT, so an
+            ;;Elite RT would credit real accounts with Elite-Auryn through `C_Cull`, `C_Syphon`,
+            ;;`C_WithdrawRoyalties`, `CC_RemoveSecondary`, `C_Fuel` and `C_Redeem` -- six doors
+            ;;that are EXEMPT from the Elite partition precisely because they move RT-role ids
+            ;;only. Before this line, "Elite-Auryn is a reward token nowhere" was a MEASUREMENT of
+            ;;the live chain, not a property of the code: the prefix list below bars `F| R| B| S|
+            ;;W| P|` and the BARE Elite id is not among them, so a single owner-signed
+            ;;`ATS|C_AddSecondary` would have made all six Elite-moving at once -- with no guard
+            ;;anywhere in the family to catch it, because `UEV_NoEliteRbt` keys on the pair's
+            ;;REWARD-BEARING token and never on its REWARD token.
+            ;;
+            ;;So the six exemptions now rest on an enforced invariant rather than on today's
+            ;;state. The alternative was six more orchestrated twins plus a second guard keyed on
+            ;;the RT, to support a payout nobody has asked for. This refusal is also consistent
+            ;;with `B|` being barred below on the stated grounds that a Blessed token "exists to
+            ;;be held in a vault, not to back a pool".
+            (enforce
+                (not (ref-ELITE::URC_IzIdEA reward-token))
+                "Elite-Auryn cannot be a Reward Token: it would pay out through doors that carry no score resettle")
             (compose-capability (ATS|C>ADD-TOKEN atspair))
         )
     )
@@ -2524,6 +2546,7 @@
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-ELITE:module{EliteV3} ELITE)
                 (rt-ftc:string (take 2 reward-token))
                 (rbt-ftc:string (take 2 reward-bearing-token))
             )
@@ -2547,6 +2570,16 @@
                     (not (contains rbt-ftc ["F|" "R|" "B|" "S|" "W|" "P|"]))
                 )
                 "An Autostake Pool cannot be issued when either the RT or RBT are Special or LP Tokens"
+            )
+            ;;4]ELITE-AURYN CANNOT BE THE REWARD TOKEN -- see `ATS|C>ADD-REWARD-TOKEN` for the
+            ;;  full reasoning. Note what the list above does NOT catch: the prefixes bar the
+            ;;  frozen, reservation and blessed COUNTERPARTS, but the BARE Elite-Auryn id carries
+            ;;  no prefix at all, so it passes every test on this form. The RBT side is
+            ;;  deliberately NOT barred -- Elite-Auryn IS the reward-bearing token of
+            ;;  `EliteAuryndex`, which is the pair the whole orchestration exists to serve.
+            (enforce
+                (not (ref-ELITE::URC_IzIdEA reward-token))
+                "Elite-Auryn cannot be a Reward Token: it would pay out through doors that carry no score resettle"
             )
         )
     )

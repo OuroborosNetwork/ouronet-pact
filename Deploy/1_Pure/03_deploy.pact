@@ -1,8 +1,8 @@
 ;; ---------------------------------------------------------------------------
-;; OURONET DEPLOY -- file 3 of 18
-;; This is STEP 3 of 19 in the full sequence (see Deploy/MANIFEST.md).
+;; OURONET DEPLOY -- file 3 of 19
+;; This is STEP 3 of 20 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-2 must have run first, including the init steps between deploys.
-;; 3 source file(s), 464,747 gas measured in the REPL gas model, 287,898 bytes
+;; 3 source file(s), 464,747 gas measured in the REPL gas model, 288,486 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/08_ATS.pact
@@ -444,12 +444,16 @@
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-ELITE:module{EliteV3} ELITE)
                 (n:integer (length (UR_RewardTokens atspair)))
             )
             (enforce (<= n 6) "An ATS Pair can have a maximum of 7 RTs")
             (ref-DPTF::CAP_Owner reward-token)
             (CAP_Owner atspair)
             (UEV_RewardTokenExistance atspair reward-token false)
+            (enforce
+                (not (ref-ELITE::URC_IzIdEA reward-token))
+                "Elite-Auryn cannot be a Reward Token: it would pay out through doors that carry no score resettle")
             (compose-capability (ATS|C>ADD-TOKEN atspair))
         )
     )
@@ -1892,6 +1896,7 @@
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-ELITE:module{EliteV3} ELITE)
                 (rt-ftc:string (take 2 reward-token))
                 (rbt-ftc:string (take 2 reward-bearing-token))
             )
@@ -1906,6 +1911,10 @@
                     (not (contains rbt-ftc ["F|" "R|" "B|" "S|" "W|" "P|"]))
                 )
                 "An Autostake Pool cannot be issued when either the RT or RBT are Special or LP Tokens"
+            )
+            (enforce
+                (not (ref-ELITE::URC_IzIdEA reward-token))
+                "Elite-Auryn cannot be a Reward Token: it would pay out through doors that carry no score resettle"
             )
         )
     )
@@ -3380,8 +3389,9 @@
                 (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 (fea:string (ref-DPTF::UR_Frozen ea-id))
                 (rea:string (ref-DPTF::UR_Reservation ea-id))
+                (bea:string (ref-DPTF::UR_Blessing ea-id))
             )
-            (contains id [ea-id fea rea])
+            (and (!= id BAR) (contains id [ea-id fea rea bea]))
         )
     )
     (defun URCx_CPF_RT-RBT:[decimal] (id:string native-fee-amount:decimal)

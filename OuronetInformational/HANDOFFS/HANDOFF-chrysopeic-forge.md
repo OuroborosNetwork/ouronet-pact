@@ -342,7 +342,37 @@ transaction — forge door, swap, wrap, plain stake, or LP-add — it reads that
 preview for the exact amount involved, and only emits the transaction if
 `current-ignis-balance − previewed-cost ≥ ignis-reserve-floor`. Otherwise that leg is skipped for
 this sweep (the amount earmarked for it stays where it is and is retried next sweep). This applies
-uniformly — the owner was explicit that this is a general property, not an LP-specific one.
+to the downstream destination legs (swap/wrap/stake/LP-add) — **the forge doors themselves get a
+separate, lower-numbered floor, §9.1b below**, not this user-configurable one.
+
+#### 9.1b The forge-floor — a SEPARATE, fixed floor for the forge doors, resolved 2026-12-25
+
+**RESOLVED, superseding the earlier open question of whether `ignis-reserve-floor` should also
+gate forging**: no — forging gets its own, distinct floor, for a different reason than §9.1's.
+Owner, 2026-12-25: *"forge doors are exempted [from `ignis-reserve-floor`] or should have another
+floor... forge, but always remain above 1000 ignis... if forging drops below 1000 ignis, it's made
+a no-op."*
+
+```pact
+CHRYSO|FORGE-FLOOR = 1000.0   -- a GLOBAL protocol constant, same treatment as §9.2's K/K' —
+                                  NOT a per-account Alembic field. Admin-tunable if ever needed,
+                                  but not something each user sets individually.
+```
+
+**Why this is a genuinely different floor, not just a lower-numbered duplicate of §9.1**:
+`ignis-reserve-floor` protects the account's general IGNIS buffer — a personal risk preference.
+The forge-floor protects something else: forging without a *meaningful* amount of IGNIS left over
+produces a **stranded result** — Vesta gets converted out of Raw/Condensed, but there's nothing
+left to swap, stake, or add it to liquidity with, so the forge technically succeeded while
+accomplishing nothing the rest of the profile could act on. A flat, higher, non-configurable floor
+specifically on the forge doors exists to make that "succeeded but stranded" outcome rare, not to
+protect the user's own chosen buffer — which is why it is a protocol constant rather than a
+personal setting; this is Ouronet's own guardrail on what a "finished" forge sweep looks like, not
+the user's.
+
+Mechanically identical check to §9.1 (preview via the forge door's own `URCi_*`/equivalent, skip
+if post-operation balance would fall below `CHRYSO|FORGE-FLOOR`), just a different, fixed
+threshold and a different justification.
 
 ### 9.2 LP value gate — REVISED 2026-12-24, round 4 of feedback. Dynamic multiplier, not a flat
 STOA floor; no `/local` dry run needed at all.
@@ -531,11 +561,15 @@ implies 880+ transactions a day).
 - The consolidation mechanism below needs its own design pass and its own testing before any
   Vesta moves through it.
 
-**CONFIRMED 2026-12-24 — the actual trigger to revisit this, named explicitly rather than left as
-"later":** (1) V80 ships and is wired into OuronetUI (the DEB/booster allocation rework —
-`HANDOFF-deb-boost-allocation.md` / `HANDOFF-v80-ui-rewire.md`); (2) Elite Staking itself is
-finalised and live on the UI; **only then** does this section's design work start. Not "whenever
-it feels ready" — those two shipped artifacts are the actual gate.
+**CONFIRMED 2026-12-24, UPDATED 2026-12-25 — the actual trigger to revisit this, named explicitly
+rather than left as "later":** (1) V80 ships and is wired into OuronetUI (the DEB/booster
+allocation rework — `HANDOFF-deb-boost-allocation.md` / `HANDOFF-v80-ui-rewire.md`); (2) Pythia's
+new infrastructure is finalised; (3) Elite Staking itself is wired into and finalised on the UI.
+**Only then** does this section's design work start. Not "whenever it feels ready" — those three
+are the actual gate. (The Pythia link is the owner's own addition, 2026-12-25 — not yet explained
+in this document why Elite custody recall specifically depends on it; worth asking the owner to
+fill in the reasoning whenever this section is actually picked back up, so the trigger is
+understood and not just satisfied by coincidence.)
 
 **The precedent for shipping the schema without the behaviour already exists in this codebase**:
 `07_ELITE.pact`'s `UR_OrchestrationLive` / `A_SetOrchestrationLive` switch (`:304`, `:463`) is
@@ -637,25 +671,31 @@ its own research task **when this subsystem is actually scheduled** — not now.
   Unity genesis — CHRYSO depends on that one existing, already-used-everywhere reader, not a new
   mechanism, and inherits the eventual migration for free (§9.2).
 
+**CLOSED, 2026-12-25:**
+- ~~The LP token's total-supply reader~~ — **FOUND**: `SWP.URC_LpCapacity(swpair)`
+  (`15_SWP.pact:1183`) = `DPTF::UR_Supply(UR_TokenLP(swpair))`. §9.2's formula is now fully
+  sourced, no gaps.
+- ~~Is the billing-side IGNIS peg coupled to the generation-side OURO-tied mint algorithm?~~ —
+  **CONFIRMED DECOUPLED, verified against source**: `OUROBOROS.pact:441-456`
+  (`URCv_Compress`) has exactly the `max(1.00, ouro-price)` floor logic described, but it governs
+  compressing IGNIS↔OURO between balances a user already holds — unrelated to
+  `UC_IgnisPrice`/`UC_IgnisDeter`, the flat billing mechanism `total-ignis-tax-needed` is built
+  from. No interaction with §9.2's math.
+- ~~Does `ignis-reserve-floor` gate the forge doors too?~~ — **RESOLVED, differently than
+  framed**: not that floor. The forge doors get their own, separate, FIXED, global floor
+  (`CHRYSO|FORGE-FLOOR = 1000`, §9.1b) — a different number for a different reason (preventing a
+  "forged but stranded with nothing left to act on it" outcome, not protecting the user's own
+  chosen buffer).
+
 **STILL OPEN:**
-1. **The LP token's total-supply reader (§9.2)** — needed to turn `primary-lp`/`secondary-lp`
-   into a per-unit STOA ratio against `SWP.UR_StoaValue(swpair)`. Not yet located; small lookup,
-   not a design gap.
-2. Does `ignis-reserve-floor` (§9.1) also gate the **forge doors themselves** (Native/Sleeping/
-   Frozen/Blessed minting), or only the downstream destination legs? My reading of the owner's
-   "this should be for all operations" is yes, uniformly, but worth confirming since forging is
-   cheap relative to LP and might not need the same protection.
-3. **Elite-custody recall (§10.1) — prime-and-wait vs a new batched AQP recall function?** Stays
-   deferred along with the rest of §10 until V80 + Elite Staking UI land (see §10's updated
-   trigger), but worth a provisional lean now rather than re-litigating from zero later.
-4. **The DPTF cleanup (§2.2.1)** — schedule it as its own, separately-reviewed work item whenever
-   convenient; it is not a Forge dependency either way.
-5. **Confirm**: is the billing-side IGNIS peg (`UC_IgnisPrice`/`UC_IgnisDeter`, flat cents) truly
-   decoupled from the generation-side OURO-tied mint algorithm the owner described this round, or
-   do they interact in a way that matters for §9.2's math? Current assumption in this doc is that
-   they're independent — only the billing side (`total-ignis-tax-needed`) feeds the LP-value
-   check — but this was asserted, not verified against source, and should be before the check is
-   actually built.
+1. **Elite-custody recall (§10.1) — prime-and-wait vs a new batched AQP recall function vs. an
+   on-demand out-of-cycle sweep (a third option raised 2026-12-25)?** Stays deferred along with
+   the rest of §10 until V80, Pythia's new infrastructure, AND Elite Staking UI all land (§10's
+   updated three-part trigger) — not decided even provisionally yet.
+2. **The DPTF cleanup (§2.2.1)** — schedule it as its own, separately-reviewed work item whenever
+   convenient; it is not a Forge dependency either way. (Owner asked for this to be explained
+   again in plain terms, 2026-12-25 — see the conversation for the plainer restatement; the
+   substance in §2.2.1 is unchanged.)
 
 ---
 

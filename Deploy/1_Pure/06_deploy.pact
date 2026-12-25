@@ -1,8 +1,8 @@
 ;; ---------------------------------------------------------------------------
-;; OURONET DEPLOY -- file 6 of 18
-;; This is STEP 6 of 19 in the full sequence (see Deploy/MANIFEST.md).
+;; OURONET DEPLOY -- file 6 of 19
+;; This is STEP 6 of 20 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-5 must have run first, including the init steps between deploys.
-;; 7 source file(s), 572,250 gas measured in the REPL gas model, 339,514 bytes
+;; 7 source file(s), 572,250 gas measured in the REPL gas model, 342,363 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact
@@ -4820,6 +4820,7 @@
         )
     )
     (defun DPOF|C_AddQuantity (patron:string executor:string id:string nonce:integer amount:decimal)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -4836,6 +4837,7 @@
         )
     )
     (defun DPOF|C_Burn (patron:string executor:string id:string nonce:integer amount:decimal)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -4852,6 +4854,7 @@
         )
     )
     (defun DPOF|C_Mint (patron:string executor:string id:string amount:decimal meta-data-chain:[object])
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -4871,6 +4874,7 @@
         )
     )
     (defun DPOF|C_WipeSlim (patron:string executor:string executee:string id:string nonce:integer amount:decimal)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -4886,6 +4890,7 @@
         )
     )
     (defun DPOF|CC_WipeHeavy (patron:string executor:string executee:string id:string)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -4901,6 +4906,7 @@
         )
     )
     (defun DPOF|C_WipePure (patron:string executor:string executee:string id:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces})
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -4916,6 +4922,7 @@
         )
     )
     (defun DPOF|C_WipeClean (patron:string executor:string executee:string id:string nonces:[integer])
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -4931,6 +4938,7 @@
         )
     )
     (defun DPOF|Cp_WipeSlice (patron:string id:string account:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces})
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -4946,6 +4954,7 @@
         )
     )
     (defun DPOF|C_Transmit (patron:string executor:string executee:string id:string nonces:[integer] amounts:[decimal] method:bool)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -4967,6 +4976,7 @@
         )
     )
     (defun DPOF|C_Transfer (patron:string executor:string executee:string id:string nonces:[integer] method:bool)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -4989,6 +4999,7 @@
     )
     (defun DPOF|C_BulkTransfer
         (patron:string executor:string executee-lst:[string] id:string nonces-array:[[integer]] method:bool)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn id) true)
         (with-capability (P|TS)
             (let
                 (
@@ -5058,6 +5069,7 @@
     (defun ATS|C_WithdrawRoyalties (patron:string executor:string executee:string ats:string))
     (defun ATS|C_KickStart (patron:string executor:string ats:string rt-amounts:[decimal] rbt-request-amount:decimal))
     (defun ATS|C_Fuel (patron:string executor:string ats:string reward-token:string amount:decimal))
+    (defun UEV_IzNotEliteAuryn (id:string))
     (defun UEV_NoEliteRbt (ats-pairs:[string]))
     (defun UEV_OrchestrationLive:bool ())
     (defun ATS|C_Coil (patron:string executor:string ats:string rt:string amount:decimal))
@@ -5678,6 +5690,7 @@
         )
     )
     (defun ATS|C_KickStart (patron:string executor:string ats:string rt-amounts:[decimal] rbt-request-amount:decimal)
+        (if (UEV_OrchestrationLive) (UEV_NoEliteRbt [ats]) true)
         (with-capability (P|TS)
             (let
                 (
@@ -5716,6 +5729,16 @@
                 (ref-ELITE:module{EliteV3} ELITE)
             )
             (ref-ELITE::UR_OrchestrationLive)
+        )
+    )
+    (defun UEV_IzNotEliteAuryn (id:string)
+        (let
+            (
+                (ref-ELITE:module{EliteV3} ELITE)
+            )
+            (enforce
+                (not (ref-ELITE::URC_IzIdEA id))
+                (format "{} is an Elite-Auryn class token: use the TS02-C4 ELITE|C_* entrypoints, which recompute the affected scores" [id]))
         )
     )
     (defun UEV_NoEliteRbt (ats-pairs:[string])
@@ -5774,6 +5797,7 @@
         )
     )
     (defun ATS|C_VestedCoil (patron:string executor:string ats:string coil-token:string amount:decimal target-account:string offset:integer duration:integer milestones:integer)
+        (if (UEV_OrchestrationLive) (UEV_NoEliteRbt [ats]) true)
         (with-capability (P|TS)
             (let
                 (
@@ -5801,6 +5825,7 @@
         )
     )
     (defun ATS|C_VestedCurl (patron:string executor:string ats1:string ats2:string curl-token:string amount:decimal target-account:string offset:integer duration:integer milestones:integer)
+        (if (UEV_OrchestrationLive) (UEV_NoEliteRbt [ats1 ats2]) true)
         (with-capability (P|TS)
             (let*
                 (
@@ -5832,6 +5857,7 @@
         )
     )
     (defun ATS|C_Constrict (patron:string executor:string ats:string rt:string amount:decimal dayz:integer)
+        (if (UEV_OrchestrationLive) (UEV_NoEliteRbt [ats]) true)
         (with-capability (P|TS)
             (let
                 (
@@ -5849,6 +5875,7 @@
         )
     )
     (defun ATS|C_Brumate (patron:string executor:string ats1:string ats2:string rt:string amount:decimal dayz:integer)
+        (if (UEV_OrchestrationLive) (UEV_NoEliteRbt [ats1 ats2]) true)
         (with-capability (P|TS)
             (let
                 (
@@ -5947,6 +5974,7 @@
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ats:string (ref-DPOF::UR_RewardBearingToken id))
                 )
+                (if (and (UEV_OrchestrationLive) (!= ats BAR)) (UEV_NoEliteRbt [ats]) true)
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-ATSU::C_Recover patron executor id nonce)
                 )
@@ -6127,6 +6155,7 @@
         )
     )
     (defun VST|C_Freeze (patron:string executor:string freeze-output:string dptf:string amount:decimal)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6143,6 +6172,7 @@
         )
     )
     (defun VST|C_RepurposeFrozen (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6206,6 +6236,7 @@
         )
     )
     (defun VST|C_RepurposeReserved (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6237,6 +6268,7 @@
         )
     )
     (defun VST|C_Bless (patron:string executor:string bless-output:string dptf:string amount:decimal)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6253,6 +6285,7 @@
         )
     )
     (defun VST|C_RepurposeBlessed (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6270,6 +6303,7 @@
         )
     )
     (defun VST|C_Vest (patron:string executor:string target-account:string dptf:string amount:decimal offset:integer seconds:integer milestones:integer)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6287,6 +6321,7 @@
         )
     )
     (defun VST|C_Unvest (patron:string executor:string dpof:string nonce:integer)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6303,6 +6338,7 @@
         )
     )
     (defun VST|C_RepurposeVested (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6320,6 +6356,7 @@
         )
     )
     (defun VST|C_Sleep (patron:string executor:string target-account:string dptf:string amount:decimal seconds:integer)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6352,6 +6389,7 @@
         )
     )
     (defun VST|C_Merge(patron:string executor:string dpof:string nonces:[integer])
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6368,6 +6406,7 @@
         )
     )
     (defun VST|C_RepurposeMerge (patron:string executor:string executee:string dpof-to-repurpose:string nonces:[integer] repurpose-to:string)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6387,6 +6426,7 @@
         )
     )
     (defun VST|C_RepurposeSleeping (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6420,6 +6460,7 @@
         )
     )
     (defun VST|C_Hibernate (patron:string executor:string target-account:string dptf:string amount:decimal dayz:integer)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dptf) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6436,6 +6477,7 @@
         )
     )
     (defun VST|C_Awake (patron:string executor:string dpof:string nonce:integer)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6460,6 +6502,7 @@
         )
     )
     (defun VST|C_Slumber (patron:string executor:string dpof:string nonces:[integer])
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6476,6 +6519,7 @@
         )
     )
     (defun VST|C_RepurposeSlumber (patron:string executor:string executee:string dpof-to-repurpose:string nonces:[integer] repurpose-to:string)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
@@ -6495,6 +6539,7 @@
         )
     )
     (defun VST|C_RepurposeHibernating (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string)
+        (if (UEV_OrchestrationLive) (UEV_IzNotEliteAuryn dpof-to-repurpose) true)
         (with-capability (P|TS)
             (let
                 (
