@@ -314,7 +314,7 @@
         (patron:string KST.ANHD)
         (owner-id:string KST.ANHD)
         (kbn-id:string "KBN-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)

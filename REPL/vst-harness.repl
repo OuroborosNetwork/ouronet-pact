@@ -29,8 +29,8 @@
 (print "--- [TX-VSTH-001 - Vest + Reserve on OURO (isolated, funds may lock) · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
@@ -66,8 +66,8 @@
 (print "--- [TX-VSTH-002 - Unvest the matured OURO vesting (time advanced past duration) · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
     )
@@ -104,7 +104,7 @@
 (print "--- [TX-VSTH-003 - Sleep / Freeze / Hibernate on OURO (self-created links) · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
         (ouro-id:string (ref-DALOS::UR_OuroborosID))
@@ -152,8 +152,8 @@
 (print "--- [TX-VSTH-004 - Unsleep + Awake the matured OURO positions (time advanced) · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
         (ouro-id:string (ref-DALOS::UR_OuroborosID))
@@ -192,8 +192,8 @@
 (print "--- [TX-VSTH-005 - ToggleTransferRole on frozen / reserved / sleeping special tokens · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
         (ouro-id:string (ref-DALOS::UR_OuroborosID))
@@ -233,7 +233,7 @@
 (print "--- [TX-VSTH-006 - RepurposeFrozen (account-recovery): fund EMMA, recover to LUMY · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
@@ -276,7 +276,7 @@
 (print "--- [TX-VSTH-007 - RepurposeReserved (account-recovery): recover LUMY's OURO to AOZT · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -316,8 +316,8 @@
 (print "--- [TX-VSTH-008 - RepurposeVested (nonce account-recovery): vest to AOZT, recover to patron · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
@@ -364,8 +364,8 @@
 (print "--- [TX-VSTH-009 - RepurposeSleeping (nonce account-recovery): sleep to AOZT, recover to patron · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
@@ -412,8 +412,8 @@
 (print "--- [TX-VSTH-010 - Slumber: merge two of the patron's sleeping OURO nonces · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
@@ -462,8 +462,8 @@
 (print "--- [TX-VSTH-011 - RepurposeMerge: recover the patron's merged sleeping nonce to LUMY · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
@@ -511,8 +511,8 @@
 (print "--- [TX-VSTH-012 - Unreserve: move R|OURO to a non-custodian smart account, then Unreserve · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)

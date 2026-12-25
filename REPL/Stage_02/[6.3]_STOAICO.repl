@@ -147,7 +147,7 @@
 (print "--- [TX-01 - Initialise STOA ICO · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
                 KST.ANHD
@@ -336,7 +336,7 @@
     (
         (emma:string KST.EMMA)
         (lumy:string KST.LUMY)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (wstoa-id:string (STOAICO.UR_Global8))
     )
     ;; Preflight lists exactly the straggler; the admin flush push-collects it (last => dust sweep).
@@ -470,8 +470,8 @@
 (print "--- [TX-TAL - STOAICO|C_Collect over the TALOS path, and a round-2 DEADLOCK · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
         (emma:string KST.EMMA)
         (lumy:string KST.LUMY)
@@ -562,8 +562,8 @@
 )
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS02-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
     )
     (let

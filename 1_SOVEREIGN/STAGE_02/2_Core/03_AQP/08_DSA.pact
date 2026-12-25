@@ -186,7 +186,7 @@
     (defcap GOV|DSA_ADMIN ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (master:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
                 (g1:guard GOV|MD_DSA)
                 (g2:guard (ref-DALOS::UR_AccountGuard master))
@@ -204,7 +204,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -238,7 +238,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -523,7 +523,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
@@ -619,7 +619,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
                 (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
@@ -637,7 +637,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
                 (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
@@ -655,7 +655,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
                 (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
@@ -673,7 +673,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
                 (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
@@ -704,7 +704,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
                 (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
@@ -753,7 +753,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
             )
             (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
@@ -844,7 +844,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
                 ;;THE VAULT OWNER, because the REPAIR is his and only his -- owner ruling,
@@ -957,7 +957,7 @@
             \ they may decide to take it back. A vault owner who could close agencies could \
             \ confiscate the use of other people's assets at will."
         @event
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS)
               (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id)))
             (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
             (enforce (not (UR_DSA-AGN|Closed fvt-id score-entity-id)) "Agency is already closed")
@@ -981,7 +981,7 @@
             \ vault every cycle, and the vault's score-entity count is exactly what the open \
             \ flow's stake leg scans."
         @event
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS)
               (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id)))
             (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
             (enforce (UR_DSA-AGN|Closed fvt-id score-entity-id) "Agency is not closed")
@@ -1471,7 +1471,7 @@
                     )
                     (let
                         (
-                            (ref-DALOS:module{OuronetDalosV4} DALOS)
+                            (ref-DALOS:module{OuronetDalosV5} DALOS)
                             (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
                         )
                         (+ (URC_OperatorBaseScore fvt-id score-entity-id)
@@ -2015,7 +2015,7 @@
             \ is why they read as two enforces rather than one range."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (floor-pm:integer
                     (UC_AgencyFeeFloor
                         (UC_EliteIndex (ref-DALOS::UR_Elite-Tier-Major operator-konto)
@@ -2365,7 +2365,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS-X:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-X:module{OuronetDalosV5} DALOS)
                 )
                 (ref-DALOS-X::CAP_EnforceAccountOwnership executor)
             )
@@ -2391,7 +2391,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS-X:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-X:module{OuronetDalosV5} DALOS)
                 )
                 (ref-DALOS-X::CAP_EnforceAccountOwnership executor)
             )

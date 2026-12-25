@@ -85,7 +85,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -104,7 +104,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
@@ -119,7 +119,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -230,7 +230,7 @@
             \ recognizes calls from this Talos."
         (let
             (
-                (ref-P|TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                (ref-P|TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 (ref-P|SPARK:module{OuronetPolicyV2} DEMIPAD-SPARK)
                 (ref-P|SNAKES:module{OuronetPolicyV2} DEMIPAD-SNAKES)
                 (ref-P|CUSTODIANS:module{OuronetPolicyV2} DEMIPAD-CUSTODIANS)
@@ -292,7 +292,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
                 )
                 (ref-SPARK::C_BuySparks patron buyer sparks-amount iz-native max-cost)
@@ -326,7 +326,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-SNAKES:module{SaleSnakesV4} DEMIPAD-SNAKES)
                 )
                 (ref-SNAKES::C_Acquire patron buyer nonce amount iz-native max-cost)
@@ -339,7 +339,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-CUSTODIANS:module{SaleCustodiansV4} DEMIPAD-CUSTODIANS)
                 )
                 (ref-CUSTODIANS::C_Acquire patron buyer nonce amount iz-native max-cost)
@@ -352,7 +352,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-KPAY:module{StoicPayV5} DEMIPAD-STOICPAY)
                     (acquisition-text:string (ref-KPAY::C_BuyStoicPay patron buyer kpay-amount iz-native max-cost))
                 )

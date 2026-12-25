@@ -1796,7 +1796,7 @@
 (print "--- [DPDC-G17 - IGNIS|C>DEBIT: you cannot debit more IGNIS than the account holds · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
     )
     (map print
         [
@@ -1939,7 +1939,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -1986,7 +1986,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2029,7 +2029,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2070,7 +2070,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2111,7 +2111,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2152,7 +2152,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2193,7 +2193,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2234,7 +2234,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2275,7 +2275,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2319,7 +2319,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2360,7 +2360,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2401,7 +2401,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -2444,7 +2444,7 @@
 (let
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2483,7 +2483,7 @@
 (let
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2522,7 +2522,7 @@
 (let
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2561,7 +2561,7 @@
 (let
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2600,7 +2600,7 @@
 (let
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2639,7 +2639,7 @@
 (let
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2678,7 +2678,7 @@
 (let
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2717,7 +2717,7 @@
 (let
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2758,7 +2758,7 @@
 (let
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2797,7 +2797,7 @@
 (let
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2835,7 +2835,7 @@
 (let
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2873,7 +2873,7 @@
 (let
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2911,7 +2911,7 @@
 (let
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2949,7 +2949,7 @@
 (let
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -2987,7 +2987,7 @@
 (let
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3025,7 +3025,7 @@
 (let
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3066,7 +3066,7 @@
 (let
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3104,7 +3104,7 @@
 (let
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3144,7 +3144,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3190,7 +3190,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3239,7 +3239,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3285,7 +3285,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3331,7 +3331,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3377,7 +3377,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3423,7 +3423,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3472,7 +3472,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3520,7 +3520,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3569,7 +3569,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3615,7 +3615,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3661,7 +3661,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3707,7 +3707,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3753,7 +3753,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3803,7 +3803,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -3850,7 +3850,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -3898,7 +3898,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -3949,7 +3949,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -3997,7 +3997,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4045,7 +4045,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4093,7 +4093,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4141,7 +4141,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4189,7 +4189,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4239,7 +4239,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4287,7 +4287,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4335,7 +4335,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4383,7 +4383,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4433,7 +4433,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4485,7 +4485,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4537,7 +4537,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4589,7 +4589,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4643,7 +4643,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4699,7 +4699,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4753,7 +4753,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4805,7 +4805,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4855,7 +4855,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4903,7 +4903,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -4951,7 +4951,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5003,7 +5003,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5055,7 +5055,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5107,7 +5107,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5159,7 +5159,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5212,7 +5212,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5266,7 +5266,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5334,7 +5334,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5400,7 +5400,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5474,7 +5474,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5542,7 +5542,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5605,7 +5605,7 @@
 (let
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (id:string "MOCKS-98c486052a51")
         (patron:string KST.ANHD)
@@ -5664,7 +5664,7 @@
 (let
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (id:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5713,7 +5713,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5761,7 +5761,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5817,7 +5817,7 @@
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5881,7 +5881,7 @@
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
         (ref-DPDC:module{DpdcV4} DPDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5931,7 +5931,7 @@
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sf:string "MOCKS-98c486052a51")
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -5991,7 +5991,7 @@
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (id:string "MOCKS-98c486052a51")
         (patron:string KST.ANHD)
         (holder:string KST.LUMY)
@@ -6072,7 +6072,7 @@
     (
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-DPDC-MNG:module{DpdcManagementV4} DPDC-MNG)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (id:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
         (holder:string KST.EMMA)

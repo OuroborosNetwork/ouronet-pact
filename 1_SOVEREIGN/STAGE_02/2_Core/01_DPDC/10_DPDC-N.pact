@@ -112,7 +112,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -139,7 +139,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -278,7 +278,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
                 (l1:integer (length nosc))
                 (l2:integer (length new-nonces-data))
@@ -400,7 +400,7 @@
         (id:string son:bool account:string nosc:integer nos:bool nost:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (UEV_NonceDataUpdater id son account nosc nos nost)
             (UEV_NotSetInstance id son nosc nost)     ;; DPDC Audit #12Hc

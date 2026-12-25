@@ -265,7 +265,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -293,7 +293,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -417,7 +417,7 @@
     (defconst DALOS|SC_NAME
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|DALOS|SC_NAME)
         )
@@ -425,7 +425,7 @@
     (defconst OUROBOROS|SC_NAME
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|OUROBOROS|SC_NAME)
         )
@@ -1105,7 +1105,7 @@
     (defcap IGNIS|C>DEBIT (sender:string ta:decimal)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (read-gas:decimal (ref-DALOS::UR_TF_AccountSupply sender false))
             )
             (enforce (<= ta read-gas) "Insufficient GAS for GAS-Debiting")
@@ -1117,7 +1117,7 @@
     (defcap IGNIS|C>CREDIT (receiver:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_EnforceAccountExists receiver)
             (compose-capability (SECURE))
@@ -1126,7 +1126,7 @@
     (defcap IGNIS|C>DC (patron:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (compose-capability (IGNIS|S>DISCOUNT patron (UDC_MakeIDP (ref-DALOS::URC_IgnisGasDiscount patron))))
             (compose-capability (P|IGNIS|CALLER))
@@ -1137,7 +1137,7 @@
         (UEV_Patron patron)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (first:string (take 1 interactor))
                 (sigma:string "Σ")
                 (tanker:string (ref-DALOS::UR_Tanker))
@@ -1244,7 +1244,7 @@
     (defun UDC_CustomCodeCumulator:object{IgnisCollectorV4.OutputCumulator} ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (UDC_ConstructOutputCumulator
                 (* 5.0 (UC_IgnisLeg "tier-biggest"))
@@ -1259,7 +1259,7 @@
         (price:decimal active-account:string trigger:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (interactor:string
                     (if (ref-DALOS::UR_AccountType active-account)
                         active-account
@@ -1361,7 +1361,7 @@
             \ UDC_CompressOutputCumulator above — see that function's @doc."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (fll:integer (length (at "ignis-prices" input)))
                 (ignis-discount:decimal (ref-DALOS::URC_IgnisGasDiscount patron))
@@ -1488,7 +1488,7 @@
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 ;;
                 (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
                 (stoa-discount:decimal (ref-DALOS::URC_StoaGasDiscount patron))
@@ -1536,7 +1536,7 @@
     (defun OI|UDC_IgnisCosts:object{OuronetInfoV4.ClientIgnisCosts} (patron:string ifp:decimal)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 ;;
                 (ignis-discount:decimal (ref-DALOS::URC_IgnisGasDiscount patron))
                 (discount-percent:string (format "{}%" [(* 100.0 (- 1.0 ignis-discount))]))
@@ -1765,7 +1765,7 @@
     (defun URC_IsVirtualGasZeroAbsolutely:bool (id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (t1:bool (URC_IsVirtualGasZero))
                 (gas-id:string (ref-DALOS::UR_IgnisID))
                 (t2:bool (if (or (= gas-id BAR)(= id gas-id)) true false))
@@ -1776,7 +1776,7 @@
     (defun URC_IsVirtualGasZero:bool ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (ref-DALOS::UR_VirtualToggle)
                 false
@@ -1787,7 +1787,7 @@
     (defun URC_IsNativeGasZero:bool ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (ref-DALOS::UR_NativeToggle)
                 false
@@ -1842,7 +1842,7 @@
             \ is the single gate, and both the exec path and the INFO preview read it here."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (ref-DALOS::UR_AccountCreationStoa) (UC_StoaPrice "acct-smart") 0.0)
         )
@@ -1854,7 +1854,7 @@
             \ is the single gate, and both the exec path and the INFO preview read it here."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (ref-DALOS::UR_AccountCreationStoa) (UC_StoaPrice "acct-standard") 0.0)
         )
@@ -1862,7 +1862,7 @@
     (defun OI|UR_StoaTargets:[string] ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             [
                 (at 2 (ref-DALOS::UR_DemiurgoiID))
@@ -1884,7 +1884,7 @@
         @doc "Capability that ensures a DALOS account can act as gas payer, enforcing all necesarry restrictions"
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (ref-DALOS::UR_AccountType patron)
                 (do
@@ -1902,7 +1902,7 @@
         (require-capability (IGNIS|C>COLLECT patron interactor amount))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (collector:string
                     (if (= interactor BAR)
                         (ref-DALOS::UR_Tanker)
@@ -1925,7 +1925,7 @@
         (require-capability (IGNIS|C>DEBIT sender ta))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::XB_UpdateBalance sender false 
                 (- (ref-DALOS::UR_TF_AccountSupply sender false) ta)
@@ -1937,7 +1937,7 @@
         (require-capability (IGNIS|C>CREDIT receiver))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::XB_UpdateBalance receiver false 
                 (+ (ref-DALOS::UR_TF_AccountSupply receiver false) ta)
@@ -1994,7 +1994,7 @@
             \ migrate / wrap / unwrap). This one collects it TO the protocol."
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (demiurgoi:[string] (ref-DALOS::UR_DemiurgoiID))
                     (stoa-sender:string (ref-DALOS::UR_AccountStoa patron))
                     (split:[decimal] (ref-DALOS::URC_SplitSTOAPricesFull amount))
@@ -2023,7 +2023,7 @@
             \ discount follows the asset rather than the payer."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (XB_CollectStoaFull patron
                 (* (ref-DALOS::URC_StoaGasDiscount discount-account) amount) trigger)
@@ -2058,7 +2058,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (compressed-cumulator:object{IgnisCollectorV4.CompressedCumulator}
                     (UDC_CompressOutputCumulator input-output-cumulator)
                 )

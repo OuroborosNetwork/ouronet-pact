@@ -51,7 +51,7 @@
 (print "--- [SWP TX 01 - Issue DPMF Test · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         ;(ref-DPTF:module{DemiourgosPactTrueFungible} DPTF)
         ;(ref-VST:module{Vesting} VST)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
@@ -130,7 +130,7 @@
 (let
     (
         ;(ref-U|CT:module{OuronetConstantsV2} U|CT)
-        ;(ref-DALOS:module{OuronetDalosV4} DALOS)
+        ;(ref-DALOS:module{OuronetDalosV5} DALOS)
         ;(ref-BRD:module{BrandingV3} BRD)
         ;(ref-SWP:module{Swapper} SWP)
         ;(ref-TS01-A:module{TalosStageOne_Admin} TS01-A)

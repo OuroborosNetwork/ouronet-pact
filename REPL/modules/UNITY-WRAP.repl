@@ -40,7 +40,7 @@
     (
         (patron:string KST.ANHD)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
     )
     ;;PRECISION 12 -- THE SAME AS NATIVE UNITY, and that is the peg's precondition rather than
     ;;a preference. A wrapper with MORE decimals than its backing can hold a balance that
@@ -93,7 +93,7 @@
 (env-data {"anhd-ks": {"keys": ["6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"], "pred": "keys-all"}})
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
     )
     (let
         (
@@ -112,9 +112,9 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (unity-dptf:string (U|DALOS.UDC_Makeid "UNITY"))
         (konto:string stoa-ns.UNITY.UNITY|WRAP-KONTO)
     )
@@ -194,7 +194,7 @@
     (
         (patron:string KST.ANHD)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (unity-dptf:string (U|DALOS.UDC_Makeid "UNITY"))
         (konto:string stoa-ns.UNITY.UNITY|WRAP-KONTO)
     )
@@ -262,9 +262,9 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (unity-dptf:string (U|DALOS.UDC_Makeid "UNITY"))
         (konto:string stoa-ns.UNITY.UNITY|WRAP-KONTO)
     )

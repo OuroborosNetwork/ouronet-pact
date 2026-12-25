@@ -140,7 +140,7 @@
         (let
             (
                 (ref-coin:module{stoa-ns.fungible-v1} coin)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (target-balance:decimal (ref-coin::get-balance migration-target-stoa-account))
                 (gap:bool (ref-DALOS::UR_GAP))
             )
@@ -159,7 +159,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -167,7 +167,7 @@
     (defun GOV|LiquidKey ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|LiquidKey)
         )
@@ -175,7 +175,7 @@
     (defun GOV|LIQUID|SC_NAME ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|LIQUID|SC_NAME)
         )
@@ -200,7 +200,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -423,7 +423,7 @@
     (defcap LIQUID|C>X_WRAPPER (account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership account)
             (compose-capability (LIQUID|CONVERTER))
@@ -451,7 +451,7 @@
         (let
             (
                 (ref-ur-coin:module{stoa-ns.ur-stoic-fungible-v1} coin)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (stoa-patron:string (ref-DALOS::UR_AccountStoa ouronet-account))
                 (trial (try false (ref-ur-coin::UR_UR|Details stoa-patron)))
             )
@@ -465,8 +465,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (lq-sc:string LIQUID|SC_NAME)
                 (w-stoa-id:string (ref-DALOS::UR_WrappedStoaID))
@@ -487,8 +487,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (lq-sc:string LIQUID|SC_NAME)
                 (w-stoa-id:string (ref-DALOS::UR_WrappedStoaID))
@@ -520,8 +520,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (lq-sc:string LIQUID|SC_NAME)
                 (unity-id:string (ref-DALOS::UR_UnityID))
@@ -553,8 +553,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (lq-sc:string LIQUID|SC_NAME)
                 (unity-id:string (ref-DALOS::UR_UnityID))
@@ -575,8 +575,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (lq-sc:string LIQUID|SC_NAME)
                 (w-ur-stoa-id:string (ref-DALOS::UR_UrStoaID))
@@ -597,8 +597,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (lq-sc:string LIQUID|SC_NAME)
                 (w-ur-stoa-id:string (ref-DALOS::UR_UrStoaID))
@@ -617,8 +617,8 @@
         @doc "Enforces Liquid Staking is live with an existing Autostake Pair"
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (w-stoa:string (ref-DALOS::UR_WrappedStoaID))
                 (l-stoa:string (ref-DALOS::UR_SilverStoaID))
             )
@@ -661,7 +661,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
         )
@@ -693,8 +693,8 @@
             (
                 (ref-coin:module{stoa-ns.fungible-v1} coin)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (lq-sc:string LIQUID|SC_NAME)
                 (lq-stoa:string LIQUID|SC_STOA-NAME)
@@ -732,8 +732,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (lq-sc:string LIQUID|SC_NAME)
                 (lq-stoa:string LIQUID|SC_STOA-NAME)
@@ -779,8 +779,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-wrap:module{stoa-ns.UnityWrapV1} stoa-ns.UNITY)
                 (lq-sc:string LIQUID|SC_NAME)
@@ -838,8 +838,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-wrap:module{stoa-ns.UnityWrapV1} stoa-ns.UNITY)
                 (ref-ustoa:module{stoa-ns.fungible-v1} stoa-ns.UNITY)
@@ -887,8 +887,8 @@
             (
                 (ref-ur-coin:module{stoa-ns.ur-stoic-fungible-v1} coin)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (lq-sc:string LIQUID|SC_NAME)
                 (lq-stoa:string LIQUID|SC_STOA-NAME)
@@ -932,8 +932,8 @@
             (
                 (ref-ur-coin:module{stoa-ns.ur-stoic-fungible-v1} coin)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (lq-sc:string LIQUID|SC_NAME)
                 (lq-stoa:string LIQUID|SC_STOA-NAME)

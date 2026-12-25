@@ -56,7 +56,7 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (core-class-name:string "CoreBoostTFa")
@@ -180,7 +180,7 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (temp-class-name:string "TempClassTF")
@@ -513,7 +513,7 @@
 ;    (
 ;        (patron:string KST.ANHD)
 ;        (kbn-id:string "KBN-98c486052a51")
-;        (ref-DALOS:module{OuronetDalosV4} DALOS)
+;        (ref-DALOS:module{OuronetDalosV5} DALOS)
 ;        (split-stoa:[decimal]
 ;            (ref-DALOS::URC_SplitSTOAPrices patron (* (ref-DALOS::UR_UsagePrice "standard") 7.0))
 ;        )
@@ -552,7 +552,7 @@
 ;    (
 ;        (patron:string KST.ANHD)
 ;        (kbn-id:string "KBN-98c486052a51")
-;        (ref-DALOS:module{OuronetDalosV4} DALOS)
+;        (ref-DALOS:module{OuronetDalosV5} DALOS)
 ;        (split-stoa:[decimal]
 ;            (ref-DALOS::URC_SplitSTOAPrices patron (* (ref-DALOS::UR_UsagePrice "standard") 14.0))
 ;        )
@@ -634,8 +634,8 @@
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (anchor-name:string "RtAnkOwnerProbe")
         (class-name:string "RtAnkOwnerClass")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
@@ -713,7 +713,7 @@
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (anchor-name:string "RtAnkOwnerProbe")
         (class-name:string "RtAnkOwnerClass")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         ;;acnoi=true costs 2x the anchor STOA deterrence; "standard" is the same 50 STOA figure.
@@ -780,9 +780,9 @@
 (let
     (
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner "OURO-98c486052a51" [true true]))
         (swpair:string "W|OURO-98c486052a51|TSTY-98c486052a51")
@@ -895,7 +895,7 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (swpair:string "W|OURO-98c486052a51|TSTY-98c486052a51")
     )
     (let

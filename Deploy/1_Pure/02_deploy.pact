@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 2 of 19
 ;; This is STEP 2 of 20 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 5 source file(s), 471,505 gas measured in the REPL gas model, 323,693 bytes
+;; 5 source file(s), 471,505 gas measured in the REPL gas model, 322,925 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
@@ -11,7 +11,7 @@
 ;;   1_SOVEREIGN/STAGE_01/2_Core/06_DPOF.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact
 ;;
-;; TOTAL: 1 interface(s), 5 module(s), 20 table(s)
+;; TOTAL: 2 interface(s), 5 module(s), 19 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
 ;;      module     IGNIS
@@ -23,10 +23,10 @@
 ;;      table      P|MT
 ;;      table      BRD|BrandingTable
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact
+;;      interface  DemiourgosPactTrueFungibleV6
 ;;      module     DPTF
 ;;      table      P|T
 ;;      table      P|MT
-;;      table      DPTF|EliteIdSetTable
 ;;      table      DPTF|PropertiesTable
 ;;      table      DPTF|BalanceTable
 ;;      table      DPTF|RoleTable
@@ -66,7 +66,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -84,7 +84,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -181,7 +181,7 @@
     (defconst DALOS|SC_NAME
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|DALOS|SC_NAME)
         )
@@ -189,7 +189,7 @@
     (defconst OUROBOROS|SC_NAME
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|OUROBOROS|SC_NAME)
         )
@@ -732,7 +732,7 @@
     (defcap IGNIS|C>DEBIT (sender:string ta:decimal)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (read-gas:decimal (ref-DALOS::UR_TF_AccountSupply sender false))
             )
             (enforce (<= ta read-gas) "Insufficient GAS for GAS-Debiting")
@@ -744,7 +744,7 @@
     (defcap IGNIS|C>CREDIT (receiver:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_EnforceAccountExists receiver)
             (compose-capability (SECURE))
@@ -753,7 +753,7 @@
     (defcap IGNIS|C>DC (patron:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (compose-capability (IGNIS|S>DISCOUNT patron (UDC_MakeIDP (ref-DALOS::URC_IgnisGasDiscount patron))))
             (compose-capability (P|IGNIS|CALLER))
@@ -764,7 +764,7 @@
         (UEV_Patron patron)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (first:string (take 1 interactor))
                 (sigma:string "Σ")
                 (tanker:string (ref-DALOS::UR_Tanker))
@@ -851,7 +851,7 @@
     (defun UDC_CustomCodeCumulator:object{IgnisCollectorV4.OutputCumulator} ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (UDC_ConstructOutputCumulator
                 (* 5.0 (UC_IgnisLeg "tier-biggest"))
@@ -865,7 +865,7 @@
         (price:decimal active-account:string trigger:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (interactor:string
                     (if (ref-DALOS::UR_AccountType active-account)
                         active-account
@@ -957,7 +957,7 @@
         (patron:string input:object{IgnisCollectorV4.CompressedCumulator})
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (fll:integer (length (at "ignis-prices" input)))
                 (ignis-discount:decimal (ref-DALOS::URC_IgnisGasDiscount patron))
@@ -1076,7 +1076,7 @@
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
                 (stoa-discount:decimal (ref-DALOS::URC_StoaGasDiscount patron))
                 (discount-percent:string (format "{}%" [(* 100.0 (- 1.0 stoa-discount))]))
@@ -1122,7 +1122,7 @@
     (defun OI|UDC_IgnisCosts:object{OuronetInfoV4.ClientIgnisCosts} (patron:string ifp:decimal)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ignis-discount:decimal (ref-DALOS::URC_IgnisGasDiscount patron))
                 (discount-percent:string (format "{}%" [(* 100.0 (- 1.0 ignis-discount))]))
                 (ignis-need:decimal (* ignis-discount ifp))
@@ -1300,7 +1300,7 @@
     (defun URC_IsVirtualGasZeroAbsolutely:bool (id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (t1:bool (URC_IsVirtualGasZero))
                 (gas-id:string (ref-DALOS::UR_IgnisID))
                 (t2:bool (if (or (= gas-id BAR)(= id gas-id)) true false))
@@ -1311,7 +1311,7 @@
     (defun URC_IsVirtualGasZero:bool ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (ref-DALOS::UR_VirtualToggle)
                 false
@@ -1322,7 +1322,7 @@
     (defun URC_IsNativeGasZero:bool ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (ref-DALOS::UR_NativeToggle)
                 false
@@ -1368,7 +1368,7 @@
     (defun DALOS|URCi_DeploySmartAccount:decimal ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (ref-DALOS::UR_AccountCreationStoa) (UC_StoaPrice "acct-smart") 0.0)
         )
@@ -1376,7 +1376,7 @@
     (defun DALOS|URCi_DeployStandardAccount:decimal ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (ref-DALOS::UR_AccountCreationStoa) (UC_StoaPrice "acct-standard") 0.0)
         )
@@ -1384,7 +1384,7 @@
     (defun OI|UR_StoaTargets:[string] ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             [
                 (at 2 (ref-DALOS::UR_DemiurgoiID))
@@ -1403,7 +1403,7 @@
     (defun UEV_Patron (patron:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (ref-DALOS::UR_AccountType patron)
                 (do
@@ -1418,7 +1418,7 @@
         (require-capability (IGNIS|C>COLLECT patron interactor amount))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (collector:string
                     (if (= interactor BAR)
                         (ref-DALOS::UR_Tanker)
@@ -1439,7 +1439,7 @@
         (require-capability (IGNIS|C>DEBIT sender ta))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::XB_UpdateBalance sender false 
                 (- (ref-DALOS::UR_TF_AccountSupply sender false) ta)
@@ -1450,7 +1450,7 @@
         (require-capability (IGNIS|C>CREDIT receiver))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::XB_UpdateBalance receiver false 
                 (+ (ref-DALOS::UR_TF_AccountSupply receiver false) ta)
@@ -1472,7 +1472,7 @@
     (defun XB_CollectDalosFuel (patron:string amount:decimal)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (demiurgoi:[string] (ref-DALOS::UR_DemiurgoiID))
                     (stoa-sender:string (ref-DALOS::UR_AccountStoa patron))
                     (split:[decimal] (ref-DALOS::URC_SplitSTOAPricesFull amount))
@@ -1488,7 +1488,7 @@
     (defun XB_CollectStoaDiscountedFrom (patron:string discount-account:string amount:decimal trigger:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (XB_CollectStoaFull patron
                 (* (ref-DALOS::URC_StoaGasDiscount discount-account) amount) trigger)
@@ -1512,7 +1512,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (compressed-cumulator:object{IgnisCollectorV4.CompressedCumulator}
                     (UDC_CompressOutputCumulator input-output-cumulator)
                 )
@@ -1591,7 +1591,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -1605,7 +1605,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -1735,7 +1735,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (mp:integer (URC_MaxBluePayment entity-owner-account))
                 (flag:integer (UR_Flag entity-id false))
                 (premium:time (UR_PremiumUntil entity-id false))
@@ -1837,7 +1837,7 @@
     (defun URC_MaxBluePayment (account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (mt:integer (ref-DALOS::UR_Elite-Tier-Major account))
             )
             (if (<= mt 2)
@@ -1852,7 +1852,7 @@
     (defun URCi_UpgradeBranding:decimal (months:integer)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (* (dec months) (ref-DALOS::UR_UsagePrice "blue"))
         )
@@ -1938,7 +1938,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
         )
@@ -1963,7 +1963,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
         )
@@ -1992,18 +1992,207 @@
 ;; ===== 1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact ====================
 ;; BrandingUsagePrimaryV4: already deployed and unchanged -- see LIVE_INTERFACES
 
-;; DemiourgosPactTrueFungibleV5: already deployed and unchanged -- see LIVE_INTERFACES
-
+(interface DemiourgosPactTrueFungibleV6
+    @doc "Exposes most of the Functions related to True-Fungibles"
+    (defun UDC_TrueFungibleAccount:object{OuronetDalosV5.DPTF|BalanceSchema} (a:decimal b:bool c:bool d:bool e:bool f:bool g:string h:string))
+    (defun UC_IdAccount:string (id:string account:string))
+    (defun UC_VolumetricTax (id:string amount:decimal))
+    (defun UC_TreasuryLowestDispo (ouro-supply:decimal ouro-precision:integer dispo-type:integer tdp:decimal tds:decimal))
+    (defun URU_UpgradeTruefungibleToV2 (ids:[string]))
+    (defun UR_P-KEYS:[string] ())
+    (defun UR_KEYS:[string] ())
+    (defun URC_RecomputeEliteIdSet:[string] ())
+    (defun UR_Konto:string (id:string))
+    (defun UR_Name:string (id:string))
+    (defun UR_Ticker:string (id:string))
+    (defun UR_Decimals:integer (id:string))
+    (defun UR_CanUpgrade:bool (id:string))
+    (defun UR_CanChangeOwner:bool (id:string))
+    (defun UR_CanAddSpecialRole:bool (id:string))
+    (defun UR_CanFreeze:bool (id:string))
+    (defun UR_CanWipe:bool (id:string))
+    (defun UR_CanPause:bool (id:string))
+    (defun UR_Paused:bool (id:string))
+    (defun UR_Supply:decimal (id:string))
+    (defun UR_OriginMint:bool (id:string))
+    (defun UR_OriginAmount:decimal (id:string))
+    (defun UR_FeeToggle:bool (id:string))
+    (defun UR_MinMove:decimal (id:string))
+    (defun UR_FeePromile:decimal (id:string))
+    (defun UR_FeeTarget:string (id:string))
+    (defun UR_FeeLock:bool (id:string))
+    (defun UR_FeeUnlocks:integer (id:string))
+    (defun UR_PrimaryFeeVolume:decimal (id:string))
+    (defun UR_SecondaryFeeVolume:decimal (id:string))
+    (defun UR_RewardToken:[string] (id:string))
+    (defun UR_RewardBearingToken:[string] (id:string))
+    (defun UR_Vesting:string (id:string))
+    (defun UR_Sleeping:string (id:string))
+    (defun UR_Hibernation:string (id:string))
+    (defun UR_Frozen:string (id:string))
+    (defun UR_Reservation:string (id:string))
+    (defun UR_IzReservationOpen:bool (id:string))
+    (defun UR_IzId:bool (id:string))
+    (defun UR_Verum1:[string] (id:string))
+    (defun UR_Verum2:[string] (id:string))
+    (defun UR_Verum3:[string] (id:string))
+    (defun UR_Verum4:[string] (id:string))
+    (defun UR_Verum5:[string] (id:string))
+    (defun UR_IzAccount:bool (id:string account:string))
+    (defun UR_AccountSupply:decimal (id:string account:string))
+    (defun UR_AccountFrozenState:bool (id:string account:string))
+    (defun UR_AccountRoleBurn:bool (id:string account:string))
+    (defun UR_AccountRoleMint:bool (id:string account:string))
+    (defun UR_AccountRoleTransfer:bool (id:string account:string))
+    (defun UR_AccountRoleFeeExemption:bool (id:string account:string))
+    (defun URC_IzRT:bool (reward-token:string))
+    (defun URC_IzRTg:bool (atspair:string reward-token:string))
+    (defun URC_IzRBT:bool (reward-bearing-token:string))
+    (defun URC_IzRBTg:bool (atspair:string reward-bearing-token:string))
+    (defun URC_IzCoreDPTF:bool (id:string))
+    (defun URC_Fee:[decimal] (id:string amount:decimal))
+    (defun URC_HasVesting:bool (id:string))
+    (defun URC_HasSleeping:bool (id:string))
+    (defun URC_HasHibernation:bool (id:string))
+    (defun URC_HasFrozen:bool (id:string))
+    (defun URC_HasReserved:bool (id:string))
+    (defun URC_HasBlessing:bool (id:string))
+    (defun URCv_Parent:string (dptf:string))
+    (defun URC_TreasuryLowestDispo:decimal ())
+    (defun URH_HeldTrueFungibles:[string] (account:string))
+    (defun URH_ExistingTrueFungibles:[string] (dptf:string))
+    (defun URH_OwnedTrueFungibles:[string] (account:string))
+    (defun URCi_UpdatePendingBranding:object{IgnisCollectorV4.OutputCumulator} (entity-id:string))
+    (defun URCi_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_Control:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_TogglePause:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_ToggleReservation:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_ToggleFee:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_SetMinMove:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_SetFee:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_SetFeeTarget:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_ToggleFreezeAccount:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_ToggleBurnRole:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_ToggleMintRole:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_ToggleFeeExemptionRole:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_ToggleTransferRole:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_WipeSlim:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_Wipe:object{IgnisCollectorV4.OutputCumulator} (id:string))
+    (defun URCi_Burn:object{IgnisCollectorV4.OutputCumulator} (id:string account:string))
+    (defun URCi_Mint:object{IgnisCollectorV4.OutputCumulator} (id:string account:string origin:bool))
+    (defun URCi_UpdateSpecialTrueFungible:object{IgnisCollectorV4.OutputCumulator} (main-dptf:string))
+    (defun URCi_ToggleFeeLock:object{IgnisCollectorV4.OutputCumulator} (id:string toggle:bool))
+    (defun URCi_IssueGas:decimal (token-count:integer))
+    (defun URCi_IssueStoa:decimal (token-count:integer))
+    (defun URCi_UpgradeBranding:decimal (months:integer))
+    (defun URCi_DeployAccount:object{IgnisCollectorV4.OutputCumulator} (account:string))
+    (defun URCi_ToggleFeeLockStoa:decimal (id:string toggle:bool))
+    (defun UEV_ParentOwnership (dptf:string))
+    (defun UEV_ExecutorIsKonto (executor:string id:string))
+    (defun UEV_ExecutorIsParentKonto (executor:string entity-id:string))
+    (defun UEV_id (id:string))
+    (defun UEV_CheckID:bool (id:string))
+    (defun UEV_Amount (id:string amount:decimal))
+    (defun UEV_CheckAmount:bool (id:string amount:decimal))
+    (defun UEV_CanChangeOwnerON (id:string))
+    (defun UEV_CanUpgradeON (id:string))
+    (defun UEV_CanAddSpecialRoleON (id:string))
+    (defun UEV_CanFreezeON (id:string))
+    (defun UEV_CanWipeON (id:string))
+    (defun UEV_CanPauseON (id:string))
+    (defun UEV_PauseState (id:string state:bool))
+    (defun UEV_ReservationState (id:string state:bool))
+    (defun UEV_AccountBurnState (id:string account:string state:bool))
+    (defun UEV_AccountTransferState (id:string account:string state:bool))
+    (defun UEV_AccountFreezeState (id:string account:string state:bool))
+    (defun UEV_Virgin (id:string))
+    (defun UEV_FeeLockState (id:string state:bool))
+    (defun UEV_FeeToggleState (id:string state:bool))
+    (defun UEV_AccountMintState (id:string account:string state:bool))
+    (defun UEV_AccountFeeExemptionState (id:string account:string state:bool))
+    (defun UEV_Vesting (id:string existance:bool))
+    (defun UEV_Sleeping (id:string existance:bool))
+    (defun UEV_Hibernation (id:string existance:bool))
+    (defun UEV_Frozen (id:string existance:bool))
+    (defun UEV_Reserved (id:string existance:bool))
+    (defun CAP_Owner (id:string))
+    (defun XE_IssueLP:object{IgnisCollectorV4.OutputCumulator} (name:string ticker:string))
+    (defun XB_IssueFree:object{IgnisCollectorV4.OutputCumulator}
+        (
+            account:string
+            name:[string]
+            ticker:[string]
+            decimals:[integer]
+            can-upgrade:[bool]
+            can-change-owner:[bool]
+            can-add-special-role:[bool]
+            can-freeze:[bool]
+            can-wipe:[bool]
+            can-pause:[bool]
+            iz-special:[bool]
+        )
+    )
+    (defun XBv_DeployAccount (id:string account:string))
+    (defun XB_DeployAccountWNE (account:string id:string))
+    (defun XBv_UpdateSupply (id:string amount:decimal direction:bool))
+    (defun XE_UpdateFeeVolume (id:string amount:decimal primary:bool))
+    (defun XE_UpdateRewardToken (atspair:string id:string direction:bool))
+    (defun XE_UpdateRewardBearingToken (atspair:string id:string))
+    (defun XE_UpdateVesting (dptf:string dpof:string))
+    (defun XE_UpdateSleeping (dptf:string dpof:string))
+    (defun XE_UpdateHibernation (dptf:string dpof:string))
+    (defun XE_UpdateSpecialTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+        (main-dptf:string secondary-dptf:string fr-tag:integer)
+    )
+    (defun XB_DebitTrueFungible (id:string account:string amount:decimal dispo-data:object{UtilityDptfV2.DispoData} wipe-mode:bool))
+    (defun XB_CreditTrueFungible (id:string account:string amount:decimal))
+    (defun A_RefreshEliteIdSet (patron:string executor:string))
+    (defun A_UpdateTreasury (patron:string executor:string type:integer tdp:decimal tds:decimal))
+    (defun A_WipeTreasuryDebt (patron:string executor:string))
+    (defun A_WipeTreasuryDebtPartial (patron:string executor:string debt-to-be-wiped:decimal))
+    (defun C_Issue:object{IgnisCollectorV4.OutputCumulator}
+        (
+            patron:string executor:string 
+            name:[string] ticker:[string] decimals:[integer] 
+            can-upgrade:[bool] can-change-owner:[bool] can-add-special-role:[bool] 
+            can-freeze:[bool] can-wipe:[bool] can-pause:[bool]
+        )
+    )
+    (defun C_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string))
+    (defun C_Control:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string cu:bool cco:bool casr:bool cf:bool cw:bool cp:bool))
+    (defun C_TogglePause:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string toggle:bool))
+    (defun C_ToggleReservation:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string toggle:bool))
+    (defun C_ToggleFee:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string toggle:bool))
+    (defun C_SetMinMove:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string min-move-value:decimal))
+    (defun C_SetFee:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string fee:decimal))
+    (defun C_SetFeeTarget:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string target:string))
+    (defun C_ToggleFeeLock:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string toggle:bool))
+    (defun C_ToggleFreezeAccount:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string toggle:bool))
+    (defun C_ToggleBurnRole:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string toggle:bool))
+    (defun C_ToggleMintRole:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string toggle:bool))
+    (defun C_ToggleFeeExemptionRole:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string toggle:bool))
+    (defun C_ToggleTransferRole:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string toggle:bool))
+    (defun C_Burn:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string amount:decimal))
+    (defun C_Mint:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string amount:decimal origin:bool))
+    (defun C_WipeSlim:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string amount-to-be-wiped:decimal))
+    (defun C_Wipe:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string))
+    (defun UEV_Blessing (id:string existance:bool))
+    (defun UEV_FeeIsMutable (id:string))
+    (defun UEV_TransferRoleIsMutable (id:string))
+    (defun URC_ActiveTransferRoles:integer (id:string))
+    (defun UR_Blessing:string (id:string))
+    (defun URH_PropertiesCount:integer ())
+)
 (module DPTF GOV
     (implements OuronetPolicyV2)
     (implements BrandingUsagePrimaryV4)
-    (implements DemiourgosPactTrueFungibleV5)
+    (implements DemiourgosPactTrueFungibleV6)
     (defconst GOV|MD_DPTF                               (keyset-ref-guard (GOV|Demiurgoi)))
     (defcap GOV ()                                      (compose-capability (GOV|DPTF_ADMIN)))
     (defcap GOV|DPTF_ADMIN ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (master:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
                 (g1:guard GOV|MD_DPTF)
                 (g2:guard (ref-DALOS::UR_AccountGuard master))
@@ -2017,12 +2206,16 @@
             )
         )
     )
+    (defcap GOV|REFRESH_ELITE-ID-SET ()
+        @event
+        (compose-capability (GOV|DPTF_ADMIN))
+    )
     (defcap GOV|SET_TREASURY-DISPO (type:integer tdp:decimal tds:decimal)
         @event
         (compose-capability (GOV|DPTF_ADMIN))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (ouro-supply:decimal (UR_Supply ouro))
                 (op:integer (UR_Decimals ouro))
@@ -2046,7 +2239,7 @@
         (compose-capability (GOV|DPTF_ADMIN))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (ouro-supply:decimal (UR_Supply ouro))
                 (op:integer (UR_Decimals ouro))
@@ -2062,7 +2255,7 @@
         (compose-capability (GOV|DPTF_ADMIN))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (ouro-supply:decimal (UR_Supply ouro))
                 (op:integer (UR_Decimals ouro))
@@ -2079,7 +2272,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -2097,7 +2290,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -2197,7 +2390,7 @@
     (defconst DALOS|SC_NAME
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|DALOS|SC_NAME)
         )
@@ -2207,12 +2400,11 @@
     (defconst OUROBOROS|SC_NAME
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|OUROBOROS|SC_NAME)
         )
     )
-    (defconst ELITE|ID-SET                              "ELITE|ID-SET")
     (defschema DPTF|PropertiesSchema
         id:string
         owner-konto:string
@@ -2254,13 +2446,9 @@
         r-fee-exemption:[string]
         r-transfer:[string]
     )
-    (defschema DPTF|EliteIdSetSchema
-        ids:[string]
-    )
-    (deftable DPTF|EliteIdSetTable:{DPTF|EliteIdSetSchema})             
     (deftable DPTF|PropertiesTable:{DPTF|PropertiesSchema})             
     (deftable DPTF|RoleTable:{DPTF|RoleSchema})                         
-    (deftable DPTF|BalanceTable:{OuronetDalosV4.DPTF|BalanceSchema})    
+    (deftable DPTF|BalanceTable:{OuronetDalosV5.DPTF|BalanceSchema})    
     (defcap SECURE ()
         true
     )
@@ -2268,7 +2456,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_SenderWithReceiver (UR_Konto id) new-owner)
             (ref-DALOS::UEV_EnforceAccountExists new-owner)
@@ -2311,7 +2499,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (current-fee-target:string (UR_FeeTarget id))
                 (target-type:bool (ref-DALOS::UR_AccountType target))
                 (dalos-sc:string (ref-DALOS::GOV|DALOS|SC_NAME))
@@ -2346,7 +2534,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (fee-promile:decimal (UR_FeePromile id))
             )
             (enforce (or (= fee-promile -1.0) (and (>= fee-promile 0.0) (<= fee-promile 1000.0))) "Please Set up Fee Promile before Turning Fee Collection on !")
@@ -2365,7 +2553,7 @@
     (defcap AHU ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ah:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
             )
             (ref-DALOS::CAP_EnforceAccountOwnership ah)
@@ -2388,7 +2576,7 @@
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-U|INT:module{OuronetIntegersV2} U|INT)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (l1:integer (length name))
                 (l2:integer (length ticker))
                 (l3:integer (length decimals))
@@ -2420,7 +2608,7 @@
     (defcap DPTF|C>X_FREEZE (id:string account:string frozen:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_NotSmartOuronetAccount account)
             (CAP_Owner id)
@@ -2440,7 +2628,7 @@
     (defcap DPTF|C>X_TOGGLE-BURN-ROLE (id:string account:string toggle:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_NotSmartOuronetAccount account)
             (CAP_Owner id)
@@ -2460,7 +2648,7 @@
     (defcap DPTF|C>X_TOGGLE-MINT-ROLE (id:string account:string toggle:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_NotSmartOuronetAccount account)
             (CAP_Owner id)
@@ -2480,7 +2668,7 @@
     (defcap DPTF|C>X_TOGGLE-FEE-EXEMPTION-ROLE (id:string account:string toggle:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_NotSmartOuronetAccount account)
             (ref-DALOS::UEV_EnforceAccountType account true)
@@ -2501,7 +2689,7 @@
     (defcap DPTF|C>X_TOGGLE-TRANSFER-ROLE (id:string account:string toggle:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (special:[string] ["F|" "R|"])
                 (ft:string (take 2 id))
                 (iz-special:bool (contains ft special))
@@ -2536,7 +2724,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (lp-prefix:[string] ["S|" "W|" "P|"])
                 (ft:string (take 2 id))
                 (iz-lp:bool (contains ft lp-prefix))
@@ -2578,7 +2766,7 @@
         (UEV_Amount id amount)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (current-supply:decimal (UR_AccountSupply id account))
                 (debit-result:decimal (- current-supply amount))
                 (ouro-id:string (ref-DALOS::UR_OuroborosID))
@@ -2690,11 +2878,11 @@
         ,"r-fee-exemption"      : d
         ,"r-transfer"           : e}
     )
-    (defun UDC_TrueFungibleAccount:object{OuronetDalosV4.DPTF|BalanceSchema}
+    (defun UDC_TrueFungibleAccount:object{OuronetDalosV5.DPTF|BalanceSchema}
         (a:decimal b:bool c:bool d:bool e:bool f:bool g:string h:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UDC_TrueFungibleAccount a b c d e f g h)
         )
@@ -2836,16 +3024,6 @@
     (defun UR_Reservation:string (id:string)
         (at "reservation-link" (read DPTF|PropertiesTable id ["reservation-link"]))
     )
-    (defun UR_EliteIdSet:[string] ()
-        (with-default-read DPTF|EliteIdSetTable ELITE|ID-SET
-            {"ids" : []}
-            {"ids" := i}
-            i
-        )
-    )
-    (defun URC_IzEliteAurynClass:bool (id:string)
-        (and (!= id BAR) (contains id (UR_EliteIdSet)))
-    )
     (defun UR_Blessing:string (id:string)
         (let
             (
@@ -2854,6 +3032,27 @@
                 (needs-populate:bool (= temp {}))
             )
             (if needs-populate default-value (at "blessing-link" temp))
+        )
+    )
+    (defun URC_RecomputeEliteIdSet:[string] ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+            )
+            (let
+                (
+                    (ea:string (ref-DALOS::UR_EliteAurynID))
+                )
+                (filter (lambda (i:string) (!= i BAR))
+                    [ea
+                     (UR_Frozen ea)
+                     (UR_Reservation ea)
+                     (UR_Vesting ea)
+                     (UR_Sleeping ea)
+                     (UR_Hibernation ea)
+                     (UR_Blessing ea)]
+                )
+            )
         )
     )
     (defun UR_IzReservationOpen:bool (id:string)
@@ -2893,7 +3092,7 @@
     (defun UR_AccountSupply:decimal (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (URC_IzCoreDPTF id)
                 (ref-DALOS::UR_TF_AccountSupply account (= id (ref-DALOS::UR_OuroborosID)))
@@ -2908,7 +3107,7 @@
     (defun UR_AccountFrozenState:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (and
                 (if (URC_IzCoreDPTF id)
@@ -2926,7 +3125,7 @@
     (defun UR_AccountRoleBurn:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (or
                 (if (URC_IzCoreDPTF id)
@@ -2944,7 +3143,7 @@
     (defun UR_AccountRoleMint:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (or
                 (if (URC_IzCoreDPTF id)
@@ -2962,7 +3161,7 @@
     (defun UR_AccountRoleTransfer:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (or
                 (if (URC_IzCoreDPTF id)
@@ -2980,7 +3179,7 @@
     (defun UR_AccountRoleFeeExemption:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner:string (UR_Konto id))
             )
             (fold (or) false
@@ -3037,7 +3236,7 @@
         (UEV_id id)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro-id:string (ref-DALOS::UR_OuroborosID))
                 (ignis-id:string (ref-DALOS::UR_IgnisID))
                 (iz-ouro-defined:bool (not (= ouro-id BAR)))
@@ -3148,7 +3347,7 @@
     (defun URC_TreasuryLowestDispo:decimal ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
             )
             (UC_TreasuryLowestDispo
@@ -3691,7 +3890,7 @@
     (defun CAP_Owner (id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (UR_Konto id))
         )
@@ -3724,7 +3923,7 @@
         (with-capability (SECURE)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (swp-sc:string (ref-DALOS::GOV|SWP|SC_NAME))
                 )
                 (XB_IssueFree swp-sc [name] [ticker] [24] [false] [false] [true] [false] [false] [false] [true])
@@ -3794,7 +3993,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (f:bool false)
                 (tk:string (UC_IdAccount id account))
             )
@@ -4055,41 +4254,61 @@
             )
         )
     )
+    (defun XI_SyncEliteIdSet (id:string)
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+            )
+            (if (= id (ref-DALOS::UR_EliteAurynID))
+                (with-capability (P|DPTF|CALLER)
+                    (ref-DALOS::XE_SetEliteIdSet (URC_RecomputeEliteIdSet))
+                )
+                "not the Elite-Auryn id -- the class cache is unaffected"
+            )
+        )
+    )
     (defun XE_UpdateVesting (dptf:string dpof:string)
         (P|UEV_IMC)
         (update DPTF|PropertiesTable dptf
             {"vesting-link" : dpof}
         )
+        (with-capability (SECURE) (XI_SyncEliteIdSet dptf))
     )
     (defun XE_UpdateSleeping (dptf:string dpof:string)
         (P|UEV_IMC)
         (update DPTF|PropertiesTable dptf
             {"sleeping-link" : dpof}
         )
+        (with-capability (SECURE) (XI_SyncEliteIdSet dptf))
     )
     (defun XE_UpdateHibernation (dptf:string dpof:string)
         (P|UEV_IMC)
         (update DPTF|PropertiesTable dptf
             {"hibernation-link" : dpof}
         )
+        (with-capability (SECURE) (XI_SyncEliteIdSet dptf))
     )
     (defun XI_UpdateFrozen (core-dptf:string frozen-dptf:string)
         (require-capability (SECURE))
         (update DPTF|PropertiesTable core-dptf
             {"frozen-link" : frozen-dptf}
         )
+        (with-capability (SECURE) (XI_SyncEliteIdSet core-dptf))
     )
     (defun XI_UpdateBlessing (core-dptf:string blessed-dptf:string)
         (require-capability (SECURE))
         (update DPTF|PropertiesTable core-dptf
             {"blessing-link" : blessed-dptf}
         )
+        (with-capability (SECURE) (XI_SyncEliteIdSet core-dptf))
     )
     (defun XI_UpdateReserved (core-dptf:string reserved-dptf:string)
         (require-capability (SECURE))
         (update DPTF|PropertiesTable core-dptf
             {"reservation-link" : reserved-dptf}
         )
+        (with-capability (SECURE) (XI_SyncEliteIdSet core-dptf))
     )
     (defun XI_ToggleReservation (id:string toggle:bool)
         (require-capability (DPTF|S>TOGGLE_RESERVATION id toggle))
@@ -4163,7 +4382,7 @@
         (require-capability (DPTF|C>X_FREEZE id account toggle))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (URC_IzCoreDPTF id)
                 (ref-DALOS::XE_UpdateFreeze account (= id (ref-DALOS::UR_OuroborosID)) toggle)
@@ -4177,7 +4396,7 @@
         (require-capability (DPTF|C>X_TOGGLE-BURN-ROLE id account toggle))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (URC_IzCoreDPTF id)
                 (ref-DALOS::XE_UpdateBurnRole account (= id (ref-DALOS::UR_OuroborosID)) toggle)
@@ -4191,7 +4410,7 @@
         (require-capability (DPTF|C>X_TOGGLE-MINT-ROLE id account toggle))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (URC_IzCoreDPTF id)
                 (ref-DALOS::XE_UpdateMintRole account (= id (ref-DALOS::UR_OuroborosID)) toggle)
@@ -4205,7 +4424,7 @@
         (require-capability (DPTF|C>X_TOGGLE-FEE-EXEMPTION-ROLE id account toggle))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (URC_IzCoreDPTF id)
                 (ref-DALOS::XE_UpdateFeeExemptionRole account (= id (ref-DALOS::UR_OuroborosID)) toggle)
@@ -4219,7 +4438,7 @@
         (require-capability (DPTF|C>X_TOGGLE-TRANSFER-ROLE id account toggle))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (URC_IzCoreDPTF id)
                 (ref-DALOS::XE_UpdateTransferRole account (= id (ref-DALOS::UR_OuroborosID)) toggle)
@@ -4256,7 +4475,14 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+            )
+            (if (ref-DALOS::URC_IzEliteAurynClass id)
+                (with-capability (P|DPTF|CALLER)
+                    (ref-DALOS::XE_AdjustEliteTotal account
+                        (- new-balance (UR_AccountSupply id account)))
+                )
+                true
             )
             (if (URC_IzCoreDPTF id)
                 (with-capability (P|DPTF|CALLER)
@@ -4266,11 +4492,25 @@
             )
         )
     )
+    (defun A_RefreshEliteIdSet (patron:string executor:string)
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+            (with-capability (GOV|REFRESH_ELITE-ID-SET)
+                (with-capability (P|DPTF|CALLER)
+                    (ref-DALOS::XE_SetEliteIdSet (URC_RecomputeEliteIdSet))
+                )
+            )
+        )
+    )
     (defun A_UpdateTreasury (patron:string executor:string type:integer tdp:decimal tds:decimal)
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
             (with-capability (GOV|SET_TREASURY-DISPO type tdp tds)
@@ -4282,7 +4522,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (treasury:string (at 0 (ref-DALOS::UR_DemiurgoiID)))
                 (treasury-supply:decimal (UR_AccountSupply ouro treasury))
@@ -4298,7 +4538,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (treasury:string (at 0 (ref-DALOS::UR_DemiurgoiID)))
                 (treasury-supply:decimal (UR_AccountSupply ouro treasury))
@@ -4651,14 +4891,13 @@
 )
 
 
-;; --- tables for 05_DPTF.pact (6 defined) ---
+;; --- tables for 05_DPTF.pact (5 defined) ---
 ;; UPGRADE MODE: this module is assumed already deployed, so its
 ;; tables already exist and (create-table) would ABORT the whole
 ;; transaction. They are listed here, commented, for reference.
 ;; If any of these is NEW since the last deploy, uncomment JUST it.
 ;; (create-table P|T)
 ;; (create-table P|MT)
-;; (create-table DPTF|EliteIdSetTable)
 ;; (create-table DPTF|PropertiesTable)
 ;; (create-table DPTF|BalanceTable)
 ;; (create-table DPTF|RoleTable)
@@ -4678,7 +4917,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -4697,7 +4936,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -4807,7 +5046,7 @@
     (defconst ATS|SC_NAME
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|ATS|SC_NAME)
         )
@@ -4829,7 +5068,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_SenderWithReceiver (UR_Konto id) new-owner)
             (ref-DALOS::UEV_EnforceAccountExists new-owner)
@@ -4873,7 +5112,7 @@
     (defcap DPOF|S>X_FREEZE (id:string account:string frozen:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_NotSmartOuronetAccount account)
             (CAP_Owner id)
@@ -4887,7 +5126,7 @@
     (defcap DPOF|S>X_TOGGLE-ADD-QUANTITY-ROLE (id:string account:string toggle:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_NotSmartOuronetAccount account)
             (CAP_Owner id)
@@ -4901,7 +5140,7 @@
     (defcap DPOF|S>X_TOGGLE-BURN-ROLE (id:string account:string toggle:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_NotSmartOuronetAccount account)
             (CAP_Owner id)
@@ -4915,7 +5154,7 @@
     (defcap DPOF|S>X_SWITCH-CREATE-ROLE (id:string receiver:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (current:string (UR_Verum4 id))
             )
             (ref-DALOS::UEV_NotSmartOuronetAccount receiver)
@@ -4927,7 +5166,7 @@
     (defcap DPOF|S>X_TOGGLE-TRANSFER-ROLE (id:string account:string toggle:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (special:[string] ["V|" "Z|"])
                 (ft:string (take 2 id))
                 (iz-special:bool (contains ft special))
@@ -4949,7 +5188,7 @@
     (defcap DPOF|S>MOVE (id:string sender:string receiver:string method:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (and method (ref-DALOS::UR_AccountType receiver))
                 (ref-DALOS::CAP_EnforceAccountOwnership receiver)
@@ -4966,7 +5205,7 @@
         (id:string sender:string receiver-lst:[string] method:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (l:integer (length receiver-lst))
             )
@@ -4992,7 +5231,7 @@
     (defcap AHU ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ah:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
             )
             (ref-DALOS::CAP_EnforceAccountOwnership ah)
@@ -5024,7 +5263,7 @@
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-U|INT:module{OuronetIntegersV2} U|INT)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-U|INT::UEV_UniformList 
                 [
@@ -5050,7 +5289,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership client)
             (UEV_AccountAddQuantityState id client true)
@@ -5075,7 +5314,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (nonces-used:integer (UR_NoncesUsed id))
                 (owner:string (UR_Konto id))
             )
@@ -5106,7 +5345,7 @@
     (defcap DPOF|C>DEBIT (account:string id:string nonces:[integer] amounts:[decimal] wipe-mode:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (l1:integer (length nonces))
                 (l2:integer (length amounts))
@@ -5218,7 +5457,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership sender)
@@ -5234,7 +5473,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (l:integer (length receiver-lst))
                 (all-nonces:[integer] (UC_FlattenNoncesArray nonces-array))
@@ -5261,7 +5500,7 @@
         (enforce (contains vzh-tag [1 2 3]) "Invalid Vesting|Sleeping|Hibernation Tag")
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (main-special-id:string
                     (cond
                         ((= vzh-tag 1) (ref-DPTF::UR_Vesting main-dptf))
@@ -5686,7 +5925,7 @@
     (defun UR_R-Frozen:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (and
                 (with-default-read DPOF|T|AccountRoles (UC_IdAccount id account)
@@ -5701,7 +5940,7 @@
     (defun UR_R-AddQuantity:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (or
                 (with-default-read DPOF|T|AccountRoles (UC_IdAccount id account)
@@ -5716,7 +5955,7 @@
     (defun UR_R-Burn:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (or
                 (with-default-read DPOF|T|AccountRoles (UC_IdAccount id account)
@@ -5731,7 +5970,7 @@
     (defun UR_R-Create:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner:string (UR_Konto id))
             )
             (fold (or) false
@@ -5750,7 +5989,7 @@
     (defun UR_R-Transfer:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (or
                 (with-default-read DPOF|T|AccountRoles (UC_IdAccount id account)
@@ -5841,7 +6080,7 @@
     (defun URC_BrandingKonto:string (entity-id:string)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (parent:string (URCv_Parent entity-id))
             )
             (if (= parent entity-id) (UR_Konto entity-id) (ref-DPTF::UR_Konto parent))
@@ -6004,7 +6243,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             (ref-IGNIS::UDC_LegCumulator "special-of-link" (ref-DPTF::UR_Konto main-dptf))
         )
@@ -6095,7 +6334,7 @@
             (enforce (!= fourth BAR) "Sleeping LP Tokens not allowed for this operation")
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (parent:string (URCv_Parent id))
                 )
                 (if (= parent id)
@@ -6306,7 +6545,7 @@
             (if are-transfer-roles-active
                 (let
                     (
-                        (ref-DALOS:module{OuronetDalosV4} DALOS)
+                        (ref-DALOS:module{OuronetDalosV5} DALOS)
                         (ouroboros:string (ref-DALOS::GOV|OUROBOROS|SC_NAME))
                         (dalos:string (ref-DALOS::GOV|DALOS|SC_NAME))
                         (sender-transfer-role:bool (UR_R-Transfer id sender))
@@ -6327,7 +6566,7 @@
     (defun CAP_Owner (id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (UR_Konto id))
         )
@@ -6654,7 +6893,7 @@
         (with-capability (DPOF|C>UPDATE-SPECIAL main-dptf secondary-dpof vzh-tag)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 )
                 (cond
                     ((= vzh-tag 1)
@@ -6793,8 +7032,20 @@
     )
     (defun XI_UpdateAccountSupply (id:string account:string new-tas:decimal)
         (require-capability (SECURE))
-        (update  DPOF|T|AccountRoles (UC_IdAccount id account)
-            {"total-account-supply" : new-tas}
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+            )
+            (if (ref-DALOS::URC_IzEliteAurynClass id)
+                (with-capability (P|DPOF|CALLER)
+                    (ref-DALOS::XE_AdjustEliteTotal account
+                        (- new-tas (UR_AccountSupply id account)))
+                )
+                true
+            )
+            (update  DPOF|T|AccountRoles (UC_IdAccount id account)
+                {"total-account-supply" : new-tas}
+            )
         )
     )
     (defun AU_OrtoFungibleAccounts (keyz:[string])
@@ -6841,7 +7092,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-BRD:module{BrandingV3} BRD)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (parent:string (URCv_Parent entity-id))
                 (parent-owner:string
                     (if (= parent entity-id)
@@ -6916,7 +7167,7 @@
         (UEV_id id)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (create-role-account:string (UR_Verum4 id))
                 (f:bool false)
                 (role-oft-create-boolean:bool (if (= create-role-account account) true f))
@@ -7226,7 +7477,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -7244,7 +7495,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -7331,11 +7582,9 @@
         (let
             (
                 (ref-P|DALOS:module{OuronetPolicyV2} DALOS)
-                (ref-P|DPOF:module{OuronetPolicyV2} DPOF)
                 (mg:guard (create-capability-guard (P|ELITE|CALLER)))
             )
             (ref-P|DALOS::P|A_AddIMP mg)
-            (ref-P|DPOF::P|A_AddIMP mg)
         )
     )
     (defconst BAR                                       (CT_Bar))
@@ -7372,69 +7621,16 @@
     (defun URC_EliteAurynzSupply (account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                (ea-id:string (ref-DALOS::UR_EliteAurynID))
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
-            (if (!= ea-id BAR)
-                (let
-                    (
-                        (ea-supply:decimal (ref-DPTF::UR_AccountSupply ea-id account))
-                        (fea:string (ref-DPTF::UR_Frozen ea-id))
-                        (rea:string (ref-DPTF::UR_Reservation ea-id))
-                        (vea:string (ref-DPTF::UR_Vesting ea-id))
-                        (sea:string (ref-DPTF::UR_Sleeping ea-id))
-                        (hea:string (ref-DPTF::UR_Hibernation ea-id))
-                        (bea:string (ref-DPTF::UR_Blessing ea-id))
-                        (bea-supply:decimal
-                            (if (!= bea BAR)
-                                (ref-DPTF::UR_AccountSupply bea account)
-                                0.0
-                            )
-                        )
-                        (fea-supply:decimal
-                            (if (!= fea BAR)
-                                (ref-DPTF::UR_AccountSupply fea account)
-                                0.0
-                            )
-                        )
-                        (rea-supply:decimal
-                            (if (!= rea BAR)
-                                (ref-DPTF::UR_AccountSupply rea account)
-                                0.0
-                            )
-                        )
-                        (vea-supply:decimal
-                            (if (!= vea BAR)
-                                (ref-DPOF::UR_AccountSupply vea account)
-                                0.0
-                            )
-                        )
-                        (sea-supply:decimal
-                            (if (!= sea BAR)
-                                (ref-DPOF::UR_AccountSupply sea account)
-                                0.0
-                            )
-                        )
-                        (hea-supply:decimal
-                            (if (!= hea BAR)
-                                (ref-DPOF::UR_AccountSupply hea account)
-                                0.0
-                            )
-                        )
-                    )
-                    (fold (+) 0.0 [ea-supply fea-supply rea-supply vea-supply sea-supply hea-supply bea-supply])
-                )
-                0.0
-            )
+            (ref-DALOS::UR_EliteTotal account)
         )
     )
     (defun URC_DebWouldMove:bool (account:string delta:decimal)
         (let
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (now:decimal (URC_EliteAurynzSupply account))
             )
             (!= (ref-DALOS::UR_Elite-DEB account)
@@ -7444,27 +7640,16 @@
     (defun URC_IzIdEA:bool (id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ea-id:string (ref-DALOS::UR_EliteAurynID))
-                (fea:string (ref-DPTF::UR_Frozen ea-id))
-                (rea:string (ref-DPTF::UR_Reservation ea-id))
-                (vea:string (ref-DPTF::UR_Vesting ea-id))
-                (sea:string (ref-DPTF::UR_Sleeping ea-id))
-                (hea:string (ref-DPTF::UR_Hibernation ea-id))
-                (bea:string (ref-DPTF::UR_Blessing ea-id))
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
-            (and
-                (!= id BAR)
-                (contains id [ea-id fea rea vea sea hea bea])
-            )
+            (ref-DALOS::URC_IzEliteAurynClass id)
         )
     )
     (defun XE_UpdateEliteSingle (id:string account:string)
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (iz-elite-auryn:bool (URC_IzIdEA id))
                 (a-type:bool (ref-DALOS::UR_AccountType account))
             )
@@ -7483,7 +7668,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (iz-elite-auryn:bool (URC_IzIdEA id))
                 (s-type:bool (ref-DALOS::UR_AccountType sender))
                 (r-type:bool (ref-DALOS::UR_AccountType receiver))

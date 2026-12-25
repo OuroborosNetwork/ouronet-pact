@@ -143,7 +143,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -178,7 +178,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -353,7 +353,7 @@
     (defconst DALOS|SC_NAME
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|DALOS|SC_NAME)
         )
@@ -361,7 +361,7 @@
     (defconst ATS|SC_NAME
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|ATS|SC_NAME)
         )
@@ -369,7 +369,7 @@
     (defconst OUROBOROS|SC_NAME
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|OUROBOROS|SC_NAME)
         )
@@ -377,7 +377,7 @@
     (defconst VST|SC_NAME
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|VST|SC_NAME)
         )
@@ -399,7 +399,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro-amount:decimal (ref-DALOS::UR_TF_AccountSupply executee true))
                 (account-type:bool (ref-DALOS::UR_AccountType executee))
             )
@@ -461,8 +461,8 @@
     (defcap DPTF|C>X-TRANSMUTE (id:string transmuter:string amount:decimal) 
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             ;;1]Ownership (included in the <XB_DebitTrueFungible>)
             ;;2]Transferability (not needed for transmute)
@@ -514,7 +514,7 @@
         @event
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (min-move:decimal (ref-DPTF::UR_MinMove id))
             )
             (if (!= min-move 0.0)
@@ -530,8 +530,8 @@
         (id:string sender:string receiver:string method:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             ;;1]Ownership
             (ref-DALOS::CAP_EnforceAccountOwnership sender)
@@ -557,8 +557,8 @@
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 ;;
                 (l1:integer (length id-lst))
                 (l2:integer (length transfer-amount-lst))
@@ -637,7 +637,7 @@
         @event
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (min-move:decimal (ref-DPTF::UR_MinMove id))
             )
             (if (!= min-move 0.0)
@@ -654,8 +654,8 @@
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (l1:integer (length receiver-lst))
                 (l2:integer (length transfer-amount-lst))
             )
@@ -713,8 +713,8 @@
     (defun UDC_GetDispoData:object{UtilityDptfV2.DispoData} (account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (a-id:string (ref-DALOS::UR_AurynID))
                 (ea-id:string (ref-DALOS::UR_EliteAurynID))
@@ -758,7 +758,7 @@
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             (fold
                 (lambda
@@ -773,7 +773,7 @@
     (defun UC_BulkFees:[decimal] (id:string transfer-amount-lst:[decimal])
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             (fold
                 (lambda
@@ -792,7 +792,7 @@
         (let
             (
                 (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (dispo-data:object{UtilityDptfV2.DispoData} (UDC_GetDispoData account))
                 (max-dispo:decimal (ref-U|DPTF::UC_OuroDispo dispo-data))
                 (account-type:bool (ref-DALOS::UR_AccountType account))
@@ -808,8 +808,8 @@
             \ The Virtual Ouro is the maximum Ouro the Account is able to spend"
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ouro-id:string (ref-DALOS::UR_OuroborosID))
                 (ouro:decimal (ref-DPTF::UR_AccountSupply ouro-id account))
                 (smart-treasury:string (at 0 (ref-DALOS::UR_DemiurgoiID)))
@@ -828,7 +828,7 @@
         @doc "Computes the amount the <receiver> gets when transfering DPTFs"
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 ;;
                 (tc:integer (at "type" (URC_TransferClasses id sender receiver amount)))
             )
@@ -875,7 +875,7 @@
     (defun URC_IzSimpleTransfer:bool (id:string sender:string receiver:string amount:decimal)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 ;;
                 (fee-toggle:bool (ref-DPTF::UR_FeeToggle id))
                 (fee-promile:decimal (ref-DPTF::UR_FeePromile id))
@@ -903,7 +903,7 @@
         \ Class 3   : [DPTF|C>CLASS-3-BULK-ELITE]       [6]     (T + F + U) With Fee + Update"
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 ;;
                 (iz-simple-transfer-for-bulk:bool 
                     (URC_IzSimpleTransferForBulk id sender transfer-amount-lst)
@@ -928,7 +928,7 @@
     (defun URC_IzSimpleTransferForBulk:bool (id:string sender:string transfer-amount-lst:[decimal])
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 ;;
                 (fee-toggle:bool (ref-DPTF::UR_FeeToggle id))
                 (fee-promile:decimal (ref-DPTF::UR_FeePromile id))
@@ -958,7 +958,7 @@
     (defun URC_IzTrueFungibleEliteAuryn:bool (id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ea-id:string (ref-DALOS::UR_EliteAurynID))
             )
             (if (= id ea-id) true false)
@@ -967,51 +967,43 @@
     (defun URC_IzTrueFungibleUnity:bool (id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (u-id:string (ref-DALOS::UR_UnityID))
             )
             (if (= id u-id) true false)
         )
     )
     (defun URC_AreTrueFungiblesEliteAurynz:bool (id:string)
-        @doc "Is <id> an Elite-Auryn TRUE-fungible -- the token itself, or its frozen or \
-            \ reservation counterpart? \
+        @doc "Is <id> an Elite-Auryn-CLASS token? Delegates to `DALOS::URC_IzEliteAurynClass`. \
             \ \
-            \ BAR IS EXCLUDED FIRST, AND THIS IS THE SECOND COPY OF A FIX (2026-12-25). \
-            \ `ELITE::URC_IzIdEA` was given exactly this guard on 2026-12-23 after the raw \
-            \ `contains` answered TRUE for BAR -- and therefore for every \"this slot is unset\" \
-            \ sentinel in the system. This predicate had the identical fault and did not get the \
-            \ fix, because nothing connected the two copies. Live, `rea` IS BAR, so before this \
-            \ line the function answered TRUE for `id = BAR`. No live caller passes BAR, which is \
-            \ why it was never seen -- the same thing that was true of the first copy until a \
-            \ measurement found it. \
+            \ THE NAME NOW OVER-NARROWS THE ANSWER, DELIBERATELY. It used to test the TRUE-fungible \
+            \ third of the class -- native, frozen, reservation -- because a second hand-written \
+            \ list lived here. Since V81 there is ONE list, cached in DALOS, covering all seven \
+            \ buckets, so this answers for the whole class. That is strictly safer for every \
+            \ caller: each of them is asking \"must this movement update an Elite tier\", and the \
+            \ DPOF buckets change the total exactly as the DPTF ones do. \
             \ \
-            \ TWO COPIES OF A PREDICATE IS THE DEFECT; the guard is only the symptom. Prefer \
-            \ `ELITE::URC_IzIdEA` in new code -- it covers all SIX buckets rather than three."
+            \ WHY IT WAS A COPY AT ALL, and what the copy cost. On 2026-12-23 `ELITE::URC_IzIdEA` \
+            \ was fixed to exclude BAR -- the counterpart readers answer BAR for an unconfigured \
+            \ slot, so a raw `contains` was TRUE for every \"unset\" sentinel in the system. THIS \
+            \ copy had the identical fault and did not get the fix, because nothing connected the \
+            \ two. On 2026-12-25 both were found to omit BLESSING as well. Two copies of a \
+            \ predicate is the defect; the missing guard and the missing bucket were its symptoms. \
+            \ \
+            \ THE NAME IS KEPT because its callers are unchanged and a rename would have been \
+            \ churn; what changed is that it no longer decides anything for itself."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ea-id:string (ref-DALOS::UR_EliteAurynID))
-                (fea:string (ref-DPTF::UR_Frozen ea-id))
-                (rea:string (ref-DPTF::UR_Reservation ea-id))
-                ;;BLESSED, added 2026-12-25. It belongs HERE and not in the DPOF half because the
-                ;;`B|` sibling is a TRUE fungible -- `UR_Blessing` is declared on DPTF, next to
-                ;;`UR_Frozen` and `UR_Reservation`, while vesting/sleeping/hibernation resolve to
-                ;;DPOF tokens and are outside this predicate's remit by construction.
-                ;;`VST::C_Bless` leg 3 is a `TFT::C_Transfer` of `B|dptf`, so without this term
-                ;;THIS MODULE did not recognise the token it was being asked to move.
-                (bea:string (ref-DPTF::UR_Blessing ea-id))
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
-            (and (!= id BAR) (contains id [ea-id fea rea bea]))
+            (ref-DALOS::URC_IzEliteAurynClass id)
         )
     )
-    ;;
     (defun URCx_CPF_RT-RBT:[decimal] (id:string native-fee-amount:decimal)
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (rt-ats-pairs:[string] (ref-DPTF::UR_RewardToken id))
                 (rbt-ats-pairs:[string] (ref-DPTF::UR_RewardBearingToken id))
@@ -1065,7 +1057,7 @@
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ats-pairs:[string] (ref-DPTF::UR_RewardBearingToken id))
                 (ats-pairs-bool:[bool] (URCx_NFR-Boolean_RT-RBT id ats-pairs false))
                 (milestones:integer (length (ref-U|LST::UC_Search ats-pairs-bool true)))
@@ -1080,7 +1072,7 @@
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (ats-pairs:[string] (ref-DPTF::UR_RewardToken id))
                 (ats-pairs-bool:[bool] (URCx_NFR-Boolean_RT-RBT id ats-pairs true))
@@ -1138,7 +1130,7 @@
         (let
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (prec:integer (ref-DPTF::UR_Decimals id))
             )
             (ref-U|ATS::UCv_SplitBalanceWithBooleans prec amount milestones boolean)
@@ -1187,8 +1179,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 ;;
                 (ouro-id:string (ref-DALOS::UR_OuroborosID))
                 (a-id:string (ref-DALOS::UR_AurynID))
@@ -1440,7 +1432,7 @@
             \ why an operation that costs nothing still needs a minimum."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (= id (ref-DALOS::UR_IgnisID))
                 (enforce (>= amount CT_IGNIS_TRANSMUTE_MINIMUM)
@@ -1452,7 +1444,7 @@
     (defun UEV_Minimum (id:string amount:decimal)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (min-move-read:decimal (ref-DPTF::UR_MinMove id))
                 (precision:integer (ref-DPTF::UR_Decimals id))
                 (min-move:decimal
@@ -1468,7 +1460,7 @@
     (defun UEV_DispoLocker (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (type:bool (ref-DALOS::UR_AccountType account))
                 (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 (ouro-amount:decimal (ref-DALOS::UR_TF_AccountSupply account true))
@@ -1483,7 +1475,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (verum-five:[string] (ref-DPTF::UR_Verum5 id))
                 (lvf:integer (length verum-five))
                 (transfer-roles:integer
@@ -1524,7 +1516,7 @@
         (require-capability (DPTF|C>X-TRANSMUTE id transmuter transmute-amount))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (dispo-data:object{UtilityDptfV2.DispoData} (UDC_GetDispoData transmuter))
             )
             (ref-DPTF::XB_DebitTrueFungible id transmuter transmute-amount dispo-data false)
@@ -1537,7 +1529,7 @@
         (require-capability (DPTF|C>X-TRANSFER id sender receiver method))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (dispo-data:object{UtilityDptfV2.DispoData} (UDC_GetDispoData sender))
             )
             (ref-DPTF::XB_DebitTrueFungible id sender transfer-amount dispo-data false)
@@ -1549,7 +1541,7 @@
         (require-capability (DPTF|C>X-TRANSFER id sender receiver method))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (dispo-data:object{UtilityDptfV2.DispoData} (UDC_GetDispoData sender))
             )
             (ref-DPTF::XB_DebitTrueFungible id sender transfer-amount dispo-data false)
@@ -1561,7 +1553,7 @@
     (defun XI_ComplexCredit (id:string receiver:string transfer-amount:decimal)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (dalos:string DALOS|SC_NAME)
                 (fees:[decimal] (ref-DPTF::URC_Fee id transfer-amount))
                 (primary-fee:decimal (at 0 fees))
@@ -1586,7 +1578,7 @@
     (defun XI_DynamicUpdateEliteAccount (account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (type:bool (ref-DALOS::UR_AccountType account))
             )
             (if (not type)
@@ -1599,7 +1591,7 @@
     (defun XI_DirectUpdateEliteAccount (account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-ELITE:module{EliteV3} ELITE)
                 (elite-aurynz:decimal (ref-ELITE::URC_EliteAurynzSupply account))
             )
@@ -1622,7 +1614,7 @@
                 )
                 (let
                     (
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                         (dalos:string DALOS|SC_NAME)
                         (fees:[decimal] (UC_BulkFees id transfer-amount-lst))
                         (primary-fee:decimal (at 0 fees))
@@ -1651,7 +1643,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             (map
                 (lambda
@@ -1678,8 +1670,8 @@
     (defun XI_CreditPrimaryFee (id:string pf:decimal native:bool)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (rt:bool (ref-DPTF::URC_IzRT id))
                 (rbt:bool (ref-DPTF::URC_IzRBT id))
                 (target:string (ref-DPTF::UR_FeeTarget id))
@@ -1763,7 +1755,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             (if (!= still-fee 0.0)
                 (ref-DPTF::XB_CreditTrueFungible id target still-fee)
@@ -1776,7 +1768,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             (if (!= burn-fee 0.0)
                 (ref-DPTF::XBv_UpdateSupply id burn-fee false)
@@ -1789,7 +1781,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (ats:string (ref-ATS::GOV|ATS|SC_NAME))
             )
@@ -1818,8 +1810,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-ATS:module{AutostakeV4} ATS)
                     ;;
                     (ouro-id:string (ref-DALOS::UR_OuroborosID))
@@ -2026,7 +2018,7 @@
                 (
                     (ref-U|LST:module{StringProcessorV2} U|LST)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (contains-eazs:bool (UC_ContainsEliteAurynz id-lst))
                     (l:integer (length id-lst))
                     (folded-obj:[object{IgnisCollectorV4.OutputCumulator}]
@@ -2093,7 +2085,7 @@
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (contains-eazs:bool (UC_ContainsEliteAurynz id-lst))
                 (l:integer (length id-lst))
                 (folded-obj:[object{IgnisCollectorV4.OutputCumulator}]

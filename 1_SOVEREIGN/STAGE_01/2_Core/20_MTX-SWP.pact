@@ -109,7 +109,7 @@
     (defcap GOV|MTX-SWP_ADMIN ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (master:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
                 (g1:guard GOV|MD_MTX-SWP)
                 (g2:guard (ref-DALOS::UR_AccountGuard master))
@@ -128,7 +128,7 @@
     (defun GOV|SWP|SC_NAME ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|SWP|SC_NAME)
         )
@@ -136,7 +136,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -181,7 +181,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -840,7 +840,7 @@
                 (
                     (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                     ;;
@@ -895,9 +895,9 @@
                     (with-capability (MTX-SWP|C>ADD-FROZEN-LQ swpair frozen-dptf ld)
                         (let
                             (
-                                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                                (ref-DALOS:module{OuronetDalosV5} DALOS)
                                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                                 (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
                                 ;;
@@ -1042,7 +1042,7 @@
                     (with-capability (MTX-SWP|C>ADD-SLEEPING-LQ account swpair sleeping-dpof nonce ld)
                         (let
                             (
-                                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                                (ref-DALOS:module{OuronetDalosV5} DALOS)
                                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
@@ -1175,7 +1175,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     ;;GS-04 REPAIR (2026-09-14). This step used to build its own cumulator inline
                     ;;while INFO_SWP|Issue*Pool previewed it through SWPI::URCi_Issue -- a reader

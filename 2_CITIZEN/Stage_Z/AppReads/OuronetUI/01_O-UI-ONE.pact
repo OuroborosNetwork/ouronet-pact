@@ -88,7 +88,7 @@
     (defcap GOV|O_UI_ONE_ADMIN ()      (enforce-guard GOV|MD_O-UI-ONE))
     ;;{G5}  functions
     (defun GOV|Demiurgoi ()
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS)) (ref-DALOS::GOV|Demiurgoi))
     )
 
     ;;<=========================================================================>
@@ -171,8 +171,8 @@
             \ SilverStoaPillar, GoldenStoaPillar. Every zone that needs a pair id calls this, \
             \ so the policy lives in exactly one place."
         (let
-            ( (ref-DALOS:module{OuronetDalosV4} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF) )
+            ( (ref-DALOS:module{OuronetDalosV5} DALOS)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF) )
             [ (UC_PickId (ref-DPTF::UR_RewardBearingToken (ref-DALOS::UR_AurynID))
                          OuronetIdsV1.IDX_AURYNDEX)
               (UC_PickId (ref-DPTF::UR_RewardBearingToken (ref-DALOS::UR_EliteAurynID))
@@ -200,7 +200,7 @@
               (s:string (at 2 ids))
               (g:string (at 3 ids))
               (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
               (hid:string (ref-DPTF::UR_Hibernation
                             (ref-ATS::UR_ColdRewardBearingToken g))) )
             {"zone-ok"  : true
@@ -258,7 +258,7 @@
             \ reason it is not folded in with the global zones."
         (let*
             ( (ref-U|CT:module{OuronetConstantsV2} U|CT)
-              (ref-DALOS:module{OuronetDalosV4} DALOS)
+              (ref-DALOS:module{OuronetDalosV5} DALOS)
               (ref-ELITE:module{EliteV3} ELITE)
               (ref-ATS:module{AutostakeV4} ATS)
               (ref-SWPI:module{SwapperIssueV5} SWPI)
@@ -299,7 +299,7 @@
             \ wanted, it belongs in its own function so that needing it cannot take the rest \
             \ of the zone down with it."
         (let
-            ( (ref-DALOS:module{OuronetDalosV4} DALOS)
+            ( (ref-DALOS:module{OuronetDalosV5} DALOS)
               (ref-SWP:module{SwapperV5} SWP) )
             {"zone-ok"          : true
             ,"ignis-collection" : (if (ref-DALOS::UR_VirtualToggle) "ON" "OFF")
@@ -315,7 +315,7 @@
     (defun URC_ResidentIgnis:string (account:string)
         @doc "The account's resident IGNIS. One read, no composition -- kept separate because \
             \ it is the single value the header needs that cannot fail for any global reason."
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS))
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS))
             (UC_Amount (ref-DALOS::UR_TF_AccountSupply account false))
         )
     )

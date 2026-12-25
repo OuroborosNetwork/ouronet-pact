@@ -25,7 +25,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (id:string "DHOC-98c486052a51")
@@ -49,7 +49,7 @@
 (env-sigs [{ "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (id:string "DHOC-98c486052a51")
     )

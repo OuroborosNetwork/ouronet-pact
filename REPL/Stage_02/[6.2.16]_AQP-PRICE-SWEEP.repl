@@ -67,7 +67,7 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (medium:decimal (ref-DALOS::UR_UsagePrice "ignis|medium"))
         (biggest:decimal (ref-DALOS::UR_UsagePrice "ignis|biggest"))
     )

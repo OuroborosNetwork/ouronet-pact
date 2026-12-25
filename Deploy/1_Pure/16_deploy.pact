@@ -98,7 +98,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -109,7 +109,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
@@ -126,7 +126,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -270,7 +270,7 @@
     (defun XI_ResettleIfDebMoved:string (ouronet-account:string deb-before:decimal)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (= deb-before (ref-DALOS::UR_Elite-DEB ouronet-account))
                 "deb unchanged -- no score update needed"
@@ -295,7 +295,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -322,7 +322,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (touched:[string] (distinct (+ executee-lst [executor])))
                     (debs-pre:[decimal]
                         (map (lambda (a:string) (ref-DALOS::UR_Elite-DEB a)) touched))
@@ -345,10 +345,10 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -370,10 +370,10 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -392,10 +392,10 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -414,10 +414,10 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -436,7 +436,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
@@ -457,9 +457,9 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-account:decimal (ref-DALOS::UR_Elite-DEB account))
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-ELITE:module{EliteV3} ELITE)
                     (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 )
@@ -478,7 +478,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-sender:decimal (ref-DALOS::UR_Elite-DEB sender))
                     (deb-pre-receiver:decimal (ref-DALOS::UR_Elite-DEB receiver))
                     (ref-ELITE:module{EliteV3} ELITE)
@@ -500,7 +500,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
@@ -522,7 +522,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
@@ -544,7 +544,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
@@ -566,7 +566,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
@@ -588,7 +588,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
@@ -610,7 +610,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
@@ -632,7 +632,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
@@ -654,7 +654,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-account:decimal (ref-DALOS::UR_Elite-DEB account))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
@@ -676,7 +676,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -702,7 +702,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -728,7 +728,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (touched:[string] (distinct (+ executee-lst [executor])))
                     (debs-pre:[decimal]
                         (map (lambda (a:string) (ref-DALOS::UR_Elite-DEB a)) touched))
@@ -753,7 +753,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-output:decimal (ref-DALOS::UR_Elite-DEB freeze-output))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -779,7 +779,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -805,7 +805,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -831,7 +831,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-output:decimal (ref-DALOS::UR_Elite-DEB bless-output))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -857,7 +857,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -883,7 +883,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -909,7 +909,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
@@ -931,7 +931,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -957,7 +957,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -983,7 +983,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
@@ -1005,7 +1005,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1031,7 +1031,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1057,7 +1057,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1083,7 +1083,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
@@ -1105,7 +1105,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
@@ -1127,7 +1127,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1153,7 +1153,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1179,7 +1179,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-ELITE:module{EliteV3} ELITE)
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
@@ -1199,7 +1199,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-ELITE:module{EliteV3} ELITE)
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
@@ -1222,7 +1222,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
                     (ref-ELITE:module{EliteV3} ELITE)
@@ -1261,7 +1261,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
                     (ref-ELITE:module{EliteV3} ELITE)
@@ -1302,7 +1302,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-ELITE:module{EliteV3} ELITE)
                     (ref-VST:module{VestingV5} VST)
@@ -1323,7 +1323,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-ELITE:module{EliteV3} ELITE)
                     (ref-VST:module{VestingV5} VST)
@@ -1344,7 +1344,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1367,7 +1367,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
@@ -1390,7 +1390,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
@@ -1411,7 +1411,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
@@ -1430,7 +1430,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
@@ -1451,7 +1451,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
@@ -1469,7 +1469,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
@@ -1487,7 +1487,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
@@ -1521,7 +1521,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -1532,7 +1532,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no executor Functions can be executed")
@@ -1545,7 +1545,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -1631,7 +1631,7 @@
     (defun P|A_Define ()
         (let
             (
-                (ref-P|TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                (ref-P|TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
                 (ref-P|DPDC:module{OuronetPolicyV2} DPDC)
                 (ref-P|IGNIS:module{OuronetPolicyV2} IGNIS)
@@ -1658,7 +1658,7 @@
         (with-capability (P|TALOS-SUMMONER)
             (let
                 (
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-DPDC:module{DpdcV4} DPDC)
                     (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                     (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
@@ -1683,7 +1683,7 @@
         (with-capability (P|TALOS-SUMMONER)
             (let
                 (
-                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-G:module{OuronetDalosV5} DALOS)
                     (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 )
                 (ref-DEMIPAD::A_ToggleOpenForBusiness (ref-DALOS-G::GOV|DALOS|SC_NAME) executor asset-id toggle)
@@ -1694,7 +1694,7 @@
         (with-capability (P|TALOS-SUMMONER)
             (let
                 (
-                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-G:module{OuronetDalosV5} DALOS)
                     (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 )
                 (ref-DEMIPAD::A_DefinePrice (ref-DALOS-G::GOV|DALOS|SC_NAME) executor asset-id price)
@@ -1705,7 +1705,7 @@
         (with-capability (P|TALOS-SUMMONER)
             (let
                 (
-                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-G:module{OuronetDalosV5} DALOS)
                     (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 )
                 (ref-DEMIPAD::A_ToggleRetrieval (ref-DALOS-G::GOV|DALOS|SC_NAME) executor asset-id toggle)
@@ -1732,7 +1732,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                     (retrieval-amount:decimal (ref-DEMIPAD::URv_Funds asset-id type))

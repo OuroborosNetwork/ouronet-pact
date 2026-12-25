@@ -363,7 +363,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -403,7 +403,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -1303,7 +1303,7 @@
             \ gate and becomes the test for whether the sweep is NEEDED."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 ;;
                 (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
@@ -1780,7 +1780,7 @@
         (let
             (
                 (ref-SWP:module{SwapperV5} SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (ref-DPDC:module{DpdcV4} DPDC)
                 (ref-EQUITY:module{EquityV7} EQUITY)
@@ -1857,7 +1857,7 @@
             \ for the reverse direction. DEFECT-LEDGER."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (c:integer (UR_AQP|PoolAqpClass pool-id))
                 (asset-id:string (UR_AQP|PoolAssetId pool-id))
                 (core-ok:bool
@@ -2482,7 +2482,7 @@
             \ the callers branch on -- an absent twin contributes nothing rather than refusing."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (asset:string (UR_AQP|PoolAssetId pool-id))
             )
             {"native"   : asset
@@ -3318,7 +3318,7 @@
         @doc "aqp-class 0..4 and asset-id existence / shape for that class (native id only at issue)."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (ref-DPDC:module{DpdcV4} DPDC)
@@ -3611,7 +3611,7 @@
         @doc "Stake paths: beneficiary must exist and be an activated standard (non-principal) Ouronet account."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_EnforceAccountExists beneficiary-id)
             (ref-DALOS::UEV_EnforceAccountType beneficiary-id false)
@@ -3621,7 +3621,7 @@
         @doc "Reject R| reserved; validate DPTF id exists via DPTF::UEV_id."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             (enforce (not (URC_DptfStakeIsReservedLeg dptf-id)) "Reserved DPTF (R|) cannot be staked")
             (ref-DPTF::UEV_id dptf-id)
@@ -3669,7 +3669,7 @@
         @doc "Issue / pre-pool: tx sender must own the canonical asset for aqp-class and asset-id."
         (let 
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (URC_AqpOwnerKontoFromClassAndAsset aqp-class asset-id))
         )
@@ -3678,7 +3678,7 @@
         @doc "Post-issue pool governance: tx sender must own the canonical asset behind pool-id (URC_AqpOwnerKonto)."
         (let 
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (URC_AqpOwnerKonto pool-id))
         )
@@ -3687,7 +3687,7 @@
         @doc "Stake / unstake: tx sender must own owner-id (depositor of tokens)."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership owner-id)
         )

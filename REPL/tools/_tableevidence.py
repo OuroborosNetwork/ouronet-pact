@@ -271,24 +271,35 @@ SHIPPING = {
     # failure in a comment nobody re-read. Same job, two mechanisms, and only one of them has
     # never needed a human to notice.
     #
-    # FILLED 2026-12-25 FOR PureV81, the Elite-total choke-point round. `DPTF|EliteIdSetTable`
-    # caches the set of Elite-Auryn-class token ids so the per-account balance choke point
-    # (`DPTF::XI_UpdateBalance`) can answer "is this id Elite-class" in ONE local read instead of
-    # the SEVEN counterpart reads `URC_IzIdEA` costs. That predicate runs on every per-account
-    # balance write in the system -- every transfer, mint, swap leg and LP move -- so seven reads
-    # would have been a chain-wide tax levied to protect one token.
+    # WRITTEN AND THEN DELETED ON 2026-12-26, WITHOUT EVER BEING SENT -- PureV81, the
+    # Elite-total choke point. Kept because the reason the entry disappeared IS the design, and
+    # this queue is where the next person will look for it.
     #
-    # DPTF is live, so its create-tables are suppressed in upgrade mode, and `NEW_MODULES` cannot
-    # serve because it is per-MODULE: using it would un-suppress `P|T`, `P|MT`,
-    # `DPTF|PropertiesTable`, `DPTF|BalanceTable` and `DPTF|RoleTable`, all of which exist, and
-    # `create-table` aborts the whole transaction on the first one that already does.
+    # Three tables were queued here: `DALOS|EliteIdSetTable` (the Elite-Auryn-class id cache),
+    # `DALOS|EliteTotalTable` (the per-account running total that makes a single choke point
+    # possible) and `DALOS|EliteSwitchTable` (its kill switch). All three are now FIELDS on tables
+    # that already exist -- `elite-id-set` and `elite-choke-point` on `DALOS|PropertiesSchema`,
+    # `elite-total` on `DALOS|AccountSchemaV2`, beside `ouroboros` and `ignis`.
     #
-    # ORDERING MATTERS HERE AND THE REASON IS THE V76 LESSON ABOVE: an EMPTY cache does not
-    # degrade, it LIES. `URC_IzEliteAurynClass` reads it with `with-default-read` and an absent
-    # row is indistinguishable from "no token is Elite-class", which would make the choke point
-    # skip every Elite-Auryn movement silently. So the create and the first `A_RefreshEliteIdSet`
-    # must be ONE transaction, and the choke point stays behind its switch until both have run.
-    "DPTF.DPTF|EliteIdSetTable":       "Deploy/PureV81/02_MANUAL_create-elite-tables.pact",
+    # WHY, AND IT IS A DEPLOY WINDOW RATHER THAN TIDINESS. `with-default-read` defaults an absent
+    # ROW; on an absent TABLE it ABORTS. The choke point reads the id cache on EVERY per-account
+    # balance write of EVERY token in the system, so a new table would mean that between DALOS's
+    # upgrade and this transaction every such write fails -- a chain-wide outage lasting however
+    # long the gap is. Every previous entry in this queue was for a table read only by new code
+    # paths; this one would have been read by the hottest path on chain, immediately.
+    #
+    # A FIELD ON A LIVE TABLE HAS NO SUCH WINDOW. An absent column answers `{}` and the reader
+    # defaults it. Verified in a REPL before the change rather than assumed: `(read T k ["f"])` on
+    # a row written before the column existed returns `{}`, an `update` creates the column, and
+    # the read-back is correct. `DPTF::UR_Blessing` and `UR_Hibernation` are the same pattern in
+    # this tree, added for the same reason.
+    #
+    # WHAT IT COSTS INSTEAD, because a field is not free: `elite-total` still needs a BACKFILL --
+    # 0.0 is right for an account that never held Elite-Auryn and wrong for one that does -- and
+    # the two `insert DALOS|AccountTable` sites had to carry the new column. A backfill is a
+    # top-level fixup block (StoicSyntax 7.24), not a module function, so it leaves no permanent
+    # dead surface. The hazard traded away was an abort; the hazard kept is a stale number that
+    # `_elitedrift.py` reports.
 }
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case

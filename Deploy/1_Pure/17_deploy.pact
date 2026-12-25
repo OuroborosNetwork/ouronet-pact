@@ -69,7 +69,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -98,7 +98,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -214,7 +214,7 @@
         @event
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (spark-id:string (UR_SparkID))
                 (remaining-supply:decimal (ref-DPTF::UR_AccountSupply spark-id DEMIPAD|SC_NAME))
                 (amount:decimal (dec sparks-amount))
@@ -228,7 +228,7 @@
         @event
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (spark-id:string (UR_SparkID))
                 (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
             )
@@ -243,7 +243,7 @@
         (compose-capability (GOV|SPARK_ADMIN))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (spark-id:string (UR_SparkID))
                 (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
             )
@@ -290,7 +290,7 @@
     (defun UR_FrozenSparkID:string ()
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             (ref-DPTF::UR_Frozen (UR_SparkID))
         )
@@ -298,8 +298,8 @@
     (defun UR_Sparks (account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (spark-id:string (UR_SparkID))
                 (f-spark-id:string (UR_FrozenSparkID))
             )
@@ -326,8 +326,8 @@
                 (ref-coin:module{stoa-ns.fungible-v1} coin)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
                 (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -393,7 +393,7 @@
         (let
             (
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (spark-id:string (UR_SparkID))
                 (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account))
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
@@ -461,8 +461,8 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-VST:module{VestingV5} VST)
                 (spark-id:string (UR_SparkID))
@@ -484,7 +484,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (spark-id:string (UR_SparkID))
                 (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
                 (redemption-value:decimal (floor (* (URC_SparkRedemptionCost) redemption-quantity) 12))
@@ -526,12 +526,12 @@
     )
     (defun XI_RedeemSparks 
         (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
-        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF))
+        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF))
             (require-capability (SECURE))
             (let
                 (
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -555,12 +555,12 @@
         ))
     (defun XI_CustomRedeemSparks 
         (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal custom-stoa-pid:decimal)
-        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF))
+        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF))
             (require-capability (SECURE))
             (let
                 (
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -605,7 +605,7 @@
         (with-capability (SPARK|C>REEDEM-ALL account-to-redeem)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (spark-id:string (UR_SparkID))
                     (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
                 )
@@ -617,7 +617,7 @@
         (with-capability (SPARK|C>REEDEM-ALL account-to-redeem)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (spark-id:string (UR_SparkID))
                     (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
                 )
@@ -659,7 +659,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -688,7 +688,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -860,8 +860,8 @@
         (let
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 (share-pid:decimal (UR_DollarSharePrice))
                 (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -877,8 +877,8 @@
     (defun URC_NonceCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 (share-costs:object{DemiourgosLaunchpadV3.Costs} (URC_ShareCosts))
                 (nonce-value-in-shares:integer (URC_NonceValueInShares nonce))
@@ -894,8 +894,8 @@
     (defun URC_NonceAmountCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer amount:integer)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 (nonce-costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceCosts nonce))
                 (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
@@ -1038,7 +1038,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -1067,7 +1067,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -1235,8 +1235,8 @@
         (let
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 (q-pid:decimal (UR_QuitessencePrice))
                 (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -1252,8 +1252,8 @@
     (defun URC_NonceCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 (q-costs:object{DemiourgosLaunchpadV3.Costs} (URC_QuintessenceCosts))
                 (nonce-value-in-quintessence:integer (UC_NonceQuintessence nonce))
@@ -1269,8 +1269,8 @@
     (defun URC_NonceAmountCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer amount:integer)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 (nonce-costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceCosts nonce))
                 (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
@@ -1419,7 +1419,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -1453,7 +1453,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -1642,7 +1642,7 @@
     (defun UR_KpayLeft:decimal ()
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (KpayID:string (UR_KpayID))
                 (resident-amount:decimal (ref-DPTF::UR_AccountSupply KpayID DEMIPAD|SC_NAME))
                 (left-for-sale:decimal (* 0.4 resident-amount))
@@ -1713,8 +1713,8 @@
                 (ref-coin:module{stoa-ns.fungible-v1} coin)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
                 (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
                 (k-account:string (ref-DALOS::UR_AccountStoa account))
@@ -1864,7 +1864,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -1888,7 +1888,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -2024,7 +2024,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership account)
             (compose-capability (STOAICO|ADMIN))
@@ -2034,8 +2034,8 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (v-usd-id:string (UR_Global10))
             )
             (ref-DALOS::UEV_EnforceAccountExists account)
@@ -2048,7 +2048,7 @@
         (compose-capability (STOAICO|ADMIN))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (v-usd-id:string (UR_Global10))
                 (user-score:decimal (UR_User1 account))
             )
@@ -2063,7 +2063,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (iz-account:bool (UR_IzAccount account))
             )
             (ref-DALOS::CAP_EnforceAccountOwnership account)
@@ -2257,7 +2257,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (wSTOA-supply:decimal (URC_ClaimableRewards account))
                 (urSTOA-supply:decimal (dec (UR_User2 account)))
@@ -2541,11 +2541,11 @@
         )
     )
     (defun A_InitialiseDistributionVault (account:string)
-        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF))
+        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF))
             (with-capability (INIT-ICO-DISTRIBUTION)
                 (let
                     (
-                        (ref-DALOS:module{OuronetDalosV4} DALOS)
+                        (ref-DALOS:module{OuronetDalosV5} DALOS)
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                         (dptf-ids:list 
                             (ref-TS01-C1::DPTF|C_Issue account account
@@ -2736,7 +2736,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -2747,7 +2747,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
@@ -2760,7 +2760,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -2846,7 +2846,7 @@
     (defun P|A_Define ()
         (let
             (
-                (ref-P|TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                (ref-P|TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 (ref-P|SPARK:module{OuronetPolicyV2} DEMIPAD-SPARK)
                 (ref-P|SNAKES:module{OuronetPolicyV2} DEMIPAD-SNAKES)
                 (ref-P|CUSTODIANS:module{OuronetPolicyV2} DEMIPAD-CUSTODIANS)
@@ -2877,7 +2877,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
                 )
                 (ref-SPARK::C_BuySparks patron buyer sparks-amount iz-native max-cost)
@@ -2909,7 +2909,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-SNAKES:module{SaleSnakesV4} DEMIPAD-SNAKES)
                 )
                 (ref-SNAKES::C_Acquire patron buyer nonce amount iz-native max-cost)
@@ -2921,7 +2921,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-CUSTODIANS:module{SaleCustodiansV4} DEMIPAD-CUSTODIANS)
                 )
                 (ref-CUSTODIANS::C_Acquire patron buyer nonce amount iz-native max-cost)
@@ -2933,7 +2933,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-KPAY:module{StoicPayV5} DEMIPAD-STOICPAY)
                     (acquisition-text:string (ref-KPAY::C_BuyStoicPay patron buyer kpay-amount iz-native max-cost))
                 )
@@ -2969,7 +2969,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -2977,7 +2977,7 @@
     (defun GOV|SWP|SC_NAME ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|SWP|SC_NAME)
         )
@@ -3880,7 +3880,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
@@ -4046,7 +4046,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )

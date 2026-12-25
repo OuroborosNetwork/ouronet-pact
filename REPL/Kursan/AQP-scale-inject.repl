@@ -97,7 +97,7 @@
         (ouro-id:string "OURO-98c486052a51")
         (elite-id:string "ELITEAURYN-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)

@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 1 of 19
 ;; This is STEP 1 of 20 in the full sequence (see Deploy/MANIFEST.md).
 ;; NOTHING precedes it.
-;; 20 source file(s), 398,646 gas measured in the REPL gas model, 325,789 bytes
+;; 20 source file(s), 398,646 gas measured in the REPL gas model, 328,187 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact
@@ -26,7 +26,7 @@
 ;;   1_SOVEREIGN/STAGE_01/1_Utilities/13_U_BFS.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact
 ;;
-;; TOTAL: 5 interface(s), 15 module(s), 19 table(s)
+;; TOTAL: 6 interface(s), 15 module(s), 19 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact
 ;;      interface  StoaPolicyV1
@@ -79,6 +79,7 @@
 ;;   -- 1_SOVEREIGN/STAGE_01/1_Utilities/13_U_BFS.pact
 ;;      module     U|BFS
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact
+;;      interface  OuronetDalosV5
 ;;      module     DALOS
 ;;      table      P|T
 ;;      table      P|MT
@@ -5698,13 +5699,190 @@
 ;; ===== 1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact ===================
 ;; OuronetPolicyV2: already deployed and unchanged -- see LIVE_INTERFACES
 
-;; OuronetDalosV4: already deployed and unchanged -- see LIVE_INTERFACES
-
+(interface OuronetDalosV5
+    @doc "Interface exposing the DALOS public API — the sovereign identity, account and \
+        \ ledger core. Declares the account and ledger readers, account-ownership \
+        \ enforcement, virtual-gas and action-price readers, and the governance hooks \
+        \ that other Ouronet modules reference for account authority."
+    (defun GOV|DALOS|SC_STOA-NAME ())
+    (defun GOV|DALOS|GUARD ())
+    (defun GOV|Demiurgoi ())
+    (defun GOV|DalosKey ())
+    (defun GOV|AutostakeKey ())
+    (defun GOV|VestingKey ())
+    (defun GOV|LiquidKey ())
+    (defun GOV|OuroborosKey ())
+    (defun GOV|SwapKey ())
+    (defun GOV|DHVKey ())
+    (defun GOV|DALOS|SC_NAME ())
+    (defun GOV|ATS|SC_NAME ())
+    (defun GOV|VST|SC_NAME ())
+    (defun GOV|LIQUID|SC_NAME ())
+    (defun GOV|OUROBOROS|SC_NAME ())
+    (defun GOV|SWP|SC_NAME ())
+    (defun GOV|DHV1|SC_NAME ())
+    (defun GOV|DHV2|SC_NAME ())
+    (defun GOV|DALOS|PBL ())
+    (defun GOV|ATS|PBL ())
+    (defun GOV|VST|PBL ())
+    (defun GOV|LIQUID|PBL ())
+    (defun GOV|OUROBOROS|PBL ())
+    (defun GOV|SWP|PBL ())
+    (defun GOV|DHV|PBL ())
+    (defschema DPTF|BalanceSchema
+        @doc "Schema that Stores Account Balances for DPTF Tokens (True Fungibles)\
+            \ Key for the Table is a string composed of: <DPTF id> + BAR + <account> \
+            \ This ensure a single entry per DPTF id per account. \
+            \ As an Exception OUROBOROS and IGNIS Account Data is Stored at the DALOS Account Level"
+        balance:decimal
+        frozen:bool
+        role-burn:bool
+        role-mint:bool
+        role-fee-exemption:bool
+        role-transfer:bool
+        id:string
+        account:string
+    )
+    (defschema CanonicalStoaIds
+        @doc "#65fL Phase 8b: OURO/WSTOA/SSTOA's canonical token ids, all 3 read together \
+            \ in ONE table read (all 3 live on the same DALOS|PropertiesTable row) — \
+            \ for a caller (SWPI::URC_WorthWSTOA and its FromRaw/FromGraph siblings) that \
+            \ previously needed all 3 identities via 3 separate UR_OuroborosID/ \
+            \ UR_WrappedStoaID/UR_SilverStoaID calls, each independently re-reading the \
+            \ same row. Field names match DALOS|PropertiesSchema's own field names \
+            \ exactly, so the read is a pure passthrough — no renaming/reconstruction."
+        gas-source-id:string      
+        wrapped-stoa-id:string    
+        silver-stoa-id:string     
+    )
+    (defun CT_Info ())
+    (defun CT_VirtualGasData ())
+    (defun UDC_TrueFungibleAccount:object{DPTF|BalanceSchema}
+        (a:decimal b:bool c:bool d:bool e:bool f:bool g:string h:string)
+    )
+    (defun UDC_BlankTrueFungible:object{DPTF|BalanceSchema} (account:string))
+    (defun UR_StoaLedger:[string] (stoa:string))
+    (defun UR_GAP:bool ())
+    (defun UR_DemiurgoiID:[string] ())
+    (defun UR_UnityID:string ())
+    (defun UR_OuroborosID:string ())
+    (defun UR_OuroborosPrice:decimal ())
+    (defun UR_IgnisID:string ())
+    (defun UR_AurynID:string ())
+    (defun UR_EliteAurynID:string ())
+    (defun UR_WrappedStoaID:string ())
+    (defun UR_SilverStoaID:string ())
+    (defun UR_CanonicalStoaIds:object{CanonicalStoaIds} ())
+    (defun UR_GoldenStoaID:string ())
+    (defun UR_UrStoaID:string ())
+    (defun UR_DispoType:integer ())
+    (defun UR_DispoTDP:decimal ())
+    (defun UR_DispoTDS:decimal ())
+    (defun UR_OuroAutoPriceUpdate:bool ())
+    (defun UR_Tanker:string ())
+    (defun UR_VirtualToggle:bool ())
+    (defun UR_VirtualSpent:decimal ())
+    (defun UR_NativeToggle:bool ())
+    (defun UR_AccountCreationStoa:bool ())
+    (defun UR_NativeSpent:decimal ())
+    (defun UR_AutoFuel:bool ())
+    (defun UR_UsagePrice:decimal (action:string))
+    (defun UR_AccountPublicKey:string (account:string))
+    (defun UR_AccountGuard:guard (account:string))
+    (defun UR_AccountStoa:string (account:string))
+    (defun UR_AccountSovereign:string (account:string))
+    (defun UR_AccountGovernor:guard (account:string))
+    (defun UR_AccountProperties:[bool] (account:string))
+    (defun UR_AccountType:bool (account:string))
+    (defun UR_AccountPayableAs:bool (account:string))
+    (defun UR_AccountPayableBy:bool (account:string))
+    (defun UR_AccountPayableByMethod:bool (account:string))
+    (defun UR_AccountNonce:integer (account:string))
+    (defun UR_Elite (account:string))
+    (defun UR_Elite-Class (account:string))
+    (defun UR_Elite-Name (account:string))
+    (defun UR_Elite-Tier (account:string))
+    (defun UR_Elite-Tier-Major:integer (account:string))
+    (defun UR_Elite-Tier-Minor:integer (account:string))
+    (defun UR_Elite-DEB (account:string))
+    (defun UR_EliteIdSet:[string] ())
+    (defun URC_IzEliteAurynClass:bool (id:string))
+    (defun UR_EliteTotal:decimal (account:string))
+    (defun UR_EliteChokePointLive:bool ())
+    (defun UR_TrueFungible:object{DPTF|BalanceSchema} (account:string snake-or-gas:bool))
+    (defun UR_TF_AccountSupply:decimal (account:string snake-or-gas:bool))
+    (defun UR_TF_AccountRoleBurn:bool (account:string snake-or-gas:bool))
+    (defun UR_TF_AccountRoleMint:bool (account:string snake-or-gas:bool))
+    (defun UR_TF_AccountRoleTransfer:bool (account:string snake-or-gas:bool))
+    (defun UR_TF_AccountRoleFeeExemption:bool (account:string snake-or-gas:bool))
+    (defun UR_TF_AccountFreezeState:bool (account:string snake-or-gas:bool))
+    (defun UR_AutonomicRoles:bool (account:string))
+    (defun URC_IgnisGasDiscount:decimal (account:string))
+    (defun URC_StoaGasDiscount:decimal (account:string))
+    (defun URC_GasDiscount:decimal (account:string native:bool))
+    (defun URC_SplitSTOAPrices:[decimal] (account:string stoa-price:decimal))
+    (defun URC_SplitSTOAPricesFull:[decimal] (stoa-price:decimal))
+    (defun URC_Transferability:bool (sender:string receiver:string method:bool))
+    (defun UEV_NotSmartOuronetAccount (account:string))
+    (defun UEV_StandardAccOwn (account:string))
+    (defun UEV_SmartAccOwn (account:string))
+    (defun UEV_EnforceAccountExists (dalos-account:string))
+    (defun UEV_EnforceAccountType (account:string smart:bool))
+    (defun UEV_EnforceTransferability (sender:string receiver:string method:bool))
+    (defun UEV_SenderWithReceiver (sender:string receiver:string))
+    (defun UEV_StoaCollectionState (state:bool))
+    (defun UEV_IgnisCollectionState (state:bool))
+    (defun UEV_IgnisCollectionRequirements ())
+    (defun UEV_Glyph (account:string))
+    (defun CAP_EnforceAccountOwnership (account:string))
+    (defun XB_UpdateOuroPrice (price:decimal))
+    (defun XE_UpdateTreasury (type:integer tdp:decimal tds:decimal))
+    (defun XE_IgnisIncrement (native:bool increment:decimal))
+    (defun XE_IncrementOuronetAccountNonce (account:string))
+    (defun XE_UpdateElite (account:string amount:decimal))
+    (defun XE_SetEliteIdSet (ids:[string]))
+    (defun XE_AdjustEliteTotal (account:string delta:decimal))
+    (defun XB_UpdateBalance (account:string snake-or-gas:bool new-balance:decimal))
+    (defun XE_UpdateFreeze (account:string snake-or-gas:bool new-freeze:bool))
+    (defun XE_UpdateBurnRole (account:string snake-or-gas:bool new-burn:bool))
+    (defun XE_UpdateMintRole (account:string snake-or-gas:bool new-mint:bool))
+    (defun XE_UpdateFeeExemptionRole (account:string snake-or-gas:bool new-fee-exemption:bool))
+    (defun XE_UpdateTransferRole (account:string snake-or-gas:bool new-transfer:bool))
+    (defun A_MigrateLiquidFunds:decimal (patron:string executor:string migration-target-stoa-account:string))
+    (defun A_SetEliteChokePointLive (patron:string executor:string live:bool))
+    (defun A_ToggleOAPU (patron:string executor:string oapu:bool))
+    (defun A_ToggleGAP (patron:string executor:string gap:bool))
+    (defun A_DeploySmartAccount (executor:string guard:guard stoa:string sovereign:string public:string))
+    (defun A_DeployStandardAccount (executor:string guard:guard stoa:string public:string))
+    (defun A_ToggleGasCollection (patron:string executor:string native:bool toggle:bool))
+    (defun A_ToggleAccountCreationStoa (patron:string executor:string toggle:bool))
+    (defun A_SetIgnisSourcePrice (patron:string executor:string price:decimal))
+    (defun A_SetAutoFueling (patron:string executor:string toggle:bool))
+    (defun A_UpdatePublicKey (patron:string executor:string new-public:string))
+    (defun A_UpdateUsagePrice (patron:string executor:string action:string new-price:decimal))
+    (defun C_ControlSmartAccount
+        (patron:string executor:string payable-as-smart-contract:bool payable-by-smart-contract:bool payable-by-method:bool)
+    )
+    (defun C_DeploySmartAccount (executor:string guard:guard stoa:string sovereign:string public:string))
+    (defun C_DeployStandardAccount (executor:string guard:guard stoa:string public:string))
+    (defun C_RotateGovernor (patron:string executor:string governor:guard))
+    (defun C_RotateGuard (patron:string executor:string new-guard:guard safe:bool))
+    (defun C_RotateStoa (patron:string executor:string stoa:string))
+    (defun C_RotateSovereign (patron:string executor:string new-sovereign:string))
+    (defun UC_GuardProtocol:string (g:guard))
+    (defun UEV_EnforceGuardProtocol (g:guard is-keyset-based:bool))
+    (defun UEV_enforce-notional-at-floor:bool ())
+    (defun URH_AccountCounter ())
+    (defun URH_AccountCount:integer ())
+    (defun URH_AccountKeys:[string] ())
+    (defun GOV|MD_DALOS|GUARD:guard ())
+    (defun GOV|SC_DALOS|GUARD:guard ())
+)
 (module DALOS GOV
     (implements stoa-ns.gas-payer-v1)
     (implements stoa-ns.StoaAccountReaderV1)
     (implements OuronetPolicyV2)
-    (implements OuronetDalosV4)
+    (implements OuronetDalosV5)
     (defconst DALOS|GAS-BUDGET                          2000000)
     (defconst DALOS|GAS-PRICE-HEADROOM-ANU              100)
     (defcap GAS_PAYER:bool (user:string limit:integer price:decimal)
@@ -5989,6 +6167,8 @@
         treasury-dynamic-promille:decimal
         treasury-static-tds:decimal
         ouro-auto-price-via-swaps:bool      
+        elite-id-set:[string]
+        elite-choke-point:bool
     )
     (defschema DALOS|GasManagementSchema
         virtual-gas-tank:string             
@@ -6014,8 +6194,9 @@
         payable-by-method:bool
         nonce:integer
         elite:object{DALOS|EliteSchema}
-        ouroboros:object{OuronetDalosV4.DPTF|BalanceSchema}
-        ignis:object{OuronetDalosV4.DPTF|BalanceSchema}
+        elite-total:decimal
+        ouroboros:object{OuronetDalosV5.DPTF|BalanceSchema}
+        ignis:object{OuronetDalosV5.DPTF|BalanceSchema}
     )
     (defschema DALOS|EliteSchema
         class:string
@@ -6064,7 +6245,7 @@
     (defcap AHU ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ah:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
             )
             (ref-DALOS::CAP_EnforceAccountOwnership ah)
@@ -6182,7 +6363,7 @@
         )
     )
     (defun CT_Info ()                                   (at 0 ["DalosInformation"]))
-    (defun UDC_TrueFungibleAccount:object{OuronetDalosV4.DPTF|BalanceSchema}
+    (defun UDC_TrueFungibleAccount:object{OuronetDalosV5.DPTF|BalanceSchema}
         (a:decimal b:bool c:bool d:bool e:bool f:bool g:string h:string)
         {"balance"              : a
         ,"frozen"               : b
@@ -6193,7 +6374,7 @@
         ,"id"                   : g
         ,"account"              : h}
     )
-    (defun UDC_BlankTrueFungible:object{OuronetDalosV4.DPTF|BalanceSchema} (account:string)
+    (defun UDC_BlankTrueFungible:object{OuronetDalosV5.DPTF|BalanceSchema} (account:string)
         (UDC_TrueFungibleAccount 0.0 false false false false false BAR account)
     )
     (defun UC_GuardProtocol:string (g:guard)
@@ -6249,7 +6430,7 @@
     (defun UR_SilverStoaID:string ()
         (at "silver-stoa-id" (read DALOS|PropertiesTable DALOS|INFO ["silver-stoa-id"]))
     )
-    (defun UR_CanonicalStoaIds:object{OuronetDalosV4.CanonicalStoaIds} ()
+    (defun UR_CanonicalStoaIds:object{OuronetDalosV5.CanonicalStoaIds} ()
         (read DALOS|PropertiesTable DALOS|INFO ["gas-source-id" "wrapped-stoa-id" "silver-stoa-id"])
     )
     (defun UR_GoldenStoaID:string ()
@@ -6376,7 +6557,34 @@
     (defun UR_Elite-DEB (account:string)
         (at "deb" (UR_Elite account))
     )
-    (defun UR_TrueFungible:object{OuronetDalosV4.DPTF|BalanceSchema}
+    (defun UR_EliteIdSet:[string] ()
+        (let
+            (
+                (temp (read DALOS|PropertiesTable DALOS|INFO ["elite-id-set"]))
+            )
+            (if (= temp {}) [] (at "elite-id-set" temp))
+        )
+    )
+    (defun URC_IzEliteAurynClass:bool (id:string)
+        (and (!= id BAR) (contains id (UR_EliteIdSet)))
+    )
+    (defun UR_EliteTotal:decimal (account:string)
+        (let
+            (
+                (temp (read DALOS|AccountTable account ["elite-total"]))
+            )
+            (if (= temp {}) 0.0 (at "elite-total" temp))
+        )
+    )
+    (defun UR_EliteChokePointLive:bool ()
+        (let
+            (
+                (temp (read DALOS|PropertiesTable DALOS|INFO ["elite-choke-point"]))
+            )
+            (if (= temp {}) true (at "elite-choke-point" temp))
+        )
+    )
+    (defun UR_TrueFungible:object{OuronetDalosV5.DPTF|BalanceSchema}
         (account:string snake-or-gas:bool)
         (if snake-or-gas
             (with-default-read DALOS|AccountTable account
@@ -6635,6 +6843,7 @@
             , "payable-by-method"           : true
             , "nonce"                       : 0
             , "elite"                       : DALOS|PLEB
+            , "elite-total"                 : 0.0
             , "ouroboros"                   : (UDC_BlankTrueFungible account)
             , "ignis"                       : (UDC_BlankTrueFungible account)
             }
@@ -6656,6 +6865,7 @@
                 , "payable-by-method"           : false
                 , "nonce"                       : 0
                 , "elite"                       : DALOS|PLEB
+                , "elite-total"                 : 0.0
                 , "ouroboros"                   : (UDC_BlankTrueFungible account)
                 , "ignis"                       : (UDC_BlankTrueFungible account)
                 }
@@ -6805,7 +7015,28 @@
             )
         )
     )
-    (defun XI_UpdateTF (account:string snake-or-gas:bool new-obj:object{OuronetDalosV4.DPTF|BalanceSchema})
+    (defun XE_SetEliteIdSet (ids:[string])
+        (P|UEV_IMC)
+        (update DALOS|PropertiesTable DALOS|INFO
+            {"elite-id-set" : ids}
+        )
+    )
+    (defun XE_AdjustEliteTotal (account:string delta:decimal)
+        (P|UEV_IMC)
+        (if (UR_EliteChokePointLive)
+            (let
+                (
+                    (new-total:decimal (+ (UR_EliteTotal account) delta))
+                )
+                (update DALOS|AccountTable account
+                    {"elite-total" : new-total}
+                )
+                (XE_UpdateElite account new-total)
+            )
+            "Elite choke point disarmed -- the stored total is NOT tracking reality"
+        )
+    )
+    (defun XI_UpdateTF (account:string snake-or-gas:bool new-obj:object{OuronetDalosV5.DPTF|BalanceSchema})
         (require-capability (SECURE))
         (if snake-or-gas
             (update DALOS|AccountTable account
@@ -6909,6 +7140,15 @@
             )
         )
     )
+    (defun A_SetEliteChokePointLive (patron:string executor:string live:bool)
+        (P|UEV_IMC)
+        (CAP_EnforceAccountOwnership executor)
+        (with-capability (GOV|DALOS_ADMIN)
+            (update DALOS|PropertiesTable DALOS|INFO
+                {"elite-choke-point" : live}
+            )
+        )
+    )
     (defun A_ToggleOAPU (patron:string executor:string oapu:bool)
         (P|UEV_IMC)
         (CAP_EnforceAccountOwnership executor)
@@ -7003,7 +7243,7 @@
             ,"ignis"        : (AUx_UpdateTrueFungibleObject (UR_TrueFungible account false) account)}
         )
     )
-    (defun AUx_UpdateTrueFungibleObject:object{OuronetDalosV4.DPTF|BalanceSchema}
+    (defun AUx_UpdateTrueFungibleObject:object{OuronetDalosV5.DPTF|BalanceSchema}
         (input-obj:object account:string)
         (let
             (

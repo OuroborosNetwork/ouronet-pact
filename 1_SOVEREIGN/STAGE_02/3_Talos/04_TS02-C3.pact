@@ -596,7 +596,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -615,7 +615,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
@@ -646,7 +646,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -754,7 +754,7 @@
     (defun P|A_Define ()
         (let
             (
-                (ref-P|TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                (ref-P|TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 (ref-P|ANK:module{OuronetPolicyV2} AQP-ANK)
                 (ref-P|SCR:module{OuronetPolicyV2} AQP-SCORE)
                 (ref-P|AQP:module{OuronetPolicyV2} AQP-POOL)
@@ -995,7 +995,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
             )
             (compose-capability (P|ADMINISTRATIVE-SUMMONER))
@@ -1679,7 +1679,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ANK::C_IssueTrueFungibleAnchor 
@@ -1705,7 +1705,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ANK::C_IssueSemiFungibleAnchor 
@@ -1731,7 +1731,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ANK::C_IssueNonFungibleAnchor 
@@ -1757,7 +1757,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ANK::C_IssueNonFungibleSetAnchor
@@ -2525,7 +2525,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-AQP::C_Issue patron executor pool-name asset-id aqp-class)
@@ -2546,7 +2546,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2564,7 +2564,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2582,7 +2582,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2600,7 +2600,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -3615,7 +3615,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-G:module{OuronetDalosV5} DALOS)
                     (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
@@ -3685,7 +3685,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-G:module{OuronetDalosV5} DALOS)
                     (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
                     ;;THE GASLESS PATRON, RESOLVED LOCALLY -- the same source URC_Gassless reads, so the two
                     ;;cannot drift. `GASLESS-PATRON` is a defconst in 01_TS01-A, not in this module.
@@ -3724,7 +3724,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-G:module{OuronetDalosV5} DALOS)
                     (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
                     ;;THE GASLESS PATRON, RESOLVED LOCALLY -- the same source URC_Gassless reads, so the two
                     ;;cannot drift. `GASLESS-PATRON` is a defconst in 01_TS01-A, not in this module.
@@ -3764,7 +3764,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-G:module{OuronetDalosV5} DALOS)
                     (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
                     ;;THE GASLESS PATRON, RESOLVED LOCALLY -- the same source URC_Gassless reads, so the two
                     ;;cannot drift. `GASLESS-PATRON` is a defconst in 01_TS01-A, not in this module.
@@ -4072,7 +4072,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-FVT::C_Issue patron executor fvt-name fvt-class common-denominator)
@@ -4101,7 +4101,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-FVT::C_IssueMultipletFamily
@@ -4124,7 +4124,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -4145,7 +4145,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -4275,7 +4275,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -4359,7 +4359,7 @@
             (let*
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
@@ -4420,7 +4420,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -4453,7 +4453,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -4474,7 +4474,7 @@
             (let
                 (
                     (ref-MTX-AQP:module{AqpMtxV3} MTX-AQP)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 )
                 (let
                     (
@@ -4495,7 +4495,7 @@
             (let
                 (
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 )
                 ;; READ BEFORE THE SWEEP. `XE_SweepRevokeAnchor` removes the anchor, so these two
@@ -4526,7 +4526,7 @@
             (let
                 (
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 )
                 ;; Same ordering hazard as the single-tx twin above, plus one difference: the
@@ -4562,7 +4562,7 @@
             (let
                 (
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 )
                 (let
                     (
@@ -4594,9 +4594,9 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (bal-before:decimal (ref-DPTF::UR_AccountSupply reward-dptf-id executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -4672,7 +4672,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-G:module{OuronetDalosV5} DALOS)
                     (ref-EVCT:module{AcquisitionRewardEvictionV7} AQP-EVCT)
                     ;;THE GASLESS PATRON, RESOLVED LOCALLY. `GASLESS-PATRON` is a defconst in
                     ;;01_TS01-A, not something every Talos module has, and the bare name reads as a
@@ -4738,7 +4738,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-G:module{OuronetDalosV5} DALOS)
                     (ref-EVCT:module{AcquisitionRewardEvictionV7} AQP-EVCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
@@ -4780,7 +4780,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS-G:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-G:module{OuronetDalosV5} DALOS)
                     (ref-EVCT:module{AcquisitionRewardEvictionV7} AQP-EVCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )

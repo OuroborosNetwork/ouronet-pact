@@ -306,7 +306,7 @@
                 account-raw
             )
         )
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C4:module{TalosStageOne_ClientFourV10} TS01-C4)
         (ref-CODEX:module{CodexV5} CODEX)
         (stoa-fee:decimal (ref-CODEX::UC_StoicTagStoaFee tag-name))
@@ -524,7 +524,7 @@
                 account-raw
             )
         )
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C4:module{TalosStageOne_ClientFourV10} TS01-C4)
         (ref-CODEX:module{CodexV5} CODEX)
         (stoa-fee:decimal (ref-CODEX::UC_StoicTagStoaFee tag-name))

@@ -143,7 +143,7 @@
     (let
         (
             (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-            (ref-DALOS:module{OuronetDalosV4} DALOS)
+            (ref-DALOS:module{OuronetDalosV5} DALOS)
             (split-stoa:[decimal]
                 (ref-DALOS::URC_SplitSTOAPrices
                     KST.ANHD
@@ -210,7 +210,7 @@
     (let
         (
             (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
-            (ref-DALOS:module{OuronetDalosV4} DALOS)
+            (ref-DALOS:module{OuronetDalosV5} DALOS)
             (split-stoa:[decimal]
                 (ref-DALOS::URC_SplitSTOAPrices
                     KST.ANHD
@@ -264,7 +264,7 @@
 (print "--- [TX-01 - Initialise Movie Booster aka Spark · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
                 KST.ANHD
@@ -280,7 +280,7 @@
     (let
         (
             (ref-VST:module{VestingV5} VST)
-            (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+            (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
             (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
             (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
@@ -771,7 +771,7 @@
     (let
         (
             (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-            (ref-DALOS:module{OuronetDalosV4} DALOS)
+            (ref-DALOS:module{OuronetDalosV5} DALOS)
             (split-stoa:[decimal]
                 (ref-DALOS::URC_SplitSTOAPrices
                     KST.ANHD
@@ -833,7 +833,7 @@
 (print "--- [TX-11M - #11M deploy the 5 live StoicPay team accounts (COMPANY + VENTURE1..4) for the buy-side split · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (ah-key:string (+ (ref-U|CT::CT_NS_USE) ".dh_ah-keyset"))
         (fake-pbl:string "9G.CgcAjiI89ICnk45mxx63hwkBe5G71sIqfEta0ugkzF7EB6cy55BtzlFa27jDGE7Kn7ChljCmkcIsrDw9JwzJECieGLB5Jlkz9Blo6iJct6uxIA1u64Hr7HKa93EAiCwJJBBKAojJtwupEsvspH1jjGxKyFsb8fbfnJm1rAKxcIzcFILmmdHFaICfFpnbJG6tJu0HM9JCJ7MBCE7C2LiqvE6Fc1hqCeAdGHxDp7sGquI0wl2l08aa6wlKvwu44jgqF8mqDnCyjpxHuttEqjs4h9IJ28kmB53ppwoznt16rjzeMl21n3rwfI2es56rp5xavCabDacyCuonniz72L5d7dq3ptIEiuggEyLIIGe9sadH6eaMyitcmKaH7orgFz6d9kL9FKorBr06owFg328wFhCIlCFpwIzokmo47xKKt5kBzhyodBAjhCqayuHBue4oDhoA21A2H9ut9gApMuxokcmsi7Bd1kitrfJAy1GkrGiBK5dvlhgshcnGaG3vhkCm6dI5idCGjDEodivvDbgyI6zaajHvIMdBtrGvuKnxvsBulkbaDbk2wIdKwrK")
@@ -876,7 +876,7 @@
 (print "--- [TX-01 - Initialise Movie Booster aka Spark · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
                 KST.ANHD
@@ -1003,8 +1003,8 @@
     (
         (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
         (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
         (ref-coin:module{stoa-ns.fungible-v1} coin)
@@ -1270,8 +1270,8 @@
     (
         (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
         (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (asset:string "DHOC-98c486052a51")
         (dest:string KST.EMMA)
         (wstoa:string (ref-DALOS::UR_WrappedStoaID))
@@ -1530,7 +1530,7 @@
         (ref-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-coin:module{stoa-ns.fungible-v1} coin)
         (asset:string "DHOC-98c486052a51")
         (buyer:string KST.EMMA)
@@ -1771,7 +1771,7 @@
         (ref-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-coin:module{stoa-ns.fungible-v1} coin)
         (asset:string "E|DH-98c486052a51")
         (buyer:string KST.EMMA)
@@ -1910,7 +1910,7 @@
                       [] } ])
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
                     (pad:string DEMIPAD-SPARK.DEMIPAD|SC_NAME)
                 )
@@ -1961,8 +1961,8 @@
 (print "--- [TX-SPK-02 - SPARK|C_RedemFewSparks: liquid Sparks become FROZEN Sparks + wSTOA · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
     )
     (let ((w:string (ref-DALOS::UR_WrappedStoaID)))
@@ -1989,8 +1989,8 @@
 ;;wSTOA payment would miss the half of the trade that stays with them.
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
         (ref-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
         (spark-id:string "SPARK-98c486052a51")
@@ -2061,8 +2061,8 @@
 (print "--- [TX-SPK-03 - SPARK|C_RedemAllSparks empties the liquid balance exactly · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
         (ref-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
         (spark-id:string "SPARK-98c486052a51")

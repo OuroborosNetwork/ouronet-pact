@@ -51,7 +51,7 @@
 )
 
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DemiourgosPactTrueFungibleV5
+(interface DemiourgosPactTrueFungibleV6
     @doc "Exposes most of the Functions related to True-Fungibles"
 
     ;;<=========================================================================>
@@ -89,7 +89,7 @@
     ;;
     ;;  [UDC]
     ;;
-    (defun UDC_TrueFungibleAccount:object{OuronetDalosV4.DPTF|BalanceSchema} (a:decimal b:bool c:bool d:bool e:bool f:bool g:string h:string))
+    (defun UDC_TrueFungibleAccount:object{OuronetDalosV5.DPTF|BalanceSchema} (a:decimal b:bool c:bool d:bool e:bool f:bool g:string h:string))
     ;;{5.2}  Compute [UC]
     (defun UC_IdAccount:string (id:string account:string))
     (defun UC_VolumetricTax (id:string amount:decimal))
@@ -104,6 +104,7 @@
     ;;
     (defun UR_P-KEYS:[string] ())
     (defun UR_KEYS:[string] ())
+    (defun URC_RecomputeEliteIdSet:[string] ())
     ;;
     ;;  [0] DPTF|PropertiesTable:{DPTF|PropertiesSchema}
     (defun UR_Konto:string (id:string))
@@ -143,7 +144,7 @@
     (defun UR_Verum3:[string] (id:string))
     (defun UR_Verum4:[string] (id:string))
     (defun UR_Verum5:[string] (id:string))
-    ;;  [2]     DPTF|BalanceTable:{OuronetDalosV4.DPTF|BalanceSchema}
+    ;;  [2]     DPTF|BalanceTable:{OuronetDalosV5.DPTF|BalanceSchema}
     (defun UR_IzAccount:bool (id:string account:string))
     (defun UR_AccountSupply:decimal (id:string account:string))
     (defun UR_AccountFrozenState:bool (id:string account:string))
@@ -286,6 +287,7 @@
     ;;
     ;;  [A]
     ;;
+    (defun A_RefreshEliteIdSet (patron:string executor:string))
     (defun A_UpdateTreasury (patron:string executor:string type:integer tdp:decimal tds:decimal))
     (defun A_WipeTreasuryDebt (patron:string executor:string))
     (defun A_WipeTreasuryDebtPartial (patron:string executor:string debt-to-be-wiped:decimal))
@@ -351,7 +353,7 @@
     ;;
     (implements OuronetPolicyV2)
     (implements BrandingUsagePrimaryV4)
-    (implements DemiourgosPactTrueFungibleV5)
+    (implements DemiourgosPactTrueFungibleV6)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -365,7 +367,7 @@
     (defcap GOV|DPTF_ADMIN ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (master:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
                 (g1:guard GOV|MD_DPTF)
                 (g2:guard (ref-DALOS::UR_AccountGuard master))
@@ -379,12 +381,23 @@
             )
         )
     )
+    (defcap GOV|REFRESH_ELITE-ID-SET ()
+        @doc "ADMIN gate on the manual Elite-Auryn-class cache refresh. \
+            \ \
+            \ NO BUSINESS VALIDATION, and that is the point: a recompute from the registry is \
+            \ IDEMPOTENT and cannot be wrong in a way an enforce here could catch. Adding a \
+            \ precondition would only create the shadowing hazard the 2026-09-14 ruling is \
+            \ about -- a business rule in front of an admin gate means a failing test proves \
+            \ nothing about the gate."
+        @event
+        (compose-capability (GOV|DPTF_ADMIN))
+    )
     (defcap GOV|SET_TREASURY-DISPO (type:integer tdp:decimal tds:decimal)
         @event
         (compose-capability (GOV|DPTF_ADMIN))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (ouro-supply:decimal (UR_Supply ouro))
                 (op:integer (UR_Decimals ouro))
@@ -413,7 +426,7 @@
         (compose-capability (GOV|DPTF_ADMIN))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (ouro-supply:decimal (UR_Supply ouro))
                 (op:integer (UR_Decimals ouro))
@@ -429,7 +442,7 @@
         (compose-capability (GOV|DPTF_ADMIN))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (ouro-supply:decimal (UR_Supply ouro))
                 (op:integer (UR_Decimals ouro))
@@ -447,7 +460,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -474,7 +487,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -600,7 +613,7 @@
     (defconst DALOS|SC_NAME
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|DALOS|SC_NAME)
         )
@@ -621,12 +634,11 @@
     (defconst OUROBOROS|SC_NAME
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|OUROBOROS|SC_NAME)
         )
     )
-    (defconst ELITE|ID-SET                              "ELITE|ID-SET")
     ;;{3.2}  schemas
     ;;
     (defschema DPTF|PropertiesSchema
@@ -681,34 +693,10 @@
         r-fee-exemption:[string]
         r-transfer:[string]
     )
-    ;;ELITE-AURYN CLASS CACHE. One row, one key, holding every id that counts toward an
-    ;;account's Elite-Auryn TOTAL -- the native id plus whichever of its six counterparts exist.
-    ;;
-    ;;WHY A CACHE AND NOT A COMPUTATION. The choke point in `XI_UpdateBalance` has to ask "is
-    ;;this id Elite-class" on EVERY per-account balance write in the system -- every transfer,
-    ;;mint, swap leg and LP move, for every token that exists. Computed, that question is SEVEN
-    ;;TABLE READS: one for the native id and one per counterpart, each a separate
-    ;;`(read DPTF|PropertiesTable ...)`. Cached, it is one read and a `contains`.
-    ;;
-    ;;IT IS SAFE TO CACHE BECAUSE THE SET IS NEARLY STATIC: a counterpart id appears only when a
-    ;;VST link is CREATED, links are create-only, and creation is admin-gated. So the set changes
-    ;;on an operation measured in single digits over the system's lifetime, and is read on every
-    ;;balance write. That is the ratio a cache exists for.
-    ;;
-    ;;AND IT IS RECONCILABLE, which is what makes it a cache rather than a second source of
-    ;;truth. `DPTF|PropertiesTable` remains authoritative; `A_RefreshEliteIdSet` recomputes from
-    ;;it, and the Z_Reads reconciliation compares the two. A cache that cannot be checked against
-    ;;its source is just a duplicate.
-    (defschema DPTF|EliteIdSetSchema
-        @doc "Every Elite-Auryn-class id, cached. `ids` holds the native id and the counterparts \
-            \ that exist; BAR is never a member -- see `URC_IzEliteAurynClass`."
-        ids:[string]
-    )
     ;;{3.3}  tables
-    (deftable DPTF|EliteIdSetTable:{DPTF|EliteIdSetSchema})             ;;Key = ELITE|ID-SET
     (deftable DPTF|PropertiesTable:{DPTF|PropertiesSchema})             ;;Key = <DPTF-id>
     (deftable DPTF|RoleTable:{DPTF|RoleSchema})                         ;;Key = <DPTF-id>
-    (deftable DPTF|BalanceTable:{OuronetDalosV4.DPTF|BalanceSchema})    ;;Key = <DPTF-id> + BAR + <account> 
+    (deftable DPTF|BalanceTable:{OuronetDalosV5.DPTF|BalanceSchema})    ;;Key = <DPTF-id> + BAR + <account> 
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
@@ -722,7 +710,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_SenderWithReceiver (UR_Konto id) new-owner)
             (ref-DALOS::UEV_EnforceAccountExists new-owner)
@@ -766,7 +754,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (current-fee-target:string (UR_FeeTarget id))
                 (target-type:bool (ref-DALOS::UR_AccountType target))
                 (dalos-sc:string (ref-DALOS::GOV|DALOS|SC_NAME))
@@ -801,7 +789,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (fee-promile:decimal (UR_FeePromile id))
             )
             (enforce (or (= fee-promile -1.0) (and (>= fee-promile 0.0) (<= fee-promile 1000.0))) "Please Set up Fee Promile before Turning Fee Collection on !")
@@ -828,7 +816,7 @@
     (defcap AHU ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ah:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
             )
             (ref-DALOS::CAP_EnforceAccountOwnership ah)
@@ -853,7 +841,7 @@
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-U|INT:module{OuronetIntegersV2} U|INT)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (l1:integer (length name))
                 (l2:integer (length ticker))
                 (l3:integer (length decimals))
@@ -888,7 +876,7 @@
     (defcap DPTF|C>X_FREEZE (id:string account:string frozen:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_NotSmartOuronetAccount account)
             (CAP_Owner id)
@@ -909,7 +897,7 @@
     (defcap DPTF|C>X_TOGGLE-BURN-ROLE (id:string account:string toggle:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_NotSmartOuronetAccount account)
             (CAP_Owner id)
@@ -930,7 +918,7 @@
     (defcap DPTF|C>X_TOGGLE-MINT-ROLE (id:string account:string toggle:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_NotSmartOuronetAccount account)
             (CAP_Owner id)
@@ -951,7 +939,7 @@
     (defcap DPTF|C>X_TOGGLE-FEE-EXEMPTION-ROLE (id:string account:string toggle:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_NotSmartOuronetAccount account)
             (ref-DALOS::UEV_EnforceAccountType account true)
@@ -973,7 +961,7 @@
     (defcap DPTF|C>X_TOGGLE-TRANSFER-ROLE (id:string account:string toggle:bool)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 ;;B| ADDED 2026-11-18 with the Blessed variant. Every special true fungible is
                 ;;issued BY, and owned by, VST|SC_NAME -- a Smart Ouronet Account -- and the last
                 ;;act of creating the link is VST granting itself the transfer role so the token
@@ -1027,7 +1015,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (lp-prefix:[string] ["S|" "W|" "P|"])
                 (ft:string (take 2 id))
                 (iz-lp:bool (contains ft lp-prefix))
@@ -1070,7 +1058,7 @@
         (UEV_Amount id amount)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (current-supply:decimal (UR_AccountSupply id account))
                 (debit-result:decimal (- current-supply amount))
                 (ouro-id:string (ref-DALOS::UR_OuroborosID))
@@ -1219,11 +1207,11 @@
         ,"r-fee-exemption"      : d
         ,"r-transfer"           : e}
     )
-    (defun UDC_TrueFungibleAccount:object{OuronetDalosV4.DPTF|BalanceSchema}
+    (defun UDC_TrueFungibleAccount:object{OuronetDalosV5.DPTF|BalanceSchema}
         (a:decimal b:bool c:bool d:bool e:bool f:bool g:string h:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UDC_TrueFungibleAccount a b c d e f g h)
         )
@@ -1383,36 +1371,6 @@
     (defun UR_Reservation:string (id:string)
         (at "reservation-link" (read DPTF|PropertiesTable id ["reservation-link"]))
     )
-    (defun UR_EliteIdSet:[string] ()
-        @doc "The cached Elite-Auryn-class id set. `with-default-read` and not `read`: the row \
-            \ does not exist until `A_RefreshEliteIdSet` is first called, and an absent row must \
-            \ answer EMPTY rather than abort -- otherwise every balance write in the system dies \
-            \ on a missing row the moment this ships, which is the deploy-window failure the \
-            \ orchestration switch was invented for."
-        (with-default-read DPTF|EliteIdSetTable ELITE|ID-SET
-            {"ids" : []}
-            {"ids" := i}
-            i
-        )
-    )
-    (defun URC_IzEliteAurynClass:bool (id:string)
-        @doc "Is <id> an Elite-Auryn CLASS token -- the native id or any of its frozen, \
-            \ reservation, vesting, sleeping, hibernation or blessed counterparts? \
-            \ \
-            \ THE SINGLE COPY. This predicate used to exist THREE TIMES -- `ELITE::URC_IzIdEA`, \
-            \ `TFT::URC_AreTrueFungiblesEliteAurynz`, and implicitly in every guard -- each with \
-            \ its own hand-written counterpart list. On 2026-12-25 two of the three omitted \
-            \ BLESSING, so blessing 100 of 1000 read as a total of 900 and the DEB FELL WITH IT. \
-            \ Three copies of one list is the defect; a missing entry is only the symptom. It \
-            \ lives HERE because this module owns the registry those lists were copying. \
-            \ \
-            \ BAR IS EXCLUDED, and that is a fix rather than a formality: the counterpart readers \
-            \ answer BAR when no counterpart of that kind is configured, which is the live state \
-            \ for most of them, so a raw `contains` answers TRUE for every \"this slot is unset\" \
-            \ sentinel in the system. `A_RefreshEliteIdSet` filters BAR out of the cache, so the \
-            \ guard here is belt-and-braces against a hand-written row."
-        (and (!= id BAR) (contains id (UR_EliteIdSet)))
-    )
     (defun UR_Blessing:string (id:string)
         @doc "Blessed <B|> sibling of <id>, or BAR when it has none."
         ;;THE IN-MEMORY DEFAULT IS NOT OPTIONAL, and `UR_Hibernation` above is the precedent that
@@ -1431,6 +1389,47 @@
                 (needs-populate:bool (= temp {}))
             )
             (if needs-populate default-value (at "blessing-link" temp))
+        )
+    )
+    (defun URC_RecomputeEliteIdSet:[string] ()
+        @doc "Derive the Elite-Auryn-class id set from THE REGISTRY -- the native id plus every \
+            \ counterpart that exists, with BAR filtered out. \
+            \ \
+            \ THIS IS THE AUTHORITY; `DALOS::UR_EliteIdSet` is a cache of it. Seven table reads, \
+            \ which is \
+            \ exactly why it is not called from the balance choke point: that question is asked on \
+            \ every per-account balance write in the system, and seven reads there would be a \
+            \ chain-wide tax levied to protect one token. Called instead by `A_RefreshEliteIdSet` \
+            \ and by `XI_SyncEliteIdSet`, i.e. only when a counterpart LINK is created. \
+            \ \
+            \ DEFINED HERE, after `UR_Blessing`, because Pact resolves within a module in source \
+            \ order and this reads all six counterpart readers. \
+            \ \
+            \ THE REGISTRY STAYS HERE; THE CACHE LIVES IN DALOS. This module owns the counterpart \
+            \ columns, so the derivation belongs here -- but the QUESTION \"is this id \
+            \ Elite-class\" is asked from DPOF, ELITE, TFT and every Talos guard, and DALOS is the \
+            \ only module all of them sit above. Writes as deep as the data, reads as low as the \
+            \ readers."
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+            )
+            (let
+                (
+                    (ea:string (ref-DALOS::UR_EliteAurynID))
+                )
+                ;;`filter`, not `U|LST::UC_RemoveItem`, for one typing reason: that helper is
+                ;;declared `:list` and this must answer `:[string]`, which the cache column is.
+                (filter (lambda (i:string) (!= i BAR))
+                    [ea
+                     (UR_Frozen ea)
+                     (UR_Reservation ea)
+                     (UR_Vesting ea)
+                     (UR_Sleeping ea)
+                     (UR_Hibernation ea)
+                     (UR_Blessing ea)]
+                )
+            )
         )
     )
     (defun UR_IzReservationOpen:bool (id:string)
@@ -1475,7 +1474,7 @@
     (defun UR_AccountSupply:decimal (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (URC_IzCoreDPTF id)
                 (ref-DALOS::UR_TF_AccountSupply account (= id (ref-DALOS::UR_OuroborosID)))
@@ -1490,7 +1489,7 @@
     (defun UR_AccountFrozenState:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (and
                 (if (URC_IzCoreDPTF id)
@@ -1508,7 +1507,7 @@
     (defun UR_AccountRoleBurn:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (or
                 (if (URC_IzCoreDPTF id)
@@ -1527,7 +1526,7 @@
     (defun UR_AccountRoleMint:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (or
                 (if (URC_IzCoreDPTF id)
@@ -1545,7 +1544,7 @@
     (defun UR_AccountRoleTransfer:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (or
                 (if (URC_IzCoreDPTF id)
@@ -1564,7 +1563,7 @@
     (defun UR_AccountRoleFeeExemption:bool (id:string account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner:string (UR_Konto id))
             )
             (fold (or) false
@@ -1627,7 +1626,7 @@
         (UEV_id id)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro-id:string (ref-DALOS::UR_OuroborosID))
                 (ignis-id:string (ref-DALOS::UR_IgnisID))
                 (iz-ouro-defined:bool (not (= ouro-id BAR)))
@@ -1751,7 +1750,7 @@
     (defun URC_TreasuryLowestDispo:decimal ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
             )
             (UC_TreasuryLowestDispo
@@ -2421,7 +2420,7 @@
         @doc "Enforces DPTF Token ID Ownership"
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (UR_Konto id))
         )
@@ -2458,7 +2457,7 @@
         (with-capability (SECURE)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (swp-sc:string (ref-DALOS::GOV|SWP|SC_NAME))
                 )
                 (XB_IssueFree swp-sc [name] [ticker] [24] [false] [false] [true] [false] [false] [false] [true])
@@ -2557,7 +2556,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (f:bool false)
                 (tk:string (UC_IdAccount id account))
             )
@@ -2894,12 +2893,58 @@
         )
     )
     ;;
+    ;;Protection: Class 2 — SECURE
+    (defun XI_SyncEliteIdSet (id:string)
+        @doc "Refresh the Elite-Auryn-class id cache IF <id> is the Elite-Auryn native id. \
+            \ \
+            \ CALLED FROM ALL SIX COUNTERPART-LINK WRITERS, which is the only place the set can \
+            \ change: a counterpart id enters the class exactly when its link is created, links \
+            \ are create-only, and creation is admin-gated. So this is the complete set of write \
+            \ paths -- not a sample of them, which is what makes the cache safe to read. \
+            \ \
+            \ IT GUARDS ON THE ID RATHER THAN BEING CALLED CONDITIONALLY, deliberately. A caller \
+            \ that has to remember `(if (= dptf ea) (XI_SyncEliteIdSet dptf) true)` is a caller \
+            \ that can forget, and the forgetting is INVISIBLE -- the cache simply stays one \
+            \ counterpart short and every guard waves that counterpart through. One read here \
+            \ costs nothing on the five-in-a-lifetime path it sits on. \
+            \ \
+            \ BLESSING IS WHY THIS EXISTS AT ALL: on 2026-12-25 two of the three hand-written \
+            \ counterpart lists omitted it, and the only thing hiding the consequence was that \
+            \ the blessed Elite counterpart had never been created."
+        ;;`SECURE` AND NOT `P|UEV_IMC`, and the distinction cost a load failure to learn. The
+        ;;`;;Protection: Class 4 - IMC (P|UEV_IMC, which composes SECURE)` note on the three
+        ;;`XE_Update*` callers describes the protection TAXONOMY, not a runtime grant: `P|UEV_IMC`
+        ;;is a validator DEFUN, so it enforces who may call and grants nothing. Every one of the
+        ;;six callers therefore wraps this in `(with-capability (SECURE) ...)` -- including the
+        ;;three `XI_` ones that already hold it, so the six sites read identically and none of
+        ;;them looks like the exception.
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+            )
+            (if (= id (ref-DALOS::UR_EliteAurynID))
+                ;;`P|DPTF|CALLER` must be IN SCOPE, not merely registered. DALOS's `P|UEV_IMC`
+                ;;checks that one of its registered IMP guards is SATISFIABLE, and DPTF's guard is
+                ;;`(create-capability-guard (P|DPTF|CALLER))` -- so the registration made by
+                ;;`P|A_Define` is necessary and not sufficient. Same shape as
+                ;;`XI_ToggleFreezeAccount`, which reaches `DALOS::XE_UpdateFreeze` through a
+                ;;capability that composes this one.
+                (with-capability (P|DPTF|CALLER)
+                    (ref-DALOS::XE_SetEliteIdSet (URC_RecomputeEliteIdSet))
+                )
+                "not the Elite-Auryn id -- the class cache is unaffected"
+            )
+        )
+    )
+    ;;
     ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_UpdateVesting (dptf:string dpof:string)
         (P|UEV_IMC)
         (update DPTF|PropertiesTable dptf
             {"vesting-link" : dpof}
         )
+        (with-capability (SECURE) (XI_SyncEliteIdSet dptf))
     )
     ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_UpdateSleeping (dptf:string dpof:string)
@@ -2907,6 +2952,7 @@
         (update DPTF|PropertiesTable dptf
             {"sleeping-link" : dpof}
         )
+        (with-capability (SECURE) (XI_SyncEliteIdSet dptf))
     )
     ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_UpdateHibernation (dptf:string dpof:string)
@@ -2914,6 +2960,7 @@
         (update DPTF|PropertiesTable dptf
             {"hibernation-link" : dpof}
         )
+        (with-capability (SECURE) (XI_SyncEliteIdSet dptf))
     )
     ;;Protection: Class 2 — SECURE
     (defun XI_UpdateFrozen (core-dptf:string frozen-dptf:string)
@@ -2921,6 +2968,7 @@
         (update DPTF|PropertiesTable core-dptf
             {"frozen-link" : frozen-dptf}
         )
+        (with-capability (SECURE) (XI_SyncEliteIdSet core-dptf))
     )
     ;;Protection: Class 2 — SECURE
     (defun XI_UpdateBlessing (core-dptf:string blessed-dptf:string)
@@ -2928,6 +2976,7 @@
         (update DPTF|PropertiesTable core-dptf
             {"blessing-link" : blessed-dptf}
         )
+        (with-capability (SECURE) (XI_SyncEliteIdSet core-dptf))
     )
     ;;Protection: Class 2 — SECURE
     (defun XI_UpdateReserved (core-dptf:string reserved-dptf:string)
@@ -2935,6 +2984,7 @@
         (update DPTF|PropertiesTable core-dptf
             {"reservation-link" : reserved-dptf}
         )
+        (with-capability (SECURE) (XI_SyncEliteIdSet core-dptf))
     )
     ;;Protection: Class 3 — Custom: DPTF|S>TOGGLE_RESERVATION
     (defun XI_ToggleReservation (id:string toggle:bool)
@@ -3021,7 +3071,7 @@
         (require-capability (DPTF|C>X_FREEZE id account toggle))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (URC_IzCoreDPTF id)
                 (ref-DALOS::XE_UpdateFreeze account (= id (ref-DALOS::UR_OuroborosID)) toggle)
@@ -3037,7 +3087,7 @@
         (require-capability (DPTF|C>X_TOGGLE-BURN-ROLE id account toggle))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (URC_IzCoreDPTF id)
                 (ref-DALOS::XE_UpdateBurnRole account (= id (ref-DALOS::UR_OuroborosID)) toggle)
@@ -3053,7 +3103,7 @@
         (require-capability (DPTF|C>X_TOGGLE-MINT-ROLE id account toggle))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (URC_IzCoreDPTF id)
                 (ref-DALOS::XE_UpdateMintRole account (= id (ref-DALOS::UR_OuroborosID)) toggle)
@@ -3069,7 +3119,7 @@
         (require-capability (DPTF|C>X_TOGGLE-FEE-EXEMPTION-ROLE id account toggle))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (URC_IzCoreDPTF id)
                 (ref-DALOS::XE_UpdateFeeExemptionRole account (= id (ref-DALOS::UR_OuroborosID)) toggle)
@@ -3085,7 +3135,7 @@
         (require-capability (DPTF|C>X_TOGGLE-TRANSFER-ROLE id account toggle))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (URC_IzCoreDPTF id)
                 (ref-DALOS::XE_UpdateTransferRole account (= id (ref-DALOS::UR_OuroborosID)) toggle)
@@ -3137,7 +3187,43 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+            )
+        ;;=== THE ELITE-AURYN CHOKE POINT ============================================
+        ;;OWNER RULE, 2026-12-25: *"If an operation modifies the amount of total elite auryn on an
+        ;;account or on multiple accounts, it must trigger elite account update and with it the
+        ;;update of scores."*
+        ;;
+        ;;WHY HERE AND NOWHERE ELSE. This function and `DPOF::XI_UpdateAccountSupply` are the ONLY
+        ;;per-account balance writers in the system -- measured, not assumed: this one has exactly
+        ;;two callers (`XB_DebitTrueFungible`, `XB_CreditTrueFungible`) and that one exactly four,
+        ;;all internal to their own modules. So an operation that changes an account's Elite-Auryn
+        ;;total without passing through here would have to change it without writing a balance,
+        ;;which means it did not change it. The 34 guards ENUMERATE the doors; this ENCLOSES them.
+        ;;
+        ;;IT IS WHY THE EXEMPTIONS ARE SAFE. `DEMIPAD|C_Deposit` reaches `TFT::C_Transfer` directly
+        ;;and bypasses the guarded TS01-C1 door entirely; `ATS|A_KickStart` and the frozen-liquidity
+        ;;doors are exempt by owner ruling rather than by proof. All of them write a balance, so
+        ;;all of them land here. Discipline becomes correctness.
+        ;;
+        ;;THE DELTA IS COMPUTED, NOT PASSED. Both choke points take an ABSOLUTE new balance, so the
+        ;;old one is read first -- which also fixes the order for free: the adjust must happen
+        ;;BEFORE the write, or the "old" balance is the new one and every delta is zero.
+        ;;
+        ;;ONE READ ON THE COMMON PATH. `URC_IzEliteAurynClass` is a single read of a cached id set
+        ;;plus a `contains`; computed from the counterpart registry it would be SEVEN reads, on
+        ;;every balance write of every token in the system. That is why the cache exists.
+        ;;
+        ;;WHAT IT CANNOT DO. The score resettle lives on TS02-C4, in Stage 2, and Stage 1 calling
+        ;;Stage 2 is the forbidden direction. This owns the TIER; the `ELITE|` twins own the
+        ;;SCORES. Neither replaces the other.
+        ;;============================================================================
+            (if (ref-DALOS::URC_IzEliteAurynClass id)
+                (with-capability (P|DPTF|CALLER)
+                    (ref-DALOS::XE_AdjustEliteTotal account
+                        (- new-balance (UR_AccountSupply id account)))
+                )
+                true
             )
             (if (URC_IzCoreDPTF id)
                 ;;Updates for Core Tokens
@@ -3151,6 +3237,38 @@
     )
     ;;{5.7}  User [A/C]
     ;;
+    (defun A_RefreshEliteIdSet (patron:string executor:string)
+        @doc "ADMIN op. Recompute the Elite-Auryn-class id cache from the counterpart registry. \
+            \ Executor: ENFORCED DIRECTLY below, for ATTRIBUTION -- the GOV gate decides whether, \
+            \ <executor> records who. (patron/executor canon 2.2.) \
+            \ \
+            \ THREE JOBS, AND ONLY THE FIRST IS ROUTINE. \
+            \ \
+            \ 1] IT SEEDS THE CACHE. The table starts empty and `DALOS::UR_EliteIdSet` answers `[]` for \
+            \    an absent row -- which every guard reads as \"no token is Elite-class\". So this \
+            \    MUST be called in the same transaction that creates the table, never in a later \
+            \    one: an empty cache does not degrade, it LIES, and the window in which it lies is \
+            \    a window in which every Elite movement is waved through. \
+            \ \
+            \ 2] IT IS THE FALLBACK. `XI_SyncEliteIdSet` fires from all six link writers, which is \
+            \    the complete set of paths that can change the class -- but a cache whose only \
+            \    repair is a redeploy is a cache nobody can fix. \
+            \ \
+            \ 3] IT IS THE RECONCILIATION'S OTHER HALF. `_elitedrift.py` compares the cache to the \
+            \    registry off chain; this is what acts on a disagreement."
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+            (with-capability (GOV|REFRESH_ELITE-ID-SET)
+                (with-capability (P|DPTF|CALLER)
+                    (ref-DALOS::XE_SetEliteIdSet (URC_RecomputeEliteIdSet))
+                )
+            )
+        )
+    )
     (defun A_UpdateTreasury (patron:string executor:string type:integer tdp:decimal tds:decimal)
         @doc "ADMIN op. Executor: ENFORCED DIRECTLY below -- and it is enforced for \
             \ ATTRIBUTION, not for authority: the GOV|*_ADMIN gate inside the capability decides \
@@ -3161,7 +3279,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
             (with-capability (GOV|SET_TREASURY-DISPO type tdp tds)
@@ -3179,7 +3297,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (treasury:string (at 0 (ref-DALOS::UR_DemiurgoiID)))
                 (treasury-supply:decimal (UR_AccountSupply ouro treasury))
@@ -3201,7 +3319,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (treasury:string (at 0 (ref-DALOS::UR_DemiurgoiID)))
                 (treasury-supply:decimal (UR_AccountSupply ouro treasury))
@@ -3599,7 +3717,6 @@
 
 (create-table P|T)
 (create-table P|MT)
-(create-table DPTF|EliteIdSetTable)
 (create-table DPTF|PropertiesTable)
 (create-table DPTF|BalanceTable)
 (create-table DPTF|RoleTable)

@@ -131,7 +131,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -150,7 +150,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
@@ -165,7 +165,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -282,7 +282,7 @@
                 (ref-P|SWPL:module{OuronetPolicyV2} SWPL)
                 (ref-P|SWPLC:module{OuronetPolicyV2} SWPLC)
                 (ref-P|SWPU:module{OuronetPolicyV2} SWPU)
-                (ref-P|TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                (ref-P|TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 (mg:guard (create-capability-guard (P|TALOS-SUMMONER)))
             )
             (ref-P|IGNIS::P|A_AddIMP mg)
@@ -358,7 +358,7 @@
             (let
                 (
                     (ref-B|SWP:module{BrandingUsagePrimaryV4} SWP)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 )
                 (ref-B|SWP::C_UpgradeBranding patron executor entity-id months)
                 (ref-TS01-A::XB_DynamicFuelSTOA)
@@ -388,7 +388,7 @@
             (let
                 (
                     (ref-B|SWPLC:module{BrandingUsageSecondaryV4} SWPLC)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 )
                 (ref-B|SWPLC::C_UpgradeBrandingLPs patron executor swpair entity-pos months)
                 (ref-TS01-A::XB_DynamicFuelSTOA)
@@ -416,9 +416,9 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-SWP:module{SwapperV5} SWP)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     ;;
                     (lp-id:string (ref-SWP::UR_TokenLP swpair))
                     (current-frozen-link:string (ref-DPTF::UR_Frozen lp-id))
@@ -447,9 +447,9 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-SWP:module{SwapperV5} SWP)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     ;;
                     (lp-id:string (ref-SWP::UR_TokenLP swpair))
                     (current-sleeping-link:string (ref-DPTF::UR_Sleeping lp-id))
@@ -483,7 +483,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-SWP:module{SwapperV5} SWP)
                     (weights:[decimal] (make-list (length pool-tokens) 1.0))
                     (ico:object{IgnisCollectorV4.OutputCumulator}
@@ -567,7 +567,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SWPI::C_Issue patron executor pool-tokens fee-lp weights -1.0 p)
@@ -671,7 +671,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-SWP:module{SwapperV5} SWP)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SWP::C_ToggleFeeLock patron executor swpair toggle)
                     )
@@ -944,8 +944,8 @@
             (let
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                     (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (ref-SWP:module{SwapperV5} SWP)

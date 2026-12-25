@@ -275,6 +275,7 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 | `A_IgnisToggle` | `A_ToggleGasCollection` | USAGE | **0** | — | free | admin/exempt |
 | `A_MigrateLiquidFunds` | `A_MigrateLiquidFunds` | SETUP | **0** | — | free | admin/exempt |
 | `A_SetAutoFueling` | `A_SetAutoFueling` | USAGE | **0** | — | free | admin/exempt |
+| `A_SetEliteChokePointLive` | `A_SetEliteChokePointLive` | SETUP | **0** | — | free | admin/exempt |
 | `A_SetIgnisSourcePrice` | `A_SetIgnisSourcePrice` | SETUP | **0** | — | free | admin/exempt |
 | `A_ToggleGAP` | `A_ToggleGAP` | SETUP | **0** | — | free | admin/exempt |
 | `A_ToggleOAPU` | `A_ToggleOAPU` | SETUP | **0** | — | free | admin/exempt |
@@ -480,6 +481,7 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 
 | Talos function | core op | role | IGNIS | STOA | $ (ignis) | charge breakdown |
 |----------------|---------|------|------:|-----:|----------:|------------------|
+| `A_RefreshEliteIdSet` | `A_RefreshEliteIdSet` | SETUP | **0** | — | free | admin/exempt |
 | `A_UpdateTreasuryDispoParameters` | `A_UpdateTreasury` | SETUP | **0** | — | free | admin/exempt |
 | `A_WipeTreasuryDebt` | `A_WipeTreasuryDebt` | USAGE | **0** | — | free | admin/exempt |
 | `A_WipeTreasuryDebtPartial` | `A_WipeTreasuryDebtPartial` | USAGE | **0** | — | free | admin/exempt |
@@ -760,7 +762,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | P\|A_SetIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 
 ---
-242 simple (exact price) · 228 complex (floor price) · 2 STOA-only · 63 exempt · 5 unresolved · 19 unpriced · 535 Talos client functions
+242 simple (exact price) · 228 complex (floor price) · 2 STOA-only · 65 exempt · 5 unresolved · 19 unpriced · 537 Talos client functions
 
 `×N` on a core op = the wrapper drives N priced core ops in a FIXED composition (still exactly knowable).
 

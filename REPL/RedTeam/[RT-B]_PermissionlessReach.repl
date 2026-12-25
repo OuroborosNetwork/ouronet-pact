@@ -86,7 +86,7 @@
 (print "--- [RT-B-001 - reach a sovereign admin op without Talos, and pay nothing · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
     )
     (map print
         [
@@ -119,8 +119,8 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (admin:string KST.ANHD)
     )
     (let

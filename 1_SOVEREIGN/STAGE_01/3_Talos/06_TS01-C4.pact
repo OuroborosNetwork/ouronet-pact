@@ -125,7 +125,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -144,7 +144,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
@@ -159,7 +159,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -271,7 +271,7 @@
                 (ref-P|PYTHIA:module{OuronetPolicyV2} PYTHIA)
                 (ref-P|IGNIS:module{OuronetPolicyV2} IGNIS)
                 (ref-P|DALOS:module{OuronetPolicyV2} DALOS)
-                (ref-P|TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                (ref-P|TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 (mg:guard (create-capability-guard (P|TALOS-SUMMONER)))
             )
             (ref-P|CODEX::P|A_AddIMP mg)
@@ -332,7 +332,7 @@
             (let 
                 (
                     (ref-CODEX:module{CodexV5} CODEX)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 ;;THE GASLESS PATRON, RESOLVED LOCALLY. `GASLESS-PATRON` is a defconst in
                 ;;01_TS01-A, not something every Talos module has -- writing the bare name here
@@ -353,7 +353,7 @@
             (let
                 (
                     (ref-PYTHIA:module{PythiaV7} PYTHIA)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 (ref-PYTHIA::A_LinkDualApiKey (ref-DALOS::GOV|DALOS|SC_NAME) executor standard-apollo smart-apollo)
             )
@@ -365,7 +365,7 @@
             (let
                 (
                     (ref-PYTHIA:module{PythiaV7} PYTHIA)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 (ref-PYTHIA::A_RevokeDualLink (ref-DALOS::GOV|DALOS|SC_NAME) executor dual-link-key)
             )
@@ -378,7 +378,7 @@
             (let
                 (
                     (ref-LEDGER:module{PythiaLedgerV4} PYTHIA)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 (ref-LEDGER::A_Flush (ref-DALOS::GOV|DALOS|SC_NAME) executor entries)
             )
@@ -390,7 +390,7 @@
             (let
                 (
                     (ref-PYTHIA:module{PythiaV7} PYTHIA)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 (ref-PYTHIA::A_UpdateDeployPrice (ref-DALOS::GOV|DALOS|SC_NAME) executor new-price)
             )
@@ -402,7 +402,7 @@
             (let
                 (
                     (ref-PYTHIA:module{PythiaV7} PYTHIA)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 (ref-PYTHIA::A_UpdateRenamePrice (ref-DALOS::GOV|DALOS|SC_NAME) executor new-price)
             )

@@ -168,7 +168,39 @@
    "deployed_interface": "ouronet-ns.AcquisitionDominanceV2",
    "first_seen": "2026-12-03",
    "why": "added to a schema whose rows already existed on chain"
+  },
+  "UrStoaVaultSchema.zombie-rewards": {
+   "field": "zombie-rewards",
+   "schema": "UrStoaVaultSchema",
+   "source": "00_StoaSandbox/coin.pact",
+   "deployed_interface": "00_StoaSandbox/_canary/coin-pre-upgrade.pact",
+   "first_seen": "2026-12-26",
+   "why": "added to a schema whose rows already existed on chain"
+  },
+  "DALOS|AccountSchemaV2.elite-total": {
+   "field": "elite-total",
+   "schema": "DALOS|AccountSchemaV2",
+   "source": "1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact",
+   "deployed_interface": "ouronet-ns.DALOS",
+   "first_seen": "2026-12-26",
+   "why": "added to a schema whose rows already existed on chain"
+  },
+  "DALOS|PropertiesSchema.elite-id-set": {
+   "field": "elite-id-set",
+   "schema": "DALOS|PropertiesSchema",
+   "source": "1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact",
+   "deployed_interface": "ouronet-ns.DALOS",
+   "first_seen": "2026-12-26",
+   "why": "added to a schema whose rows already existed on chain"
+  },
+  "DALOS|PropertiesSchema.elite-choke-point": {
+   "field": "elite-choke-point",
+   "schema": "DALOS|PropertiesSchema",
+   "source": "1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact",
+   "deployed_interface": "ouronet-ns.DALOS",
+   "first_seen": "2026-12-26",
+   "why": "added to a schema whose rows already existed on chain"
   }
  },
- "probed": "2026-12-03"
+ "probed": "2026-12-26"
 }

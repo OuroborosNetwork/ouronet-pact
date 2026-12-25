@@ -166,7 +166,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -185,7 +185,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
@@ -216,7 +216,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -486,7 +486,7 @@
             \ neither implies the other."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (= deb-before (ref-DALOS::UR_Elite-DEB ouronet-account))
                 "deb unchanged -- no score update needed"
@@ -559,7 +559,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
@@ -590,7 +590,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;PER-ACCOUNT, PAIRED, AND READ BEFORE THE MOVE. A bulk transfer can cross a
                     ;;tier for one receiver and not another, so a single flag would resettle all
                     ;;of them or none. `distinct` because a list naming one account twice must
@@ -618,12 +618,12 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -656,12 +656,12 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -687,12 +687,12 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -720,12 +720,12 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -747,7 +747,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
@@ -781,11 +781,11 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-account:decimal (ref-DALOS::UR_Elite-DEB account))
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-ELITE:module{EliteV3} ELITE)
                     (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 )
@@ -823,7 +823,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-sender:decimal (ref-DALOS::UR_Elite-DEB sender))
@@ -873,7 +873,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -899,7 +899,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -924,7 +924,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -949,7 +949,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -976,7 +976,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1000,7 +1000,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1024,7 +1024,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1051,7 +1051,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-account:decimal (ref-DALOS::UR_Elite-DEB account))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1076,7 +1076,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
@@ -1108,7 +1108,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
@@ -1140,7 +1140,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (touched:[string] (distinct (+ executee-lst [executor])))
                     (debs-pre:[decimal]
                         (map (lambda (a:string) (ref-DALOS::UR_Elite-DEB a)) touched))
@@ -1206,7 +1206,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-output:decimal (ref-DALOS::UR_Elite-DEB freeze-output))
@@ -1238,7 +1238,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
@@ -1268,7 +1268,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
@@ -1303,7 +1303,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-output:decimal (ref-DALOS::UR_Elite-DEB bless-output))
@@ -1336,7 +1336,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
@@ -1368,7 +1368,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
@@ -1401,7 +1401,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1428,7 +1428,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
@@ -1458,7 +1458,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
@@ -1490,7 +1490,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1515,7 +1515,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
@@ -1545,7 +1545,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
@@ -1575,7 +1575,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
@@ -1606,7 +1606,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1631,7 +1631,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1656,7 +1656,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
@@ -1686,7 +1686,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-from:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
@@ -1747,7 +1747,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-ELITE:module{EliteV3} ELITE)
@@ -1775,7 +1775,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-ELITE:module{EliteV3} ELITE)
@@ -1810,7 +1810,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
@@ -1854,7 +1854,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
@@ -1901,7 +1901,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-ELITE:module{EliteV3} ELITE)
@@ -1926,7 +1926,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-ELITE:module{EliteV3} ELITE)
@@ -1952,7 +1952,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
@@ -1989,7 +1989,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
@@ -2027,7 +2027,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
@@ -2065,7 +2065,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
@@ -2089,7 +2089,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
@@ -2117,7 +2117,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
@@ -2139,7 +2139,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
@@ -2161,7 +2161,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))

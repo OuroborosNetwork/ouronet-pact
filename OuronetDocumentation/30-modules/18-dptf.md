@@ -60,9 +60,8 @@ _To be written._
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
-> - **schemas** in the repository only: `DPTF|EliteIdSetSchema`
-> - **tables** in the repository only: `DPTF|EliteIdSetTable`
-> - **functions** in the repository only: `URC_IzEliteAurynClass`, `UR_EliteIdSet`
+> - **capabilities** in the repository only: `GOV|REFRESH_ELITE-ID-SET`
+> - **functions** in the repository only: `A_RefreshEliteIdSet`, `URC_RecomputeEliteIdSet`, `XI_SyncEliteIdSet`
 
 **Capabilities** -- 40
 

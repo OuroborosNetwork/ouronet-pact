@@ -39,7 +39,7 @@
 (print "--- [VST-01 — a plain DPTF has no special links yet · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (a:string "MOCKA-98c486052a51")
     )
     (map print
@@ -65,8 +65,8 @@
 (print "--- [VST-02 — C_CreateFrozenLink mints the linked special ortofungible · 01 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
@@ -188,7 +188,7 @@
 (print "--- [VST-03 — C_Freeze moves balance into the linked FROZEN DPTF · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         ;;NOTE: the FROZEN link is itself a DPTF ("F|<id>"), not an ortofungible. Sleeping and
@@ -235,7 +235,7 @@
 (print "--- [VST-B1 — C_CreateBlessedLink · 01 · env-sigs (caps)] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (patron:string KST.ANHD)
     )
     ;;Same four managed coin.TRANSFER caps VST-02 signs, and for the same reason: creating a
@@ -256,7 +256,7 @@
     (print "--- [VST-B1 · 02 · let / invocation] ---")
     (let
         (
-            (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+            (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
             (a:string "MOCKA-98c486052a51")
         )
@@ -308,8 +308,8 @@
 (print "--- [VST-B2 · 01 · the fee is on the row from issuance] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
     )
     (let ((b:string (ref-DPTF::UR_Blessing a)))
@@ -351,7 +351,7 @@
 (print "--- [VST-B3 · 02 · the four doors] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -428,8 +428,8 @@
 (print "--- [VST-B4 · 02 · bless, then move it] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
@@ -518,7 +518,7 @@
 (print "--- [VST-B5 · 02 · the prefix gates] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (a:string "MOCKA-98c486052a51")
     )
     (let ((b:string (ref-DPTF::UR_Blessing a)))
@@ -580,7 +580,7 @@
 ;;what the lift allows finds a RECORDED DECISION rather than an oversight to close.
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (f:string "F|MOCKA-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -630,7 +630,7 @@
 ;;is what makes free transferability a property of the TYPE rather than a starting condition.
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -683,7 +683,7 @@
 (print "--- [VST-B8 · 01 · the exemption, read where the transfer classifier reads it] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TFT:module{TrueFungibleTransferV4} TFT)
         (a:string "MOCKA-98c486052a51")
         ;;`GOV|AQP|SC_NAME` is not on the `OuronetDalosV3` interface (the SC_NAME block there
@@ -766,7 +766,7 @@
 (env-module-admin ouronet-ns.DPTF)
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (a:string "MOCKA-98c486052a51")
     )
     (let ((before:string (ref-DPTF::UR_Blessing a)))
@@ -957,8 +957,8 @@
 (print "--- [VST-G9 - DPTF|C>UPDATE-SPECIAL: the main DPTF cannot be Special · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (b:string "MOCKB-98c486052a51")
@@ -1044,8 +1044,8 @@
 (print "--- [VST-04 — hibernation: link, hibernate, and the nonce-bearing form · 01 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
@@ -1118,7 +1118,7 @@
 (print "--- [VST-05 — C_Hibernate creates a time-locked nonce; C_RepurposeHibernating moves it · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -1182,8 +1182,8 @@
 (print "--- [VST-06 — sleeping link + Sleep + Slumber + RepurposeSlumber · 01 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
@@ -1225,7 +1225,7 @@
 (print "--- [VST-07 — Slumber merges sleeping nonces; RepurposeSlumber re-issues them · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (a:string "MOCKA-98c486052a51")
@@ -1374,7 +1374,7 @@
 (print "--- [VST-09 — VST|C_Merge, and the guard that SHOULD separate it from C_Slumber · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (a:string "MOCKA-98c486052a51")
@@ -1470,8 +1470,8 @@
 (print "--- [VST-10 — the four RECOVERY repurposes, and the two release ops · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -1583,8 +1583,8 @@
 (print "--- [VST-11 — C_RepurposeSleeping, then the two MATURITY releases · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
@@ -1640,8 +1640,8 @@
 (env-chain-data { "block-time": (time "2035-01-01T00:00:00Z") })
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
@@ -1681,7 +1681,7 @@
 ;;C_Merge/C_Slumber easy to swap. Block-time is already past both locks.
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
@@ -1781,8 +1781,8 @@
 (print "--- [VST-12 — the two SPECIAL-DPTF transfer-role toggles · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -1886,7 +1886,7 @@
 (print "--- [VST-G2 — DPTF|C>UPDATE-SPECIAL: the special-link rules, using VST's own linked tokens · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
     )
     (map print
         [
@@ -1963,7 +1963,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
     )
     (map print
         [
@@ -2445,7 +2445,7 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (h:string "H|MOCKA-98c486052a51")
         (patron:string KST.ANHD)
@@ -2536,7 +2536,7 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -2583,7 +2583,7 @@
 (let
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -2635,7 +2635,7 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -2709,8 +2709,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -2758,8 +2758,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -2812,8 +2812,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -2862,8 +2862,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -2911,8 +2911,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -2963,8 +2963,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -3019,8 +3019,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -3076,8 +3076,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -3136,8 +3136,8 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (r:string "R|OURO-98c486052a51")
         (patron:string KST.ANHD)
         (bj:string KC.BJ)
@@ -3186,8 +3186,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -3237,8 +3237,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -3289,8 +3289,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -3345,8 +3345,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -3397,8 +3397,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -3448,8 +3448,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -3503,8 +3503,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -3555,8 +3555,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -3605,8 +3605,8 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (f:string "F|MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
@@ -3660,7 +3660,7 @@
 (env-sigs [{ "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (t:string "MOCKA-98c486052a51")
         (attacker:string KST.EMMA)
@@ -3728,7 +3728,7 @@
 (env-sigs [{ "key": "PK_Emma", "caps": [] } { "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (t:string "MOCKA-98c486052a51")
         (receiver:string KST.EMMA)
@@ -3776,7 +3776,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (h:string "H|MOCKA-98c486052a51")
         (holder:string KST.EMMA)
@@ -3875,7 +3875,7 @@
 (print "--- [VST-B10 · 02 · bless into a lost account, then recover it] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
@@ -3942,7 +3942,7 @@
 (print "--- [VST-B11 · 02 · a stranger is refused] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)

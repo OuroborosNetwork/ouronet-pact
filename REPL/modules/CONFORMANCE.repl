@@ -47,8 +47,8 @@
 (print "--- [CONF-01 — a core C_ cannot be reached without Talos … except by one keyset · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (a:string "MOCKA-98c486052a51")
         (emma:string KST.EMMA)
     )
@@ -110,7 +110,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (patron:string KST.ANHD)
         (new-stoa:string "k:0000000000000000000000000000000000000000000000000000000000000000")
@@ -178,7 +178,7 @@
 (print "--- [CONF-02 — XI_ is internal-only; XE_ is IMC-gated · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (a:string "MOCKA-98c486052a51")
     )
     (map print
@@ -216,8 +216,8 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (patron:string KST.ANHD)
     )
     (let
@@ -263,8 +263,8 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
     )
@@ -334,8 +334,8 @@
 (print "--- [CONF-04 — an admin A_ is refused without the admin key · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
     )
     (let ((gap0:bool (ref-DALOS::UR_GAP)))
         (map print
@@ -384,7 +384,7 @@
 (print "--- [CONF-05 — every A_ in TS01-A gates on the ADMIN cap, including the one that did not · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
     )
     (map print
         [

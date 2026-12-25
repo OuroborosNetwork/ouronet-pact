@@ -186,7 +186,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -205,7 +205,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
@@ -220,7 +220,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -341,7 +341,7 @@
                 (ref-P|SWPL:module{OuronetPolicyV2} SWPL)
                 (ref-P|SWPLC:module{OuronetPolicyV2} SWPLC)
                 (ref-P|SWPU:module{OuronetPolicyV2} SWPU)
-                (ref-P|TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                (ref-P|TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 (mg:guard (create-capability-guard (P|TALOS-SUMMONER)))
             )
             (ref-P|IGNIS::P|A_AddIMP mg)
@@ -421,7 +421,7 @@
             (let
                 (
                     (ref-B|ATS:module{BrandingUsagePrimaryV4} ATS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 )
                 (ref-B|ATS::C_UpgradeBranding patron executor entity-id months)
                 (ref-TS01-A::XB_DynamicFuelSTOA)
@@ -449,7 +449,7 @@
             (let
                 (
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 )
                 (ref-ATS::HOT-RBT|C_UpgradeBranding patron executor entity-id months)
                 (ref-TS01-A::XB_DynamicFuelSTOA)
@@ -481,7 +481,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ATS::C_Issue patron executor ats index-decimals reward-token rt-nfr reward-bearing-token rbt-nfr)
                     )
@@ -575,7 +575,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ATS::C_ToggleParameterLock patron executor ats toggle)
                     )
@@ -1329,7 +1329,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateFrozenLink patron executor dptf)
                     )
@@ -1369,7 +1369,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateReservationLink patron executor dptf)
                     )
@@ -1408,7 +1408,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateBlessedLink patron executor dptf)
                     )
@@ -1446,7 +1446,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateVestingLink patron executor dptf)
                     )
@@ -1485,7 +1485,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateSleepingLink patron executor dptf)
                     )
@@ -1521,7 +1521,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateHibernatingLink patron executor dptf)
                     )

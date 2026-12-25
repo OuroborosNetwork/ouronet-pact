@@ -312,27 +312,45 @@ A choke point that **adjusts a stored running total** needs no cross-module read
 delta and "is this id Elite-class". The owner's storage proposal is not a convenience; it is the
 thing that converts an impossible read into a possible write.
 
-## 9.2 ELITE MOVES TO 04 — the owner's second push, and it was right too
+## 9.2 ELITE DOES **NOT** MOVE — SUPERSEDED 2026-12-26, and the correction is the design
 
-Asked whether the table belonged in ELITE, the first answer was no: ELITE calls DPTF 16 times, so
-it must deploy after it. The owner then asked whether ELITE could MOVE. Measured, its token
-dependencies are confined to **two functions**:
+**This section used to say ELITE relocates to position 04 so the DPTF choke point could reach
+it. That was built, and then unbuilt. Read the reasoning, not the instruction.**
 
-| | |
-|---|---|
-| `URC_EliteAurynzSupply` (:326-383) | 10 DPTF + 3 DPOF reads — the seven-bucket walk |
-| `URC_IzIdEA` (:450-460) | 6 DPTF reads — the counterpart registry |
-| `P\|A_Define` (:229-233) | one `ref-P\|DPOF::P\|A_AddIMP` |
+The relocation was solving a problem created by an earlier choice: putting the Elite-class id
+CACHE in DPTF (05). DPTF owns the counterpart registry, so the derivation belongs there — but a
+cache in DPTF forces ELITE below DPTF in order to read it, and that costs
+`XE_UpdateEliteSingle`/`XE_UpdateElite` their `id` parameter (ELITE can no longer answer "is this
+Elite-class"), which rewrites **~76 call sites** — 60 of them in the 34 twins written hours
+earlier — and bumps `EliteV3`.
 
-**The stored total deletes the first by construction** — the walk becomes `(UR_EliteTotal account)`,
-removing all thirteen reads at once. The expensive dependency and the thing being stored are the
-same thing. Move `URC_IzIdEA` to DPTF (which owns the registry) and ELITE's token dependency is
-zero, so it can sit below both choke points.
+**The measurement that ended it**, taken before committing either way:
 
-Cascade cost, measured: `OuronetDalosV4` is named by **93** files, `DemiourgosPactTrueFungibleV5`
-by **48**, `EliteV3` by **10**. Storing in DALOS was the architecturally natural second choice and
-costs a near-full-tree redeploy; this shape costs one DPTF bump. `DALOS::XE_UpdateElite` is
-ALREADY on its interface, so the tier write needs no DALOS change at all.
+```
+OuronetDalosV4: interfaces naming it in their BODY -> 1
+    DemiourgosPactTrueFungibleV6   <- which this round was ALREADY bumping
+```
+
+So putting BOTH the cache and the total in **DALOS (01)** costs one mechanical 216-file rename
+and **zero transitive interface bumps**. Nothing moves, no signature changes, no call site is
+touched, and `EliteV3` is not bumped at all.
+
+It is also where the state belongs. The owner's first instinct was *"store at the ouronet account
+level, in a similar manner that we store Ouroboros and Ignis"* — and `ouroboros` and `ignis` are
+FIELDS on `DALOS|AccountTable`. DALOS already owns `XE_UpdateElite`, so the tier recompute inside
+the hook is a **module-internal call rather than a modref**. And it already owns
+`UR_EliteAurynID`, so "which token is Elite" and "is this id Elite-class" end up neighbours.
+
+**The split that survives is the one the owner framed:** the counterpart REGISTRY stays with DPTF,
+which owns it — `DPTF::URC_RecomputeEliteIdSet` derives the set, `DPTF::XI_SyncEliteIdSet` writes
+it from all six link writers. The CACHE sits at the bottom because the question is asked from
+everywhere. Writes as deep as the data; reads as low as the readers.
+
+**ELITE still shed every token dependency**, which was the useful half of the relocation work:
+`URC_EliteAurynzSupply` is a point read of the stored total and `URC_IzIdEA` delegates to
+`DALOS::URC_IzEliteAurynClass`, so `grep -E "ref-DPTF|ref-DPOF" 07_ELITE.pact` returns nothing.
+The relocation is therefore *possible* and *unnecessary* — if a future round ever needs it, the
+blocker is already gone.
 
 ## 9.3 NO PER-VARIANT STORAGE — ruled out on the owner's own question
 
@@ -374,15 +392,113 @@ One consequence to revisit later, NOT now: once the hook is live and backfilled,
 they are idempotent and because they keep each twin correct INDEPENDENTLY of the switch state,
 which matters during the deploy window when the hook ships before the backfill runs.
 
-## 9.6 THE ORDERING CONSTRAINT THAT CANNOT BE GOT WRONG
+## 9.6 THE ORDERING CONSTRAINT — DISSOLVED 2026-12-26 BY MAKING THEM FIELDS
 
-A new table answers `0.0` for an absent row. An account that already holds Elite-Auryn would
-therefore read 0 and its first transfer would store `0 + delta` — **wrong, silently, and
-permanently until repaired.** So:
+**This section used to specify a create-table-then-backfill-then-arm sequence, and warned that
+getting it wrong was the round's biggest risk. The risk is gone, because the tables are gone.**
 
-1. deploy with the hook behind a switch (off),
-2. **backfill all 226 accounts** from the seven-bucket walk,
-3. flip the switch.
+The three pieces of state — the id cache, the per-account total, the kill switch — were three new
+tables on DALOS. Planning the transaction order is what exposed the hazard:
 
-Same shape as `ELITE|T|Orchestration`, which is precedent rather than invention. The backfill is
-its own transaction and must not share one with the flip.
+> `with-default-read` defaults an absent **ROW**; on an absent **TABLE** it **ABORTS**.
+
+`URC_IzEliteAurynClass` is read inside every per-account balance write of every token in the
+system. A new table therefore means that between DALOS's upgrade and its `create-table`
+transaction, **every transfer on chain fails** — a chain-wide outage lasting however long the gap
+is. Every prior entry in `_tableevidence.py`'s queue was for a table read only by new code paths;
+this one would have been read by the hottest path, immediately.
+
+**They are now FIELDS on tables that already exist:**
+
+| state | where |
+|---|---|
+| `elite-total` | `DALOS\|AccountSchemaV2`, beside `ouroboros` and `ignis` |
+| `elite-id-set` | `DALOS\|PropertiesSchema` |
+| `elite-choke-point` | `DALOS\|PropertiesSchema` |
+
+An absent **column** reads as `{}` and the reader defaults it, so there is no window at all.
+**Verified in a REPL before it was written that way**, not reasoned: `(read T k ["f"])` on a row
+written before the column existed returns `{}`, an `update` creates the column, and the read-back
+is correct. `DPTF::UR_Blessing` and `UR_Hibernation` are the same pattern in this tree, added for
+the same reason.
+
+**What it costs instead**, because a field is not free:
+
+- `elite-total` still needs a **backfill** — 0.0 is right for an account that never held
+  Elite-Auryn and wrong for one that does. It ships as a **top-level fixup block**
+  (StoicSyntax 7.24), never a module function: the gate refused `A_BackfillEliteTotal` on DALOS
+  and TS01-A for exactly that reason, because Pact cannot remove a definition and DALOS is the
+  worst place in the system to spend permanent headroom.
+- Both `insert DALOS|AccountTable` sites had to carry the new column, and the REPL's genesis
+  `DALOS|PropertiesTable` insert had to carry the other two — a genesis insert has no defaulting
+  luxury, since Pact requires every declared field.
+- `_newcolumnsafety.py` had to gain DALOS. **It did not have it**, which would have been the
+  FOURTH time that hand-kept registry missed the schema about to change — and on the most-read
+  schema in the system. Probed and ledgered; sabotage-checked by stripping the guard off
+  `UR_EliteTotal` and confirming it fires.
+
+**The hazard traded away was an abort; the hazard kept is a stale number that `_elitedrift.py`
+reports.** That is the right direction.
+
+## 9.7 WHAT IS IN THE TREE, as of 2026-12-26
+
+```
+DALOS   (01)  elite-id-set · elite-choke-point   (DALOS|PropertiesSchema)
+              elite-total                        (DALOS|AccountSchemaV2)
+              URC_IzEliteAurynClass   <- the ONE predicate, formerly four copies
+              XE_SetEliteIdSet        <- storage only; DPTF does the deriving
+              XE_AdjustEliteTotal     <- THE CHOKE POINT: adjust total, recompute tier locally
+              A_SetEliteChokePointLive
+DPTF    (05)  URC_RecomputeEliteIdSet <- the derivation, beside the registry it reads
+              XI_SyncEliteIdSet       <- fires from all SIX counterpart-link writers
+              A_RefreshEliteIdSet     <- seed + fallback (via TS01-A::DPTF|A_RefreshEliteIdSet)
+              XI_UpdateBalance        -> hook
+DPOF    (06)  XI_UpdateAccountSupply  -> hook
+ELITE   (07)  URC_EliteAurynzSupply   -> point read   ·   URC_IzIdEA -> delegate
+TFT     (09)  URC_AreTrueFungiblesEliteAurynz -> delegate
+```
+
+Interfaces bumped: `OuronetDalosV4 -> V5` (216 files), `DemiourgosPactTrueFungibleV5 -> V6`
+(120), `TalosStageOne_AdminV2 -> V3` (44), `TalosStageTwo_ClientFourV1 -> V2` (20 modref
+bindings). `EliteV3` is NOT bumped — no ELITE signature changed.
+
+### Proof it works, from the fixture rather than from reasoning
+
+`REPL/modules/ELITE-CHOKEPOINT.repl`, 19 assertions. The one that matters:
+
+```
+sender 114907.2904 -> 64907.2904 (bal 64907.2904) | receiver 0.0 -> 45000.0 (bal 45000.0) | deb 1.0 -> 3.11
+"...moving only 45000.0 to the Receiver due to DPTF Fee Settings"
+```
+
+A **three-way** movement — sender, receiver and fee target — with the stored total equal to the
+real balance on every side and the receiver's deb recomputed from it. The 114,907.2904 was
+accumulated **by the hook alone** across the entire Stage-1 bootstrap, with no backfill.
+
+The central assertion is deliberately a **comparison, not a figure**: stored total versus the
+seven-bucket walk. A hardcoded expected balance would pass on a hook that had drifted and been
+re-seeded; this cannot.
+
+### Three traps paid for, so they are not paid for twice
+
+1. **A wrong-arity Pact call yields a CLOSURE, not an error.** `DPTF|C_Transfer` takes six
+   arguments; written with five, Pact partially applied it and bound the result to a closure —
+   no abort, no transfer — and **two of four assertions passed**, because both sides compared
+   values that were equally unchanged. `<<CHOKE-MOVE-0>>` now asserts the BALANCE moved, which
+   no closure can fake. Same family as `_conformance.py`'s `format-no-arglist`.
+2. **`P|UEV_IMC` is a validator defun, not a capability grant.** `A_RefreshEliteIdSet` aborted
+   with `None of the guards passed` when called directly from the fixture — the V80 trap exactly.
+   It needs a Talos wrapper, which CLAUDE.md requires of any new `A_` anyway.
+3. **A blind interface rename rewrote a record of EXTERNAL REALITY.** The `V4 -> V5` sweep
+   touched `_deploybundle.py`'s `LIVE_INTERFACES`, which pins `OuronetDalosV4` *because that is
+   what mainnet has* — so the bundler refused to emit, reporting the brand-new interface as
+   "already on chain and Pact cannot upgrade an interface". Reverted. **A sweep must never cross
+   from the tree into a record of the chain.**
+
+### One cross-round ordering constraint
+
+`Deploy/PureV69/mainnet/06_CHAIN0_o-ui-two.pact` is an **unsent** round carrying `O-UI-TWO`,
+which binds the DALOS interface. V81 bumps it, so that artefact was regenerated — and **V69's
+chain-0 transaction must now be sent AFTER V81**, or it ships a module bound to an interface the
+chain does not yet have. Caught by the gate, not by review.
+

@@ -177,14 +177,14 @@ def total_drift(accts, dptf_ids, dpof_ids):
     its backfill. Reported as PENDING rather than as drift: a column that is absent is not a
     column that is wrong.
     """
-    probe = q('(ouronet-ns.ELITE.UR_EliteTotal "")')
+    probe = q('(ouronet-ns.DALOS.UR_EliteTotal "")')
     if not ok(probe) and "no such member" in json.dumps(probe):
         return None
     out = []
     for i in range(0, len(accts), BATCH):
         chunk = accts[i:i + BATCH]
         code = ("(map (lambda (a:string) {\"a\": a"
-                " ,\"stored\": (ouronet-ns.ELITE.UR_EliteTotal a)"
+                " ,\"stored\": (ouronet-ns.DALOS.UR_EliteTotal a)"
                 " ,\"real\": (+ (fold (+) 0.0 (map (lambda (i:string)"
                 " (ouronet-ns.DPTF.UR_AccountSupply i a)) " + pact_list(dptf_ids) + "))"
                 "              (fold (+) 0.0 (map (lambda (i:string)"

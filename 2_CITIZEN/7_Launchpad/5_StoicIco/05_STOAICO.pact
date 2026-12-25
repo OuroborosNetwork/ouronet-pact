@@ -37,7 +37,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -74,7 +74,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -256,7 +256,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership account)
             (compose-capability (STOAICO|ADMIN))
@@ -266,8 +266,8 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (v-usd-id:string (UR_Global10))
             )
             (ref-DALOS::UEV_EnforceAccountExists account)
@@ -280,7 +280,7 @@
         (compose-capability (STOAICO|ADMIN))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (v-usd-id:string (UR_Global10))
                 (user-score:decimal (UR_User1 account))
             )
@@ -295,7 +295,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (iz-account:bool (UR_IzAccount account))
             )
             (ref-DALOS::CAP_EnforceAccountOwnership account)
@@ -552,7 +552,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (wSTOA-supply:decimal (URC_ClaimableRewards account))
                 (urSTOA-supply:decimal (dec (UR_User2 account)))
@@ -915,11 +915,11 @@
     ;;
     (defun A_InitialiseDistributionVault (account:string)
         @doc "Initialises the Distribuition Vault by creating and filling all necesary prerequisites"
-        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF))
+        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF))
             (with-capability (INIT-ICO-DISTRIBUTION)
                 (let
                     (
-                        (ref-DALOS:module{OuronetDalosV4} DALOS)
+                        (ref-DALOS:module{OuronetDalosV5} DALOS)
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                         (dptf-ids:list 
                             (ref-TS01-C1::DPTF|C_Issue account account

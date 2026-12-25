@@ -1551,7 +1551,7 @@ DEMIPAD
     (
         (ref-DALOS:module{OuronetDalosV2} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV2} DPTF)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV2} TS01-C1)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV4} TS01-C3)
         ;;
@@ -2084,7 +2084,7 @@ EliteAuryndex-ds4il5rO7vDC
 
 
 (ref-DPTF:module{DemiourgosPactTrueFungibleV2} DPTF)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV2} TS01-C1)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV4} TS01-C3)
         ;;
@@ -2209,7 +2209,7 @@ EliteAuryndex-ds4il5rO7vDC
         (ref-DALOS:module{OuronetDalosV2} DALOS)
         (ref-LIQUID:module{StoaLiquidStakingV2} LIQUID)
         (ref-ORBR:module{OuroborosV2} OUROBOROS)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV2} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV2} TS01-C2)
         (ancient:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")

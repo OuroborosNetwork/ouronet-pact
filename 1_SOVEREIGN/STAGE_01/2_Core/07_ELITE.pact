@@ -90,7 +90,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -117,7 +117,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -226,11 +226,14 @@
         (let
             (
                 (ref-P|DALOS:module{OuronetPolicyV2} DALOS)
-                (ref-P|DPOF:module{OuronetPolicyV2} DPOF)
                 (mg:guard (create-capability-guard (P|ELITE|CALLER)))
             )
+            ;;DALOS ONLY. The DPOF registration was dropped in V81: this module's only DPOF calls
+            ;;were `UR_AccountSupply` reads inside the seven-bucket walk, which is now a point read
+            ;;of `DALOS|EliteTotalTable` -- so ELITE reaches no protected DPOF function and the
+            ;;permission bought nothing. Removing it from `P|A_Define` does NOT un-register the
+            ;;guard already on chain; it only stops a fresh deploy from re-adding it.
             (ref-P|DALOS::P|A_AddIMP mg)
-            (ref-P|DPOF::P|A_AddIMP mg)
         )
     )
 
@@ -319,76 +322,34 @@
     )
     ;;
     (defun URC_EliteAurynzSupply (account:string)
+        @doc "The account's TOTAL Elite-Auryn, across all seven buckets -- native, frozen, \
+            \ reservation, vesting, sleeping, hibernation and blessed. \
+            \ \
+            \ A POINT READ SINCE V81, AND IT USED TO BE A SEVEN-BUCKET WALK: ten DPTF reads and \
+            \ three DPOF reads, performed inside every tier recompute. The number is now \
+            \ MAINTAINED by the two per-account balance choke points -- \
+            \ `DPTF::XI_UpdateBalance` and `DPOF::XI_UpdateAccountSupply`, provably the only \
+            \ balance writers in the system -- and stored on `DALOS|EliteTotalTable`. \
+            \ \
+            \ WHY THAT IS NOT MERELY CHEAPER. A choke point cannot COMPUTE this total: DPTF \
+            \ cannot read DPOF's buckets and nothing below them can read either, so a computing \
+            \ hook is architecturally impossible. An ADJUSTING hook needs only the delta. Storing \
+            \ the total is what turns an impossible read into a possible write, and it is what \
+            \ makes the owner's rule structural instead of remembered. \
+            \ \
+            \ THE WALK IS DEMOTED, NOT DELETED. `REPL/tools/_elitedrift.py` recomputes it off \
+            \ chain from DPTF's counterpart registry and both modules' supplies, and compares. \
+            \ Owner, 2026-12-25: *\"if we converge to a point read, this means ABSOLUTELY \
+            \ everything that modifies Elite Auryn total supply must update this value, otherwise \
+            \ it becomes stale.\"* That reconciliation is the answer to it. \
+            \ \
+            \ THE NAME IS KEPT ON PURPOSE. Eight modules call it and none of them care how it is \
+            \ obtained; renaming it would have been churn that taught a reader nothing."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                (ea-id:string (ref-DALOS::UR_EliteAurynID))
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
-            (if (!= ea-id BAR)
-                (let
-                    (
-                        (ea-supply:decimal (ref-DPTF::UR_AccountSupply ea-id account))
-                        (fea:string (ref-DPTF::UR_Frozen ea-id))
-                        (rea:string (ref-DPTF::UR_Reservation ea-id))
-                        (vea:string (ref-DPTF::UR_Vesting ea-id))
-                        (sea:string (ref-DPTF::UR_Sleeping ea-id))
-                        (hea:string (ref-DPTF::UR_Hibernation ea-id))
-                        ;;BLESSED IS THE SEVENTH BUCKET, added 2026-12-25 on an owner ruling, and
-                        ;;its absence was a WRONG TOTAL rather than a missing feature:
-                        ;;  "Account holds 1000 elite auryn, blesses 100. Would have 900 native
-                        ;;   and 100 blessed. Still 1000 total. What needs updated is that total
-                        ;;   elite auryn also counts the blessed amount."
-                        ;;`VST::C_Bless` sends the native to VST|SC_NAME -- a SMART account, which
-                        ;;carries no deb -- and mints `B|` to the blesser. So without this term the
-                        ;;stored total read 900 of 1000 and the DEB FELL WITH IT, on a
-                        ;;permissionless op, with no transaction having left the account.
-                        ;;It reads correct today only because `UR_Blessing(ELITEAURYN)` is BAR:
-                        ;;no blessed Elite counterpart has ever been created. The first
-                        ;;`VST|C_CreateBlessedLink` on Elite-Auryn would have made it live.
-                        (bea:string (ref-DPTF::UR_Blessing ea-id))
-                        (bea-supply:decimal
-                            (if (!= bea BAR)
-                                (ref-DPTF::UR_AccountSupply bea account)
-                                0.0
-                            )
-                        )
-                        (fea-supply:decimal
-                            (if (!= fea BAR)
-                                (ref-DPTF::UR_AccountSupply fea account)
-                                0.0
-                            )
-                        )
-                        (rea-supply:decimal
-                            (if (!= rea BAR)
-                                (ref-DPTF::UR_AccountSupply rea account)
-                                0.0
-                            )
-                        )
-                        (vea-supply:decimal
-                            (if (!= vea BAR)
-                                (ref-DPOF::UR_AccountSupply vea account)
-                                0.0
-                            )
-                        )
-                        (sea-supply:decimal
-                            (if (!= sea BAR)
-                                (ref-DPOF::UR_AccountSupply sea account)
-                                0.0
-                            )
-                        )
-                        (hea-supply:decimal
-                            (if (!= hea BAR)
-                                (ref-DPOF::UR_AccountSupply hea account)
-                                0.0
-                            )
-                        )
-                    )
-                    (fold (+) 0.0 [ea-supply fea-supply rea-supply vea-supply sea-supply hea-supply bea-supply])
-                )
-                0.0
-            )
+            (ref-DALOS::UR_EliteTotal account)
         )
     )
     (defun URC_DebWouldMove:bool (account:string delta:decimal)
@@ -416,7 +377,7 @@
         (let
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (now:decimal (URC_EliteAurynzSupply account))
             )
             (!= (ref-DALOS::UR_Elite-DEB account)
@@ -424,45 +385,28 @@
         )
     )
     (defun URC_IzIdEA:bool (id:string)
-        @doc "Is <id> an Elite-Auryn CLASS token -- the token itself or any of its frozen, \
-            \ reserved, vesting, sleeping or hibernation counterparts? \
+        @doc "Is <id> an Elite-Auryn CLASS token? Delegates to `DALOS::URC_IzEliteAurynClass`. \
             \ \
-            \ BAR IS EXCLUDED FIRST, AND THAT IS A FIX, NOT A FORMALITY (2026-12-23). The set \
-            \ below is built from `UR_Frozen` / `UR_Reservation` / `UR_Vesting` / `UR_Sleeping` / \
-            \ `UR_Hibernation`, each of which answers **BAR** when Elite-Auryn has no counterpart \
-            \ of that kind configured -- which is the live state for most of them. So the raw \
-            \ `contains` answered TRUE FOR BAR, and therefore true for every \"this slot is unset\" \
-            \ sentinel anywhere in the system. \
+            \ IT DELEGATES RATHER THAN ENUMERATES, AND THAT IS THE WHOLE FIX. Until V81 this \
+            \ function kept its own hand-written list of the native id and its counterparts -- \
+            \ one of FOUR such lists in the tree, alongside \
+            \ `TFT::URC_AreTrueFungiblesEliteAurynz` and a five-of-seven copy in archived DPMF. \
+            \ TWO OF THEM OMITTED BLESSING on 2026-12-25, so blessing 100 of 1000 read as a total \
+            \ of 900 and the DEB FELL WITH IT: a WRONG deb, not a stale one, on a permissionless \
+            \ op, with nothing having left the account. It read correct only because no blessed \
+            \ Elite counterpart had ever been created. \
             \ \
-            \ MEASURED, which is how it was found: `UR_HotRewardBearingToken` is BAR on every ATS \
-            \ pair that has no hot recovery, so the V80 autostake guard -- which asks whether a \
-            \ pair bears an Elite reward-bearing token -- answered YES for `Auryndex`, whose cold \
-            \ rbt is AURYN and whose hot rbt is unset. Ordinary coils would have been pushed onto \
-            \ the Elite orchestrator to pay a score resettle they do not need. \
+            \ THREE COPIES OF ONE LIST WAS THE DEFECT; a missing entry was the symptom. The list \
+            \ now exists once, cached in DALOS, derived by `DPTF::URC_RecomputeEliteIdSet` from \
+            \ the registry DPTF owns, and refreshed by all six counterpart-link writers. \
             \ \
-            \ The predicate had ONE caller before V80 and it was in archived DPMF, so nothing \
-            \ exercised it and nothing could have noticed."
+            \ THE NAME IS KEPT because seventeen call sites use it and the wrapper costs one \
+            \ modref hop; what changed is where the answer comes from."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                (ea-id:string (ref-DALOS::UR_EliteAurynID))
-                (fea:string (ref-DPTF::UR_Frozen ea-id))
-                (rea:string (ref-DPTF::UR_Reservation ea-id))
-                (vea:string (ref-DPTF::UR_Vesting ea-id))
-                (sea:string (ref-DPTF::UR_Sleeping ea-id))
-                (hea:string (ref-DPTF::UR_Hibernation ea-id))
-                ;;BLESSED, added 2026-12-25 with the seventh term in URC_EliteAurynzSupply above.
-                ;;The two MUST agree: this predicate decides whether a guard fires, that one
-                ;;decides what the tier is computed from. A counterpart counted by the sum but
-                ;;unrecognised here is one the guards wave through while it moves the total --
-                ;;which is exactly what `VST|C_RepurposeBlessed` does, between two accounts.
-                (bea:string (ref-DPTF::UR_Blessing ea-id))
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
-            (and
-                (!= id BAR)
-                (contains id [ea-id fea rea vea sea hea bea])
-            )
+            (ref-DALOS::URC_IzEliteAurynClass id)
         )
     )
     ;;{5.4}  Validate [UEV/CAP]
@@ -474,7 +418,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (iz-elite-auryn:bool (URC_IzIdEA id))
                 (a-type:bool (ref-DALOS::UR_AccountType account))
             )
@@ -494,7 +438,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (iz-elite-auryn:bool (URC_IzIdEA id))
                 (s-type:bool (ref-DALOS::UR_AccountType sender))
                 (r-type:bool (ref-DALOS::UR_AccountType receiver))

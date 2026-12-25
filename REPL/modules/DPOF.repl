@@ -1031,7 +1031,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -1074,7 +1074,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -1115,7 +1115,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -1156,7 +1156,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -1197,7 +1197,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -1239,7 +1239,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -1282,7 +1282,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -1331,7 +1331,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
@@ -1384,7 +1384,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1428,7 +1428,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1470,7 +1470,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1510,7 +1510,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1554,7 +1554,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1601,7 +1601,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1644,7 +1644,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1691,7 +1691,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1743,7 +1743,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1791,7 +1791,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1838,7 +1838,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1887,7 +1887,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1947,7 +1947,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -2039,7 +2039,7 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (coca:string KST.COCA)
@@ -2102,7 +2102,7 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (coca:string KST.COCA)
@@ -2166,7 +2166,7 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (o:string "MOCKO-98c486052a51")
         (patron:string KST.ANHD)
         (coca:string KST.COCA)

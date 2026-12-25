@@ -35,7 +35,7 @@
         (patron:string KST.ANHD)
         (owner-konto:string KST.ANHD)
         (score-name:string "BootPhaseProbe")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
@@ -282,7 +282,7 @@
     (
         (patron:string KST.ANHD)
         (owner-konto:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal] (ref-DALOS::URC_SplitSTOAPrices patron (* 4.0 (ref-DALOS::UR_UsagePrice "smart"))))
     )
     (print "--- [TX-SCORE-08 · 01 · env-sigs (4 issuances × smart fee)] ---")
@@ -321,7 +321,7 @@
     (
         (patron:string KST.ANHD)
         (owner-konto:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal] (ref-DALOS::URC_SplitSTOAPrices patron (* 5.0 (ref-DALOS::UR_UsagePrice "smart"))))
     )
     (print "--- [TX-SCORE-09 · 01 · env-sigs (5 issuances × smart fee)] ---")
@@ -527,7 +527,7 @@
         (patron:string KST.ANHD)
         (owner-konto:string KST.ANHD)
         (score-name:string "RtScrOwnerProbe")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
@@ -662,7 +662,7 @@
         (patron:string KST.ANHD)
         (owner-konto:string KST.ANHD)
         (fvt-name:string "RtFvtOwnerProbe")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
@@ -991,7 +991,7 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (owner:string KST.ANHD)
         ;;IssueCompany = the underlying SFT collection issue PLUS the $100 equity premium, so the
         ;;cap must authorise both legs (see IGNIS-PRICING.md).
@@ -1531,7 +1531,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ELITE:module{EliteV3} ELITE)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS02-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)

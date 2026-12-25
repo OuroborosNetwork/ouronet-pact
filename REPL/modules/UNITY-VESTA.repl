@@ -51,7 +51,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (ref-DALOS::UR_UsagePrice "dptf")))
     )
@@ -86,7 +86,7 @@
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
     )
     (let
         (
@@ -444,8 +444,8 @@
 (let
     (
         (a:string KST.ANHD) (b:string KST.EMMA) (c:string KST.FLRN)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS02-C4:module{TalosStageTwo_ClientFourV2} TS02-C4)

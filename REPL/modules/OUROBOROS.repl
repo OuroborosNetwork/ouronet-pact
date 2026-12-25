@@ -243,8 +243,8 @@
 (print "--- [ORB-G1 - the autonomic-roles short-circuit, asserted so the annotation cannot rot · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
     )
     (let
         (
@@ -303,8 +303,8 @@
 (let
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
     )
@@ -361,8 +361,8 @@
 (let
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
     )
@@ -442,8 +442,8 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
     )
@@ -503,8 +503,8 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (patron:string KST.ANHD)
         (auryn:string "ELITEAURYN-98c486052a51")
     )

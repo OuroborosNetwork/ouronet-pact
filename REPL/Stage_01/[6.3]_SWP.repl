@@ -153,8 +153,8 @@
 (print "--- [SWP|TX 002 - Coil 5k DLK · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
 
@@ -292,7 +292,7 @@
 (print "--- [SWP|TX 04 - Issue W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51 · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPI:module{SwapperIssueV5} SWPI)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
@@ -401,7 +401,7 @@
 (print "--- [SWP|TX 005 - Issue S|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51 · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal] 
@@ -482,7 +482,7 @@
 (print "--- [SWP|TX 006 - Issue P|OURO-98c486052a51|PKOSON-98c486052a51 · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal] 
@@ -553,7 +553,7 @@
 (print "--- [SWP|TX 007 - Issue S|PKOSON-98c486052a51|EKOSON-98c486052a51|AKOSON-98c486052a51 · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal] 
@@ -627,7 +627,7 @@
 (print "--- [SWP|TX 008 - Issue P|OURO-98c486052a51|BUSD-98c486052a51 · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal] 
@@ -746,7 +746,7 @@
 (print "--- [SWP|TX 010 - Issue P|OURO-98c486052a51|VST-98c486052a51 · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal] 
@@ -825,7 +825,7 @@
 (print "--- [SWP|TX 011 - Issue P|OURO-98c486052a51|BUSD-98c486052a51|TUSD-98c486052a51|VST-98c486052a51 · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal] 
@@ -903,8 +903,8 @@
 (print "--- [SWP|TX 012a - Issue Stable 7xUSD via defpact 0|2 · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-CP:module{TalosStageOne_ClientPactsV6} TS01-CP)
         (patron:string KST.ANHD)
         (pool-tokens:[object{SwapperV5.PoolTokens}]
@@ -990,7 +990,7 @@
 (print "--- [SWP|TX 012b - Issue Stable 7xUSD via defpact 1|2 · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal] 
             (ref-DALOS::URC_SplitSTOAPrices
                 KST.ANHD
@@ -1068,7 +1068,7 @@
 (print "--- [SWP|TX 013 - Issue W|OURO-98c486052a51|TEUR-98c486052a51|EURT-98c486052a51|EURC-98c486052a51|EURD-98c486052a51|AEUR-98c486052a51|CEUR-98c486052a51 · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal] 
@@ -1163,7 +1163,7 @@
 (print "--- [SWP|TX 014 - Enable Pools Functionality · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (pool1:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
         (pool2:string "S|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
@@ -1445,7 +1445,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
                 patron
@@ -1522,7 +1522,7 @@
     (
         (patron:string KST.ANHD)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
     )
     (ref-TS01-C1::DPTF|C_Mint patron patron "TSTY-98c486052a51" 100000.0 true)
     (format "AH has {} TSTY" [(ref-DPTF::UR_AccountSupply "TSTY-98c486052a51" KST.ANHD)])
@@ -1552,7 +1552,7 @@
 (print "--- [SWP|TX 016d - Issue P|OURO|TSTY Pool (#27M Proof) · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
@@ -1613,7 +1613,7 @@
 (print "--- [SWP|TX 016e - Issue W|OURO|TSTY Parallel Pool (#27M Proof) · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
@@ -1973,8 +1973,8 @@
 (let
     (
         (ref-SWPU:module{SwapperUsageV4} SWPU)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
     )
     [
@@ -2035,8 +2035,8 @@
 (print "--- [SWP|TX 018 1x Add Liq Max Cost · 02 · let / invocation] ---")
 (let
     (
-        ;(ref-DALOS:module{OuronetDalosV4} DALOS)
-        ;(ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        ;(ref-DALOS:module{OuronetDalosV5} DALOS)
+        ;(ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         
         (ref-SWPL:module{SwapperLiquidityV4} SWPL)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
@@ -2064,7 +2064,7 @@
         ;(clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
         ;    (ref-SWPL::URC_STOA-PID|CompleteLiquidityAdditionData patron pool8 ld true true 1.0)
         ;)
-        ;(ico1:object{OuronetDalosV4.OutputCumulatorV2}
+        ;(ico1:object{OuronetDalosV5.OutputCumulatorV2}
         ;    (with-capability (ouronet-ns.SWPL.SWPL|C>ADD-STANDARD-LQ pool8 ld)
         ;        (ref-SWPL::X|STOA-PID_AddLiquidityV2 patron pool8 true true 1.0 ld clad)
         ;    )
@@ -2258,8 +2258,8 @@
 (print "--- [SWP|TX 020 - Add Balanced Liqudity · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-SWPL:module{SwapperLiquidityV4} SWPL)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (patron:string KST.ANHD)
@@ -2345,8 +2345,8 @@
 (print "--- [SWP|TX 021 - Worth Tests · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPI:module{SwapperIssueV5} SWPI)
@@ -2429,7 +2429,7 @@
 (let
     (
         (ref-ORBR:module{OuroborosV4} OUROBOROS)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (indices:[decimal] (ref-ORBR::URC_ProjectedStoaLiquindex))
     )
     [
@@ -2438,8 +2438,8 @@
     (ref-TS01-A::ORBR|A_Fuel KST.ANHD)
     (let
         (
-            (ref-DALOS:module{OuronetDalosV4} DALOS)
-            (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+            (ref-DALOS:module{OuronetDalosV5} DALOS)
+            (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             (ref-ATS:module{AutostakeV4} ATS)
 
             (dlk-id:string (ref-DALOS::UR_SilverStoaID))
@@ -2483,7 +2483,7 @@
         (ref-coin:module{stoa-ns.fungible-v1} coin)
 
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (patron:string KST.ANHD)
         
@@ -2568,8 +2568,8 @@
 (print "--- [SWP|TX 024 - Reservation Tests · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TFT:module{TrueFungibleTransferV4} TFT)
         (ref-VST:module{VestingV5} VST)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
@@ -2660,7 +2660,7 @@
         (vst:string "VST-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (f-vst:string (ref-DPTF::UR_Frozen vst))
         
     )
@@ -2719,7 +2719,7 @@
         (vst:string "VST-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (s-vst:string (ref-DPTF::UR_Sleeping vst))
         (p:string ".")
@@ -2818,7 +2818,7 @@
 (print "--- [SWP|TX 027 - Merge Repurpose Tests · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (s-vesta:string "Z|VST-98c486052a51")
@@ -2872,7 +2872,7 @@
 (print "--- [SWP|TX 028 - Vesting Tests · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ouro:string "OURO-98c486052a51")
@@ -2925,7 +2925,7 @@
 (print "--- [SWP|TX 029 - Unvesting Tests · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-VST:module{VestingV5} VST)
         ;(ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -3028,8 +3028,8 @@
 (print "--- [SWP|TX 031 - Further Vesting Tests · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -3095,8 +3095,8 @@
 (print "--- [SWP|TX 032 - Enable Frozen and Sleeping LP for Pool · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-VST:module{VestingV5} VST)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
@@ -3225,7 +3225,7 @@
 (print "--- [SWP|TX 032b - #31M/M7 True Owner Still Works · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (ref-SWP:module{SwapperV5} SWP)
         (pool5:string "P|OURO-98c486052a51|BUSD-98c486052a51")
@@ -3296,7 +3296,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
                 patron
@@ -3373,7 +3373,7 @@
     (
         (patron:string KST.ANHD)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
     )
     (ref-TS01-C1::DPTF|C_Mint patron patron "TSTC-98c486052a51" 1000000.0 true)
     (ref-TS01-C1::DPTF|C_Mint patron patron "TSTD-98c486052a51" 1000000.0 true)
@@ -3409,7 +3409,7 @@
 (print "--- [SWP|TX 032e - Issue Diamond-Topology Pools A-C-Z / A-D-Z (#34M Proof) · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
@@ -3566,7 +3566,7 @@
 (let
     (
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPT:module{SwapTracerV4} SWPT)
         (ref-SWPI:module{SwapperIssueV5} SWPI)
@@ -3655,7 +3655,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
                 patron
@@ -3762,7 +3762,7 @@
 (print "--- [SWP|TX 032j - #34bM Adversarial Proof: Direct-Anchor-Only Chain Rejection · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
@@ -3828,7 +3828,7 @@
 (print "--- [SWP|TX 032k - #34bM Adversarial Proof: S|TSTM|TSTQ Must Be Rejected · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
@@ -3920,7 +3920,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
                 patron
@@ -4066,7 +4066,7 @@
 (print "--- [SWP|TX 032n - Register W1/W4/W7 as Principals (P0.5) · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (ref-SWP:module{SwapperV5} SWP)
     )
     (ref-TS01-A::SWP|A_UpdatePrincipal KST.ANHD "W1-98c486052a51" true)
@@ -4099,7 +4099,7 @@
 (print "--- [SWP|TX 032o - Issue 6 Maximal 7-Token Pools (P0.5) · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
@@ -4231,7 +4231,7 @@
 (print "--- [SWP|TX 032o2 - Throwaway OURO|W1 Worth-Anchor Pool (P0.5) · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
@@ -4307,7 +4307,7 @@
 (print "--- [SWP|TX 032o3 - #74 Duplicate-Token Issuance Rejection Proof (Permanent) · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
@@ -4442,7 +4442,7 @@
 (print "--- [SWP|TX 032q - P0.5 Worst-Case 6-Hop SmartSwap Gas Measurement · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
     )
     (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true)
 )
@@ -4455,8 +4455,8 @@
 ;;not silent — SWP|SC_NAME's own DLK balance is what C_Burn debits.
 (let*
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (sstoa:string (ref-DALOS::UR_SilverStoaID))
         (swp-sc:string (ref-DALOS::GOV|SWP|SC_NAME))
         (dlk-before:decimal (ref-DPTF::UR_AccountSupply sstoa swp-sc))
@@ -4493,7 +4493,7 @@
 (print "")
 (let
     (
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
     )
     ;;Restore — must not leak into the rest of the file's later transactions.
     (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false)
@@ -4517,7 +4517,7 @@
 (let*
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (n 80)
         (names:[string] (map (lambda (i:integer) (format "P2Noise{}" [i])) (enumerate 1 n)))
         (symbols:[string] (map (lambda (i:integer) (format "N2{}" [i])) (enumerate 1 n)))
@@ -4572,7 +4572,7 @@
 (let*
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (n 80)
         (tok-ids:[string] (map (lambda (i:integer) (format "N2{}-98c486052a51" [i])) (enumerate 1 n)))
         (split-stoa:[decimal]
@@ -4631,13 +4631,13 @@
 ;;==== SWP|TX 032u - P2-Scale Checkpoint @ ~42 active pools · 02 · let / invocation ==== ==========
 (print "--- [SWP|TX 032u - P2-Scale Checkpoint @ ~42 active pools · 02 · let / invocation] ---")
 (let ((ref-SWP:module{SwapperV5} SWP)) (print (format "P2-scale checkpoint: active swpairs = {}" [(length (ref-SWP::URC_ActiveSwpairs))])))
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
 (env-gas 0)
 (let ((ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3))
     (print (ref-TS01-C3::SWP|CC_SmartSwapNoSlippage KST.ANHD KST.ANHD "W1-98c486052a51" 10.0 "W7-98c486052a51"))
 )
 (print (format "<<<<<<<SWP|TX 032u P2-SCALE CHECKPOINT ==> {} STOA GAS>>>>>>>" [(env-gas)]))
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
 (env-sigs [])
 (commit-tx)
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -4672,13 +4672,13 @@
 ;;==== SWP|TX 032w - P2-Scale Checkpoint @ ~62 active pools · 02 · let / invocation ==== ==========
 (print "--- [SWP|TX 032w - P2-Scale Checkpoint @ ~62 active pools · 02 · let / invocation] ---")
 (let ((ref-SWP:module{SwapperV5} SWP)) (print (format "P2-scale checkpoint: active swpairs = {}" [(length (ref-SWP::URC_ActiveSwpairs))])))
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
 (env-gas 0)
 (let ((ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3))
     (print (ref-TS01-C3::SWP|CC_SmartSwapNoSlippage KST.ANHD KST.ANHD "W1-98c486052a51" 10.0 "W7-98c486052a51"))
 )
 (print (format "<<<<<<<SWP|TX 032w P2-SCALE CHECKPOINT ==> {} STOA GAS>>>>>>>" [(env-gas)]))
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
 (env-sigs [])
 (commit-tx)
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -4713,13 +4713,13 @@
 ;;==== SWP|TX 032y - P2-Scale Checkpoint @ ~82 active pools · 02 · let / invocation ==== ==========
 (print "--- [SWP|TX 032y - P2-Scale Checkpoint @ ~82 active pools · 02 · let / invocation] ---")
 (let ((ref-SWP:module{SwapperV5} SWP)) (print (format "P2-scale checkpoint: active swpairs = {}" [(length (ref-SWP::URC_ActiveSwpairs))])))
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
 (env-gas 0)
 (let ((ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3))
     (print (ref-TS01-C3::SWP|CC_SmartSwapNoSlippage KST.ANHD KST.ANHD "W1-98c486052a51" 10.0 "W7-98c486052a51"))
 )
 (print (format "<<<<<<<SWP|TX 032y P2-SCALE CHECKPOINT ==> {} STOA GAS>>>>>>>" [(env-gas)]))
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
 (env-sigs [])
 (commit-tx)
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -4754,13 +4754,13 @@
 ;;==== SWP|TX 032z2 - P2-Scale Checkpoint @ ~102 active pools · 02 · let / invocation ==== ========
 (print "--- [SWP|TX 032z2 - P2-Scale Checkpoint @ ~102 active pools · 02 · let / invocation] ---")
 (let ((ref-SWP:module{SwapperV5} SWP)) (print (format "P2-scale checkpoint: active swpairs = {}" [(length (ref-SWP::URC_ActiveSwpairs))])))
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
 (env-gas 0)
 (let ((ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3))
     (print (ref-TS01-C3::SWP|CC_SmartSwapNoSlippage KST.ANHD KST.ANHD "W1-98c486052a51" 10.0 "W7-98c486052a51"))
 )
 (print (format "<<<<<<<SWP|TX 032z2 P2-SCALE CHECKPOINT ==> {} STOA GAS>>>>>>>" [(env-gas)]))
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
 (env-sigs [])
 (commit-tx)
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -5006,7 +5006,7 @@
 (let ((ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3))
     (ref-TS01-C3::SWP|C_ToggleSwapCapability KST.ANHD (SWP.UR_OwnerKonto "P|OURO-98c486052a51|W1-98c486052a51") "P|OURO-98c486052a51|W1-98c486052a51" false)
 )
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
 (let*
     (
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
@@ -5025,7 +5025,7 @@
         ]
     )
 )
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
 (let ((ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3))
     ;;Restore — must not leak into any later transaction in this file.
     (ref-TS01-C3::SWP|C_ToggleSwapCapability KST.ANHD (SWP.UR_OwnerKonto "P|OURO-98c486052a51|W1-98c486052a51") "P|OURO-98c486052a51|W1-98c486052a51" true)
@@ -5060,13 +5060,13 @@
 (print "--- [SWP|TX 032z6 - Bundle-Based SmartSwap Proof · 02 · dirty-read bundle + measured call] ---")
 ;;==== SWP|TX 032z6 - #34 Phase 8 Bundle-Based SmartSwap Proof + Gas Comparison (Permanent) · 02 · let / invocation ==== 
 (print "--- [SWP|TX 032z6 - #34 Phase 8 Bundle-Based SmartSwap Proof + Gas Comparison (Permanent) · 02 · let / invocation] ---")
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
 (let*
     (
         (ref-SWPI:module{SwapperIssueV5} SWPI)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPT:module{SwapTracerV4} SWPT)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (dwk:string (ref-DALOS::UR_WrappedStoaID))
         (dlk:string (ref-DALOS::UR_SilverStoaID))
@@ -5163,7 +5163,7 @@
 )
 (print (format "<<<<<<<SWP|TX 032z6 #34 PHASE 8 BUNDLE-BASED SMARTSWAP (Liquid Boost ON, ~102 active pools) ==> {} STOA GAS>>>>>>>" [(env-gas)]))
 (print "Compare directly against SWP|TX 032z2's recorded SWP|CC_SmartSwapNoSlippage gas at the same ~102-active-pool state — this is the real 'how much does outsourcing dirty reads save us' number.")
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
 (env-sigs [])
 (commit-tx)
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -5197,7 +5197,7 @@
         (ref-SWPI:module{SwapperIssueV5} SWPI)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPT:module{SwapTracerV4} SWPT)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (dwk:string (ref-DALOS::UR_WrappedStoaID))
         (input-id "W1-98c486052a51")
         (output-id "W7-98c486052a51")
@@ -5266,7 +5266,7 @@
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPT:module{SwapTracerV4} SWPT)
         (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (test-pool:string "P|OURO-98c486052a51|VST-98c486052a51")
         (all-swpairs:[string] (ref-SWP::URC_Swpairs))
         (all-nodes:[string] (ref-U|SWP::UC_MakeGraphNodes SWPT.BAR SWPT.BAR all-swpairs))
@@ -5316,7 +5316,7 @@
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPT:module{SwapTracerV4} SWPT)
         (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (graph-pool:string "S|BUSD-98c486052a51|TUSD-98c486052a51|USDT-98c486052a51|USDC-98c486052a51|USDD-98c486052a51|AUSD-98c486052a51|CUSD-98c486052a51")
         (all-swpairs:[string] (ref-SWP::URC_Swpairs))
         (all-nodes:[string] (ref-U|SWP::UC_MakeGraphNodes SWPT.BAR SWPT.BAR all-swpairs))
@@ -5476,7 +5476,7 @@
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPT:module{SwapTracerV4} SWPT)
         (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (graph-pool:string "S|BUSD-98c486052a51|TUSD-98c486052a51|USDT-98c486052a51|USDC-98c486052a51|USDD-98c486052a51|AUSD-98c486052a51|CUSD-98c486052a51")
         (all-swpairs:[string] (ref-SWP::URC_Swpairs))
         (all-nodes:[string] (ref-U|SWP::UC_MakeGraphNodes SWPT.BAR SWPT.BAR all-swpairs))
@@ -5542,7 +5542,7 @@
 (let*
     (
         (ref-SWPI:module{SwapperIssueV5} SWPI)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ouro:string "OURO-98c486052a51")
         (dwk:string (ref-DALOS::UR_WrappedStoaID))
         (amount:decimal 100.0)
@@ -5602,13 +5602,13 @@
 (print "--- [SWP|TX 032z7 - Boost-Path Cache Registration Proof · 02 · dirty-read bundle + call] ---")
 ;;==== SWP|TX 032z7 - #34 Phase 8 Boost-Path Cache Registration Proof (Short Path) (Permanent) · 02 · let / invocation ==== 
 (print "--- [SWP|TX 032z7 - #34 Phase 8 Boost-Path Cache Registration Proof (Short Path) (Permanent) · 02 · let / invocation] ---")
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
 (let*
     (
         (ref-SWPI:module{SwapperIssueV5} SWPI)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPT:module{SwapTracerV4} SWPT)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (dwk:string (ref-DALOS::UR_WrappedStoaID))
         (dlk:string (ref-DALOS::UR_SilverStoaID))
@@ -5670,7 +5670,7 @@
         )
     )
 )
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
 (env-sigs [])
 (commit-tx)
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -5694,7 +5694,7 @@
     (
         (ref-SWPI:module{SwapperIssueV5} SWPI)
         (ref-SWPT:module{SwapTracerV4} SWPT)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ouro:string "OURO-98c486052a51")
         (dlk:string (ref-DALOS::UR_SilverStoaID))
         (cached-row:object{SwapTracerV4.PathCacheRow} (ref-SWPT::URC_ReadPathCache ouro dlk))
@@ -5790,7 +5790,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
                 patron
@@ -5838,7 +5838,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
                 patron
@@ -5859,7 +5859,7 @@
     (let
         (
             (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-            (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+            (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
             (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
             (ref-SWP:module{SwapperV5} SWP)
         )
@@ -6168,7 +6168,7 @@
 (print "--- [SWP|TX 032z8 - Adversarial Malformed-Bundle Proof · 03 · pricing-path graceful degrade] ---")
 ;;==== SWP|TX 032z8 - #34 Phase 10 Adversarial Malformed-Bundle Proof (Permanent) · 02 · let / invocation ==== 
 (print "--- [SWP|TX 032z8 - #34 Phase 10 Adversarial Malformed-Bundle Proof (Permanent) · 02 · let / invocation] ---")
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true))
 (let*
     (
         (ref-SWPI:module{SwapperIssueV5} SWPI)
@@ -6218,7 +6218,7 @@
         ]
     )
 )
-(let ((ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
+(let ((ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)) (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD false))
 (env-sigs [])
 (commit-tx)
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -6251,8 +6251,8 @@
         ;(pool:string "P|OURO-98c486052a51|VST-98c486052a51")
         ;(lp-id "P|OURO-VST|LP-98c486052a51")
         (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
@@ -7154,8 +7154,8 @@
         ;(emma:string KST.EMMA)
         ;(pool:string "P|OURO-98c486052a51|VST-98c486052a51")
         ;(lp-id "P|OURO-VST|LP-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
@@ -7260,7 +7260,7 @@
 (print "--- [SWP|TX 041 - Issue BVST · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         ;(ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -7348,10 +7348,10 @@
         ;(emma:string KST.EMMA)
         ;(pool:string "P|OURO-98c486052a51|VST-98c486052a51")
         ;(lp-id "P|OURO-VST|LP-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-SWPU:module{SwapperUsageV4} SWPU)
@@ -7438,10 +7438,10 @@
         ;(lp-id "P|OURO-VST|LP-98c486052a51")
         (ref-coin:module{stoa-ns.fungible-v1} coin)
 
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         ;(ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-SWPU:module{SwapperUsageV4} SWPU)
@@ -7513,8 +7513,8 @@
 
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SWPU:module{SwapperUsageV4} SWPU)
         (ref-SWPI:module{SwapperIssueV5} SWPI)
         (treasury:string (at 0 (ref-DALOS::UR_DemiurgoiID)))
@@ -7527,7 +7527,7 @@
         ;(ref-coin:module{stoa-ns.fungible-v1} coin)
 
         
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         ;(ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         ;(ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -7597,7 +7597,7 @@
 (print "--- [SWP|TX 045 - VSE and Swap Math Tests · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
     )
     (ref-TS01-A::SWP|A_UpdateLiquidBoost KST.ANHD true)
 )
@@ -7609,11 +7609,11 @@
         (emma:string KST.EMMA)
         (nani:string KST.NANI)
         (ref-U|LST:module{StringProcessorV2} U|LST)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         ;(ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPU:module{SwapperUsageV4} SWPU)
         (ref-SWPI:module{SwapperIssueV5} SWPI)
@@ -7864,16 +7864,16 @@
 
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SWPU:module{SwapperUsageV4} SWPU)
         (ref-SWPI:module{SwapperIssueV5} SWPI)
         (treasury:string (at 0 (ref-DALOS::UR_DemiurgoiID)))
         (ouro:string (ref-DALOS::UR_OuroborosID))
         (ignis:string (ref-DALOS::UR_IgnisID))
         
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
 
         (emma-ignis:decimal (ref-DPTF::UR_AccountSupply ignis emma))
@@ -7999,7 +7999,7 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (patron:string KST.ANHD)
         (ouro:string "OURO-98c486052a51")
         (emma:string KST.EMMA)
@@ -8050,7 +8050,7 @@
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (pool:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -8105,7 +8105,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
                 patron
@@ -8154,7 +8154,7 @@
     (
         (patron:string KST.ANHD)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
     )
     (ref-TS01-C1::DPTF|C_Mint patron patron "TSTE-98c486052a51" 1000000.0 true)
     ;;TSTF's own first hop needs 9000.0 — mint generously above that.
@@ -8199,7 +8199,7 @@
 (print "--- [SWP|TX 050 - #34 Phase 11 Issue TSTE/TSTF Diamond-Extension Pools (4-Route Proof) · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices
@@ -8655,8 +8655,8 @@
         (ref-SWPI:module{SwapperIssueV5} SWPI)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPU:module{SwapperUsageV4} SWPU)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (input-id "W1-98c486052a51")
         (output-id "W7-98c486052a51")
@@ -8760,8 +8760,8 @@
         (ref-SWPI:module{SwapperIssueV5} SWPI)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPU:module{SwapperUsageV4} SWPU)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (input-id "W1-98c486052a51")
         (output-id "W7-98c486052a51")
@@ -9047,7 +9047,7 @@
 (let
     (
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (pool1:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
         (eight:[object{SwapperV5.FeeSplit}]
@@ -9230,7 +9230,7 @@
 (print "--- [SWP|TX 057 - C_ToggleAddOrSwap's eager let: the writes above the gate are unreachable · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (tstq:string "TSTQ-98c486052a51")
     )
     (map print
@@ -9262,7 +9262,7 @@
 ;;`let` to repair a missing role would die here, owner or not.
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (tstn:string "TSTN-98c486052a51")
     )
@@ -9294,7 +9294,7 @@
 (let
     (
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (inert:string "P|OURO-98c486052a51|TSTN-98c486052a51")
         (tstn:string "TSTN-98c486052a51")

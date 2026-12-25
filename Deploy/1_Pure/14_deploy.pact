@@ -52,7 +52,7 @@
     (defcap GOV|DSA_ADMIN ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (master:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
                 (g1:guard GOV|MD_DSA)
                 (g2:guard (ref-DALOS::UR_AccountGuard master))
@@ -69,7 +69,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -94,7 +94,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -231,7 +231,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
@@ -272,7 +272,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
                 (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
@@ -286,7 +286,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
                 (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
@@ -300,7 +300,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
                 (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
@@ -314,7 +314,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
                 (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
@@ -329,7 +329,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
                 (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
@@ -346,7 +346,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
             )
             (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
@@ -367,7 +367,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
                 (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
                 (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
@@ -402,7 +402,7 @@
         ))
     (defcap DSA|C>CLOSE-AGENCY (patron:string executor:string fvt-id:string score-entity-id:string)
         @event
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS)
               (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id)))
             (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
             (enforce (not (UR_DSA-AGN|Closed fvt-id score-entity-id)) "Agency is already closed")
@@ -413,7 +413,7 @@
     )
     (defcap DSA|C>REOPEN-AGENCY (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
         @event
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS)
               (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id)))
             (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
             (enforce (UR_DSA-AGN|Closed fvt-id score-entity-id) "Agency is not closed")
@@ -684,7 +684,7 @@
                     )
                     (let
                         (
-                            (ref-DALOS:module{OuronetDalosV4} DALOS)
+                            (ref-DALOS:module{OuronetDalosV5} DALOS)
                             (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
                         )
                         (+ (URC_OperatorBaseScore fvt-id score-entity-id)
@@ -981,7 +981,7 @@
     (defun UEV_AgencyFeeAllowed:bool (operator-konto:string fee-per-mille:integer)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (floor-pm:integer
                     (UC_AgencyFeeFloor
                         (UC_EliteIndex (ref-DALOS::UR_Elite-Tier-Major operator-konto)
@@ -1149,7 +1149,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS-X:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-X:module{OuronetDalosV5} DALOS)
                 )
                 (ref-DALOS-X::CAP_EnforceAccountOwnership executor)
             )
@@ -1163,7 +1163,7 @@
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
             (let
                 (
-                    (ref-DALOS-X:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS-X:module{OuronetDalosV5} DALOS)
                 )
                 (ref-DALOS-X::CAP_EnforceAccountOwnership executor)
             )
@@ -1409,7 +1409,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -1427,7 +1427,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -1810,7 +1810,7 @@
     (defun CAP_EvctFvtOwner (fvt-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
@@ -1996,7 +1996,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -2007,7 +2007,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
@@ -2020,7 +2020,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -2106,7 +2106,7 @@
     (defun P|A_Define ()
         (let
             (
-                (ref-P|TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                (ref-P|TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 (ref-P|DPDC:module{OuronetPolicyV2} DPDC)
                 (ref-P|DPDC-C:module{OuronetPolicyV2} DPDC-C)
                 (ref-P|DPDC-I:module{OuronetPolicyV2} DPDC-I)
@@ -2194,7 +2194,7 @@
             (let
                 (
                     (ref-DPDC:module{DpdcV4} DPDC)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 )
                 (ref-DPDC::C_UpgradeBranding patron executor entity-id true months)
                 (ref-TS01-A::XB_DynamicFuelSTOA)
@@ -2242,7 +2242,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPDC-I:module{DpdcIssueV4} DPDC-I)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DPDC-I::C_IssueDigitalCollection
                             patron executor executee true
@@ -3176,7 +3176,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ref-EQUITY:module{EquityV7} EQUITY)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-EQUITY::C_IssueShareholderCollection 
@@ -3355,7 +3355,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -3366,7 +3366,7 @@
     (defcap P|TS ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (gap:bool (ref-DALOS::UR_GAP))
             )
             (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
@@ -3379,7 +3379,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -3465,7 +3465,7 @@
     (defun P|A_Define ()
         (let
             (
-                (ref-P|TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                (ref-P|TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 (ref-P|DPDC:module{OuronetPolicyV2} DPDC)
                 (ref-P|DPDC-C:module{OuronetPolicyV2} DPDC-C)
                 (ref-P|DPDC-I:module{OuronetPolicyV2} DPDC-I)
@@ -3520,7 +3520,7 @@
             (let
                 (
                     (ref-DPDC:module{DpdcV4} DPDC)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                 )
                 (ref-DPDC::C_UpgradeBranding patron executor entity-id false months)
                 (ref-TS01-A::XB_DynamicFuelSTOA)
@@ -3568,7 +3568,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPDC-I:module{DpdcIssueV4} DPDC-I)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DPDC-I::C_IssueDigitalCollection
                             patron executor executee false

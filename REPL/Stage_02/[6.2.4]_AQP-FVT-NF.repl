@@ -70,7 +70,7 @@
         (score-name:string "NfSyncScore")
         (fvt-name:string "NfSyncVault")
         (pool-name:string "NfSyncPool")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
@@ -181,7 +181,7 @@
         (dpnf-id:string "DHB-98c486052a51")
         (dpnf-owner:string (AQP-ANK.URC_AnchorableAssetOwner dpnf-id [false false]))
         (boost-class-name:string "NfSyncBoost")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
@@ -231,7 +231,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DPTF2:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF2:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (predicted:decimal
                     (at "ignis-need"
                         (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
@@ -512,7 +512,7 @@
         (score-name:string "NfDrainScore")
         (fvt-name:string "NfDrainVault")
         (pool-name:string "NfDrainPool")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
@@ -628,7 +628,7 @@
         (dpnf-id:string "DHB-98c486052a51")
         (dpnf-owner:string (AQP-ANK.URC_AnchorableAssetOwner dpnf-id [false false]))
         (ouro-id:string "OURO-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
@@ -734,7 +734,7 @@
         (kbn-id:string "KBN-98c486052a51")
         (ouro-id:string "OURO-98c486052a51")
         (source:string KST.EMMA)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)

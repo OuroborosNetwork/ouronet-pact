@@ -273,7 +273,17 @@ ACCEPTED_STALE_MODREFS = {
                                         "VestingV3": "round `why` prose, a worked example of a load failure",
                                         "DispenserV3": "round `why` prose, PureV48 stating its own cascade "
                                                        "-- the reason must NOT quote the modref token "
-                                                       "itself, or this file flags its own registry"},
+                                                       "itself, or this file flags its own registry",
+                                        # ADDED 2026-12-26, when DALOS moved V4 -> V5 for the
+                                        # Elite-total choke point. Same shape as OuronetDalosV2
+                                        # above: the `why` prose of the HISTORICAL 2026-09-full
+                                        # round, explaining why that round shipped every module.
+                                        # Round prose is a statement about a past chain state and
+                                        # must not be advanced -- rewriting it would make a
+                                        # shipped round's recorded reasoning describe a cascade
+                                        # that had not happened yet.
+                                        "OuronetDalosV4": "round `why` prose, 2026-09-full "
+                                                          "recording the V3 -> V4 cascade it shipped for"},
     "REPL/tools/_hardcodedids.py":     {"OuronetDalosV1": "docstring: describes the PRE-sweep live module"},
     # ADDED 2026-12-09, the hour DALOS moved V3 -> V4 in the tree. The occurrence is a Python
     # comment quoting a 2026-10-24 source line VERBATIM, as the evidence for why that scan takes

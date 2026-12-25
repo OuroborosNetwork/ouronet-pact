@@ -49,7 +49,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         ;;DERIVED, never hardcoded — one token, so one <dptf> usage price (mock-tf doubles it for two).
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* (ref-DALOS::UR_UsagePrice "dptf") 3.0))
@@ -132,7 +132,7 @@
 (print "--- [FIXTURE adversarial-tf — postcondition · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (o:string (ref-U|DALOS::UDC_Makeid "ADVO"))
     )

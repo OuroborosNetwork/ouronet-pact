@@ -157,7 +157,7 @@
 ;;weighting reads `release-date` off the chain.
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (patron:string KST.ANHD)
@@ -197,7 +197,7 @@
 (let
     (
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -262,7 +262,7 @@
 (let
     (
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -342,7 +342,7 @@
 (let
     (
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -820,7 +820,7 @@
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
     )
     (let*
         (
@@ -1235,9 +1235,9 @@
 ;;therefore worth exactly 25.0, with no rounding and no decay to reason about.
 (let*
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
@@ -1391,9 +1391,9 @@
 ;;no delivery.
 (let*
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)

@@ -40,7 +40,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (patron:string KST.ANHD)
     )
     (let
@@ -72,7 +72,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (patron:string KST.ANHD)
     )
     (let
@@ -1499,7 +1499,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ouro:string "OURO-98c486052a51")
         (auryn:string (ref-DALOS::UR_AurynID))
         (elite:string (ref-DALOS::UR_EliteAurynID))
@@ -1589,7 +1589,7 @@
 ;;block survives a price change.
 (let*
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (patron:string KST.ANHD)
         (patron-stoa:string (ref-DALOS::UR_AccountStoa patron))
@@ -1695,7 +1695,7 @@
 ;;score issuance enforces ownership of the owner-konto it is issued to.
 (let*
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (patron:string KST.ANHD)
         (ps:string (ref-DALOS::UR_AccountStoa patron))
@@ -1728,7 +1728,7 @@
 ;;class-branch rule is reached instead.
 (let*
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (patron:string KST.ANHD)
         (ps:string (ref-DALOS::UR_AccountStoa patron))
@@ -2180,8 +2180,8 @@
 (print "--- [AQP-G32 — the Global Administrative Pause freezes every Stage-2 Talos client too · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
     )
     (let
         (
@@ -2685,7 +2685,7 @@
 (namespace "ouronet-ns")
 (let*
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (patron:string KST.ANHD)
         (ps:string (ref-DALOS::UR_AccountStoa patron))
@@ -3506,7 +3506,7 @@
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
     )
     (map print
         [
@@ -3564,7 +3564,7 @@
 (print "--- [AQP-D1b — the usage table does NOT move the charge: one source · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
     )
@@ -3672,7 +3672,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
     )
     (map print
@@ -3695,7 +3695,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
     )
     (let
         (
@@ -3726,7 +3726,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-VCT:module{AcquisitionVacateV15} AQP-VCT)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
     )
     (let
         (
@@ -3762,7 +3762,7 @@
 ;;for BOTH, not assumed.
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
     )
     (map print
@@ -5158,7 +5158,7 @@
     (
         (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
     )
     (let
         (

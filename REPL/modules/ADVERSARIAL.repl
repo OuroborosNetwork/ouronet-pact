@@ -48,7 +48,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
@@ -111,7 +111,7 @@
 (print "--- [ADV-02 — DPTF property guards that read a flag with no argument to vary · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )

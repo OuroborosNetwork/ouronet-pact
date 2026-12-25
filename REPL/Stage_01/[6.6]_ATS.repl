@@ -54,7 +54,7 @@
     (
         (aoz:string KST.AOZT)
         (atsc:string KST.ATSTK)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
 
@@ -142,7 +142,7 @@
         (ref-INFO-ONE:module{InfoOneV6} INFO-ONE)
         (aoz:string KST.AOZT)
         ;(atsc:string KST.ATSTK)
-        ;(ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        ;(ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         ;(ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
 
@@ -204,7 +204,7 @@
     (
         (aoz:string KST.AOZT)
         (atsc:string KST.ATSTK)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
         ;;
         (p-k:string "PKOSON-98c486052a51")
@@ -268,7 +268,7 @@
     (
         (aoz:string KST.AOZT)
         (atsc:string KST.ATSTK)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         ;;
@@ -355,7 +355,7 @@
     (
         (aoz:string KST.AOZT)
         (atsc:string KST.ATSTK)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -412,7 +412,7 @@
     (
         (aoz:string KST.AOZT)
         (atsc:string KST.ATSTK)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -485,7 +485,7 @@
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
         (dd-k:string "DDKOSON-98c486052a51")
@@ -572,7 +572,7 @@
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (aoz:string KST.AOZT)
         (atsc:string KST.ATSTK)
         (ps:string "PlebeicStrength-98c486052a51")
@@ -686,7 +686,7 @@
     (
         (aoz:string KST.AOZT)
         (atsc:string KST.ATSTK)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         ;;
@@ -775,7 +775,7 @@
         (patron:string KST.ANHD)
         (aoz:string KST.AOZT)
         (atsc:string KST.ATSTK)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -865,7 +865,7 @@
         (aoz:string KST.AOZT)
         (atsc:string KST.ATSTK)
         (patron:string KST.ANHD)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         ;;
@@ -968,7 +968,7 @@
         (atsc:string KST.ATSTK)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -1081,7 +1081,7 @@
         (atsc:string KST.ATSTK)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -1174,7 +1174,7 @@
         (atsc:string KST.ATSTK)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -1273,8 +1273,8 @@
         (emma:string KST.EMMA)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -1421,8 +1421,8 @@
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         ;;
@@ -1507,8 +1507,8 @@
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -1594,8 +1594,8 @@
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -1664,8 +1664,8 @@
         (ref-U|LST:module{StringProcessorV2} U|LST)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TFT:module{TrueFungibleTransferV4} TFT)
@@ -1761,8 +1761,8 @@
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -1857,8 +1857,8 @@
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -1939,8 +1939,8 @@
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -2041,8 +2041,8 @@
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
         (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
@@ -2221,8 +2221,8 @@
         (emma:string KST.EMMA)
         (lumy:string KST.LUMY)
         (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         
         (ref-ATS:module{AutostakeV4} ATS)
@@ -2434,8 +2434,8 @@
         (emma:string KST.EMMA)
         (lumy:string KST.LUMY)
         (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         
         (ref-ATS:module{AutostakeV4} ATS)
@@ -2569,8 +2569,8 @@
         (emma:string KST.EMMA)
         (lumy:string KST.LUMY)
         (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         
         (ref-ATS:module{AutostakeV4} ATS)
@@ -2953,7 +2953,7 @@
 (print "--- [Fresh Test Pool Setup 1|3 - Issue Hot-RBT Candidate Token · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (aoz:string KST.AOZT)
         (split-stoa:[decimal]
@@ -3016,7 +3016,7 @@
 (print "--- [Fresh Test Pool Setup 2|3 - Issue Cold-RBT Candidate Token · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (aoz:string KST.AOZT)
         (split-stoa:[decimal]
@@ -3074,7 +3074,7 @@
 (print "--- [Fresh Test Pool Setup 3|3 - Issue ATS Pair · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (aoz:string KST.AOZT)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices aoz (ref-DALOS::UR_UsagePrice "ats"))
@@ -3208,7 +3208,7 @@
 (print "--- [A_KickStart Proof · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (ref-ATS:module{AutostakeV4} ATS)
         (aoz:string KST.AOZT)
         (tkp:string "TestKickPair-98c486052a51")
@@ -3319,7 +3319,7 @@
 (print "--- [AA_RemoveSecondary Proof 2|2 - Administrative Remove · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (ref-ATS:module{AutostakeV4} ATS)
         (aoz:string KST.AOZT)
         (tkp:string "TestKickPair-98c486052a51")
@@ -3487,7 +3487,7 @@
 (print "--- [HOT-RBT Branding Proof 2|2 - UpgradeBranding · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (aoz:string KST.AOZT)
         (months:integer 1)
         (split-stoa:[decimal]
@@ -3631,7 +3631,7 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (aoz:string KST.AOZT)
         (dd-k:string "DDKOSON-98c486052a51")
         (pd-k:string "PDKOSON-98c486052a51")
@@ -3770,7 +3770,7 @@
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
         (pd-k:string "PDKOSON-98c486052a51")

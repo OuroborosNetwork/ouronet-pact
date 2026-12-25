@@ -108,7 +108,7 @@
     (defcap GOV ()                          (compose-capability (GOV|O_UI_FOURTEEN_ADMIN)))
     (defcap GOV|O_UI_FOURTEEN_ADMIN ()      (enforce-guard GOV|MD_O-UI-FOURTEEN))
     (defun GOV|Demiurgoi ()
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS)) (ref-DALOS::GOV|Demiurgoi))
     )
 
     ;;{2}  CONSTANTS

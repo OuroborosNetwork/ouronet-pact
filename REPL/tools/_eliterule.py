@@ -233,19 +233,64 @@ def run():
     src = sources()
     problems, notes = [], []
 
-    # -- 1] the counterpart lists -------------------------------------------------------
+    # -- 1] ONE counterpart list, and it is complete ------------------------------------
+    # REWRITTEN FOR V81, AND THE CHECK GOT STRICTER RATHER THAN WEAKER. It used to verify that
+    # `ELITE::URC_IzIdEA` and `ELITE::URC_EliteAurynzSupply` each enumerated all six DPTF
+    # counterparts -- i.e. it checked that two copies of a list were complete. The real defect was
+    # that there WERE copies: on 2026-12-25 four existed (those two, `TFT::URC_Are...`, and a
+    # five-of-seven version in archived DPMF) and two of them omitted BLESSING.
+    #
+    # So it now asserts two things instead of one:
+    #   a] the single derivation, `DPTF::URC_RecomputeEliteIdSet`, names every counterpart DPTF
+    #      declares -- the thing the old check did, at the one place it now matters; and
+    #   b] no OTHER module enumerates counterparts at all. `ELITE::URC_IzIdEA` and
+    #      `TFT::URC_AreTrueFungiblesEliteAurynz` survive as thin delegates over
+    #      `DALOS::URC_IzEliteAurynClass`, and a hand-written list reappearing in either is the
+    #      regression this exists to catch. Checking completeness of a copy accepts the copy.
     dptf = next((v for k, v in src.items() if k.endswith("05_DPTF.pact")), "")
-    declared = set(re.findall(r"\(defun (UR_(?:Frozen|Reservation|Vesting|Sleeping|Hibernation|Blessing)):string \(id", dptf))
-    elite = next((v for k, v in src.items() if k.endswith("07_ELITE.pact")), "")
-    for fn, want_all in (("URC_IzIdEA", True), ("URC_EliteAurynzSupply", True)):
-        body = next((b for n, b in defuns(elite) if n == fn and "let" in b), "")
-        used = set(re.findall(r"ref-DPTF::(UR_(?:Frozen|Reservation|Vesting|Sleeping|Hibernation|Blessing))", body))
-        missing = declared - used
-        if missing:
+    CP = r"UR_(?:Frozen|Reservation|Vesting|Sleeping|Hibernation|Blessing)"
+    declared = set(re.findall(r"\(defun (" + CP + r"):string \(id", dptf))
+    # `max(..., key=len)` and not `next(...)`: a module file holds BOTH the interface declaration
+    # and the implementation under the same name, the declaration comes FIRST, and its body is
+    # empty -- so `next` picks the one that cannot contain anything and the check reports every
+    # counterpart missing. The same two-definitions-one-name trap broke an insertion anchor
+    # earlier in this round.
+    body = max((b for n, b in defuns(dptf) if n == "URC_RecomputeEliteIdSet"), key=len, default="")
+    missing = declared - set(re.findall(r"\b(" + CP + r")\b", body))
+    if missing:
+        problems.append(
+            f"DPTF::URC_RecomputeEliteIdSet omits DPTF counterpart(s) {sorted(missing)} -- "
+            f"a counterpart absent from the ONE derivation is one the tier is computed WITHOUT "
+            f"(blessing, 2026-12-25)")
+    # DPMF IS THE FOURTH COPY AND IS DELIBERATELY NOT CHECKED. `00_DPMF.pact` carries its own
+    # `URC_IzIdEA` and `URC_EliteAurynzSupply` enumerating FIVE of seven counterparts -- no
+    # hibernation, no blessing -- and no BAR guard, so it answers TRUE for the unset sentinel.
+    # Measured 2026-12-25. It is excluded for a reason that is a DECISION, not an oversight:
+    #
+    #   * DPMF has been in ARCHIVE MODE since 2026-09-21 (StoicSyntax 7.21) with every write
+    #     removed and all three `implements` clauses dropped, so nothing can reach those readers
+    #     from a transaction;
+    #   * CLAUDE.md records that it is NOT REDEPLOYED -- the live copy stays as it is -- so
+    #     correcting the source would put `1_SOVEREIGN/` permanently out of parity with the chain
+    #     and make `_livemodules.py --diff` report a divergence that must never be closed. The
+    #     repo's own rule is that `1_SOVEREIGN/` IS the live code.
+    #
+    # So the honest state is: a wrong predicate exists, on a module nobody calls, and fixing it
+    # would cost more than it buys. Written down here rather than left for the next person to
+    # rediscover -- and note the shape, because it is the argument for the single copy: a list
+    # that stops being maintained does not announce itself, it just keeps answering.
+    for path_end, fn in (("07_ELITE.pact", "URC_IzIdEA"),
+                         ("09_TFT.pact",   "URC_AreTrueFungiblesEliteAurynz")):
+        mod = next((v for k, v in src.items() if k.endswith(path_end)), "")
+        b = max((bb for n, bb in defuns(mod) if n == fn), key=len, default="")
+        own = set(re.findall(r"ref-DPTF::(" + CP + r")", b))
+        if own:
             problems.append(
-                f"ELITE::{fn} omits DPTF counterpart(s) {sorted(missing)} -- "
-                f"a counterpart absent here is one the tier is computed WITHOUT (blessing, 2026-12-25)")
-    notes.append(f"counterpart lists: {len(declared)} declared by DPTF, checked in 2 ELITE readers")
+                f"{path_end}::{fn} enumerates counterparts {sorted(own)} ITSELF -- it must delegate "
+                f"to DALOS::URC_IzEliteAurynClass. A second copy of this list is the defect that "
+                f"hid BLESSING from the tier; checking a copy for completeness accepts the copy.")
+    notes.append(f"counterpart lists: {len(declared)} declared by DPTF, ONE derivation "
+                 f"(DPTF::URC_RecomputeEliteIdSet), 2 delegating wrappers verified not to enumerate")
 
     # -- the write primitives really are the only ones ----------------------------------
     all_txt = "\n".join(strip_noise(v) for v in src.values())

@@ -80,7 +80,7 @@
     (defcap GOV ()                          (compose-capability (GOV|O_UI_THREE_ADMIN)))
     (defcap GOV|O_UI_THREE_ADMIN ()         (enforce-guard GOV|MD_O-UI-THREE))
     (defun GOV|Demiurgoi ()
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS)) (ref-DALOS::GOV|Demiurgoi))
     )
 
     ;;{3}  CST
@@ -135,7 +135,7 @@
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     (defun URC_Standing:object (account:string)
         @doc "Class, name, tier and DEB -- the account's Elite identity."
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS))
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS))
             {"card-ok" : true
             ,"elite-class" : (ref-DALOS::UR_Elite-Class account)
             ,"elite-name" : (ref-DALOS::UR_Elite-Name account)
@@ -156,8 +156,8 @@
             \ between a card that renders six rows and a card that renders none."
         (let*
             ( (ref-U|CT:module{OuronetConstantsV2} U|CT)
-              (ref-DALOS:module{OuronetDalosV4} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+              (ref-DALOS:module{OuronetDalosV5} DALOS)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
               (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
               (ref-ELITE:module{EliteV3} ELITE)
               (ea:string (ref-DALOS::UR_EliteAurynID))
@@ -203,8 +203,8 @@
             \ token. Account-independent, so this card is identical for every caller and is the \
             \ one here worth caching across users."
         (let*
-            ( (ref-DALOS:module{OuronetDalosV4} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+            ( (ref-DALOS:module{OuronetDalosV5} DALOS)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
               (ref-ATS:module{AutostakeV4} ATS)
               (a:string (at 0 (ref-DPTF::UR_RewardToken (ref-DALOS::UR_OuroborosID))))
               (e:string (at 0 (ref-DPTF::UR_RewardToken (ref-DALOS::UR_AurynID))))
@@ -227,8 +227,8 @@
             \ until it is back at zero. A negative OURO balance is normal here, not an error."
         (let*
             ( (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
-              (ref-DALOS:module{OuronetDalosV4} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+              (ref-DALOS:module{OuronetDalosV5} DALOS)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
               (ref-TFT:module{TrueFungibleTransferV4} TFT)
               (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
               (minor:integer (ref-DALOS::UR_Elite-Tier-Minor account))
@@ -273,7 +273,7 @@
             \ construction rather than by coincidence."
         (let*
             ( (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-              (ref-DALOS:module{OuronetDalosV4} DALOS)
+              (ref-DALOS:module{OuronetDalosV5} DALOS)
               (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
               (minor:integer (ref-DALOS::UR_Elite-Tier-Minor account))
               (im:decimal (ref-DALOS::URC_IgnisGasDiscount account))
@@ -297,7 +297,7 @@
         @doc "What the account's tier unlocks elsewhere: SWP special-fee targets, branding \
             \ months, and Elite-ATS cold-recovery positions."
         (let*
-            ( (ref-DALOS:module{OuronetDalosV4} DALOS)
+            ( (ref-DALOS:module{OuronetDalosV5} DALOS)
               (ref-BRD:module{BrandingV3} BRD)
               (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
               (minor:integer (ref-DALOS::UR_Elite-Tier-Minor account))
@@ -361,10 +361,10 @@
             \ will not always be. When it stops fitting the answer is pagination in the caller, \
             \ not a bigger ceiling -- and the time to notice is before a page depends on it \
             \ loading synchronously."
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS))
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS))
             (let*
-                ( (ref-DALOS:module{OuronetDalosV4} DALOS)
-                  (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                ( (ref-DALOS:module{OuronetDalosV5} DALOS)
+                  (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                   (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                   (ref-CODEX:module{CodexV5} CODEX)
                   (ouro:string (ref-DALOS::UR_OuroborosID))
@@ -461,7 +461,7 @@
         (let
             (
                 (ref-U|DEC:module{OuronetDecimalsV2} U|DEC)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 ;;
@@ -581,9 +581,9 @@
             \ Replaces DPL-UR::URC_MaxRecoveryAmount."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 ;;
                 (c-rbt:string (ref-ATS::UR_ColdRewardBearingToken ats))

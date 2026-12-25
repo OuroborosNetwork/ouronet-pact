@@ -1,0 +1,226 @@
+;;
+;; REPL/modules/ELITE-CHOKEPOINT.repl — canonical integration layout (OuronetInformational/ARCHITECTURE/REPL_AND_TESTS.md)
+;;   Inter-tx:   ;;|| NEXT >  (same three lines as REPL/Stage_01/[2.2]_Core.repl)
+;;   Intra-tx:   ;;==== <TX label> · mm · <slug> ====  + next-line (print "--- [<label> · mm · …] ---"); mm = 01.. within each (begin-tx …)
+;;   format "{}": Talos / module echoes and (env-gas).
+;;
+(print "")
+(print "================================================================")
+(print "FILE  REPL/modules/ELITE-CHOKEPOINT.repl")
+(print "================================================================")
+(print "Legend: <CHOKE-n> = the Elite-total choke point; <CLASS-n> = the single id predicate.")
+(print "Source: ;;|| NEXT > between txs; ;;==== … · mm · … ==== + banner before each begin-tx.")
+(print "")
+;; THE RULE THIS SUITE EXISTS FOR (owner, 2026-12-25):
+;;
+;;     "If an operation modifies the amount of total elite auryn on an account or on multiple
+;;      accounts, it must trigger elite account update and with it the update of scores."
+;;
+;; V81 answers it with a HOOK rather than with guards. `DPTF::XI_UpdateBalance` and
+;; `DPOF::XI_UpdateAccountSupply` are the only per-account balance writers in the system, so a
+;; movement that skips the hook would have to skip the balance write -- which means it is not a
+;; movement. The 34 `ELITE|` guards enumerate doors; the hook ENCLOSES them.
+;;
+;; WHY THE CENTRAL ASSERTION IS A COMPARISON AND NOT A FIGURE. The stored total is maintained
+;; incrementally -- `XE_AdjustEliteTotal` applies a DELTA, never an absolute -- so the only
+;; honest test is that it still equals what the buckets actually hold, after the whole Stage-1
+;; fixture has run hundreds of mints, transfers, coils and fee movements through it. A hardcoded
+;; expected balance would pass on a hook that had drifted and been re-seeded; this cannot.
+;;
+;; Run: cd REPL && pact modules/ELITE-CHOKEPOINT.repl
+(load "../deploy-stage00.repl")
+(load "../deploy-stage01.repl")
+
+;;|| NEXT >
+;;
+(begin-tx "CLASS — the single Elite-Auryn-class predicate")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== CLASS — the single Elite-Auryn-class predicate · 01 · namespace ==== =======================
+(print "--- [CLASS — the single Elite-Auryn-class predicate · 01 · namespace] ---")
+(namespace "ouronet-ns")
+;;==== CLASS — the single Elite-Auryn-class predicate · 02 · let / invocation ==== ================
+(print "--- [CLASS — the single Elite-Auryn-class predicate · 02 · let / invocation] ---")
+(let*
+    (
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-ELITE:module{EliteV3} ELITE)
+        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ea:string (ref-DALOS::UR_EliteAurynID))
+        (ids:[string] (ref-DALOS::UR_EliteIdSet))
+    )
+    (map print
+        [
+            (format "<CLASS> cached set = {}" [ids])
+            ;;THE SEED IS LOAD-BEARING. An empty cache does not DEGRADE, it LIES: `[]` is
+            ;;indistinguishable from "no token is Elite-class", which disarms all 34 V81 guards
+            ;;AND the choke point at once, silently. `[4.0]_Sovereign-Executor.repl` seeds it via
+            ;;`TS01-A::DPTF|A_RefreshEliteIdSet` and the deploy round carries the same call in the
+            ;;same transaction as `create-table`. This assertion is what notices if either stops.
+            (expect "<<CLASS-1>> the class cache is SEEDED -- an empty one silently disarms every guard"
+                true (< 0 (length ids)))
+            (expect "<<CLASS-2>> ...and the native Elite-Auryn id is in it"
+                true (contains ea ids))
+            (expect "<<CLASS-3>> ...and so is its vesting counterpart, which is a DPOF token"
+                true (contains (ref-DPTF::UR_Vesting ea) ids))
+            ;;BAR IS THE REGRESSION DETECTOR. Every counterpart reader answers BAR for an
+            ;;unconfigured slot -- the live state for four of the six -- so a raw `contains`
+            ;;answers TRUE for every "this slot is unset" sentinel in the system. That fault was
+            ;;fixed in `ELITE::URC_IzIdEA` on 2026-12-23 and NOT in its copy in TFT, because
+            ;;nothing connected the two. There is now one predicate, and this pins its guard.
+            (expect "<<CLASS-4>> BAR is NOT Elite-class -- the sentinel every unset slot answers"
+                false (ref-DALOS::URC_IzEliteAurynClass (ref-DALOS::CT_Bar)))
+            (expect "<<CLASS-5>> a plainly unrelated id is not Elite-class"
+                false (ref-DALOS::URC_IzEliteAurynClass "OURO-98c486052a51"))
+            ;;THE THREE SURVIVING NAMES MUST AGREE, BECAUSE THEY USED TO BE THREE COPIES.
+            ;;`ELITE::URC_IzIdEA` and `TFT::URC_AreTrueFungiblesEliteAurynz` are now wrappers over
+            ;;the one predicate. If either ever grows its own list again, these fail.
+            (expect "<<CLASS-6>> ELITE::URC_IzIdEA agrees with the single predicate"
+                (ref-DALOS::URC_IzEliteAurynClass ea) (ref-ELITE::URC_IzIdEA ea))
+            (expect "<<CLASS-7>> ...and so does TFT::URC_AreTrueFungiblesEliteAurynz, INCLUDING on the DPOF counterpart it used to miss"
+                (ref-DALOS::URC_IzEliteAurynClass (ref-DPTF::UR_Vesting ea))
+                (ref-TFT::URC_AreTrueFungiblesEliteAurynz (ref-DPTF::UR_Vesting ea)))
+        ]
+    )
+    ""
+)
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "CHOKE — the stored total equals what the buckets hold")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+;;==== CHOKE — the stored total equals what the buckets hold · 01 · namespace ==== ================
+(print "--- [CHOKE — the stored total equals what the buckets hold · 01 · namespace] ---")
+(namespace "ouronet-ns")
+;;==== CHOKE — the stored total equals what the buckets hold · 02 · let / invocation ==== =========
+(print "--- [CHOKE — the stored total equals what the buckets hold · 02 · let / invocation] ---")
+;;THE RECONCILIATION, RUN IN THE FIXTURE. `_elitedrift.py` performs exactly this comparison
+;;against mainnet after every deploy; this performs it against a chain that has just executed the
+;;entire Stage-1 bootstrap. Nothing here was backfilled -- every figure below was accumulated by
+;;the hook alone, one delta at a time.
+(let*
+    (
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
+        (ref-ELITE:module{EliteV3} ELITE)
+        (ea:string (ref-DALOS::UR_EliteAurynID))
+        (accts:[string] [KST.ANHD KST.AOZT KST.EMMA])
+        ;;The seven buckets, summed the way the module used to -- BAR slots contribute nothing.
+        (walk (lambda (a:string)
+            (fold (+) 0.0
+                (map (lambda (i:string)
+                        (if (= i (ref-DALOS::CT_Bar))
+                            0.0
+                            (if (ref-DPTF::UR_IzId i)
+                                (ref-DPTF::UR_AccountSupply i a)
+                                (ref-DPOF::UR_AccountSupply i a))))
+                     (ref-DALOS::UR_EliteIdSet)))))
+    )
+    (map print
+        (map (lambda (a:string)
+                (format "<CHOKE> {} : walked={}  stored={}  deb={}"
+                    [(ref-DALOS::UR_EliteTotal a) (walk a)
+                     (ref-DALOS::UR_EliteTotal a) (ref-DALOS::UR_Elite-DEB a)]))
+             accts))
+    (map print
+        [
+            (expect "<<CHOKE-1>> ANHD: the stored total equals the seven-bucket walk"
+                (walk KST.ANHD) (ref-DALOS::UR_EliteTotal KST.ANHD))
+            (expect "<<CHOKE-2>> AOZT: the stored total equals the seven-bucket walk"
+                (walk KST.AOZT) (ref-DALOS::UR_EliteTotal KST.AOZT))
+            (expect "<<CHOKE-3>> EMMA: the stored total equals the seven-bucket walk"
+                (walk KST.EMMA) (ref-DALOS::UR_EliteTotal KST.EMMA))
+            ;;NON-VACUITY. All three agreeing at ZERO would be a passing test of nothing -- it is
+            ;;what a hook that never ran looks like. At least one fixture account must actually
+            ;;hold Elite-Auryn for the three above to mean anything.
+            (expect "<<CHOKE-4>> ...and at least one of them actually HOLDS some, so the three above are not 0=0"
+                true (< 0.0 (+ (ref-DALOS::UR_EliteTotal KST.ANHD)
+                               (+ (ref-DALOS::UR_EliteTotal KST.AOZT)
+                                  (ref-DALOS::UR_EliteTotal KST.EMMA)))))
+            ;;ELITE's public reader is now a point read of this same number. Eight modules call it.
+            (expect "<<CHOKE-5>> ELITE::URC_EliteAurynzSupply reads the stored total"
+                (ref-DALOS::UR_EliteTotal KST.ANHD) (ref-ELITE::URC_EliteAurynzSupply KST.ANHD))
+            (expect "<<CHOKE-6>> the choke point is ARMED -- it defaults true, unlike the orchestration switch"
+                true (ref-DALOS::UR_EliteChokePointLive))
+            ;;A HOLDER'S DEB MUST BE OFF THE FLOOR. `deb` is a step function of the total, so a
+            ;;holder sitting at the tier-0 value of 1.0 would mean the tier never followed the
+            ;;total -- the exact defect the hook exists to prevent, invisible to a total-only check.
+            (expect "<<CHOKE-7>> ...and the holder's DEB has actually moved off the tier floor"
+                true (< 1.0 (ref-DALOS::UR_Elite-DEB KST.ANHD)))
+        ]
+    )
+    ""
+)
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "CHOKE-MOVE — a movement updates the total and the tier together")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+;;==== CHOKE-MOVE — a movement updates the total and the tier together · 01 · env-sigs (caps) ==== =
+(print "--- [CHOKE-MOVE — a movement updates the total and the tier together · 01 · env-sigs (caps)] ---")
+(namespace "ouronet-ns")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;ORCHESTRATION OFF FOR THIS TRANSACTION. The generic `DPTF|C_Transfer` door REFUSES an Elite id
+;;while the V81 partition is armed, and the Stage-2 twin that accepts it is not loaded here. What
+;;is under test is the HOOK, which sits below both and runs either way -- so the switch the guard
+;;is explicitly behind is toggled, exactly as `<<ATS-G11>>` does. The guard's own refusal is
+;;pinned positively elsewhere; this block would prove nothing about it.
+(ouronet-ns.ELITE.A_SetOrchestrationLive false)
+;;==== CHOKE-MOVE · 02 · let / invocation ==== ====================================================
+(print "--- [CHOKE-MOVE · 02 · let / invocation] ---")
+(let*
+    (
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
+        (ea:string (ref-DALOS::UR_EliteAurynID))
+        (from:string KST.ANHD)
+        (to:string KST.EMMA)
+        (amount:decimal 50000.0)
+        (from-before:decimal (ref-DALOS::UR_EliteTotal from))
+        (to-before:decimal (ref-DALOS::UR_EliteTotal to))
+        (to-deb-before:decimal (ref-DALOS::UR_Elite-DEB to))
+        ;;SIX ARGUMENTS, AND THE SIXTH COST A FALSE PASS. Written with five, Pact 5 PARTIALLY
+        ;;APPLIES the defun and binds `m` to a CLOSURE -- no error, no transfer. Two of the four
+        ;;assertions below then passed, because both sides compared values that were equally
+        ;;unchanged, and the suite reported a working hook over a movement that never happened.
+        ;;Same family as `_conformance.py`'s `format-no-arglist`: an arity error in Pact resolves
+        ;;to a closure rather than aborting. `<<CHOKE-MOVE-0>>` is the guard against it -- it
+        ;;asserts the BALANCE moved, which no closure can fake.
+        (m (ref-TS01-C1::DPTF|C_Transfer from from to ea amount true))
+        (from-after:decimal (ref-DALOS::UR_EliteTotal from))
+        (to-after:decimal (ref-DALOS::UR_EliteTotal to))
+        (to-deb-after:decimal (ref-DALOS::UR_Elite-DEB to))
+    )
+    (map print
+        [
+            (format "<CHOKE-MOVE> {}" [m])
+            (format "<CHOKE-MOVE> sender {} -> {} (bal {}) | receiver {} -> {} (bal {}) | receiver deb {} -> {}"
+                [from-before from-after (ref-DPTF::UR_AccountSupply ea from)
+                 to-before to-after (ref-DPTF::UR_AccountSupply ea to)
+                 to-deb-before to-deb-after])
+            ;;BOTH SIDES, and the sender side is the one a one-sided hook would miss.
+            (expect "<<CHOKE-MOVE-0>> the transfer ACTUALLY EXECUTED -- a wrong-arity call yields a closure, not an error"
+                true (< (ref-DPTF::UR_AccountSupply ea from) from-before))
+            (expect "<<CHOKE-MOVE-1>> the sender's stored total fell by the amount sent"
+                (- from-before amount) from-after)
+            (expect "<<CHOKE-MOVE-2>> ...and the receiver's rose by what it received"
+                (ref-DPTF::UR_AccountSupply ea to) to-after)
+            ;;THE SECOND HALF OF THE RULE. A total that moves without the tier following is the
+            ;;defect, not the total itself: `deb` is what the scores multiply.
+            (expect "<<CHOKE-MOVE-3>> ...and the receiver's DEB was recomputed from the new total"
+                true (< to-deb-before to-deb-after))
+            (expect "<<CHOKE-MOVE-4>> ...and the stored totals still equal the real balances on both sides"
+                true (and (= from-after (ref-DPTF::UR_AccountSupply ea from))
+                          (= to-after   (ref-DPTF::UR_AccountSupply ea to))))
+        ]
+    )
+    ""
+)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(ouronet-ns.ELITE.A_SetOrchestrationLive true)
+(env-sigs [])
+(rollback-tx)

@@ -27,7 +27,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -113,18 +113,18 @@
         @doc "Patron IGNIS client-op counter (proxies DALOS|UR_AccountNonce)."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UR_AccountNonce account)
         )
     )
     (defun URC_0001_LandingPage ()
         @doc "Explorer landing: global z3 stats, OURO/AURYN/ELITEAURYN/IGNIS supplies, Auryn index pair."
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS))
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS))
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-SWP:module{SwapperV5} SWP)
                     ;;

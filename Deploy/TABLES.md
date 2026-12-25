@@ -1,6 +1,6 @@
 # Tables, per module
 
-**Mode: `upgrade`.** 268 tables are defined across the modules in this plan.
+**Mode: `upgrade`.** 267 tables are defined across the modules in this plan.
 
 `(create-table X)` **fails if X already exists**, and which tables exist is a property of the chain that this repository cannot determine (see the note at the top of `REPL/tools/_deploybundle.py`). So ask the chain.
 
@@ -40,7 +40,6 @@ It returns a row per table that exists and errors on the first that does not, so
 ;; 1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact
 (try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
-(try "MISSING DPTF|EliteIdSetTable" (let ((x (describe-table DPTF|EliteIdSetTable))) "DPTF|EliteIdSetTable"))
 (try "MISSING DPTF|PropertiesTable" (let ((x (describe-table DPTF|PropertiesTable))) "DPTF|PropertiesTable"))
 (try "MISSING DPTF|BalanceTable" (let ((x (describe-table DPTF|BalanceTable))) "DPTF|BalanceTable"))
 (try "MISSING DPTF|RoleTable" (let ((x (describe-table DPTF|RoleTable))) "DPTF|RoleTable"))
@@ -369,7 +368,7 @@ It returns a row per table that exists and errors on the first that does not, so
 | `01_DALOS.pact` | `P|T`, `P|MT`, `DALOS|PropertiesTable`, `DALOS|GasManagementTable`, `DALOS|PricesTable`, `DALOS|AccountTable`, `DALOS|KadenaLedger` |
 | `02_IGNIS.pact` | `P|T`, `P|MT` |
 | `04_BRD.pact` | `P|T`, `P|MT`, `BRD|BrandingTable` |
-| `05_DPTF.pact` | `P|T`, `P|MT`, `DPTF|EliteIdSetTable`, `DPTF|PropertiesTable`, `DPTF|BalanceTable`, `DPTF|RoleTable` |
+| `05_DPTF.pact` | `P|T`, `P|MT`, `DPTF|PropertiesTable`, `DPTF|BalanceTable`, `DPTF|RoleTable` |
 | `06_DPOF.pact` | `P|T`, `P|MT`, `DPOF|T|Properties`, `DPOF|T|Nonces`, `DPOF|T|VerumRoles`, `DPOF|T|AccountRoles` |
 | `07_ELITE.pact` | `P|T`, `P|MT`, `ELITE|T|Orchestration` |
 | `08_ATS.pact` | `P|T`, `P|MT`, `ATS|Pairs`, `ATS|Ledger` |

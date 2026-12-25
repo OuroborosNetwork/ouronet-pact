@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageOne_AdminV2
+(interface TalosStageOne_AdminV3
     @doc "Exposes Ouronet Administrative Functions"
 
     ;;<=========================================================================>
@@ -60,6 +60,7 @@
     (defun DALOS|A_SetAutoFueling (executor:string toggle:bool))
     (defun DALOS|A_UpdatePublicKey (executor:string new-public:string))
     (defun DALOS|A_UpdateUsagePrice (executor:string action:string new-price:decimal))
+    (defun DALOS|A_SetEliteChokePointLive (executor:string live:bool))
     ;;
     ;;
     (defun BRD|A_Live (executor:string entity-id:string))
@@ -69,6 +70,7 @@
     (defun DPTF|A_UpdateTreasuryDispoParameters (executor:string type:integer tdp:decimal tds:decimal))
     (defun DPTF|A_WipeTreasuryDebt (executor:string))
     (defun DPTF|A_WipeTreasuryDebtPartial (executor:string debt-to-be-wiped:decimal))
+    (defun DPTF|A_RefreshEliteIdSet (executor:string))
     (defun DPTF|A_DeployAccount (patron:string executor:string executee:string id:string))
     ;;
     (defun DPOF|A_DeployAccount (patron:string executor:string executee:string id:string))
@@ -100,7 +102,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_AdminV2)
+    (implements TalosStageOne_AdminV3)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -116,7 +118,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -156,7 +158,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -328,7 +330,7 @@
     (defun URC_Gassless ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|DALOS|SC_NAME)
         )
@@ -343,7 +345,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (ref-DALOS::UR_AutoFuel)
                 (with-capability (SECURE)
@@ -387,9 +389,31 @@
         (with-capability (P|ADMINISTRATIVE-SUMMONER)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 (ref-DALOS::A_MigrateLiquidFunds GASLESS-PATRON executor migration-target-stoa-account)
+            )
+        )
+    )
+    (defun DALOS|A_SetEliteChokePointLive (executor:string live:bool)
+        @doc "Arms or disarms the Elite-Auryn total choke point. \
+            \ \
+            \ DISARMING IS AN ACCEPTANCE OF DRIFT, not a pause: the stored total stops tracking \
+            \ reality and re-arming repairs nothing. The way back is \
+            \ a TOP-LEVEL FIXUP BLOCK must re-seed the totals first -- not a module function, per StoicSyntax 7.24: a fixup added to a module is permanent dead surface on every chain it lives on, and DALOS is the worst place to spend headroom. `_elitedrift.py` names the accounts and computes the values; `Deploy/PureV81/02_MANUAL_create-elite-tables.pact` is the template. Re-seed, THEN re-arm, in that order. \
+            \ \
+            \ It exists because the hook runs inside every Elite-Auryn balance write, and a \
+            \ subsystem on the hottest path with no brake is one whose only recourse is a round."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
+                )
+                (ref-DALOS::A_SetEliteChokePointLive GASLESS-PATRON executor live)
+                (if live
+                    "Elite-Auryn total choke point ARMED -- tiers track every balance write"
+                    "Elite-Auryn total choke point DISARMED -- stored totals will DRIFT; re-backfill before re-arming"
+                )
             )
         )
     )
@@ -398,7 +422,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 (ref-DALOS::A_ToggleOAPU GASLESS-PATRON executor oapu)
                 (if oapu
@@ -413,7 +437,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 (ref-DALOS::A_ToggleGAP GASLESS-PATRON executor gap)
                 (if gap
@@ -446,7 +470,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -478,7 +502,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -495,7 +519,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 (ref-DALOS::A_ToggleAccountCreationStoa GASLESS-PATRON executor toggle)
                 (if toggle
@@ -512,7 +536,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 (ref-DALOS::A_ToggleGasCollection GASLESS-PATRON executor native toggle)
                 (if native
@@ -533,7 +557,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 (ref-DALOS::A_SetIgnisSourcePrice GASLESS-PATRON executor price)
                 (format "Succesfuly set IGNIS price to {}" [price])
@@ -545,7 +569,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 (ref-DALOS::A_SetAutoFueling GASLESS-PATRON executor toggle)
                 (if toggle
@@ -560,7 +584,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -574,7 +598,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                 )
                 (ref-DALOS::A_UpdateUsagePrice GASLESS-PATRON executor action new-price)
                 (format "Price for Action {} successfully updated with {}" [action new-price])
@@ -624,9 +648,33 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 )
                 (ref-DPTF::A_UpdateTreasury GASLESS-PATRON executor type tdp tds)
+            )
+        )
+    )
+    (defun DPTF|A_RefreshEliteIdSet (executor:string)
+        @doc "Recomputes the Elite-Auryn-class id cache from DPTF's counterpart registry. \
+            \ \
+            \ RUN IT IN THE SAME TRANSACTION THAT CREATES `DALOS|EliteIdSetTable`, and again any \
+            \ time `_elitedrift.py` reports the cache disagreeing with the registry. An empty \
+            \ cache does not degrade, it LIES: `[]` is indistinguishable from \"no token is \
+            \ Elite-class\", which disarms all 34 V81 guards and the balance choke point at once. \
+            \ \
+            \ A TALOS WRAPPER AND NOT A DIRECT CALL, because the core `A_` carries `P|UEV_IMC` -- \
+            \ the inter-module caller gate -- so calling it from a transaction aborts with \
+            \ `None of the guards passed`. That is the SAME failure that left every `ELITE|C_*` \
+            \ door broken after V80, and it is why a new `A_` is not finished until it is wired \
+            \ here."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+                )
+                (ref-DPTF::A_RefreshEliteIdSet GASLESS-PATRON executor)
+                (format "Elite-Auryn class cache refreshed to {}"
+                    [(ref-DPTF::URC_RecomputeEliteIdSet)])
             )
         )
     )
@@ -636,7 +684,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 )
                 (ref-DPTF::A_WipeTreasuryDebt GASLESS-PATRON executor)
             )
@@ -648,7 +696,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 )
                 (ref-DPTF::A_WipeTreasuryDebtPartial GASLESS-PATRON executor debt-to-be-wiped)
             )
@@ -686,8 +734,8 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -731,7 +779,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -833,7 +881,7 @@
         ;;abuse is about WHEN it ran is exactly one where WHO ran it is worth recording.
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
         )

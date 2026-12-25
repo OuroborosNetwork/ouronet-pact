@@ -36,7 +36,7 @@
         (score-name:string "SfStakeScore")
         (fvt-name:string "SfStakeVault")
         (pool-name:string "SfStakePool")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
@@ -208,7 +208,7 @@
         (dpsf-id:string "DHCD-98c486052a51")
         (dpsf-owner:string (AQP-ANK.URC_AnchorableAssetOwner dpsf-id [false true]))
         (boost-class-name:string "SfStakeBoost")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
@@ -257,7 +257,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-DPTF2:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF2:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (predicted:decimal
                     (at "ignis-need"
                         (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron

@@ -14,8 +14,8 @@
     (
         (ref-TFT:module{TrueFungibleTransferV4} TFT)
         (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (patron:string KST.ANHD)
         (ea-id:string (ref-DALOS::UR_EliteAurynID))
         (ouro-id:string (ref-DALOS::UR_OuroborosID))

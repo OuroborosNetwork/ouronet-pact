@@ -50,7 +50,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -73,7 +73,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -697,7 +697,7 @@
     (defun URC_AQP|ScoreMxChangeSafe:bool (score-id:string)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
             )
@@ -1026,7 +1026,7 @@
         (let
             (
                 (ref-SWP:module{SwapperV5} SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (ref-DPDC:module{DpdcV4} DPDC)
                 (ref-EQUITY:module{EquityV7} EQUITY)
@@ -1073,7 +1073,7 @@
     (defun URC_StakeTrueFungibleDptfMatchesPool:bool (pool-id:string dptf-id:string)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (c:integer (UR_AQP|PoolAqpClass pool-id))
                 (asset-id:string (UR_AQP|PoolAssetId pool-id))
                 (core-ok:bool
@@ -1552,7 +1552,7 @@
     (defun URC_AQP|PoolLiquidityLegs:object (pool-id:string)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (asset:string (UR_AQP|PoolAssetId pool-id))
             )
             {"native"   : asset
@@ -2059,7 +2059,7 @@
     (defun UEV_IssuePoolClassAndAsset (aqp-class:integer asset-id:string)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (ref-DPDC:module{DpdcV4} DPDC)
@@ -2265,7 +2265,7 @@
     (defun UEV_StakeBeneficiaryAccount (beneficiary-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_EnforceAccountExists beneficiary-id)
             (ref-DALOS::UEV_EnforceAccountType beneficiary-id false)
@@ -2274,7 +2274,7 @@
     (defun UEV_StakeTrueFungibleDptfLeg (dptf-id:string)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             (enforce (not (URC_DptfStakeIsReservedLeg dptf-id)) "Reserved DPTF (R|) cannot be staked")
             (ref-DPTF::UEV_id dptf-id)
@@ -2309,7 +2309,7 @@
     (defun CAP_AqpAssetOwner (aqp-class:integer asset-id:string)
         (let 
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (URC_AqpOwnerKontoFromClassAndAsset aqp-class asset-id))
         )
@@ -2317,7 +2317,7 @@
     (defun CAP_PoolOwner (pool-id:string)
         (let 
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (URC_AqpOwnerKonto pool-id))
         )
@@ -2325,7 +2325,7 @@
     (defun CAP_StakeOwner (owner-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership owner-id)
         )
@@ -3302,7 +3302,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -3320,7 +3320,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -3619,7 +3619,7 @@
     (defun URC_EliteBearer:string (user-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (ref-DALOS::UR_AccountType user-id)
                 (ref-DALOS::UR_AccountSovereign user-id)
@@ -3629,7 +3629,7 @@
     (defun URC_UserDominanceFactor:decimal (user-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (UC_DominanceDebFactor
                 (ref-DALOS::UR_Elite-DEB (URC_EliteBearer user-id)))
@@ -3638,8 +3638,8 @@
     (defun URC_UserEliteMultiplier:decimal (user-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ea-id:string (ref-DALOS::UR_EliteAurynID))
             )
             (if (= ea-id BAR)

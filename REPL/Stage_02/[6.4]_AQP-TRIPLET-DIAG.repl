@@ -29,7 +29,7 @@
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV4} TS02-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)

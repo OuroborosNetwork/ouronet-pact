@@ -609,6 +609,28 @@ def main():
         sys.exit("GATE FAILED: an unregistered cross-module DOT call pins the callee's code "
                  "-- see _dotpin.py --check.")
 
+    # THE ELITE-TOTAL RULE. Added 2026-12-25, on an owner ruling that reads as one sentence:
+    # "If an operation modifies the amount of total elite auryn on an account or on multiple
+    #  accounts, it must trigger elite account update and with it the update of scores."
+    #
+    # ELEVEN VIOLATIONS OF IT WERE IN THE TREE THAT DAY, every one written by somebody who knew
+    # the rule. They were not missed because the rule is subtle; they were missed because NOTHING
+    # COULD SEE THEM. Measured: 956 functions can change a per-account supply, 431 reach the tier
+    # writer, and 17 reach the score resettle. A new door three calls deep from a balance write
+    # looks exactly like every other door, and only a call graph can say it is one.
+    #
+    # It also checks the two defects that are INVISIBLE to every test: a resettle placed before
+    # the tier rewrite (it compares the stored row against itself and can never fire -- shipped
+    # twice in V80), and a second hand-written copy of the counterpart list (two of four copies
+    # omitted BLESSING, which made a permissionless op LOWER an account's deb with nothing having
+    # left the account).
+    _r = subprocess.run([sys.executable, "tools/_eliterule.py", "--check"],
+                        capture_output=True, text=True)
+    print(_r.stdout.rstrip() or _r.stderr.rstrip())
+    if _r.returncode != 0:
+        sys.exit("GATE FAILED: an entrypoint can change an account's Elite-Auryn total without "
+                 "updating the tier and the scores -- see _eliterule.py --check.")
+
     # REPL-ONLY NATIVES IN DEPLOY TRANSACTIONS. Added 2026-12-24, after PureV80 step 11 was
     # SENT and died on chain with `Cannot find module: ouronet-ns.begin-tx`.
     #

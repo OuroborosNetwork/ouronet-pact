@@ -42,8 +42,8 @@
 (print "--- [TX-MIG-001 - migrate the DALOS SC Stoa balance to a target Stoa account · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (sp:string "stoa-foundation")
         (target:string "k:1111111111111111111111111111111111111111111111111111111111111111")
     )

@@ -24,7 +24,7 @@ Both of the costs are measured, not argued:
 TWO STRATEGIES, CHOSEN PER SITE, AND THE CHOICE IS ABOUT SCOPE SAFETY.
 
   (A) EXTEND AN EXISTING MODREF `let`. Most functions already open with
-          (let ((ref-DALOS:module{OuronetDalosV4} DALOS) ...) body)
+          (let ((ref-DALOS:module{OuronetDalosV5} DALOS) ...) body)
       so the binding is added there and the call is rewritten. Minimal diff, house style.
 
   (B) LOCAL `let` AT THE CALL SITE:  (RPS.f a) -> (let ((ref-RPS:module{I} RPS)) (ref-RPS::f a))

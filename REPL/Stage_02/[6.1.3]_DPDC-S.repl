@@ -40,7 +40,7 @@
 (print "--- [TX-SET-001 - Issue + Create fresh SFT (10 nonces) and NFT (4 nonces) collections · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (owner:string KST.ANHD)
         (dpsf-price:decimal (ref-DALOS::UR_UsagePrice "dpsf"))
         (dpnf-price:decimal (ref-DALOS::UR_UsagePrice "dpnf"))
@@ -1281,7 +1281,7 @@
 (env-sigs [{ "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (attacker:string KST.EMMA)

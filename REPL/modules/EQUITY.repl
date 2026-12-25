@@ -444,7 +444,7 @@
 (let
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (patron:string KST.ANHD)
         (links:[string] (make-list 24 "ipfs://EquityCostProbe"))
     )
@@ -533,7 +533,7 @@
 (let
     (
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (eq:string "E|TSEQ-98c486052a51")
         (patron:string KST.ANHD)
     )

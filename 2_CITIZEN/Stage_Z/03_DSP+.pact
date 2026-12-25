@@ -256,7 +256,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -319,7 +319,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -512,7 +512,7 @@
     (defun URC_Gassless ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|DALOS|SC_NAME)
         )
@@ -867,7 +867,7 @@
             \ the FUEL leg takes its auryndex as a parameter -- both were always correct."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             ;;1..7 -- the SAME order the cronoton settles them in. `emission` keeps its own
             ;;canonical shape, so the indices into it are deliberately NOT 1..7.
@@ -1138,8 +1138,8 @@
             \ Returns the daily alone; UC_StageTwoEmission returns the daily AND its split."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
             )
             (at 0 (UC_StageTwoEmission (ref-DPTF::UR_Supply ouro) (ref-DPTF::UR_Decimals ouro)))
@@ -1159,8 +1159,8 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
@@ -1242,8 +1242,8 @@
         (with-capability (DSP|STAGE-TWO-MINT)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
@@ -1663,7 +1663,7 @@
         (with-capability (DSP|STOICISM-FLOW)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-coin:module{stoa-ns.stoic-fungible-v1} coin)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                     ;;
@@ -1707,7 +1707,7 @@
         (with-capability (DSP|STOICISM-FLOW)
             (let
                 (
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
                     (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
                     ;;
@@ -1773,7 +1773,7 @@
     (defun URC_DailyKOSON (iz-game-live:bool)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                 ;;
                 (PrimordialKosonID:string       (ref-AOZ::UR_PrimalTrueFungible 1))
@@ -1818,8 +1818,8 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     ;;
@@ -1907,8 +1907,8 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     ;;
@@ -1942,7 +1942,7 @@
         (with-capability (DSP|STAGE-ONE-MINTER)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     ;;
@@ -1975,7 +1975,7 @@
         (with-capability (DSP|STAGE-ONE-MINTER)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     ;;
@@ -2083,8 +2083,8 @@
                     [bh CUSTODIANS-DRAIN|GENESIS-BLOCK (- CUSTODIANS-DRAIN|GENESIS-BLOCK bh)])
                 (let
                     (
-                        (ref-DALOS:module{OuronetDalosV4} DALOS)
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                        (ref-DALOS:module{OuronetDalosV5} DALOS)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     )
                     (let
                         (
@@ -2209,7 +2209,7 @@
             \ elsewhere in this tree -- and enforces an either/or over all four through the \
             \ existing guard-combinator utility (U|G::UEV_GuardOfAny)."
         @event
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS))
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS))
             (let
                 (
                     (ref-U|G:module{OuronetGuardsV2} U|G)
@@ -2550,8 +2550,8 @@
                             []
                             (let
                                 (
-                                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                                    (ref-DALOS:module{OuronetDalosV5} DALOS)
+                                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                                 )
                                 (let
                                     (
@@ -2624,8 +2624,8 @@
                             [(length (URC_IgnisDistributionOutstanding today)) IGNIS-DIST-LEG|COUNT])
                         (let
                             (
-                                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                             )
                             (let
                                 (
@@ -2712,7 +2712,7 @@
             (with-capability (DSP|IGNIS-DISTRIBUTOR-SETTLE day leg)
                 (let
                     (
-                        (ref-DALOS:module{OuronetDalosV4} DALOS)
+                        (ref-DALOS:module{OuronetDalosV5} DALOS)
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
                         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
@@ -2815,8 +2815,8 @@
                              IGNIS-DIST-LEG|COUNT])
                         (let
                             (
-                                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                             )
                             (format
                                 "IgnisDistributor no-op -- {} IGNIS is below the {} IGNIS\
@@ -2994,7 +2994,7 @@
             \ either/or over the same four governance guards as DSP|IGNIS-DISTRIBUTOR-CONFIG, \
             \ and for the same reason."
         @event
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS))
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS))
             (let
                 (
                     (ref-U|G:module{OuronetGuardsV2} U|G)
@@ -3188,7 +3188,7 @@
             \ zero maximum refuses every year through UEV_VestaSleepYears' own range check."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
             )
             (ref-DOM::UC_MaxSleepYears
@@ -3204,7 +3204,7 @@
             \ so a client can preview this and URCv_VestaFrozenOutput through one shape."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
             )
             (UC_VestaForgeOutput amount
@@ -3221,8 +3221,8 @@
             \ a multiplier."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
             )
             (UC_VestaForgeOutput amount
@@ -3260,7 +3260,7 @@
             \ reason as URC_VestaForgeIds -- DPTF::UR_Decimals on an empty id would fault."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (native:string (at 3 (URC_VestaForgeIds)))
             )
             (if (= native "") 0 (ref-DPTF::UR_Decimals native))
@@ -3286,7 +3286,7 @@
             \ for why 'cannot freeze' must not be spelled as a zero multiplier."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                 (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
             )
@@ -3348,7 +3348,7 @@
             \ not reach it to find out whether it may open."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
             )
             (enforce (>= major 3)
@@ -3434,7 +3434,7 @@
         (with-capability (DSP|VESTA-FORGE-CONFIG)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ids:[string] [primal-id raw-id condensed-id native-id])
                 )
                 (map (lambda (i:string) (ref-DPTF::UEV_id i)) ids)

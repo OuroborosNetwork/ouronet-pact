@@ -202,7 +202,7 @@
         @doc "Resolves the governance keyset from DALOS."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -242,7 +242,7 @@
         @doc "Returns policy metadata key from DALOS policy module."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -440,8 +440,8 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             ;;1]<total-dptf-amount> must be non-negative (0.0 allowed — vacate/unstake refresh)
             ;;
@@ -487,7 +487,7 @@
             \ account exists and the nonces exist for the target DPDC asset; composes SECURE for the write."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DPDC:module{DpdcV4} DPDC)
             )
             ;;1]<account> must exist
@@ -516,7 +516,7 @@
         (let
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             ;;LIQUIDITY-POOL TOKENS ARE ANCHORABLE AS OF 2026-10-03. The enforce that used to
             ;;stand here blocked them, in two clauses that together implemented lines 4] and 5]
@@ -1646,7 +1646,7 @@
             \ tooling was built to prevent."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (first-two:string (take 2 dptf-id))
             )
             (cond
@@ -1681,7 +1681,7 @@
             \ account. Anchoring now draws the same distinction every other LP operation does."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 ;;Specials first. An `F|`/`R|` id resolves through the back-link that
@@ -1734,7 +1734,7 @@
         ;;CAP_EnforceAccountOwnership checks the transaction is signed by that account's guard.
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (bc:object{AcquisitionSchemasV12.ANK|BoostClass} (UR_BC|Data boost-class-id))
                 (aa:object{AcquisitionSchemasV12.ANK|AssetAnchors} (UR_AA|Data ank-asset))
             )
@@ -1768,7 +1768,7 @@
             \ custodial account must not be able to revoke an anchor either."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (enforce
                 (not (contains executor
@@ -1843,7 +1843,7 @@
             \ (patron/executor canon 2.2, 2026-09-22.)"
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (co:string (at "class-owner" (UR_BC|Data boost-class-id)))
             )
             (enforce (= executor co)
@@ -1922,7 +1922,7 @@
         \ pins the new acceptance."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 ;;
                 (owner:string (URCv_AnchorableDptfAuthority dptf-id))
             )

@@ -32,7 +32,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron
                 (+ (ref-DALOS::UR_UsagePrice "dpnf") (ref-DALOS::UR_UsagePrice "dpsf")))

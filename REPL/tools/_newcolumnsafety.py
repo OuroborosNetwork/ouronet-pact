@@ -88,6 +88,31 @@ SCHEMA_SOURCES = {
     # guard that the field already has. A registry entry that must be hand-advanced at every
     # bump is a registry entry that silently stops watching, which is how this gap opened.
     "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact": "ouronet-ns.AcquisitionDominanceV2",
+    # DALOS ADDED 2026-12-26, BY THE ROUND THAT NEEDED IT -- THE FOURTH TIME, and the comment
+    # above this one already called it "the THIRD time this registry has been found not watching
+    # the schema that was about to change". It keeps happening for a structural reason: the map is
+    # hand-kept, so a schema is watched only if somebody remembered to list it, and nothing here
+    # can report its own incompleteness.
+    #
+    # THIS IS THE WORST OMISSION OF THE FOUR. `DALOS|AccountTable` carries EVERY Ouronet account
+    # -- 239 live rows -- and `DALOS|PropertiesTable` is read on effectively every transaction in
+    # the system. V81 adds three columns across the two: `elite-total` on `DALOS|AccountSchemaV2`
+    # (the per-account Elite-Auryn running total that makes a single balance choke point possible)
+    # and `elite-id-set` + `elite-choke-point` on `DALOS|PropertiesSchema` (the Elite-class id
+    # cache and its kill switch).
+    #
+    # ALL THREE ARE READ ON THE HOTTEST PATH ON CHAIN. `URC_IzEliteAurynClass` runs inside every
+    # per-account balance write of every token; an unguarded `at` on a row that predates the
+    # column raises, and raising there is not a degraded read, it is every transfer in the system
+    # failing. That is the 2026-11-09 shape -- ~16h and a fleet-wide rollback -- with a wider
+    # blast radius than the vault column had.
+    #
+    # THE BASELINE IS THE DEPLOYED MODULE, as with DPTF above: DALOS's schemas live in the module
+    # body, so `describe-module` on the module returns source containing them. It stays pinned at
+    # the live module and does NOT need advancing when V81 lands -- an older baseline over-reports
+    # and never under-reports, and a registry entry that must be hand-advanced at every bump is a
+    # registry entry that silently stops watching.
+    "1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact": "ouronet-ns.DALOS",
 }
 
 SRC_GLOBS = ("1_SOVEREIGN/**/*.pact", "2_CITIZEN/**/*.pact", "00_StoaSandbox/coin.pact")
@@ -189,10 +214,37 @@ def check():
               f"this check cannot tell a NEW column from an old one.")
         return 1
     cols = json.load(io.open(LEDGER, encoding="utf8"))["columns"]
+    # TABLE -> SCHEMA, BECAUSE A BARE FIELD NAME IS NOT A COLUMN. Until 2026-12-26 this check
+    # flattened the ledger to field NAMES and matched them in every file, so a different schema
+    # with a same-named column was reported as an unguarded read of a column it does not have.
+    #
+    # FOUND BY A REAL FALSE POSITIVE, not in review. Registering DALOS surfaced
+    # `UrStoaVaultSchema.zombie-rewards`, and the only finding was
+    # `2_CITIZEN/7_Launchpad/5_StoicIco/05_STOAICO.pact:455 UR_Global12` -- which reads
+    # `zombie-rewards` from `STOAICO|T|General`, a different table on a different schema, whose
+    # column HAS existed since that module was deployed. Verified against mainnet rather than
+    # argued: `(ouronet-ns.STOAICO.UR_Global12)` returns 0 on chain today, so there was nothing
+    # to guard.
+    #
+    # WHY IT MATTERS MORE THAN ONE LINE. A known false positive inside a FATAL gate check is how
+    # a check gets switched off -- this tool's own header says so about the `{}` idiom three
+    # paragraphs down. Over-reporting was the safe direction while the ledger held five AQP
+    # fields; with 25 fields across six schemas it is the direction that gets the check ignored.
+    TABLE_RE = re.compile(r"\b([A-Za-z0-9|_.-]*\|T\|[A-Za-z0-9|_.-]+|[A-Za-z0-9_.-]*\|[A-Za-z0-9_.-]*Table|[A-Za-z0-9|_.-]*Ledger)\b")
+    deftables = {}
+    for pat in SRC_GLOBS:
+        for path in sorted(glob.glob(os.path.join(ROOT, pat), recursive=True)):
+            for t, sch in re.findall(r"\(deftable\s+([A-Za-z0-9|_.-]+)\s*:\s*\{([A-Za-z0-9|_.-]+)\}",
+                                     io.open(path, encoding="utf8").read()):
+                deftables[t] = sch.split(".")[-1]
     if not cols:
         print("new columns: ledger is empty -- no schema has gained a column over live rows.")
         return 0
-    fields = sorted({v["field"] for v in cols.values()})
+    # (field -> the set of schemas that legitimately own a NEW column of that name)
+    owners = {}
+    for v in cols.values():
+        owners.setdefault(v["field"], set()).add(v["schema"])
+    fields = sorted(owners)
     findings = []
     scanned = 0
     for pat in SRC_GLOBS:
@@ -200,8 +252,23 @@ def check():
             scanned += 1
             src = io.open(path, encoding="utf8").read()
             rel = os.path.relpath(path, ROOT)
+            # PER-FILE FUNCTION -> SCHEMAS TOUCHED, resolved ONE HOP. A per-field reader is
+            # usually a one-liner over a sibling that does the actual `read`
+            # (`UR_FVT-RG|ZombieRewards` -> `UR_FVT-RG|RpsGlobal`), so its own body names no
+            # table and the schema cannot be resolved from it alone. One hop covers that shape and
+            # stops there deliberately: an unbounded walk would start resolving schemas through
+            # helpers that merely pass a row object, where the answer is genuinely unknown and
+            # over-reporting is the right behaviour.
+            fn_tables = {}
+            for n2, t2, _l2 in functions(src):
+                b2 = strip_docs(t2)
+                fn_tables[n2] = {deftables[t] for t in TABLE_RE.findall(b2) if t in deftables}
             for name, text, line0 in functions(src):
                 body = strip_docs(text)
+                own = set(fn_tables.get(name, set()))
+                for n2 in fn_tables:
+                    if n2 != name and re.search(r"\(\s*" + re.escape(n2) + r"[\s)]", body):
+                        own |= fn_tables[n2]
                 # THE EMPTY-PROJECTION IDIOM IS THE SECOND SAFE FORM, and this tool knew only
                 # the first. `(read T k ["f"])` on a row that predates `f` returns `{}` -- it
                 # does NOT abort -- so a function that projects the column and then tests the
@@ -225,6 +292,12 @@ def check():
                                and "{}" in body
                 for f in fields:
                     q = re.escape(f)
+                    # Does this body touch a table whose schema OWNS the new column? A body that
+                    # names no table at all (a helper taking a row object) stays in scope, since
+                    # the caller's table cannot be resolved from here -- over-reporting is still
+                    # the safe direction when the answer is genuinely unknown.
+                    if own and not (own & owners[f]):
+                        continue
                     # THE `at` IS INSIDE THE BRANCH THE `{}` TEST SELECTS. `UR_Blessing` reads
                     # `(at "blessing-link" temp)` only in the `if`'s non-empty arm, so the
                     # emptiness test guards the `at` exactly as a `contains` would -- it is the

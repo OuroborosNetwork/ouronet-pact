@@ -51,7 +51,7 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
     )
     (let
         (
@@ -116,7 +116,7 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (zero-interactor:string (DALOS.GOV|VST|SC_NAME))
         (real-interactor:string (DALOS.GOV|ATS|SC_NAME))
     )

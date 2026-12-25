@@ -318,7 +318,7 @@
     (defcap GOV|REPAIR-LANE-POT (executor:string fvt-id:string reward-dptf-id:string available-rewards:decimal)
         @event
         (compose-capability (GOV|RPS_ADMIN))
-        (let ((ref-DALOS:module{OuronetDalosV4} DALOS))
+        (let ((ref-DALOS:module{OuronetDalosV5} DALOS))
             (ref-DALOS::CAP_EnforceAccountOwnership executor))
         (enforce (>= available-rewards 0.0)
             "A repaired pot cannot be negative -- that is the condition being repaired")
@@ -329,7 +329,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -350,7 +350,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -581,7 +581,7 @@
         (let
             (
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (anchor-id:string (ref-SCR::URC_ScoreEntityAnchorId triplet-id))
             )
             (enforce
@@ -1308,7 +1308,7 @@
     (defun URC_MaxStreamLanes:integer (account:string)
         (let*
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (tier-acct:string
                     (if (ref-DALOS::UR_AccountType account)
                         (ref-DALOS::UR_AccountSovereign account)
@@ -1799,7 +1799,7 @@
         (user-id:string fvt-id:string score-entity-id:string dptf-id:string deb-user:decimal)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (current-pending:decimal (UR_FVT-RU|PendingRewards user-id fvt-id score-entity-id dptf-id))
                 (last-rps:decimal (UR_FVT-RU|LastRps user-id fvt-id score-entity-id dptf-id))
                 (index-rps:decimal (URC_FvtTier1IndexRps fvt-id score-entity-id dptf-id))
@@ -1866,7 +1866,7 @@
                 0.0
                 (let*
                     (
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                         (now:time (at "block-time" (chain-data)))
                         (last:time (UR_FVT-RG|StreamLastRelease fvt-id dptf-id))
                         (reward-dec:integer (ref-DPTF::UR_Decimals dptf-id))
@@ -1898,7 +1898,7 @@
         (if (= (UR_FVT|FvtClass fvt-id) 0)
             (let*
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (reward-dec:integer (ref-DPTF::UR_Decimals dptf-id))
                     (s-farm:decimal (URC_FarmInjectDenominatorFresh fvt-id))
                     (w-i:decimal (URC_MemberFarmWeight fvt-id score-entity-type score-entity-id))
@@ -1912,7 +1912,7 @@
         (user-id:string fvt-id:string pool-id:string score-entity-type:integer score-entity-id:string dptf-id:string)
         (let*
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (reward-dec:integer (ref-DPTF::UR_Decimals dptf-id))
                 (deb-user:decimal (URC_ScoreEntityUserWeight user-id fvt-id pool-id score-entity-type score-entity-id))
                 (releasable:decimal (URC_ReleasableToNow fvt-id dptf-id))
@@ -2319,7 +2319,7 @@
     (defun UEV_TrueFungibleStakeOwnerAccount (owner-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_EnforceAccountExists owner-id)
         )
@@ -2327,7 +2327,7 @@
     (defun UEV_TrueFungibleStakeBeneficiaryAccount (beneficiary-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::UEV_EnforceAccountExists beneficiary-id)
             (ref-DALOS::UEV_EnforceAccountType beneficiary-id false)
@@ -2340,8 +2340,8 @@
         (fvt-id:string reward-dptf-id:string reward-kind:string multiplet-family-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (owner-konto:string (UR_FVT|OwnerKonto fvt-id))
             )
             (enforce
@@ -2397,7 +2397,7 @@
         (fvt-id:string reward-dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer])
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner-konto:string (UR_FVT|OwnerKonto fvt-id))
                 (heterogeneous:bool (= mode CT_REWARD_MODE_HETEROGENEOUS))
             )
@@ -3138,7 +3138,7 @@
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (reward-kind:string (UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
                 (payout:decimal (URC_CollectClaimableRewards collector pool-id fvt-id score-entity-type score-entity-id reward-dptf-id))
@@ -3471,7 +3471,7 @@
          dom-epoch:integer dom-v:decimal)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (member-ids:[string] (UR_FVT|EnabledScoreEntities fvt-id))
                 (reward-prec:integer (ref-DPTF::UR_Decimals reward-dptf-id))
             )
@@ -3566,7 +3566,7 @@
             )
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (fvt-class:integer (UR_FVT|FvtClass fvt-id))
                     (G:decimal (UR_FVT-RG|CurrentRps fvt-id reward-dptf-id))
                     (g-i:decimal (UR_FVT-RM|LastFarmRpsG fvt-id score-entity-id reward-dptf-id))
@@ -3632,7 +3632,7 @@
                 (let*
                     (
                         (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                         (scope:string (if (= (UR_FVT|FvtClass fvt-id) 0) score-entity-id BAR))
                         (raw:decimal
                             (+ (UR_FVT-RU|BelowShare user-id fvt-id score-entity-id reward-dptf-id)
@@ -3656,7 +3656,7 @@
         (let*
             (
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
                 (below:string (UR_FVT-RG|BelowDptfId fvt-id reward-dptf-id))
@@ -3938,7 +3938,7 @@
                 (UC_EmptyOc)                                        
                 (let*
                     (
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                         (now:time (at "block-time" (chain-data)))
                         (last:time (UR_FVT-RG|StreamLastRelease fvt-id reward-dptf-id))
                         (reward-dec:integer (ref-DPTF::UR_Decimals reward-dptf-id))
@@ -4019,7 +4019,7 @@
                     (ref-TFT::C_Transfer patron injector AQP|SC_NAME reward-dptf-id amount true)
                     (let*
                         (
-                            (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                            (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                             (owed:integer (UR_FVT-RG|UnclaimedCount fvt-id reward-dptf-id))
                             (pot:decimal (UR_FVT-RG|AvailableRewards fvt-id reward-dptf-id))
                             (held:decimal (ref-DPTF::UR_AccountSupply reward-dptf-id AQP|SC_NAME))
@@ -4324,7 +4324,7 @@
     (defun XI_2|UnstaleAgencyFees:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string)
         (let*
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (members:[string] (UR_FVT|EnabledScoreEntities fvt-id))
                 (repaired:[string]
                     (filter (lambda (x:string) (!= x BAR))
@@ -4633,7 +4633,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (= reward-dptf-id (ref-DALOS::UR_IgnisID))
                 (let
@@ -4749,7 +4749,7 @@
         (with-capability (FVT|XE>DISPOSE-ROYALTY fvt-id reward-dptf-id)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (royalty:decimal (UR_FVT-RG|RoyaltyRewards fvt-id reward-dptf-id))
                 )
@@ -5156,7 +5156,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -5419,7 +5419,7 @@
             (let*
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (royalty:decimal   (ref-RPS::UR_FVT-RG|RoyaltyRewards fvt-id reward-dptf-id))
@@ -5438,8 +5438,8 @@
             (let*
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (royalty:decimal (ref-RPS::UR_FVT-RG|RoyaltyRewards fvt-id reward-dptf-id))
                     (is-ignis:bool   (= reward-dptf-id (ref-DALOS::UR_IgnisID)))
@@ -5454,7 +5454,7 @@
             (let*
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV4} DALOS)
+                    (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
@@ -5653,7 +5653,7 @@
                 (let*
                     (
                         (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                         (total:decimal
                             (ref-RPS::URC_LiveClaimable user-id fvt-id pool-id score-entity-type
                                 score-entity-id reward-dptf-id))
@@ -5704,7 +5704,7 @@
                 (let
                     (
                         (ref-ATS:module{AutostakeV4} ATS)
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                         (reward-kind:string (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
                         (payout:decimal (ref-RPS::URC_CollectClaimableRewards collector pool-id fvt-id score-entity-type score-entity-id reward-dptf-id))
                     )
@@ -5788,7 +5788,7 @@
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                         (ref-ATSU:module{AutostakeUsageV5} ATSU)
                         (ref-ATS:module{AutostakeV4} ATS)
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                         (reward-kind:string (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
                         (payout:decimal (ref-RPS::URC_CollectClaimableRewards collector pool-id fvt-id score-entity-type score-entity-id reward-dptf-id))
                     )

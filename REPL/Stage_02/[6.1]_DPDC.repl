@@ -56,7 +56,7 @@
 (print "--- [TX001 - Accounts Display · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ouroboros:string (ref-DALOS::GOV|OUROBOROS|SC_NAME))
         (dalos:string (ref-DALOS::GOV|DALOS|SC_NAME))
         (liquid:string (ref-DALOS::GOV|LIQUID|SC_NAME))
@@ -113,7 +113,7 @@
 (print "--- [TX 002 -- Toggle Tests · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (id:string "DHCD-98c486052a51")
@@ -225,7 +225,7 @@
 (print "--- [TX001 - Accounts Display · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ouroboros:string (ref-DALOS::GOV|OUROBOROS|SC_NAME))
         (dalos:string (ref-DALOS::GOV|DALOS|SC_NAME))
         (liquid:string (ref-DALOS::GOV|LIQUID|SC_NAME))
@@ -308,7 +308,7 @@
 (print "--- [TX 003 -- Nonce Tests · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-DPDC-S:module{DpdcSetsV3} DPDC-S)
@@ -610,7 +610,7 @@
 (print "--- [TX001 - Accounts Display · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ouroboros:string (ref-DALOS::GOV|OUROBOROS|SC_NAME))
         (dalos:string (ref-DALOS::GOV|DALOS|SC_NAME))
         (liquid:string (ref-DALOS::GOV|LIQUID|SC_NAME))
@@ -694,7 +694,7 @@
 (print "--- [TX 007 -- SFT Transfer Tests · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-DPDC-C:module{DpdcCreateV4} DPDC-C)
         (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
@@ -1008,7 +1008,7 @@
 (print "--- [TX 014 -- Equity Collection Tests · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV7} TS02-C1)
         (ref-DPDC:module{DpdcV4} DPDC)
         (ref-DPDC-S:module{DpdcSetsV3} DPDC-S)

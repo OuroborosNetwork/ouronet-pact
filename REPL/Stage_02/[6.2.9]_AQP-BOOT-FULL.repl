@@ -77,7 +77,7 @@
     (
         (patron:string KST.ANHD)
         (kbn-id:string "KBN-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* (ref-DALOS::UR_UsagePrice "standard") 7.0))
         )
@@ -114,7 +114,7 @@
     (
         (patron:string KST.ANHD)
         (kbn-id:string "KBN-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (split-stoa:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* (ref-DALOS::UR_UsagePrice "standard") 14.0))
         )
@@ -191,7 +191,7 @@
         (patron:string KST.ANHD)
         (owner-konto:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (boost-class-ids:[string]
             [
@@ -235,7 +235,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-SWP:module{SwapperV5} SWP)
@@ -314,7 +314,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (split-smart:[decimal]
@@ -509,7 +509,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ouro-id:string "OURO-98c486052a51")
         (auryn-id:string (ref-DALOS::UR_AurynID))
         (elite-auryn-id:string (ref-DALOS::UR_EliteAurynID))
@@ -555,7 +555,7 @@
                 (if (try false (= (ref-FVT::UR_FVT|FvtClass fid) 0)) fid "skipped")
             )
         )
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (bronze-score-id:string (ref-U|DALOS::UDC_Makeid "BronzeSnakePower"))
         (silver-score-id:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
         (golden-score-id:string (ref-U|DALOS::UDC_Makeid "GoldenSnakePower"))
@@ -599,7 +599,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sub-treasury-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (coding-treasury-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
         (snakes-treasury-id:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
@@ -677,7 +677,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (dhoc-id:string "DHOC-98c486052a51")
         (ouro-id:string "OURO-98c486052a51")
         (split-smart:[decimal]
@@ -829,7 +829,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (dhoc-id:string "DHOC-98c486052a51")
         (split-smart:[decimal]
             (DALOS.URC_SplitSTOAPrices patron (* 12.0 (DALOS.UR_UsagePrice "smart")))
@@ -1190,7 +1190,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (snakes-treasury-id:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
@@ -1244,7 +1244,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
     )
     (let
@@ -1309,8 +1309,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         ;;
@@ -1667,8 +1667,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
         (auryn:string       (ref-DALOS::UR_AurynID))
@@ -1769,8 +1769,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV17} AQP-FVT)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
@@ -2757,7 +2757,7 @@
 (print "--- [TX-BOOT-14 · 01 · env-sigs (funded)] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (patron:string KST.ANHD)
         ;;FUNDED SIGS, lifted from TX-BOOT-02. Issuing a score / pool / FVT costs STOA, and the
         ;;patron needs KDA fuel granted IN THIS TRANSACTION -- `env-sigs` does not carry across
@@ -2856,7 +2856,7 @@
 (print "--- [TX-BOOT-15 · 01 · env-sigs (funded)] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (patron:string KST.ANHD)
         ;;FUNDED SIGS, lifted from TX-BOOT-02. Issuing a score / pool / FVT costs STOA, and the
         ;;patron needs KDA fuel granted IN THIS TRANSACTION -- `env-sigs` does not carry across
@@ -2939,7 +2939,7 @@
 (print "--- [TX-BOOT-16 · 01 · env-sigs (funded)] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (patron:string KST.ANHD)
         ;;FUNDED SIGS, lifted from TX-BOOT-02. Issuing a score / pool / FVT costs STOA, and the
         ;;patron needs KDA fuel granted IN THIS TRANSACTION -- `env-sigs` does not carry across

@@ -57,8 +57,8 @@
 (let
     (
         (ref-DSP:module{DispenserV14} DSP)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ouro:string (ref-DALOS::UR_OuroborosID))
         (os:decimal (ref-DPTF::UR_Supply ouro))
@@ -129,8 +129,8 @@
 (let
     (
         (ref-DSP:module{DispenserV14} DSP)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-AOZ:module{AgeOfZalmoxis} AOZ)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
@@ -308,9 +308,9 @@
 (print "--- [Koson Minter 3of3 Testing · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TFT:module{TrueFungibleTransferV4} TFT)
         (ref-DSP:module{DispenserV14} DSP)
         (patron:string  KST.ANHD)
@@ -376,7 +376,7 @@
 (print "--- [Dispenser - Ouro transfer to Emma · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (patron:string  KST.ANHD)
         (emma:string  KST.EMMA)
@@ -421,7 +421,7 @@
 (print "--- [Dispenser - AURYN transfer to Emma · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (patron:string  KST.ANHD)
         (emma:string  KST.EMMA)
@@ -466,7 +466,7 @@
 (print "--- [Dispenser - ELITEAURYN transfer to Emma · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (patron:string  KST.ANHD)
         (emma:string  KST.EMMA)
@@ -521,7 +521,7 @@
 (print "--- [TransmuteV2 · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (patron:string  KST.ANHD)
         (emma:string  KST.EMMA)
@@ -564,7 +564,7 @@
 (print "--- [TransmuteV2 · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (patron:string  KST.ANHD)
         (emma:string  KST.EMMA)

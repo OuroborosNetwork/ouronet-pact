@@ -120,7 +120,7 @@
 )
 
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface OuronetDalosV4
+(interface OuronetDalosV5
     @doc "Interface exposing the DALOS public API — the sovereign identity, account and \
         \ ledger core. Declares the account and ledger readers, account-ownership \
         \ enforcement, virtual-gas and action-price readers, and the governance hooks \
@@ -288,6 +288,10 @@
     (defun UR_Elite-Tier-Major:integer (account:string))
     (defun UR_Elite-Tier-Minor:integer (account:string))
     (defun UR_Elite-DEB (account:string))
+    (defun UR_EliteIdSet:[string] ())
+    (defun URC_IzEliteAurynClass:bool (id:string))
+    (defun UR_EliteTotal:decimal (account:string))
+    (defun UR_EliteChokePointLive:bool ())
     ;;  [4.2]   TrueFungible INFO
     (defun UR_TrueFungible:object{DPTF|BalanceSchema} (account:string snake-or-gas:bool))
     (defun UR_TF_AccountSupply:decimal (account:string snake-or-gas:bool))
@@ -337,6 +341,8 @@
     (defun XE_IgnisIncrement (native:bool increment:decimal))
     (defun XE_IncrementOuronetAccountNonce (account:string))
     (defun XE_UpdateElite (account:string amount:decimal))
+    (defun XE_SetEliteIdSet (ids:[string]))
+    (defun XE_AdjustEliteTotal (account:string delta:decimal))
     (defun XB_UpdateBalance (account:string snake-or-gas:bool new-balance:decimal))
     (defun XE_UpdateFreeze (account:string snake-or-gas:bool new-freeze:bool))
     (defun XE_UpdateBurnRole (account:string snake-or-gas:bool new-burn:bool))
@@ -348,6 +354,7 @@
     ;;  [A]
     ;;
     (defun A_MigrateLiquidFunds:decimal (patron:string executor:string migration-target-stoa-account:string))
+    (defun A_SetEliteChokePointLive (patron:string executor:string live:bool))
     (defun A_ToggleOAPU (patron:string executor:string oapu:bool))
     (defun A_ToggleGAP (patron:string executor:string gap:bool))
     (defun A_DeploySmartAccount (executor:string guard:guard stoa:string sovereign:string public:string))
@@ -428,7 +435,7 @@
     ;;only consequence is that DALOS itself redeploys.
     (implements stoa-ns.StoaAccountReaderV1)
     (implements OuronetPolicyV2)
-    (implements OuronetDalosV4)
+    (implements OuronetDalosV5)
 
     ;;<=========================================================================>
     ;;{#}  GASSTATION
@@ -845,6 +852,27 @@
         treasury-static-tds:decimal
         ;;
         ouro-auto-price-via-swaps:bool      ;;Determines if Ouro Price Auto Update Via Swaps is on
+        ;;THE ELITE-AURYN CLASS CACHE -- the native id plus whichever of its six counterparts
+        ;;exist, BAR filtered out. Derived by `DPTF::URC_RecomputeEliteIdSet` from the counterpart
+        ;;registry DPTF owns, and written here by `XE_SetEliteIdSet` from all six link writers,
+        ;;which is the COMPLETE set of paths that can change the class: links are create-only and
+        ;;creation is admin-gated.
+        ;;
+        ;;CACHED BECAUSE THE QUESTION IS ASKED FROM THE HOTTEST PATH. "Is this id Elite-class" is
+        ;;evaluated on every per-account balance write of every token in the system. Computed from
+        ;;the registry it is SEVEN table reads; read from here it is part of a row this module
+        ;;already holds. Seven reads there would be a chain-wide tax levied to protect one token.
+        ;;
+        ;;IT LIVES IN DALOS, NOT IN DPTF WHICH OWNS THE REGISTRY, because DPTF, DPOF, ELITE, TFT
+        ;;and every Talos guard all ask it and DALOS is the only module all of them sit above.
+        ;;Writes go as deep as the data; reads go as low as the readers.
+        elite-id-set:[string]
+        ;;THE CHOKE-POINT KILL SWITCH. Defaults TRUE -- the opposite polarity to
+        ;;`ELITE::UR_OrchestrationLive`, deliberately. That one is a DEPLOY-ORDER switch whose
+        ;;guard names a Stage-2 module that must already exist, so it must start closed. This is a
+        ;;brake on the hottest path in the system, and a brake that defaults off is one nobody
+        ;;remembers to release. See `UR_EliteChokePointLive`.
+        elite-choke-point:bool
     )
     (defschema DALOS|GasManagementSchema
         virtual-gas-tank:string             ;;IGNIS|SC_NAME = "GasTanker"
@@ -894,8 +922,35 @@
         ;;
         nonce:integer
         elite:object{DALOS|EliteSchema}
-        ouroboros:object{OuronetDalosV4.DPTF|BalanceSchema}
-        ignis:object{OuronetDalosV4.DPTF|BalanceSchema}
+        ;;THE ACCOUNT'S TOTAL ELITE-AURYN, across all seven buckets -- native, frozen,
+        ;;reservation, vesting, sleeping, hibernation and blessed.
+        ;;
+        ;;OWNER, 2026-12-25: *"store at the ouronet account level, in a similar manner that we
+        ;;store Ouroboros and Ignis, the Total Elite-Auryn amount as well? we'd poll it before,
+        ;;and after, and if it changes, boom, we trigger the update elite amount."* It sits here,
+        ;;beside `ouroboros` and `ignis`, for exactly that reason.
+        ;;
+        ;;THIS IS WHAT MAKES A SINGLE CHOKE POINT POSSIBLE. The tier is a step function of this
+        ;;number, and `DPTF::XI_UpdateBalance` / `DPOF::XI_UpdateAccountSupply` are provably the
+        ;;only per-account balance writers in the system. But neither can COMPUTE the total --
+        ;;DPTF cannot read DPOF's buckets and nothing below them can read either -- so a computing
+        ;;hook is architecturally impossible. An ADJUSTING hook needs only the delta. Storing the
+        ;;running total turns an impossible read into a possible write.
+        ;;
+        ;;A FIELD AND NOT A NEW TABLE, and the reason is a deploy window rather than tidiness.
+        ;;`with-default-read` defaults an absent ROW; on an absent TABLE it ABORTS. The hook reads
+        ;;this on every Elite balance write, so a new table would mean that between DALOS's
+        ;;upgrade and its `create-table` transaction EVERY such write fails -- a chain-wide outage
+        ;;whose length is however long the gap is. A field on a live table has no such window: an
+        ;;absent field reads as `{}` and `UR_EliteTotal` defaults it. Verified in a REPL before it
+        ;;was written this way -- `(read T k ["f"])` on a pre-existing row returns `{}`, an
+        ;;`update` creates the column, and the read-back is correct.
+        ;;
+        ;;IT STILL NEEDS A BACKFILL, because 0.0 is right for an account that never held
+        ;;Elite-Auryn and WRONG for one that does. V81 carries it as a top-level fixup block.
+        elite-total:decimal
+        ouroboros:object{OuronetDalosV5.DPTF|BalanceSchema}
+        ignis:object{OuronetDalosV5.DPTF|BalanceSchema}
     )
     (defschema DALOS|EliteSchema
         class:string
@@ -903,6 +958,18 @@
         tier:string
         deb:decimal
     )
+    ;;ELITE-AURYN, TWO ROWS' WORTH OF STATE AND BOTH OF THEM LIVE HERE FOR THE SAME REASON.
+    ;;
+    ;;THE RULE THEY SERVE (owner, 2026-12-25): *"If an operation modifies the amount of total
+    ;;elite auryn on an account or on multiple accounts, it must trigger elite account update and
+    ;;with it the update of scores."*
+    ;;
+    ;;WHY DALOS. Both are read from DPTF, DPOF, ELITE, TFT and every Talos guard, and DALOS is the
+    ;;only module all of them sit above. The alternative -- putting them in DPTF, which OWNS the
+    ;;counterpart registry -- was built first and failed on deploy order: ELITE would have had to
+    ;;move below DPTF, which costs `XE_UpdateEliteSingle` its `id` parameter and rewrites ~76 call
+    ;;sites. Writes go as deep as the data; reads go as low as the readers. And `elite` is already
+    ;;an account column here, beside `ouroboros` and `ignis`, which is where account state lives.
     ;;{3.3}  tables
     ;;THE SAME MISTAKE AS `kadena-konto`, AND FROM THE SAME COMMIT. 0b0ad318 renamed the column
     ;;AND this table -- KadenaLedger -> StoaLedger. The column was reverted on 2026-09-24 when the
@@ -974,7 +1041,7 @@
     (defcap AHU ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ah:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
             )
             (ref-DALOS::CAP_EnforceAccountOwnership ah)
@@ -1108,7 +1175,7 @@
     )
     (defun CT_Info ()                                   (at 0 ["DalosInformation"]))
     ;;
-    (defun UDC_TrueFungibleAccount:object{OuronetDalosV4.DPTF|BalanceSchema}
+    (defun UDC_TrueFungibleAccount:object{OuronetDalosV5.DPTF|BalanceSchema}
         (a:decimal b:bool c:bool d:bool e:bool f:bool g:string h:string)
         {"balance"              : a
         ,"frozen"               : b
@@ -1119,7 +1186,7 @@
         ,"id"                   : g
         ,"account"              : h}
     )
-    (defun UDC_BlankTrueFungible:object{OuronetDalosV4.DPTF|BalanceSchema} (account:string)
+    (defun UDC_BlankTrueFungible:object{OuronetDalosV5.DPTF|BalanceSchema} (account:string)
         (UDC_TrueFungibleAccount 0.0 false false false false false BAR account)
     )
     ;;{5.2}  Compute [UC]
@@ -1192,7 +1259,7 @@
     (defun UR_SilverStoaID:string ()
         (at "silver-stoa-id" (read DALOS|PropertiesTable DALOS|INFO ["silver-stoa-id"]))
     )
-    (defun UR_CanonicalStoaIds:object{OuronetDalosV4.CanonicalStoaIds} ()
+    (defun UR_CanonicalStoaIds:object{OuronetDalosV5.CanonicalStoaIds} ()
         @doc "#65fL Phase 8b: OURO/WSTOA/SSTOA together in ONE read, for a caller that \
             \ needs all 3 identities to check against a single <id> (e.g. \
             \ SWPI::URC_WorthWSTOA's 3-way WSTOA/SSTOA/OURO shortcut dispatch) — replaces \
@@ -1371,8 +1438,83 @@
     (defun UR_Elite-DEB (account:string)
         (at "deb" (UR_Elite account))
     )
+    (defun UR_EliteIdSet:[string] ()
+        @doc "The cached Elite-Auryn-class id set. See `DALOS|EliteIdSetSchema`. \
+            \ \
+            \ `with-default-read` AND NOT `read`, and this is the deploy-window property the whole \
+            \ round depends on: the row does not exist until `DPTF::A_RefreshEliteIdSet` is first \
+            \ called, and an absent row must answer EMPTY rather than abort -- otherwise every \
+            \ balance write in the system dies on a missing row the moment this ships. \
+            \ \
+            \ THE COROLLARY IS THE DANGEROUS HALF, and it is why the create and the seed must be \
+            \ ONE TRANSACTION: an empty set does not DEGRADE, it LIES. `[]` is indistinguishable \
+            \ from \"no token is Elite-class\", so every guard and the choke point itself wave \
+            \ every Elite movement through, silently. Same shape as `FVT|T|ScoreEntities` in V76."
+        ;;THE EMPTY-OBJECT DEFAULT, NOT `with-default-read`, and the difference is the whole
+        ;;reason this is a field rather than a table. `with-default-read` defaults an absent ROW;
+        ;;`DALOS|INFO` has existed since genesis, so the row is never absent -- what is absent is
+        ;;the COLUMN, on a schema that was already deployed. Pact answers `{}` for a field a row
+        ;;does not carry, and that is the only signal there is. Precedent in this tree:
+        ;;`DPTF::UR_Blessing` and `UR_Hibernation`, for exactly this reason.
+        (let
+            (
+                (temp (read DALOS|PropertiesTable DALOS|INFO ["elite-id-set"]))
+            )
+            (if (= temp {}) [] (at "elite-id-set" temp))
+        )
+    )
+    (defun URC_IzEliteAurynClass:bool (id:string)
+        @doc "Is <id> an Elite-Auryn CLASS token -- the native id or any of its frozen, \
+            \ reservation, vesting, sleeping, hibernation or BLESSED counterparts? \
+            \ \
+            \ THE SINGLE COPY. This predicate existed FOUR times on 2026-12-25 -- \
+            \ `ELITE::URC_IzIdEA`, `TFT::URC_AreTrueFungiblesEliteAurynz`, and a fifth-of-seven \
+            \ version in archived DPMF -- each with its own hand-written counterpart list. TWO OF \
+            \ THEM OMITTED BLESSING, so blessing 100 of 1000 read as a total of 900 and the DEB \
+            \ FELL WITH IT: a WRONG deb, on a permissionless op, with nothing having left the \
+            \ account. Three copies of one list IS the defect; a missing entry is the symptom. \
+            \ \
+            \ BAR IS EXCLUDED, and that is a fix rather than a formality: the counterpart readers \
+            \ answer BAR when no counterpart of that kind is configured -- the live state for four \
+            \ of the six -- so a raw `contains` answers TRUE for every \"this slot is unset\" \
+            \ sentinel in the system. `URC_RecomputeEliteIdSet` filters BAR out of the cache, so \
+            \ this is belt-and-braces against a hand-written row."
+        (and (!= id BAR) (contains id (UR_EliteIdSet)))
+    )
+    (defun UR_EliteTotal:decimal (account:string)
+        @doc "The account's stored TOTAL Elite-Auryn across all seven buckets. See \
+            \ `DALOS|EliteTotalSchema`. Zero for an unbackfilled row, which is correct for every \
+            \ account that has never held any -- and WRONG for one that has, which is why the \
+            \ backfill ships in the same transaction as the table."
+        (let
+            (
+                (temp (read DALOS|AccountTable account ["elite-total"]))
+            )
+            (if (= temp {}) 0.0 (at "elite-total" temp))
+        )
+    )
+    (defun UR_EliteChokePointLive:bool ()
+        @doc "Is the Elite-total choke point armed? \
+            \ \
+            \ DEFAULTS **TRUE**, which is the opposite polarity to `ELITE::UR_OrchestrationLive` \
+            \ and deliberately so. That one is a DEPLOY-ORDER switch -- its guard points callers \
+            \ at a Stage-2 module that must already exist, so it must start closed. This is a \
+            \ KILL SWITCH on the hottest path in the system: the hook runs inside every \
+            \ Elite-Auryn balance write, and if it ever aborts, every Elite-Auryn movement stops. \
+            \ A brake that defaults to OFF is a brake nobody remembers to release. \
+            \ \
+            \ TURNING IT OFF IS AN ACCEPTANCE OF DRIFT, not a pause. While it is false the stored \
+            \ total stops tracking reality, and re-arming it does NOT repair what moved meanwhile \
+            \ -- a TOP-LEVEL FIXUP BLOCK must re-seed the totals first -- not a module function, per StoicSyntax 7.24: a fixup added to a module is permanent dead surface on every chain it lives on, and DALOS is the worst place to spend headroom. `_elitedrift.py` names the accounts and computes the values; `Deploy/PureV81/02_MANUAL_create-elite-tables.pact` is the template."
+        (let
+            (
+                (temp (read DALOS|PropertiesTable DALOS|INFO ["elite-choke-point"]))
+            )
+            (if (= temp {}) true (at "elite-choke-point" temp))
+        )
+    )
     ;;[4.2] TrueFungible INFO
-    (defun UR_TrueFungible:object{OuronetDalosV4.DPTF|BalanceSchema}
+    (defun UR_TrueFungible:object{OuronetDalosV5.DPTF|BalanceSchema}
         (account:string snake-or-gas:bool)
         (if snake-or-gas
             (with-default-read DALOS|AccountTable account
@@ -1678,6 +1820,7 @@
             ;;
             , "nonce"                       : 0
             , "elite"                       : DALOS|PLEB
+            , "elite-total"                 : 0.0
             , "ouroboros"                   : (UDC_BlankTrueFungible account)
             , "ignis"                       : (UDC_BlankTrueFungible account)
             }
@@ -1702,6 +1845,7 @@
                 ;;
                 , "nonce"                       : 0
                 , "elite"                       : DALOS|PLEB
+                , "elite-total"                 : 0.0
                 , "ouroboros"                   : (UDC_BlankTrueFungible account)
                 , "ignis"                       : (UDC_BlankTrueFungible account)
                 }
@@ -1872,8 +2016,70 @@
             )
         )
     )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_SetEliteIdSet (ids:[string])
+        @doc "Replace the cached Elite-Auryn-class id set. Called ONLY by \
+            \ `DPTF::XI_SyncEliteIdSet` and `DPTF::A_RefreshEliteIdSet` -- DPTF owns the \
+            \ counterpart registry this is derived from, so the DERIVATION belongs there and only \
+            \ the STORAGE belongs here. \
+            \ \
+            \ IT TAKES THE SET RATHER THAN COMPUTING IT, which is the whole point: DALOS deploys \
+            \ at 01 and the registry is in DPTF at 05, so DALOS cannot read it. An adjusting \
+            \ writer needs no read."
+        (P|UEV_IMC)
+        (update DALOS|PropertiesTable DALOS|INFO
+            {"elite-id-set" : ids}
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_AdjustEliteTotal (account:string delta:decimal)
+        @doc "THE CHOKE POINT. Move <account>'s stored Elite-Auryn total by <delta> and recompute \
+            \ the tier it derives. \
+            \ \
+            \ THE RULE (owner, 2026-12-25): *\"If an operation modifies the amount of total elite \
+            \ auryn on an account or on multiple accounts, it must trigger elite account update \
+            \ and with it the update of scores.\"* \
+            \ \
+            \ WHY A HOOK AND NOT GUARDS. There are exactly TWO per-account balance writers in the \
+            \ system -- `DPTF::XI_UpdateBalance` (2 callers) and `DPOF::XI_UpdateAccountSupply` \
+            \ (4 callers), all internal to their own modules -- so a movement that skips this \
+            \ would have to skip the balance write, which means it is not a movement. The 34 \
+            \ guards enumerate; this ENCLOSES. That is why it covers the paths the guards \
+            \ deliberately do not: `DEMIPAD|C_Deposit`, which bypasses the guarded TS01-C1 door \
+            \ entirely, and `ATS|A_KickStart` and the frozen-liquidity doors, which the owner \
+            \ ruled exempt by discipline. Discipline becomes correctness. \
+            \ \
+            \ WHAT IT CANNOT DO, and this is why the 34 twins survive: the SCORE resettle lives on \
+            \ TS02-C4 in Stage 2, and a Stage-1 module calling Stage 2 is the forbidden direction. \
+            \ This owns the tier. The twins own the scores. Neither replaces the other. \
+            \ \
+            \ A SMART ACCOUNT IS NOT SKIPPED HERE. `XE_UpdateElite` already skips it, and the \
+            \ stored total is kept for smart accounts too -- they hold 1,125.22 of the live \
+            \ supply, and a reconciliation that silently ignores them would report drift it had \
+            \ caused itself."
+        (P|UEV_IMC)
+        (if (UR_EliteChokePointLive)
+            (let
+                (
+                    (new-total:decimal (+ (UR_EliteTotal account) delta))
+                )
+                ;;`update` AND NOT `write`: a balance write implies the account row exists, and an
+                ;;`update` on a row that predates this column CREATES the column -- verified in a
+                ;;REPL rather than assumed. A `write` would silently create a bare row for a
+                ;;misspelled account instead of failing.
+                (update DALOS|AccountTable account
+                    {"elite-total" : new-total}
+                )
+                ;;NOT A MODREF: `XE_UpdateElite` is this module's own function, so the tier
+                ;;recompute costs a local call. That is the second reason this state lives in
+                ;;DALOS rather than in DPTF or ELITE -- the writer and the deriver are neighbours.
+                (XE_UpdateElite account new-total)
+            )
+            "Elite choke point disarmed -- the stored total is NOT tracking reality"
+        )
+    )
     ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateTF (account:string snake-or-gas:bool new-obj:object{OuronetDalosV4.DPTF|BalanceSchema})
+    (defun XI_UpdateTF (account:string snake-or-gas:bool new-obj:object{OuronetDalosV5.DPTF|BalanceSchema})
         (require-capability (SECURE))
         (if snake-or-gas
             (update DALOS|AccountTable account
@@ -1985,6 +2191,27 @@
                 ;;modules/stoa/native-movers.md
                 (ref-coin::C_Transmit dalos-stoa migration-target-stoa-account present-stoa-balance)
                 present-stoa-balance
+            )
+        )
+    )
+    (defun A_SetEliteChokePointLive (patron:string executor:string live:bool)
+        @doc "ADMIN op. Arm or disarm the Elite-total choke point. \
+            \ \
+            \ READ `UR_EliteChokePointLive` BEFORE USING THIS. Disarming is an ACCEPTANCE OF \
+            \ DRIFT, not a pause: while it is false the stored total stops tracking reality, and \
+            \ re-arming does not repair what moved meanwhile. The sequence back is \
+            \ a TOP-LEVEL FIXUP BLOCK must re-seed the totals first -- not a module function, per StoicSyntax 7.24: a fixup added to a module is permanent dead surface on every chain it lives on, and DALOS is the worst place to spend headroom. `_elitedrift.py` names the accounts and computes the values; `Deploy/PureV81/02_MANUAL_create-elite-tables.pact` is the template. Re-seed, THEN re-arm, in that order. \
+            \ \
+            \ IT EXISTS BECAUSE THE HOOK SITS ON THE HOTTEST PATH IN THE SYSTEM. If \
+            \ `XE_AdjustEliteTotal` ever aborts, every Elite-Auryn movement stops -- and a \
+            \ subsystem with no brake is one whose only recourse is a deploy round. \
+            \ \
+            \ Executor: ENFORCED DIRECTLY below, for ATTRIBUTION. (patron/executor canon 2.2.)"
+        (P|UEV_IMC)
+        (CAP_EnforceAccountOwnership executor)
+        (with-capability (GOV|DALOS_ADMIN)
+            (update DALOS|PropertiesTable DALOS|INFO
+                {"elite-choke-point" : live}
             )
         )
     )
@@ -2131,7 +2358,7 @@
             ,"ignis"        : (AUx_UpdateTrueFungibleObject (UR_TrueFungible account false) account)}
         )
     )
-    (defun AUx_UpdateTrueFungibleObject:object{OuronetDalosV4.DPTF|BalanceSchema}
+    (defun AUx_UpdateTrueFungibleObject:object{OuronetDalosV5.DPTF|BalanceSchema}
         (input-obj:object account:string)
         (let
             (

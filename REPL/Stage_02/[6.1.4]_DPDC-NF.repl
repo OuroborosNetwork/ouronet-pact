@@ -21,7 +21,7 @@
 (print "--- [TX-NF-001 - Issue fresh NFT (owner ANHD, creator EMMA) + create 8 nonces · 01 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (owner:string KST.ANHD)
         (dpnf-price:decimal (ref-DALOS::UR_UsagePrice "dpnf"))
         (split-dpnf:[decimal] (ref-DALOS::URC_SplitSTOAPrices owner dpnf-price))

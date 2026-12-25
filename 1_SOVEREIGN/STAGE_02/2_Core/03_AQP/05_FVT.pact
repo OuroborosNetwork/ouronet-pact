@@ -332,7 +332,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -365,7 +365,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -727,7 +727,7 @@
         )
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (ref-VST:module{VestingV5} VST)
             )
@@ -791,7 +791,7 @@
         )
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             ;;the owner is the one entitled to redirect earnings -- not the current beneficiary,
             ;;who was only ever named a destination, never given the right to re-name one
@@ -819,7 +819,7 @@
         )
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership owner)
             (ref-DALOS::UEV_EnforceAccountExists new-beneficiary)
@@ -860,7 +860,7 @@
         )
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             ;;the owner is the one entitled to redirect earnings -- not the current beneficiary,
             ;;who was only ever named a destination, never given the right to re-name one
@@ -896,8 +896,8 @@
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 ;;
                 (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
             )
@@ -943,7 +943,7 @@
             )
             (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 ;;
                 (owner-now:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 (can-change-owner:bool (UR_FVT|CanChangeOwner fvt-id))
@@ -970,7 +970,7 @@
             )
             (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 ;;
                 (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 (can-upgrade:bool (UR_FVT|CanUpgrade fvt-id))
@@ -1009,7 +1009,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (let
                 (
@@ -1059,7 +1059,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             ;; AUTHORISATION FIRST -- the builder owns the account the scores will belong to.
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -1086,7 +1086,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (let
                 (
@@ -1129,7 +1129,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (let
                 (
@@ -1166,7 +1166,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             ;; AUTHORISATION FIRST: the registrant signs for themselves.
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -1194,7 +1194,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (let
                 (
@@ -1230,7 +1230,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             ;; AUTHORISATION FIRST -- only the farm owner declines.
             (UEV_ExecutorIzFvtOwner executor fvt-id)
@@ -1252,7 +1252,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (let
                 (
@@ -1280,7 +1280,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
         )
@@ -1297,7 +1297,7 @@
             )
             (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
             )
             (enforce (ref-RPS::URC_FvtScoreEntityLinkRowExists fvt-id score-entity-id) "ScoreEntityLink row must exist")
@@ -1348,7 +1348,7 @@
             )
             (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 ;;
                 (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
             )
@@ -1376,7 +1376,7 @@
             )
             (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 ;;
                 (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
             )
@@ -1399,7 +1399,7 @@
             )
             (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 ;;
                 (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
             )
@@ -2089,7 +2089,7 @@
             )
             (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 ;;
                 (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 (can-upgrade:bool (UR_FVT|CanUpgrade fvt-id))
@@ -2443,7 +2443,7 @@
             \ Full note: fvt-design-notes.md 29"
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
             )
             ;; FIRST, and deliberately so: hibernation is a property of the PAIR alone, the cheapest
@@ -2502,8 +2502,8 @@
             )
             (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             (enforce (not (UR_FVT|VacateFrozen fvt-id)) "FVT is frozen: a pool it serves is mid-vacate")
             (enforce (> amount 0.0) "Inject amount must be positive")
@@ -2534,7 +2534,7 @@
             \ in XIv_FvtAddStream AFTER the drip — a finished stream frees its slot only once the drip prunes it."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (reward-dec:integer (ref-DPTF::UR_Decimals reward-dptf-id))
                 (min-rate:decimal (/ (dec STREAM_MIN_UPS) (dec (^ 10 reward-dec))))
                 (rate:decimal (/ amount (dec duration)))
@@ -2556,8 +2556,8 @@
             )
             (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)
                 (reward-kind:string (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
@@ -2609,8 +2609,8 @@
             )
             (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 ;;
                 (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 (can-upgrade:bool (UR_FVT|CanUpgrade fvt-id))
@@ -3713,7 +3713,7 @@
                     "A reward link takes exactly ONE token unless it is dominance-split")
                 (let
                     (
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     )
                     (enforce
                         (fold (and) true
@@ -4785,7 +4785,7 @@
         (UEV_ExecutorIzFvtOwner evictor fvt-id)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
@@ -4846,7 +4846,7 @@
         (UEV_ExecutorIzFvtOwner evictor fvt-id)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
@@ -4987,7 +4987,7 @@
             (P|UEV_IMC)
         (let
             (
-                (ref-DALOS-X:module{OuronetDalosV4} DALOS)
+                (ref-DALOS-X:module{OuronetDalosV5} DALOS)
             )
             ;;ATTRIBUTION + AUTHORISATION (canon 2.2, 2026-09-22). FVT|C>COLLECT validates the
             ;;CONTEXT -- pool not sweeping, FVT not vacate-frozen, reward token enabled, score

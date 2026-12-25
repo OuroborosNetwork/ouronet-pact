@@ -41,7 +41,7 @@
 (let
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (owner:string KST.ANHD)
         (dpsf-price:decimal
             ;;IssueCompany = the underlying SFT collection issue PLUS the $100 equity premium,

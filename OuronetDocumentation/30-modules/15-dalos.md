@@ -60,6 +60,7 @@ _To be written._
 > - **schemas** in the repository only: `CanonicalStoaIds`, `DPTF|BalanceSchema`, `P|MS`, `P|S`
 > - **capabilities** on chain only: `GAS_PAYER`
 > - **capabilities** in the repository only: `GAS_PAYER:bool`
+> - **functions** in the repository only: `A_SetEliteChokePointLive`, `URC_IzEliteAurynClass`, `UR_EliteChokePointLive`, `UR_EliteIdSet`, `UR_EliteTotal`, `XE_AdjustEliteTotal`, `XE_SetEliteIdSet`
 
 **Capabilities** -- 22
 

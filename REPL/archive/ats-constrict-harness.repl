@@ -37,7 +37,7 @@
 (print "--- [TX-CNS-001 - enable hibernation on Auryndex, then Constrict OURO · 02 · let / invocation] ---")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV4} DALOS)
+        (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
         (patron:string KST.ANHD)

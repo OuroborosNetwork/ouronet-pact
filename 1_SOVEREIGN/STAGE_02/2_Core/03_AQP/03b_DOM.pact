@@ -266,7 +266,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -292,7 +292,7 @@
         @doc "Returns policy metadata key from DALOS policy module."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -1000,7 +1000,7 @@
             \ WHOSE standing is being read. The same resolution URC_MaxStreamLanes does."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (if (ref-DALOS::UR_AccountType user-id)
                 (ref-DALOS::UR_AccountSovereign user-id)
@@ -1016,7 +1016,7 @@
             \ it is passing the thing it used to pass."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (UC_DominanceDebFactor
                 (ref-DALOS::UR_Elite-DEB (URC_EliteBearer user-id)))
@@ -1041,8 +1041,8 @@
             \ against BAR is not a zero, it is a fault."
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ea-id:string (ref-DALOS::UR_EliteAurynID))
             )
             (if (= ea-id BAR)

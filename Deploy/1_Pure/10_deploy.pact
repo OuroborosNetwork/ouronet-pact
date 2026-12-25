@@ -302,7 +302,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -320,7 +320,7 @@
     (defun P|Info ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::P|Info)
         )
@@ -503,7 +503,7 @@
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
             )
             (enforce
@@ -538,7 +538,7 @@
             (if (= score-class 0)
                 (let
                     (
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                     )
                     (ref-DPTF::UEV_id lp-denominator)
                 )
@@ -551,7 +551,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (cap:integer (URC_DebSlotCapacityOf ouronet-account))
             )
             (ref-DALOS::CAP_EnforceAccountOwnership ouronet-account)
@@ -571,7 +571,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership ouronet-account)
         )
@@ -627,7 +627,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner-now:string (UR_SCR|ScoreOwnerKonto score-id))
                 (can-change-owner:bool (UR_SCR|ScoreCanChangeOwner score-id))
             )
@@ -644,7 +644,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (can-upgrade:bool (UR_SCR|ScoreCanUpgrade score-id))
             )
@@ -684,7 +684,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (UR_SCR|ScoreOwnerKonto score-id))
@@ -708,7 +708,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
             )
             (enforce
@@ -729,7 +729,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (deb-boost:bool (UR_SCR|ScoreDebBoost score-id))
             )
@@ -752,7 +752,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
             )
             (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
@@ -775,7 +775,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DPDC:module{DpdcV4} DPDC)
                 (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
@@ -838,7 +838,7 @@
         (score-id:string dpnf-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DPDC:module{DpdcV4} DPDC)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (score-row-id:string (UR_SCR|ScoreScoreId score-id))
@@ -867,7 +867,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
             )
@@ -891,7 +891,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (boost-row-sid:string (UR_SCR|ScoreScoreId boost-score-id))
             )
@@ -917,7 +917,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto bronze-score-id))
                 (bronze-row-sid:string (UR_SCR|ScoreScoreId bronze-score-id))
                 (silver-row-sid:string (UR_SCR|ScoreScoreId silver-score-id))
@@ -975,7 +975,7 @@
     (defcap SCR|XE>CREATE-AQPOOL-LINK (score-id:string pool-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (aqpool-link:string (UR_SCR|ScoreAqpoolLink score-id))
             )
@@ -991,7 +991,7 @@
     (defcap SCR|XE>REVOKE-AQPOOL-LINK (score-id:string pool-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (aqpool-link:string (UR_SCR|ScoreAqpoolLink score-id))
             )
@@ -1007,7 +1007,7 @@
     (defcap SCR|XE>CREATE-FVT-LINK (score-id:string fvt-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (fvt-link:string (UR_SCR|ScoreFvtLink score-id))
             )
@@ -1032,7 +1032,7 @@
         )
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             (ref-DPTF::UEV_id lp-id)
             (ref-DPTF::UEV_Amount lp-id lp-amount)
@@ -1095,7 +1095,7 @@
         )
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
             )
             (ref-DPTF::UEV_id dptf-id)
             (ref-DPTF::UEV_Amount dptf-id dptf-amount)
@@ -1247,7 +1247,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -1263,7 +1263,7 @@
         @event
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -1628,7 +1628,7 @@
     (defun URC_DebSlotCapacityOf:integer (ouronet-account:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (UC_DebSlotCapacity
                 (ref-DALOS::UR_Elite-Tier-Major ouronet-account)
@@ -2275,7 +2275,7 @@
     (defun URC_StakeLpTokenToNativeLpDptf:string (lp-id:string)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (p2:string (take 2 lp-id))
             )
@@ -2434,7 +2434,7 @@
         (let
             (
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (scr:object{AcquisitionSchemasV12.SCR|Schema} (UR_SCR|Score score-id))
                 (p:integer (at "precision" scr))
                 (bcl:string (at "boost-class-link" scr))
@@ -2764,7 +2764,7 @@
         (let
             (
                 (r:module{IgnisCollectorV4} IGNIS)
-                (d:module{OuronetDalosV4} DALOS)
+                (d:module{OuronetDalosV5} DALOS)
             )
             (r::UDC_ConstructOutputCumulator (* (dec (length nonces)) (r::UC_IgnisLeg "tier-big")) (UR_SCR|ScoreOwnerKonto score-id) (r::URC_IsVirtualGasZero) [])
         ))
@@ -2772,7 +2772,7 @@
         (let
             (
                 (r:module{IgnisCollectorV4} IGNIS)
-                (d:module{OuronetDalosV4} DALOS)
+                (d:module{OuronetDalosV5} DALOS)
             )
             (r::UDC_ConstructOutputCumulator (* (dec (length trait-keys)) (r::UC_IgnisLeg "tier-biggest")) (UR_SCR|ScoreOwnerKonto score-id) (r::URC_IsVirtualGasZero) [])
         ))
@@ -2780,7 +2780,7 @@
         (let
             (
                 (r:module{IgnisCollectorV4} IGNIS)
-                (d:module{OuronetDalosV4} DALOS)
+                (d:module{OuronetDalosV5} DALOS)
             )
             (r::UDC_ConstructOutputCumulator (* (dec (length dpnf-nonce-classes)) (r::UC_IgnisLeg "tier-biggest")) (UR_SCR|ScoreOwnerKonto score-id) (r::URC_IsVirtualGasZero) [])
         ))
@@ -2807,7 +2807,7 @@
         (ouronet-account:string pool-id:string score-id:string lp-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-SWP:module{SwapperV5} SWP)
                 (native-lp:string (URC_StakeLpTokenToNativeLpDptf lp-id))
                 (lp-denom:string (UR_SCR|ScoreLpDenominator score-id))
@@ -2832,7 +2832,7 @@
         (ouronet-account:string pool-id:string score-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (enforce
                 (fold (and) true
@@ -2851,7 +2851,7 @@
         (ouronet-account:string pool-id:string score-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (enforce
                 (fold (and) true
@@ -2870,7 +2870,7 @@
         (ouronet-account:string pool-id:string score-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (sc:integer (UR_SCR|ScoreClass score-id))
             )
             (enforce
@@ -2890,7 +2890,7 @@
         (ouronet-account:string pool-id:string score-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (enforce
                 (fold (and) true
@@ -2909,7 +2909,7 @@
         (ouronet-account:string pool-id:string score-id:string)
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (enforce
                 (fold (and) true

@@ -67,7 +67,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-EVCT:module{AcquisitionRewardEvictionV7} AQP-EVCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)
@@ -208,7 +208,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-RPS:module{AcquisitionRewardPerShareV19} RPS)
         (ref-EVCT:module{AcquisitionRewardEvictionV7} AQP-EVCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV22} TS02-C3)

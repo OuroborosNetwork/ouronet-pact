@@ -21,7 +21,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -102,7 +102,7 @@
     (defun GOV|Demiurgoi ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV4} DALOS)
+                (ref-DALOS:module{OuronetDalosV5} DALOS)
             )
             (ref-DALOS::GOV|Demiurgoi)
         )
@@ -277,12 +277,12 @@
     )
     (defun A_ProvisionBridgeDptfRoles ()
         @doc "Ensures bridge account exists on the DPTF and grants mint/burn/transfer roles."
-        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV5} DPTF))
+        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF))
             (with-capability (GOV|CADUCEUS_ADMIN)
                 (let
                     (
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-                        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
                         (patron:string (UR_Patron))
                         (dptf-id:string (UR_DptfId))
                         (bridge-account:string (UR_BridgeAccount))

@@ -34,7 +34,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-A:module{TalosStageOne_AdminV3} TS01-A)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (id:string "COF-98c486052a51")
         (patron:string KST.ANHD)

@@ -1,5 +1,5 @@
 {
- "probed": "2026-12-25",
+ "probed": "2026-12-26",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _liveinterfaces.py --probe. Hand-editing reintroduces the assumption that aborted the V26 round at transaction 01.",
  "interfaces": {
@@ -277,15 +277,9 @@
    "live_bytes": 12669,
    "repo_bytes": 15049
   },
-  "DemiourgosPactTrueFungibleV5": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact",
-   "identical": false,
-   "signatures_match": true,
-   "live_sig_hash": "5262b3dae82115fb",
-   "live_sig_count": 163,
-   "live_bytes": 11831,
-   "repo_bytes": 14472
+  "DemiourgosPactTrueFungibleV6": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact"
   },
   "DiaStoaPidV2": {
    "live": true,
@@ -627,15 +621,9 @@
    "live_bytes": 3279,
    "repo_bytes": 3279
   },
-  "OuronetDalosV4": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact",
-   "identical": false,
-   "signatures_match": false,
-   "live_sig_hash": "010eb1a3c2057c0a",
-   "live_sig_count": 138,
-   "live_bytes": 9089,
-   "repo_bytes": 12482
+  "OuronetDalosV5": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact"
   },
   "OuronetDecimalsV2": {
    "live": true,
@@ -925,15 +913,9 @@
    "live_bytes": 9711,
    "repo_bytes": 9711
   },
-  "TalosStageOne_AdminV2": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_01/3_Talos/01_TS01-A.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "474d5bdfb826b50f",
-   "live_sig_count": 30,
-   "live_bytes": 3767,
-   "repo_bytes": 3767
+  "TalosStageOne_AdminV3": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_01/3_Talos/01_TS01-A.pact"
   },
   "TalosStageOne_ClientFourV10": {
    "live": true,
@@ -979,11 +961,11 @@
    "live": true,
    "source": "1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact",
    "identical": false,
-   "signatures_match": true,
+   "signatures_match": false,
    "live_sig_hash": "d290181cf828a26f",
    "live_sig_count": 84,
    "live_bytes": 8963,
-   "repo_bytes": 11039
+   "repo_bytes": 11083
   },
   "TalosStageTwo_ClientFourV1": {
    "live": true,
