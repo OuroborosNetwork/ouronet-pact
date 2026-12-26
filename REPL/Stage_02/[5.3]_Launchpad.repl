@@ -64,7 +64,7 @@
 (let
     (
         (ref-U|G:module{OuronetGuardsV2} U|G)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
         (ref-P|SPARK:module{OuronetPolicyV2} DEMIPAD-SPARK)

@@ -3575,7 +3575,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (pool-token-ids:[string] (ref-SWP::UC_ExtractTokens pool-tokens))
                 (pool-token-amounts:[decimal] (ref-SWP::UC_ExtractTokenSupplies pool-tokens))
@@ -3599,7 +3599,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (pool-token-ids:[string] (ref-SWP::UC_ExtractTokens pool-tokens))
                 (pool-token-amounts:[decimal] (ref-SWP::UC_ExtractTokenSupplies pool-tokens))
@@ -3787,7 +3787,7 @@
                 (
                     (ref-BRD:module{BrandingV3} BRD)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (ref-SWPT:module{SwapTracerV4} SWPT)
                     (ref-SWP:module{SwapperV5} SWP)
                     (pool-token-ids:[string] (ref-SWP::UC_ExtractTokens pool-tokens))
@@ -4319,7 +4319,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (iz-balanced:bool (at "iz-balanced" (at "sorted-lq-type" ld)))
@@ -5266,7 +5266,7 @@
                                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                                 (ref-ORBR:module{OuroborosV4} OUROBOROS)
                                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                                 (ignis-id:string (ref-DALOS::UR_IgnisID))
@@ -5348,7 +5348,7 @@
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
             )
             (ref-TFT::C_MultiTransfer
                 patron
@@ -5728,7 +5728,7 @@
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (pool-tokens:[string] (ref-SWP::UR_PoolTokens swpair))
@@ -5824,7 +5824,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (lp-id:string (ref-SWP::UR_TokenLP swpair))
                 (clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
@@ -5848,7 +5848,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-VST:module{VestingV5} VST)
                 (ref-SWP:module{SwapperV5} SWP)
                 (lp-id:string (ref-SWP::UR_TokenLP swpair))
@@ -5875,7 +5875,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-VST:module{VestingV5} VST)
                 (ref-SWP:module{SwapperV5} SWP)
                 (lp-id:string (ref-SWP::UR_TokenLP swpair))
@@ -5906,7 +5906,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV5} DALOS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-VST:module{VestingV5} VST)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
@@ -5936,7 +5936,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV5} DALOS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-VST:module{VestingV5} VST)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
                 (ref-SWP:module{SwapperV5} SWP)
@@ -5970,7 +5970,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                 (pool-token-ids:[string] (ref-SWP::UR_PoolTokens swpair))
@@ -6177,7 +6177,7 @@
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (pt-current-amounts:[decimal] (ref-SWP::UR_PoolTokenSupplies swpair))
@@ -6229,7 +6229,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                        (ref-TFT:module{TrueFungibleTransferV5} TFT)
                         (ref-SWP:module{SwapperV5} SWP)
                         (lp-id:string (ref-SWP::UR_TokenLP swpair))
                         (clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
@@ -6272,7 +6272,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                        (ref-TFT:module{TrueFungibleTransferV5} TFT)
                         (ref-VST:module{VestingV5} VST)
                         (ref-SWP:module{SwapperV5} SWP)
                         (lp-id:string (ref-SWP::UR_TokenLP swpair))
@@ -6320,7 +6320,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                        (ref-TFT:module{TrueFungibleTransferV5} TFT)
                         (ref-VST:module{VestingV5} VST)
                         (ref-SWP:module{SwapperV5} SWP)
                         (lp-id:string (ref-SWP::UR_TokenLP swpair))
@@ -6378,7 +6378,7 @@
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         (ref-DALOS:module{OuronetDalosV5} DALOS)
-                        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                        (ref-TFT:module{TrueFungibleTransferV5} TFT)
                         (ref-VST:module{VestingV5} VST)
                         (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
                         (ignis-id:string (ref-DALOS::UR_IgnisID))
@@ -6422,7 +6422,7 @@
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                 (dptf:string (ref-DPOF::UR_Sleeping sleeping-dpof))
@@ -6489,7 +6489,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                     (pool-token-ids:[string] (ref-SWP::UR_PoolTokens swpair))

@@ -424,7 +424,7 @@
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (spark-id:string (UR_SparkID))
                 (pid:decimal (at "pid" (URC_SparkAmountCosts sparks-amount)))
                 (type:integer (if iz-native 0 1))
@@ -463,7 +463,7 @@
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-VST:module{VestingV5} VST)
                 (spark-id:string (UR_SparkID))
                 (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
@@ -1758,7 +1758,7 @@
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (KpayID:string (UR_KpayID))
                 (pid:decimal (at "pid" (URC_KpayAmountCosts kpay-amount 0.0)))
                 (type:integer (if iz-native 0 1))
@@ -2258,7 +2258,7 @@
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (wSTOA-supply:decimal (URC_ClaimableRewards account))
                 (urSTOA-supply:decimal (dec (UR_User2 account)))
                 (wSTOA-id:string (UR_Global8))
@@ -3882,7 +3882,7 @@
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
                 (amount:decimal (ref-DEMIPAD::URv_Funds asset-id type))
                 (working-id:string (if (= type 1) (ref-DALOS::UR_WrappedStoaID) (if (= type 2) (ref-DALOS::UR_SilverStoaID) (ref-DALOS::UR_OuroborosID))))
@@ -3899,7 +3899,7 @@
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
             )
@@ -3914,7 +3914,7 @@
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
             )

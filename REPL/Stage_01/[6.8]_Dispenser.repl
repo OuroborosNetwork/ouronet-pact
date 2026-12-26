@@ -311,7 +311,7 @@
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (ref-DSP:module{DispenserV14} DSP)
         (patron:string  KST.ANHD)
         (ats:string KST.ATSTK)

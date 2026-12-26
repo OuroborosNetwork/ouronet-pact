@@ -3,7 +3,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TrueFungibleTransferV4
+(interface TrueFungibleTransferV5
     @doc "Exposes True Fungible Transfer Functions"
 
     ;;<=========================================================================>
@@ -53,7 +53,6 @@
     ;;
     ;;  [UC]
     ;;
-    (defun UC_ContainsEliteAurynz:bool (id-lst:[string]))
     (defun UC_BulkRemainders:[decimal] (id:string transfer-amount-lst:[decimal]))
     (defun UC_BulkFees:[decimal] (id:string transfer-amount-lst:[decimal]))
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
@@ -127,7 +126,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TrueFungibleTransferV4)
+    (implements TrueFungibleTransferV5)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -744,16 +743,6 @@
         )
     )
     ;;{5.2}  Compute [UC]
-    (defun UC_ContainsEliteAurynz:bool (id-lst:[string])
-        (fold
-            (lambda
-                (acc:bool idx:integer)
-                (or acc (URC_AreTrueFungiblesEliteAurynz (at idx id-lst)))
-            )
-            false
-            (enumerate 0 (- (length id-lst) 1))
-        )
-    )
     (defun UC_BulkRemainders:[decimal] (id:string transfer-amount-lst:[decimal])
         (let
             (
@@ -847,7 +836,7 @@
             (if (<= transfer-amount 10.0) (ref-IGNIS::UC_IgnisLeg "tier-small") 0.0)
         )
     )
-    (defun URC_TransferClasses:object{TrueFungibleTransferV4.TransferClass}
+    (defun URC_TransferClasses:object{TrueFungibleTransferV5.TransferClass}
         (id:string sender:string receiver:string amount:decimal)
         @doc "Computes the Transfer Class \
         \ Class 1   : [DPTF|C>CLASS-1-TRANSFER]         [1]     Simple (T)\
@@ -891,7 +880,7 @@
             )
         )
     )
-    (defun URC_TransferClassesForBulk:object{TrueFungibleTransferV4.TransferClass}
+    (defun URC_TransferClassesForBulk:object{TrueFungibleTransferV5.TransferClass}
         (id:string sender:string transfer-amount-lst:[decimal])
         @doc "Computes the Bulk Transfer Class, assuming Elite Auryns will never have VTT \
         \ Class 0   : VTT (Volumetric Transfer Tax) Class \
@@ -1574,34 +1563,10 @@
             (ref-DPTF::XB_CreditTrueFungible id receiver remainder)
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by XI_DirectUpdateEliteAccount
-    (defun XI_DynamicUpdateEliteAccount (account:string)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV5} DALOS)
-                (type:bool (ref-DALOS::UR_AccountType account))
-            )
-            (if (not type)
-                (XI_DirectUpdateEliteAccount account)
-                true
-            )
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XE_UpdateElite
-    (defun XI_DirectUpdateEliteAccount (account:string)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV5} DALOS)
-                (ref-ELITE:module{EliteV3} ELITE)
-                (elite-aurynz:decimal (ref-ELITE::URC_EliteAurynzSupply account))
-            )
-            (ref-DALOS::XE_UpdateElite account elite-aurynz)
-        )
-    )
     ;;
     ;;Protection: Class 2 — SECURE
     (defun XI_BulkCredit
-        (id:string receiver-lst:[string] transfer-amount-lst:[decimal] complexity:bool elite:bool)
+        (id:string receiver-lst:[string] transfer-amount-lst:[decimal] complexity:bool)
         (require-capability (SECURE))
         (let
             (
@@ -1610,7 +1575,6 @@
             (if (not complexity)
                 (do
                     (XI_BulkCreditAmounts id receiver-lst transfer-amount-lst)
-                    (if elite (XI_BulkUpdateElite receiver-lst) true)
                 )
                 (let
                     (
@@ -1633,7 +1597,6 @@
                         true
                     )
                     (XI_BulkCreditAmounts id receiver-lst bulk-remainders)
-                    (if elite (XI_BulkUpdateElite receiver-lst) true)
                 )
             )
         )
@@ -1652,17 +1615,6 @@
                 )
                 (enumerate 0 (- (length receiver-lst) 1))
             )
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_BulkUpdateElite (receiver-lst:[string])
-        (require-capability (SECURE))
-        (map
-            (lambda
-                (idx:integer)
-                (XI_DirectUpdateEliteAccount (at idx receiver-lst))
-            )
-            (enumerate 0 (- (length receiver-lst) 1))
         )
     )
     ;;  [Aux Credit-Primary-Fee]
@@ -1889,7 +1841,6 @@
                 (ref-DALOS::XB_UpdateBalance executee true 0.0)
                 (ref-DPTF::XBv_UpdateSupply ouro-id ouro-amount true)
             ;;7] Updating Elite Account and Constructing the Output: Pleasure doing business with you !
-                (XI_DirectUpdateEliteAccount executee)
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators [ico1 ico2 ico3  ico4 ico5] [])
             )
         )
@@ -1934,7 +1885,6 @@
             (if iz-ea
                 (with-capability (DPTF|C>ELITE-TRANSMUTE id executor transmute-amount)
                     (XI_Transmute id executor transmute-amount)
-                    (XI_DirectUpdateEliteAccount executor)
                     (URCi_LargeTransmuteCumulator id executor)
                 )
                 (with-capability (DPTF|C>TRANSMUTE id executor transmute-amount)
@@ -1985,15 +1935,11 @@
                 ((= what-type 5) 
                     (with-capability (DPTF|C>CLASS-2-TRANSFER-ELITE id executor executee transfer-amount method)    
                         (XI_SimpleTransfer id executor executee transfer-amount method)
-                        (XI_DynamicUpdateEliteAccount executor)
-                        (XI_DynamicUpdateEliteAccount executee)
                     )
                 )
                 ((= what-type 6) 
                     (with-capability (DPTF|C>CLASS-3-TRANSFER-ELITE id executor executee transfer-amount method)   
                         (XI_ComplexTransfer id executor executee transfer-amount method)
-                        (XI_DynamicUpdateEliteAccount executor)
-                        (XI_DynamicUpdateEliteAccount executee)
                     )
                 )
                 true
@@ -2019,7 +1965,6 @@
                     (ref-U|LST:module{StringProcessorV2} U|LST)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                    (contains-eazs:bool (UC_ContainsEliteAurynz id-lst))
                     (l:integer (length id-lst))
                     (folded-obj:[object{IgnisCollectorV4.OutputCumulator}]
                         (fold
@@ -2029,7 +1974,7 @@
                                     (
                                         (id:string (at idx id-lst))
                                         (transfer-amount:decimal (at idx transfer-amount-lst))
-                                        (what-type-obj:object{TrueFungibleTransferV4.TransferClass} (URC_TransferClasses id executor executee transfer-amount))
+                                        (what-type-obj:object{TrueFungibleTransferV5.TransferClass} (URC_TransferClasses id executor executee transfer-amount))
                                         (what-type:integer (at "type" what-type-obj))
                                         (ico:object{IgnisCollectorV4.OutputCumulator}
                                             (URCi_TransferCumulator what-type id executor executee)
@@ -2058,13 +2003,6 @@
                         )
                     )
                 )
-                (if contains-eazs
-                    (do
-                        (XI_DynamicUpdateEliteAccount executor)
-                        (XI_DynamicUpdateEliteAccount executee)
-                    )
-                    true
-                )
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators folded-obj [])
             )
         )
@@ -2086,7 +2024,6 @@
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                (contains-eazs:bool (UC_ContainsEliteAurynz id-lst))
                 (l:integer (length id-lst))
                 (folded-obj:[object{IgnisCollectorV4.OutputCumulator}]
                     (fold
@@ -2098,7 +2035,7 @@
                                     (receiver-lst:[string] (at idx executee-array))
                                     (transfer-amount-lst:[decimal] (at idx transfer-amount-array))
                                     (size:integer (length receiver-lst))
-                                    (what-type-obj:object{TrueFungibleTransferV4.TransferClass}
+                                    (what-type-obj:object{TrueFungibleTransferV5.TransferClass}
                                         (URC_TransferClassesForBulk id executor transfer-amount-lst)
                                     )
                                     (what-type:integer (at "type" what-type-obj))
@@ -2125,32 +2062,32 @@
                                 (cond
                                     ((= what-type 1) 
                                         (with-capability (DPTF|C>CLASS-0-BULK id executor receiver-lst transfer-amount-lst iz-it-simple) 
-                                            (XI_BulkCredit id receiver-lst transfer-amount-lst true false)
+                                            (XI_BulkCredit id receiver-lst transfer-amount-lst true)
                                         )
                                     )
                                     ((= what-type 2) 
                                         (with-capability (DPTF|C>CLASS-0-BULK-UNITY id executor receiver-lst transfer-amount-lst iz-it-simple)
-                                            (XI_BulkCredit id receiver-lst transfer-amount-lst true false)
+                                            (XI_BulkCredit id receiver-lst transfer-amount-lst true)
                                         )
                                     )
                                     ((= what-type 3) 
                                         (with-capability (DPTF|C>CLASS-1-BULK id executor receiver-lst transfer-amount-lst)
-                                            (XI_BulkCredit id receiver-lst transfer-amount-lst false false)
+                                            (XI_BulkCredit id receiver-lst transfer-amount-lst false)
                                         )
                                     )
                                     ((= what-type 4) 
                                         (with-capability (DPTF|C>CLASS-2-BULK id executor receiver-lst transfer-amount-lst)
-                                            (XI_BulkCredit id receiver-lst transfer-amount-lst true false)
+                                            (XI_BulkCredit id receiver-lst transfer-amount-lst true)
                                         )
                                     )
                                     ((= what-type 5) 
                                         (with-capability (DPTF|C>CLASS-2-BULK-ELITE id executor receiver-lst transfer-amount-lst)    
-                                            (XI_BulkCredit id receiver-lst transfer-amount-lst false true)
+                                            (XI_BulkCredit id receiver-lst transfer-amount-lst false)
                                         )
                                     )
                                     ((= what-type 6) 
                                         (with-capability (DPTF|C>CLASS-3-BULK-ELITE id executor receiver-lst transfer-amount-lst)    
-                                            (XI_BulkCredit id receiver-lst transfer-amount-lst true true)
+                                            (XI_BulkCredit id receiver-lst transfer-amount-lst true)
                                         )
                                     )
                                     true
@@ -2162,13 +2099,6 @@
                         (enumerate 0 (- l 1))
                     )
                 )
-            )
-            ;;Refresh the executor's own Elite tier once, if any leg touched an Elite-Auryn
-            ;;class token — the receiver side is already refreshed per-leg inside
-            ;;XI_BulkCredit (via its `elite` flag -> XI_BulkUpdateElite).
-            (if contains-eazs
-                (XI_DynamicUpdateEliteAccount executor)
-                true
             )
             (ref-IGNIS::UDC_ConcatenateOutputCumulators folded-obj [])
         )

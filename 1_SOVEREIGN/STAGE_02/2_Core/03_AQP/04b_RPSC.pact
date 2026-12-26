@@ -413,7 +413,7 @@
             \ count their transfer legs this way; the inject family was the only one that did not. \
             \ Module-only, like <URCi_Inject> itself -- the INFO module reaches it dotted."
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
-            (let ((ref-TFT:module{TrueFungibleTransferV4} TFT))
+            (let ((ref-TFT:module{TrueFungibleTransferV5} TFT))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -450,7 +450,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV5} DALOS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     ;;
                     (royalty:decimal   (ref-RPS::UR_FVT-RG|RoyaltyRewards fvt-id reward-dptf-id))
@@ -515,7 +515,7 @@
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 )
                 (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
                     (ref-TFT::URCi_TransferCumulator
@@ -1057,7 +1057,7 @@
             \ + RPS-settle + anchor-refresh(ANK per-unit + XB flat) + score-delta + book + checkpoint. \
             \ direction=true stake (owner→vault), false unstake (vault→owner)."
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
-            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
+            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV5} TFT))
                 (let*
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)

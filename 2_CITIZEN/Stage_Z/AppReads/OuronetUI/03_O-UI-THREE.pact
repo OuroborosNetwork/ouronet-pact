@@ -229,7 +229,7 @@
             ( (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
               (ref-DALOS:module{OuronetDalosV5} DALOS)
               (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-              (ref-TFT:module{TrueFungibleTransferV4} TFT)
+              (ref-TFT:module{TrueFungibleTransferV5} TFT)
               (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
               (minor:integer (ref-DALOS::UR_Elite-Tier-Minor account))
               (ouro:string (ref-DALOS::UR_OuroborosID))

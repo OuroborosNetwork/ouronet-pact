@@ -34,11 +34,16 @@ WHAT IS CHECKED, in order of how much each has already cost:
      Elite-Auryn, or be an orchestrated `ELITE|` door that reaches BOTH the tier update and the
      resettle -- or be a registered exemption with a stated reason.
 
-  3] TIER BEFORE RESETTLE, in every `ELITE|` body. `XI_ResettleIfDebMoved` compares the STORED
-     deb row before and after, so a resettle placed before the tier is rewritten compares the row
-     against itself and CAN NEVER FIRE. That shipped twice in V80 (`ELITE|C_Wipe`,
-     `C_WipeSlim`) and is invisible to every test: the leg is present, the call succeeds, and
-     nothing happens.
+  3] NO `ELITE|` TWIN MAY CARRY A TIER LEG, except the two REPAIR doors. Until V81 the rule here
+     was the opposite -- TIER BEFORE RESETTLE, because `XI_ResettleIfDebMoved` compares the STORED
+     deb row before and after, so a resettle placed first compares the row against itself and CAN
+     NEVER FIRE. That shipped twice in V80 and was invisible to every test: the leg is present,
+     the call succeeds, and nothing happens.
+     V81's choke point moved the tier update into the core call, so the ordering defect became
+     UNEXPRESSIBLE and this check went vacuous -- which is worse than absent, because it reads as
+     protection. It now asserts that a balance-moving twin carries NO tier leg (66 were removed,
+     and the suite produced byte-identical figures before and after) while the two repair doors,
+     which move no balance, MUST carry one and must still order it first.
 
   4] THE EXEMPTION REGISTRY MUST NOT ROT. Each entry names a (file, function) pair, and an entry
      whose function no longer exists is reported as an ORPHAN. This is `_patronslots.py`'s
@@ -67,6 +72,9 @@ TREES = [os.path.join(ROOT, "1_SOVEREIGN"), os.path.join(ROOT, "2_CITIZEN")]
 WRITE_PRIMS = {"XI_UpdateBalance", "XI_UpdateAccountSupply"}
 TIER_FNS    = {"XE_UpdateElite", "XE_UpdateEliteSingle"}
 RESETTLE    = "XI_ResettleIfDebMoved"
+# THE ONLY TWO `ELITE|` DOORS THAT MOVE NO BALANCE, and therefore the only two the choke point
+# cannot serve. Their `XE_UpdateElite*` call is the operation, not a duplicate of it.
+REPAIR_DOORS = {"ELITE|C_UpdateEliteAccount", "ELITE|C_UpdateEliteAccountSquared"}
 GUARDS      = {"UEV_IzNotEliteAuryn", "UEV_NoEliteAuryn", "UEV_NoEliteRbt"}
 ENTRY_RE    = re.compile(r"^\s*\(defun ([A-Za-z0-9|_-]*?(?:C_|CC_|Cp_|CCp_|A_|AA_|Ap_|AAp_)[A-Za-z0-9_]+)")
 
@@ -408,25 +416,46 @@ def run():
             checked += 1
             if guarded(me, name): continue
             if name.startswith("ELITE|"):
-                # THE TIER UPDATE NEED NOT BE IN THE BODY, and requiring it reported all ten of
-                # V80's own transfer twins as broken. Their core call is `TFT::C_Transfer`, which
-                # refreshes both sides itself via `XI_DynamicUpdateEliteAccount` -- so the tier is
-                # correct and the wrapper adds only the resettle. The twins written on 2026-12-25
-                # DO carry an explicit tier leg, because their cores (`DPOF::*`, `VST::*`) carry
-                # none; both shapes are legitimate and only the second can get the order wrong.
+                # REWRITTEN 2026-12-26, WHEN THE CHECK BELOW IT WENT VACUOUS. It used to verify
+                # TIER-BEFORE-RESETTLE inside each `ELITE|` body -- the V80 defect where a resettle
+                # placed before the tier rewrite compares the stored row against itself and can
+                # never fire. V81's choke point moved the tier update INTO the core call, so no
+                # twin carries a tier leg any more and there is nothing left to order. A check that
+                # can no longer fail is worse than no check: it reads as protection.
+                #
+                # SO IT NOW ASSERTS THE OPPOSITE, AND THAT IS STRICTLY STRONGER. A balance-moving
+                # twin must carry NO tier leg -- `DPTF::XI_UpdateBalance` /
+                # `DPOF::XI_UpdateAccountSupply` already did it, so a leg here recomputes the same
+                # tier from the same stored total: one read and one write to arrive where it
+                # already was. 66 such legs were removed on 2026-12-26 and the choke-point suite
+                # produced byte-identical figures before and after, which is what proves they were
+                # redundant rather than merely unused.
+                #
+                # AND THE ORDERING DEFECT IS NOW UNEXPRESSIBLE, not merely unchecked: the hook runs
+                # inside the core call, which is always before the resettle.
+                res = RESETTLE in body
                 tier_in_body = any(t in body for t in TIER_FNS)
-                tier = tier_in_body or reaches((me, name), TIER_FNS)
-                res  = RESETTLE in body
-                if not (tier and res):
-                    problems.append(f"{base}::{name} is an ELITE| door but reaches "
-                                    f"{'no tier update' if not tier else 'no resettle'}")
-                elif tier_in_body:
-                    # ORDER ONLY MATTERS WHEN THE TIER CALL IS LOCAL. If the core does it, the
-                    # core has already finished by the time the resettle runs.
-                    ti = min(body.index(t) for t in TIER_FNS if t in body)
-                    if body.index(RESETTLE) < ti:
+                if name in REPAIR_DOORS:
+                    # NO BALANCE WRITE, SO THE CHOKE POINT NEVER FIRES FOR THESE. Their tier call
+                    # IS the operation rather than a duplicate of it, and it must still precede the
+                    # resettle -- this pair is the only place the V80 ordering rule still applies.
+                    if not tier_in_body:
+                        problems.append(f"{base}::{name} is a REPAIR door and carries no tier "
+                                        f"update -- it moves no balance, so nothing else will do "
+                                        f"it, and the door becomes a no-op")
+                    elif res and body.index(RESETTLE) < min(body.index(t) for t in TIER_FNS if t in body):
                         problems.append(f"{base}::{name} RESETTLES BEFORE THE TIER UPDATE -- the "
                                         f"comparison is a tautology and can never fire")
+                elif tier_in_body:
+                    problems.append(f"{base}::{name} carries a tier leg that the balance choke "
+                                    f"point already performs. Remove it: it recomputes the same "
+                                    f"tier from the same stored total. Only the REPAIR doors "
+                                    f"({', '.join(sorted(REPAIR_DOORS))}) may carry one, because "
+                                    f"they move no balance.")
+                if not res:
+                    problems.append(f"{base}::{name} is an ELITE| door and reaches no resettle -- "
+                                    f"the tier is handled by the choke point, but the SCORES are "
+                                    f"this module's entire reason to exist")
                 continue
             if (base, name) in exempt_keys: seen_exempt.add((base, name)); continue
             problems.append(f"{base}::{name} can reach a per-account supply write, carries no "

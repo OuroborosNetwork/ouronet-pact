@@ -1244,7 +1244,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (what-type:integer (at "type" (ref-TFT::URC_TransferClasses id sender receiver transfer-amount)))
                 (ico:object{IgnisCollectorV4.OutputCumulator}
                     (ref-TFT::URCi_TransferCumulator what-type id sender receiver)
@@ -1307,7 +1307,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ico:object{IgnisCollectorV4.OutputCumulator}
                     (ref-TFT::URCi_MultiTransferCumulator id-lst sender receiver transfer-amount-lst)
                 )
@@ -1348,7 +1348,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ico:object{IgnisCollectorV4.OutputCumulator}
                     (ref-TFT::URCi_BulkTransferCumulator id sender receiver-lst transfer-amount-lst)
                 )
@@ -1391,7 +1391,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ico:object{IgnisCollectorV4.OutputCumulator}
                     (ref-TFT::URCi_MultiBulkTransferCumulator id-lst sender receiver-array transfer-amount-array)
                 )
@@ -1433,7 +1433,7 @@
                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ouro-id:string (ref-DALOS::UR_OuroborosID))
                 (a-id:string (ref-DALOS::UR_AurynID))
                 (ea-id:string (ref-DALOS::UR_EliteAurynID))
@@ -1524,7 +1524,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount transmuter))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo

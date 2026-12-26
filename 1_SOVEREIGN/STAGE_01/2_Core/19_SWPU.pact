@@ -1018,7 +1018,7 @@
         (let
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
@@ -1144,7 +1144,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (hop-result:list
                     (URCi_SmartSwapCore account input-amount
                         (ref-TFT::URCi_Transfer input-id account SWP|SC_NAME input-amount)
@@ -1257,7 +1257,7 @@
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
@@ -1644,7 +1644,7 @@
         (let*
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (pp:string (ref-SWP::UR_PrimordialPool))
                 (ico-input:object{IgnisCollectorV4.OutputCumulator}
@@ -1723,7 +1723,7 @@
         (let
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
@@ -1998,7 +1998,7 @@
                 ;;
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)

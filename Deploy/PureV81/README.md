@@ -131,11 +131,52 @@ every per-account balance write of every token. A new table meant that between D
 its `create-table` transaction, **every transfer on chain would fail.** An absent *column* reads as
 `{}` and the reader defaults it. Verified in a REPL before it was written that way.
 
+## The dead code this makes, and it is removed in the same round
+
+Owner, 2026-12-26: *"we remove unneeded functions and we fold that in this deploy pipeline."*
+
+Once the choke point owns the tier, **66 call sites and 4 functions were doing it a second time.**
+
+| where | removed |
+|---|---|
+| `TS02-C4` | 54 tier legs across 38 twins, plus 44 dead `ref-ELITE` / `ea-id` / `ref-DALOS` bindings |
+| `TS01-C1` | 10 tier legs on the DPOF/DPTF doors |
+| `TFT` | `XI_DynamicUpdateEliteAccount`, `XI_DirectUpdateEliteAccount`, `XI_BulkUpdateElite`, `UC_ContainsEliteAurynz` — plus the dead `elite` parameter on `XI_BulkCredit` and six callers' arguments |
+
+Net **−163 contract lines, −5 `defun`**. The TFT three fired on **every true-fungible transfer in
+the system**, so this is a gas saving on the hottest path, not only a tidy-up.
+
+**The evidence they were redundant rather than merely unused:** with all 66 removed,
+`modules/ELITE-CHOKEPOINT.repl` produced **byte-identical** figures —
+`sender 114907.2904 → 64907.2904 | receiver deb 1.0 → 3.11`.
+
+**Four legs were deliberately kept.** `DALOS|C_UpdateEliteAccount`, `…Squared`,
+`ELITE|C_UpdateEliteAccount` and `…Squared` are **repair** doors: they move no balance, so the
+choke point never fires for them and their `XE_UpdateElite*` call *is* the operation. Deleting
+them would have removed the only way to resync a tier on demand.
+
+**And `URC_AreTrueFungiblesEliteAurynz` was deliberately kept.** It feeds `URC_TransferClasses`,
+whose classes 5 and 6 are *"Free Elite (T + U)"* — they select a **fee-free** path, not only the
+tier update. The `elite` flag that was removed drove the tier update alone. Unpicking the classes
+would have changed money behaviour.
+
+`_eliterule.py` now **enforces** the cut: a balance-moving twin must carry no tier leg, while the
+two repair doors must carry one and must still order it before the resettle. Its previous
+tier-before-resettle rule went vacuous once the legs were gone — and a check that can no longer
+fail is worse than absent, because it reads as protection.
+
 ## Interfaces
 
 `OuronetDalosV4 → V5` (216 files) · `DemiourgosPactTrueFungibleV5 → V6` (120) ·
-`TalosStageOne_AdminV2 → V3` (44) · `TalosStageTwo_ClientFourV1 → V2` (20 modref bindings).
+`TalosStageOne_AdminV2 → V3` (44) · `TalosStageOne_ClientTwoV7 → V8` (40) ·
+`TrueFungibleTransferV4 → V5` (38) · `TalosStageTwo_ClientFourV1 → V2` (20 modref bindings).
 **`EliteV3` is NOT bumped** — no ELITE signature changed.
+
+Two of those six were found by the tools rather than by me, and both for the same reason: I
+measured the cascade by grepping for interfaces I had deliberately *renamed*.
+`TalosStageOne_ClientTwoV7` changed by **gaining** a member (`UEV_IzNotEliteAuryn`) and
+`TrueFungibleTransferV4` by **losing** one (`UC_ContainsEliteAurynz`). *A cascade you look for is
+not a cascade you check for.*
 
 ## Gate
 

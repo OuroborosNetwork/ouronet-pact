@@ -45,7 +45,7 @@
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-ELITE:module{EliteV3} ELITE)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (ea:string (ref-DALOS::UR_EliteAurynID))
         (ids:[string] (ref-DALOS::UR_EliteIdSet))
     )

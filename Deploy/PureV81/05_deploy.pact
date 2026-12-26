@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 5 of 16
 ;; This is STEP 5 of 16 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-4 must have run first, including the init steps between deploys.
-;; 6 source file(s), 504,202 gas measured in the REPL gas model, 311,024 bytes
+;; 6 source file(s), 504,202 gas measured in the REPL gas model, 309,690 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/19_SWPU.pact
@@ -710,7 +710,7 @@
         (let
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
@@ -832,7 +832,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (hop-result:list
                     (URCi_SmartSwapCore account input-amount
                         (ref-TFT::URCi_Transfer input-id account SWP|SC_NAME input-amount)
@@ -927,7 +927,7 @@
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
@@ -1205,7 +1205,7 @@
         (let*
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (pp:string (ref-SWP::UR_PrimordialPool))
                 (ico-input:object{IgnisCollectorV4.OutputCumulator}
@@ -1253,7 +1253,7 @@
         (let
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
@@ -1464,7 +1464,7 @@
                 (output-id:string (at "output-id" dsid))
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
@@ -2329,7 +2329,7 @@
                     (let
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                            (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                            (ref-TFT:module{TrueFungibleTransferV5} TFT)
                             (ref-VST:module{VestingV5} VST)
                             (ref-SWP:module{SwapperV5} SWP)
                             (ref-SWPL:module{SwapperLiquidityV4} SWPL)
@@ -2421,7 +2421,7 @@
                         (let
                             (
                                 (ref-DALOS:module{OuronetDalosV5} DALOS)
-                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                                 (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
@@ -2551,7 +2551,7 @@
                             (
                                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                                 (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
                                 (ignis-id:string (ref-DALOS::UR_IgnisID))
@@ -6206,7 +6206,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_ClearDispo patron executor executor)
@@ -6259,13 +6259,11 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_WipeSlim patron executor executee id amtbw)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (format "Succesfully wiped {} {} from account {}" [amtbw id sa])
             )
         )
@@ -6278,13 +6276,11 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_Wipe patron executor executee id)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (format "Succesfully wiped all {} from account {}" [id sa])
             )
         )
@@ -6295,7 +6291,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_Transmute patron executor id transmute-amount)
@@ -6310,7 +6306,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (receiver-amount:decimal (ref-TFT::URC_ReceiverAmount id executor executee transfer-amount))
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sa-r:string (ref-I|OURONET::OI|UC_ShortAccount executee))
@@ -6335,7 +6331,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sa-r:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -6353,7 +6349,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -6373,7 +6369,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -6622,12 +6618,10 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_WipeSlim patron executor executee id nonce amount)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
             )
         )
     )
@@ -6638,12 +6632,10 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::CC_WipeHeavy patron executor executee id)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
             )
         )
     )
@@ -6654,12 +6646,10 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_WipePure patron executor executee id removable-nonces-obj)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
             )
         )
     )
@@ -6670,12 +6660,10 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_WipeClean patron executor executee id nonces)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
             )
         )
     )
@@ -6686,12 +6674,10 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::Cp_WipeSlice id account removable-nonces-obj)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id account)
             )
         )
     )
@@ -6703,14 +6689,12 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (ss:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sr:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_Transmit patron executor executee id nonces amounts method)
                 )
-                (ref-ELITE::XE_UpdateElite id executor executee)
                 (format "Succesfuly Transmited DPOF {} Nonces {} with Amounts {} from Sender {} to Receiver {}"
                     [id nonces amounts ss sr]
                 )
@@ -6725,14 +6709,12 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (ss:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sr:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_Transfer patron executor executee id nonces method)
                 )
-                (ref-ELITE::XE_UpdateElite id executor executee)
                 (format "Succesfuly Transmited DPOF {} Nonces {} from Sender {} to Receiver {}"
                     [id nonces ss sr]
                 )
@@ -6748,18 +6730,11 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (l:integer (length executee-lst))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_BulkTransfer patron executor executee-lst id nonces-array method)
-                )
-                (map
-                    (lambda (idx:integer)
-                        (ref-ELITE::XE_UpdateElite id executor (at idx executee-lst))
-                    )
-                    (enumerate 0 (- l 1))
                 )
                 (format "Succesfully bulk-transferred DPOF {} from {} to {} receivers"
                     [id sa-s l]

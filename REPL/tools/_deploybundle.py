@@ -5419,6 +5419,11 @@ ROUNDS["2026-12-v81-elite-choke-point"] = {
                    # this one would have shipped forty files against a contract the chain does not
                    # have, which is what the tool's own message says never to do.
                    "TalosStageOne_ClientTwoV8",
+                   # ADDED 2026-12-26 BY THE DEAD-CODE CUT. `UC_ContainsEliteAurynz` on TFT became
+                   # unreachable once the three tier-update helpers were removed -- its only two
+                   # callers existed to decide whether to call them -- so it is deleted, which is a
+                   # REMOVED interface member and therefore a bump.
+                   "TrueFungibleTransferV5",
     ],
     # `09_AQP-INFO.pact` IS IN NO DEPLOY CHAIN AND MUST SHIP. It binds the bumped DALOS interface,
     # so a modref naming V4 cannot bind once DALOS implements V5 -- and the planner reports it as

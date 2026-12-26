@@ -4874,7 +4874,7 @@
         (with-capability (FVT|XE>EVICT-BULK-PAY evictor fvt-id)
             (let
                 (
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 )
                 (ref-TFT::C_MultiBulkTransfer patron AQP|SC_NAME executee-array id-lst
                     transfer-amount-array)

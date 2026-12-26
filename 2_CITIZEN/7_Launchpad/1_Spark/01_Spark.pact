@@ -532,7 +532,7 @@
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (spark-id:string (UR_SparkID))
                 (pid:decimal (at "pid" (URC_SparkAmountCosts sparks-amount)))
                 (type:integer (if iz-native 0 1))
@@ -578,7 +578,7 @@
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-VST:module{VestingV5} VST)
                 (spark-id:string (UR_SparkID))
                 (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))

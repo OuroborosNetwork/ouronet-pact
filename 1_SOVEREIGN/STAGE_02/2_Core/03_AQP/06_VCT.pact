@@ -1394,7 +1394,7 @@
             \ beneficiary unwind (rollup biggest + free RPS-prezero + anchor-refresh [ANK per-live + XB \
             \ biggest] + score-delta + book + checkpoint) + the one bulk DPTF multi-transfer."
         (let ((ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
-            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
+            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV5} TFT))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -1517,7 +1517,7 @@
             \ read-only as pre-unn minus this batch's leg-count for that beneficiary == 0. Then the one \
             \ bulk DPTF multi-transfer. NO score-delta (drain leaves the score live for finalize)."
         (let ((ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
-            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
+            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV5} TFT))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -2797,7 +2797,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     ;;
                     (unwind-oc:object{IgnisCollectorV4.OutputCumulator}
                         (XI_1|VacateTrueFungibleUnwindFromLegs pool-id dptf-id legs)
@@ -2898,7 +2898,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     ;;
                     (unwind-oc:object{IgnisCollectorV4.OutputCumulator}
                         (XI_1|DrainTrueFungibleFromLegs pool-id dptf-id legs)

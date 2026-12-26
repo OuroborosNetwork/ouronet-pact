@@ -791,7 +791,7 @@
                     (let
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                            (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                            (ref-TFT:module{TrueFungibleTransferV5} TFT)
                             (ref-VST:module{VestingV5} VST)
                             (ref-SWP:module{SwapperV5} SWP)
                             (ref-SWPL:module{SwapperLiquidityV4} SWPL)
@@ -896,7 +896,7 @@
                         (let
                             (
                                 (ref-DALOS:module{OuronetDalosV5} DALOS)
-                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                                 (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
@@ -1044,7 +1044,7 @@
                             (
                                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                                 (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                                 ;;
                                 (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))

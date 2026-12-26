@@ -101,7 +101,7 @@
         ;;refs
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (ref-ATS:module{AutostakeV4} ATS)
 
         (receiver:string KST.EMMA)
@@ -121,7 +121,7 @@
         ;;refs
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
 
         (patron:string KST.ANHD)
@@ -137,7 +137,7 @@
         ;;refs
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (ref-ATS:module{AutostakeV4} ATS)
 
         (patron:string KST.ANHD)
@@ -158,7 +158,7 @@
         ;;refs
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
 
         (patron:string KST.ANHD)
         (receiver:string KST.EMMA)
@@ -172,7 +172,7 @@
         ;;refs
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
 
         (patron:string KST.ANHD)
         (receiver:string KST.EMMA)
@@ -187,7 +187,7 @@
         ;;refs
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
 
         (patron:string KST.ANHD)
         (receiver:string KST.EMMA)
@@ -208,7 +208,7 @@
         ;;refs
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
 
         (patron:string KST.ANHD)
@@ -226,7 +226,7 @@
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
 
         (patron:string KST.ANHD)
         (receiver:string KST.EMMA)
@@ -921,7 +921,7 @@
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (patron:string  KST.ANHD)
         (emma:string  KST.EMMA)
         (ouro:string "OURO-98c486052a51")
@@ -970,7 +970,7 @@
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (patron:string  KST.ANHD)
         (emma:string  KST.EMMA)
         (ouro:string "OURO-98c486052a51")
@@ -1018,7 +1018,7 @@
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (patron:string  KST.ANHD)
         (emma:string  KST.EMMA)
         (ouro:string "OURO-98c486052a51")
@@ -1069,7 +1069,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (patron:string  KST.ANHD)
         (emma:string  KST.EMMA)
         (lumy:string  KST.LUMY)
@@ -1523,7 +1523,7 @@
         ;(ref-DALOS:module{OuronetDalosV5} DALOS)
         ;(ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (ouro:string "OURO-98c486052a51")
         (a:string "AURYN-98c486052a51")
         (ea:string "ELITEAURYN-98c486052a51")

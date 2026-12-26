@@ -848,7 +848,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 ;;
@@ -1971,7 +1971,7 @@
                                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                                 (ref-DALOS:module{OuronetDalosV5} DALOS)
                                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                                 (ref-ORBR:module{OuroborosV4} OUROBOROS)
                                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                                 ;;
@@ -2060,7 +2060,7 @@
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
             )
             (ref-TFT::C_MultiTransfer
                 patron

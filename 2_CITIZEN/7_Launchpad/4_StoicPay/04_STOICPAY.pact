@@ -523,7 +523,7 @@
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (KpayID:string (UR_KpayID))
                 (pid:decimal (at "pid" (URC_KpayAmountCosts kpay-amount 0.0)))
                 (type:integer (if iz-native 0 1))

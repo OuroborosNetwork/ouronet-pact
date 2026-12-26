@@ -2876,7 +2876,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
@@ -3396,7 +3396,7 @@
         (require-capability (SECURE))
         (let*
             (
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
@@ -3749,7 +3749,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (owner-konto:string (UR_FVT|OwnerKonto fvt-id))
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
             )
@@ -3795,7 +3795,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (owner-konto:string (UR_FVT|OwnerKonto fvt-id))
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
             )
@@ -4307,7 +4307,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -4467,7 +4467,7 @@
         (with-capability (FVT|XE>DISPOSE-ROYALTY fvt-id reward-dptf-id)
             (let
                 (
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (royalty:decimal (UR_FVT-RG|RoyaltyRewards fvt-id reward-dptf-id))
                 )
@@ -5090,7 +5090,7 @@
     (defun URCi_InjectFull:decimal
         (op-key:string patron:string fvt-id:string reward-dptf-id:string amount:decimal)
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
-            (let ((ref-TFT:module{TrueFungibleTransferV4} TFT))
+            (let ((ref-TFT:module{TrueFungibleTransferV5} TFT))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -5122,7 +5122,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV5} DALOS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (royalty:decimal   (ref-RPS::UR_FVT-RG|RoyaltyRewards fvt-id reward-dptf-id))
                     (is-ignis:bool     (= reward-dptf-id (ref-DALOS::UR_IgnisID)))
@@ -5177,7 +5177,7 @@
             (let
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 )
                 (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
                     (ref-TFT::URCi_TransferCumulator
@@ -5574,7 +5574,7 @@
     (defun URCi_TrueFungibleStakeFlow:decimal
         (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool)
         (let ((ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
-            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
+            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV5} TFT))
                 (let*
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)

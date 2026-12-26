@@ -455,6 +455,37 @@
     )
     ;;{5.5}  Write [W]
     ;;{5.6}  Aux/X
+    ;;<=========================================================================>
+    ;;WHY NO TWIN BELOW CARRIES A TIER LEG, since V81 -- and it used to carry 54 of them.
+    ;;
+    ;;THE TIER IS UPDATED BY THE CHOKE POINT, not here. `DPTF::XI_UpdateBalance` and
+    ;;`DPOF::XI_UpdateAccountSupply` are the only per-account balance writers in the system, and
+    ;;each now calls `DALOS::XE_AdjustEliteTotal`, which adjusts the stored total and recomputes
+    ;;the tier from it. Every door in this file moves a balance, so every one reaches it. A second
+    ;;`XE_UpdateEliteSingle` in the wrapper recomputed the SAME tier from the SAME stored total --
+    ;;one read and one write to arrive where it already was.
+    ;;
+    ;;MEASURED, NOT ASSUMED: with all 54 legs removed, `modules/ELITE-CHOKEPOINT.repl` produced
+    ;;BYTE-IDENTICAL figures -- `sender 114907.2904 -> 64907.2904 | receiver deb 1.0 -> 3.11`.
+    ;;That is what distinguishes redundant from merely unused.
+    ;;
+    ;;THE RESETTLE STILL BELONGS HERE, AND IT IS THIS MODULE'S ENTIRE REASON TO EXIST. The score
+    ;;resettle is Stage 2; the choke point is Stage 1; Stage 1 calling Stage 2 is the forbidden
+    ;;direction and deploy order makes it impossible. The hook owns the TIER, these wrappers own
+    ;;the SCORES.
+    ;;
+    ;;AND THE V80 ORDERING DEFECT IS NOW UNEXPRESSIBLE RATHER THAN MERELY FIXED.
+    ;;`XI_ResettleIfDebMoved` compares the STORED `deb` before and after, so it can only fire if
+    ;;something rewrote that row inside the transaction -- and two V80 doors had the resettle
+    ;;placed BEFORE their tier leg, which made the comparison a tautology. The hook runs INSIDE the
+    ;;core call, which is always before the resettle, so the order can no longer be got wrong.
+    ;;
+    ;;TWO EXCEPTIONS, AND THEY ARE WHY THE LEG WAS NOT DELETED WHOLESALE.
+    ;;`ELITE|C_UpdateEliteAccount` and `ELITE|C_UpdateEliteAccountSquared` are REPAIR doors: they
+    ;;move no balance, so the choke point never fires for them, and their `XE_UpdateElite*` call IS
+    ;;the operation rather than a duplicate of it. Deleting those two would have removed the only
+    ;;way to resync a tier on demand. `_eliterule.py` enforces both halves of this.
+    ;;<=========================================================================>
     ;; [XE]
     ;;Protection: Class 1 — Innate protection offered by ELITE|C_ResettleScores
     (defun XI_ResettleIfDebMoved:string (ouronet-account:string deb-before:decimal)
@@ -565,7 +596,7 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (receiver-amount:decimal (ref-TFT::URC_ReceiverAmount id executor executee transfer-amount))
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sa-r:string (ref-I|OURONET::OI|UC_ShortAccount executee))
@@ -599,7 +630,7 @@
                     (debs-pre:[decimal]
                         (map (lambda (a:string) (ref-DALOS::UR_Elite-DEB a)) touched))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -624,7 +655,6 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -638,7 +668,6 @@
                 ;;call, and the Elite TIER is left stale too. Minting Elite-Auryn then updated
                 ;;neither tier nor scores on ANY path in the system, because the generic twin is
                 ;;refused. Added 2026-12-25 under the owner's master rule.
-                (ref-ELITE::XE_UpdateEliteSingle id executor)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (if origin
                     (format "Succesfully premined {} {} on Account {}" [amount id sa])
@@ -662,7 +691,6 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -673,7 +701,6 @@
                 ;;below could not fire. THE BURN DIRECTION IS THE ONE THAT MATTERS MOST -- this
                 ;;defun's own @doc says so -- because an un-resettled DROP leaves an account
                 ;;earning ABOVE its entitlement. Added 2026-12-25.
-                (ref-ELITE::XE_UpdateEliteSingle id executor)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully burned {} {} on Account {}" [amount id sa])
             )
@@ -693,7 +720,6 @@
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -707,7 +733,6 @@
                 ;;always had it this way round, which is the proof the inversion was accidental.
                 ;;Checked mechanically against all resettle sites in this file: this and
                 ;;`C_WipeSlim` were the only two.
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (XI_ResettleIfDebMoved executee deb-pre-executee)
                 (format "Succesfully wiped all {} from account {}" [id sa])
             )
@@ -726,7 +751,6 @@
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -734,7 +758,6 @@
                 )
                 ;;TIER FIRST, THEN THE RESETTLE -- see `ELITE|C_Wipe` above for why these two
                 ;;lines were swapped on 2026-12-25 and why the old order could never fire.
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (XI_ResettleIfDebMoved executee deb-pre-executee)
                 (format "Succesfully wiped {} {} from account {}" [amtbw id sa])
             )
@@ -751,7 +774,7 @@
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 )
                 ;;THE COLLECT'S RESULT IS BOUND AND RETURNED, not the leg's. The generic twin's
                 ;;last form IS the collect, so it answers whatever that answers -- and an
@@ -878,13 +901,11 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_AddQuantity patron executor id nonce amount)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executor)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully increased Elite-Auryn DPOF {} nonce {} quantity on Account {} by {}" [id nonce sa amount])
             )
@@ -904,13 +925,11 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_Burn patron executor id nonce amount)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executor)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully burned {} Units of Elite-Auryn DPOF {} Nonce {} on Account {}" [amount id nonce sa])
             )
@@ -929,13 +948,11 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_Mint patron executor id amount meta-data-chain)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executor)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully minted {} Elite-Auryn {} on Account {}" [amount id sa])
             )
@@ -954,13 +971,11 @@
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (se:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_WipeSlim patron executor executee id nonce amount)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (XI_ResettleIfDebMoved executee deb-pre-executee)
                 (format "Succesfully wiped {} of Elite-Auryn DPOF {} nonce {} from account {}" [amount id nonce se])
             )
@@ -981,13 +996,11 @@
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (se:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::CC_WipeHeavy patron executor executee id)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (XI_ResettleIfDebMoved executee deb-pre-executee)
                 (format "Succesfully heavy-wiped all Elite-Auryn DPOF {} from account {}" [id se])
             )
@@ -1005,13 +1018,11 @@
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (se:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_WipePure patron executor executee id removable-nonces-obj)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (XI_ResettleIfDebMoved executee deb-pre-executee)
                 (format "Succesfully pure-wiped Elite-Auryn DPOF {} from account {}" [id se])
             )
@@ -1029,13 +1040,11 @@
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (se:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_WipeClean patron executor executee id nonces)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (XI_ResettleIfDebMoved executee deb-pre-executee)
                 (format "Succesfully clean-wiped Elite-Auryn DPOF {} nonces {} from account {}" [id nonces se])
             )
@@ -1056,13 +1065,11 @@
                     (deb-pre-account:decimal (ref-DALOS::UR_Elite-DEB account))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::Cp_WipeSlice id account removable-nonces-obj)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id account)
                 (XI_ResettleIfDebMoved account deb-pre-account)
                 (format "Succesfully slice-wiped Elite-Auryn DPOF {} from account {}" [id sa])
             )
@@ -1082,15 +1089,12 @@
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sx:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (se:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_Transmit patron executor executee id nonces amounts method)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executor)
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (XI_ResettleIfDebMoved executee deb-pre-executee)
                 (format "Succesfuly transmited Elite-Auryn DPOF {} nonces {} from {} to {}" [id nonces sx se])
@@ -1114,15 +1118,12 @@
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sx:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (se:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPOF::C_Transfer patron executor executee id nonces method)
                 )
-                (ref-ELITE::XE_UpdateEliteSingle id executor)
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (XI_ResettleIfDebMoved executee deb-pre-executee)
                 (format "Succesfuly transfered Elite-Auryn DPOF {} nonces {} from {} to {}" [id nonces sx se])
@@ -1146,7 +1147,6 @@
                         (map (lambda (a:string) (ref-DALOS::UR_Elite-DEB a)) touched))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1157,7 +1157,6 @@
                 ;;over `touched` is both simpler and stricter than the generic's indexed
                 ;;`XE_UpdateElite id executor (at idx executee-lst)` -- that form refreshes the
                 ;;sender once per receiver, this one refreshes each account exactly once.
-                (map (lambda (a:string) (ref-ELITE::XE_UpdateEliteSingle id a)) touched)
                 (zip (lambda (acct:string d:decimal) (XI_ResettleIfDebMoved acct d))
                     touched debs-pre)
                 (format "Succesfully bulk-transfered Elite-Auryn DPOF {} from {} to {} Receivers" [id sa-s (length executee-lst)])
@@ -1212,7 +1211,6 @@
                     (deb-pre-output:decimal (ref-DALOS::UR_Elite-DEB freeze-output))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-executor:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (s-output:string (ref-I|OURONET::OI|UC_ShortAccount freeze-output))
                 )
@@ -1220,8 +1218,6 @@
                     (ref-VST::C_Freeze patron executor freeze-output dptf amount)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dptf executor)
-                (ref-ELITE::XE_UpdateEliteSingle dptf freeze-output)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (XI_ResettleIfDebMoved freeze-output deb-pre-output)
                 (format "Succesfully froze {} Elite-Auryn {} from {} to {}" [amount dptf s-executor s-output])
@@ -1244,7 +1240,6 @@
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-from:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (s-to:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1252,8 +1247,6 @@
                     (ref-VST::C_RepurposeFrozen patron executor executee dptf-to-repurpose repurpose-to)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dptf-to-repurpose executee)
-                (ref-ELITE::XE_UpdateEliteSingle dptf-to-repurpose repurpose-to)
                 (XI_ResettleIfDebMoved executee deb-pre-from)
                 (XI_ResettleIfDebMoved repurpose-to deb-pre-to)
                 (format "Succesfully repurposed frozen Elite-Auryn {} from {} to {}" [dptf-to-repurpose s-from s-to])
@@ -1274,7 +1267,6 @@
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-from:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (s-to:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1282,8 +1274,6 @@
                     (ref-VST::C_RepurposeReserved patron executor executee dptf-to-repurpose repurpose-to)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dptf-to-repurpose executee)
-                (ref-ELITE::XE_UpdateEliteSingle dptf-to-repurpose repurpose-to)
                 (XI_ResettleIfDebMoved executee deb-pre-from)
                 (XI_ResettleIfDebMoved repurpose-to deb-pre-to)
                 (format "Succesfully repurposed reserved Elite-Auryn {} from {} to {}" [dptf-to-repurpose s-from s-to])
@@ -1309,7 +1299,6 @@
                     (deb-pre-output:decimal (ref-DALOS::UR_Elite-DEB bless-output))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-executor:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (s-output:string (ref-I|OURONET::OI|UC_ShortAccount bless-output))
                 )
@@ -1317,8 +1306,6 @@
                     (ref-VST::C_Bless patron executor bless-output dptf amount)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dptf executor)
-                (ref-ELITE::XE_UpdateEliteSingle dptf bless-output)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (XI_ResettleIfDebMoved bless-output deb-pre-output)
                 (format "Succesfully blessed {} Elite-Auryn {} from {} to {}" [amount dptf s-executor s-output])
@@ -1342,7 +1329,6 @@
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-from:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (s-to:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1350,8 +1336,6 @@
                     (ref-VST::C_RepurposeBlessed patron executor executee dptf-to-repurpose repurpose-to)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dptf-to-repurpose executee)
-                (ref-ELITE::XE_UpdateEliteSingle dptf-to-repurpose repurpose-to)
                 (XI_ResettleIfDebMoved executee deb-pre-from)
                 (XI_ResettleIfDebMoved repurpose-to deb-pre-to)
                 (format "Succesfully repurposed blessed Elite-Auryn {} from {} to {}" [dptf-to-repurpose s-from s-to])
@@ -1374,7 +1358,6 @@
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-executor:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (s-target:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
                 )
@@ -1382,8 +1365,6 @@
                     (ref-VST::C_Vest patron executor target-account dptf amount offset seconds milestones)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dptf executor)
-                (ref-ELITE::XE_UpdateEliteSingle dptf target-account)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (XI_ResettleIfDebMoved target-account deb-pre-target)
                 (format "Succesfully vested {} Elite-Auryn {} from {} to {}" [amount dptf s-executor s-target])
@@ -1406,14 +1387,12 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-executor:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_Unvest patron executor dpof nonce)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dpof executor)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully unvested Elite-Auryn {} nonce {} on {}" [dpof nonce s-executor])
             )
@@ -1434,7 +1413,6 @@
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-from:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (s-to:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1442,8 +1420,6 @@
                     (ref-VST::C_RepurposeVested patron executor executee dpof-to-repurpose nonce repurpose-to)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dpof-to-repurpose executee)
-                (ref-ELITE::XE_UpdateEliteSingle dpof-to-repurpose repurpose-to)
                 (XI_ResettleIfDebMoved executee deb-pre-from)
                 (XI_ResettleIfDebMoved repurpose-to deb-pre-to)
                 (format "Succesfully repurposed vested Elite-Auryn {} nonce {} from {} to {}" [dpof-to-repurpose nonce s-from s-to])
@@ -1464,7 +1440,6 @@
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-executor:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (s-target:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
                 )
@@ -1472,8 +1447,6 @@
                     (ref-VST::C_Sleep patron executor target-account dptf amount seconds)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dptf executor)
-                (ref-ELITE::XE_UpdateEliteSingle dptf target-account)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (XI_ResettleIfDebMoved target-account deb-pre-target)
                 (format "Succesfully slept {} Elite-Auryn {} from {} to {}" [amount dptf s-executor s-target])
@@ -1495,14 +1468,12 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-executor:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_Merge patron executor dpof nonces)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dpof executor)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully merged Elite-Auryn {} nonces {} on {}" [dpof nonces s-executor])
             )
@@ -1521,7 +1492,6 @@
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-from:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (s-to:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1529,8 +1499,6 @@
                     (ref-VST::C_RepurposeMerge patron executor executee dpof-to-repurpose nonces repurpose-to)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dpof-to-repurpose executee)
-                (ref-ELITE::XE_UpdateEliteSingle dpof-to-repurpose repurpose-to)
                 (XI_ResettleIfDebMoved executee deb-pre-from)
                 (XI_ResettleIfDebMoved repurpose-to deb-pre-to)
                 (format "Succesfully repurposed merged Elite-Auryn {} nonces {} from {} to {}" [dpof-to-repurpose nonces s-from s-to])
@@ -1551,7 +1519,6 @@
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-from:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (s-to:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1559,8 +1526,6 @@
                     (ref-VST::C_RepurposeSleeping patron executor executee dpof-to-repurpose nonce repurpose-to)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dpof-to-repurpose executee)
-                (ref-ELITE::XE_UpdateEliteSingle dpof-to-repurpose repurpose-to)
                 (XI_ResettleIfDebMoved executee deb-pre-from)
                 (XI_ResettleIfDebMoved repurpose-to deb-pre-to)
                 (format "Succesfully repurposed sleeping Elite-Auryn {} nonce {} from {} to {}" [dpof-to-repurpose nonce s-from s-to])
@@ -1581,7 +1546,6 @@
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-executor:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (s-target:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
                 )
@@ -1589,8 +1553,6 @@
                     (ref-VST::C_Hibernate patron executor target-account dptf amount dayz)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dptf executor)
-                (ref-ELITE::XE_UpdateEliteSingle dptf target-account)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (XI_ResettleIfDebMoved target-account deb-pre-target)
                 (format "Succesfully hibernated {} Elite-Auryn {} from {} to {} for {} dayz" [amount dptf s-executor s-target dayz])
@@ -1611,14 +1573,12 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-executor:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_Awake patron executor dpof nonce)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dpof executor)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully awoke Elite-Auryn {} nonce {} on {}" [dpof nonce s-executor])
             )
@@ -1636,14 +1596,12 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-executor:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_Slumber patron executor dpof nonces)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dpof executor)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully slumbered Elite-Auryn {} nonces {} on {}" [dpof nonces s-executor])
             )
@@ -1662,7 +1620,6 @@
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-from:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (s-to:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1670,8 +1627,6 @@
                     (ref-VST::C_RepurposeSlumber patron executor executee dpof-to-repurpose nonces repurpose-to)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dpof-to-repurpose executee)
-                (ref-ELITE::XE_UpdateEliteSingle dpof-to-repurpose repurpose-to)
                 (XI_ResettleIfDebMoved executee deb-pre-from)
                 (XI_ResettleIfDebMoved repurpose-to deb-pre-to)
                 (format "Succesfully repurposed slumbered Elite-Auryn {} nonces {} from {} to {}" [dpof-to-repurpose nonces s-from s-to])
@@ -1692,7 +1647,6 @@
                     (deb-pre-to:decimal (ref-DALOS::UR_Elite-DEB repurpose-to))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-VST:module{VestingV5} VST)
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (s-from:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (s-to:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1700,8 +1654,6 @@
                     (ref-VST::C_RepurposeHibernating patron executor executee dpof-to-repurpose nonce repurpose-to)
                 )
                 ;;AFTER the core op, so this reads the FINAL state -- see the header.
-                (ref-ELITE::XE_UpdateEliteSingle dpof-to-repurpose executee)
-                (ref-ELITE::XE_UpdateEliteSingle dpof-to-repurpose repurpose-to)
                 (XI_ResettleIfDebMoved executee deb-pre-from)
                 (XI_ResettleIfDebMoved repurpose-to deb-pre-to)
                 (format "Succesfully repurposed hibernating Elite-Auryn {} nonce {} from {} to {}" [dpof-to-repurpose nonce s-from s-to])
@@ -1750,15 +1702,12 @@
                     (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
-                    (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-ATSU::C_KickStart patron executor ats rt-amounts rbt-request-amount)
                 )
                 ;;AFTER the core op, so these read the FINAL state.
-                (ref-ELITE::XE_UpdateEliteSingle ea-id executor)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully kickstarted Elite-Auryn ATS-Pair {} requesting {} RBT" [ats rbt-request-amount])
             )
@@ -1778,10 +1727,8 @@
                     (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-                    (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 )
                 ;;THE GUARD SITS INSIDE THE `let`, because this door takes a hot-RBT `id` and not
                 ;;an `ats`, so the pair must be DERIVED before it can be tested -- `ref-DPOF` is
@@ -1793,7 +1740,6 @@
                     (ref-ATSU::C_Recover patron executor id nonce)
                 )
                 ;;AFTER the core op, so these read the FINAL state.
-                (ref-ELITE::XE_UpdateEliteSingle ea-id executor)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully reversed Elite-Auryn hot-RBT {} nonce {}" [id nonce])
             )
@@ -1814,11 +1760,9 @@
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ref-VST:module{VestingV5} VST)
-                    (ea-id:string (ref-DALOS::UR_EliteAurynID))
                     (coil-data:object{AutostakeV4.CoilData}
                         (ref-ATS::URC_RewardBearingTokenAmounts ats coil-token amount)
                     )
@@ -1837,8 +1781,6 @@
                     )
                 )
                 ;;AFTER the core op, so these read the FINAL state.
-                (ref-ELITE::XE_UpdateEliteSingle ea-id executor)
-                (ref-ELITE::XE_UpdateEliteSingle ea-id target-account)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (XI_ResettleIfDebMoved target-account deb-pre-target)
                 (format "Succesfully coiled {} {} on Elite ATS-Pair {} vesting {} to {}" [amount coil-token ats c-rbt-amount s-target])
@@ -1858,11 +1800,9 @@
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-target:decimal (ref-DALOS::UR_Elite-DEB target-account))
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ref-VST:module{VestingV5} VST)
-                    (ea-id:string (ref-DALOS::UR_EliteAurynID))
                     (coil1-data:object{AutostakeV4.CoilData}
                         (ref-ATS::URC_RewardBearingTokenAmounts ats1 curl-token amount)
                     )
@@ -1883,8 +1823,6 @@
                     )
                 )
                 ;;AFTER the core op, so these read the FINAL state.
-                (ref-ELITE::XE_UpdateEliteSingle ea-id executor)
-                (ref-ELITE::XE_UpdateEliteSingle ea-id target-account)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (XI_ResettleIfDebMoved target-account deb-pre-target)
                 (format "Succesfully curled {} {} on Elite ATS-Pairs {} and {} vesting {} to {}" [amount curl-token ats1 ats2 c-rbt2-amount s-target])
@@ -1904,15 +1842,12 @@
                     (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (ref-VST:module{VestingV5} VST)
-                    (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_Constrict patron executor ats rt amount dayz)
                 )
                 ;;AFTER the core op, so these read the FINAL state.
-                (ref-ELITE::XE_UpdateEliteSingle ea-id executor)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully constricted {} {} on Elite ATS-Pair {} for {} dayz" [amount rt ats dayz])
             )
@@ -1929,15 +1864,12 @@
                     (ref-DALOS:module{OuronetDalosV5} DALOS)
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last interaction.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
-                    (ref-ELITE:module{EliteV3} ELITE)
                     (ref-VST:module{VestingV5} VST)
-                    (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_Brumate patron executor ats1 ats2 rt amount dayz)
                 )
                 ;;AFTER the core op, so these read the FINAL state.
-                (ref-ELITE::XE_UpdateEliteSingle ea-id executor)
                 (XI_ResettleIfDebMoved executor deb-pre-executor)
                 (format "Succesfully brumated {} {} on Elite ATS-Pairs {} and {} for {} dayz" [amount rt ats1 ats2 dayz])
             )
@@ -1958,7 +1890,7 @@
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
                     (deb-pre-executee:decimal (ref-DALOS::UR_Elite-DEB executee))
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sa-r:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -1991,7 +1923,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV5} DALOS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     ;;THE SENDER **AND** EVERY RECEIVER. Owner ruling, 2026-12-24: a multi-bulk
                     ;;carrying Elite-Auryn moves the Elite accounts of the sender and of all its
@@ -2031,7 +1963,7 @@
                     ;;READ BEFORE THE MOVE -- the stored `deb` IS the deb at last
                     ;;interaction, so no extra column is needed to remember it.
                     (deb-pre-executor:decimal (ref-DALOS::UR_Elite-DEB executor))
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 )
                 ;;THE COLLECT'S RESULT IS BOUND AND RETURNED, not the leg's. The generic twin's
                 ;;last form IS the collect, so it answers whatever that answers -- and an

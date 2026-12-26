@@ -2840,7 +2840,7 @@
         (with-capability (FVT|XE>EVICT-BULK-PAY evictor fvt-id)
             (let
                 (
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 )
                 (ref-TFT::C_MultiBulkTransfer patron AQP|SC_NAME executee-array id-lst
                     transfer-amount-array)
@@ -4643,7 +4643,7 @@
     (defun URCi_BatchVacateTrueFungible:decimal
         (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateTfLeg}])
         (let ((ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
-            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
+            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV5} TFT))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -4747,7 +4747,7 @@
     (defun URCi_BatchDrainTrueFungible:decimal
         (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateTfLeg}])
         (let ((ref-RPSC:module{AcquisitionRewardCostsV6} AQP-RPSC) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS))
-            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV4} TFT))
+            (let ((ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK) (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL) (ref-RPS:module{AcquisitionRewardPerShareV19} RPS) (ref-TFT:module{TrueFungibleTransferV5} TFT))
                 (let
                     (
                         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
@@ -5750,7 +5750,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (unwind-oc:object{IgnisCollectorV4.OutputCumulator}
                         (XI_1|VacateTrueFungibleUnwindFromLegs pool-id dptf-id legs)
                     )
@@ -5831,7 +5831,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (unwind-oc:object{IgnisCollectorV4.OutputCumulator}
                         (XI_1|DrainTrueFungibleFromLegs pool-id dptf-id legs)
                     )

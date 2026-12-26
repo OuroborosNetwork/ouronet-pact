@@ -12,7 +12,7 @@
 (namespace "ouronet-ns")
 (let
     (
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)

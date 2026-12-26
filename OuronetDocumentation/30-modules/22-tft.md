@@ -49,6 +49,7 @@ _To be written._
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
 > - **schemas** in the repository only: `TransferClass`
+> - **functions** on chain only: `UC_ContainsEliteAurynz`, `XI_BulkUpdateElite`, `XI_DirectUpdateEliteAccount`, `XI_DynamicUpdateEliteAccount`
 
 **Capabilities** -- 26
 

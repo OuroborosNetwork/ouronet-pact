@@ -626,7 +626,7 @@
         (ref-SWP:module{SwapperV5} SWP)
         (ref-SWPI:module{SwapperIssueV5} SWPI)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
     )
     (let

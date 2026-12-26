@@ -502,3 +502,66 @@ which binds the DALOS interface. V81 bumps it, so that artefact was regenerated 
 chain-0 transaction must now be sent AFTER V81**, or it ships a module bound to an interface the
 chain does not yet have. Caught by the gate, not by review.
 
+## 9.8 THE DEAD CODE THE CHOKE POINT CREATES — removed 2026-12-26, in the same round
+
+Owner: *"we remove unneeded functions and we fold that in this deploy pipeline. so if there is
+something we dont need, lets just remove it."*
+
+Once the hook owns the tier, **66 call sites and 4 functions were doing it a second time** — a
+read and a write to arrive where the state already was.
+
+| where | removed | kept |
+|---|---|---|
+| `TS02-C4` | 54 legs / 38 twins + 44 dead bindings | the 2 repair doors |
+| `TS01-C1` | 10 legs on the DPOF/DPTF doors | `DALOS\|C_UpdateEliteAccount` + `…Squared` |
+| `TFT` | 3 tier helpers + `UC_ContainsEliteAurynz` + the `elite` parameter | `URC_AreTrueFungiblesEliteAurynz` |
+
+Net **−163 lines, −5 `defun`**. The TFT three fired on **every true-fungible transfer**.
+
+### What makes "redundant" a measurement rather than a claim
+
+With all 66 removed, `modules/ELITE-CHOKEPOINT.repl` produced **byte-identical** output:
+`sender 114907.2904 -> 64907.2904 | receiver deb 1.0 -> 3.11`. Unused code can be deleted on
+inspection; *redundant* code needs the before-and-after to agree.
+
+### THE TWO THINGS NOT REMOVED, and why each refusal matters
+
+**The four repair-door legs.** `C_UpdateEliteAccount` / `…Squared`, on both Talos layers, move no
+balance — so the choke point never fires for them and their `XE_UpdateElite*` call IS the
+operation. They are the at-will resync the owner asked for; deleting them deletes the feature.
+
+**`URC_AreTrueFungiblesEliteAurynz`.** It feeds `URC_TransferClasses`, and reading that function's
+own doc stopped the cut: classes 5/6 are *"Free Elite (T + U)"* — a **fee-free** path, not only a
+tier update. The `elite` flag removed from `XI_BulkCredit` drove the tier update alone. Unpicking
+the classes would have changed money behaviour. **The flag and the class look like the same
+concern and are not.**
+
+### Three structural residues, and Pact does not reject all of them
+
+Removing a call from inside a `map` or an `if` leaves the scaffolding behind:
+
+- `(map (lambda (idx:integer) ) …)` — an empty lambda
+- `(if contains-eazs (do ) true)` — an empty `do`
+- `(if contains-eazs true)` — a **two-argument `if`**, which resolves to a CLOSURE rather than
+  erroring. Same family as the wrong-arity `C_Transfer` in §9.7: Pact's partial application turns
+  an arity mistake into a silent value.
+
+A fourth residue is invisible to Pact entirely: **44 `let` bindings** left referenced nowhere.
+Found by diffing orphan sets before and after, which is the only way to separate the ones a change
+created from the ones that were already there — seven pre-existed in TFT alone.
+
+### AND THE CHECK HAD TO BE INVERTED, which is the durable part
+
+`_eliterule.py`'s rule 3 was TIER BEFORE RESETTLE — the V80 defect where a resettle placed first
+compares the stored row against itself and can never fire. With the legs gone there is nothing left
+to order, so **the check went vacuous**, and a check that cannot fail is worse than absent because
+it reads as protection. It now asserts the opposite: a balance-moving twin carries NO tier leg, and
+the two repair doors MUST carry one and must still order it first. Sabotage-checked by putting one
+leg back.
+
+### One process mistake worth recording
+
+A `git checkout` used to undo a sabotage test reverted the **entire** TS02-C4 cleanup — the file
+had no intermediate commit. Redone, and the redo is anchored on FUNCTION NAMES rather than line
+numbers, so it is repeatable. Never `git checkout` a file to undo a local experiment.
+

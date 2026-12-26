@@ -19,9 +19,9 @@ Counts are of definitions in the tree, interface declarations included.
 | `UEV_` | 746 | reads and `enforce`s; failure aborts the transaction |
 | `URCi_` | 704 | **cost reader** — the single source both billing and the preview call |
 | `INFO_` | 685 | operation preview returning a client-facing cost and description |
-| `UC_` | 617 | pure compute on arguments only — no table reads, no `enforce` |
+| `UC_` | 615 | pure compute on arguments only — no table reads, no `enforce` |
 | `A_` | 615 | admin-key mutation |
-| `XI_` | 440 | internal write, this module only, under a capability |
+| `XI_` | 437 | internal write, this module only, under a capability |
 | `XE_` | 410 | entry point for other modules only |
 | `UDC_` | 359 | data construction — a named constructor for an object |
 | `CT_` | 282 | a constant, exposed as a function |

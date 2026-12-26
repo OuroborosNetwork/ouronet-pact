@@ -57,7 +57,7 @@
     (
         (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (ref-I:module{OuronetInfoV4} IGNIS)
         (asset:string "TSFS-98c486052a51")
         (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))

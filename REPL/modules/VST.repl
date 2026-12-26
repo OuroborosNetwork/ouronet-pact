@@ -684,7 +684,7 @@
 (let
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (a:string "MOCKA-98c486052a51")
         ;;`GOV|AQP|SC_NAME` is not on the `OuronetDalosV3` interface (the SC_NAME block there
         ;;stops at DHV2), so it is reached by dot-call like the other DALOS governance readers

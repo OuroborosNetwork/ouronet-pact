@@ -3230,7 +3230,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
@@ -3778,7 +3778,7 @@
         (require-capability (SECURE))
         (let*
             (
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DOM:module{AcquisitionDominanceV4} AQP-DOM)
@@ -4228,7 +4228,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (owner-konto:string (UR_FVT|OwnerKonto fvt-id))
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
             )
@@ -4282,7 +4282,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (owner-konto:string (UR_FVT|OwnerKonto fvt-id))
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
             )
@@ -4827,7 +4827,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -5002,7 +5002,7 @@
         (with-capability (FVT|XE>DISPOSE-ROYALTY fvt-id reward-dptf-id)
             (let
                 (
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (royalty:decimal (UR_FVT-RG|RoyaltyRewards fvt-id reward-dptf-id))
                 )

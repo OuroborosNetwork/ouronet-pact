@@ -304,7 +304,7 @@
         (let*
             ( (ref-DALOS:module{OuronetDalosV5} DALOS)
               (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-              (ref-TFT:module{TrueFungibleTransferV4} TFT)
+              (ref-TFT:module{TrueFungibleTransferV5} TFT)
               (ref-SWP:module{SwapperV5} SWP)
               (tokens:[string] (ref-SWP::UR_PoolTokens swpair)) )
             {"panel-ok" : true

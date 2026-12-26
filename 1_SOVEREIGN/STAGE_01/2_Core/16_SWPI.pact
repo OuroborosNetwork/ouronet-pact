@@ -2432,7 +2432,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (pool-token-ids:[string] (ref-SWP::UC_ExtractTokens pool-tokens))
@@ -2472,7 +2472,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-TFT:module{TrueFungibleTransferV5} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (pool-token-ids:[string] (ref-SWP::UC_ExtractTokens pool-tokens))
@@ -2750,7 +2750,7 @@
                 (
                     (ref-BRD:module{BrandingV3} BRD)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV5} TFT)
                     ;;#21H: SWPT no longer needs a principal list.
                     (ref-SWPT:module{SwapTracerV4} SWPT)
                     (ref-SWP:module{SwapperV5} SWP)

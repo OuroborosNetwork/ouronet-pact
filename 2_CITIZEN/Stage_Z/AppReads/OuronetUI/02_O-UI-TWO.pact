@@ -180,7 +180,7 @@
         (let*
             ( (ref-DALOS:module{OuronetDalosV5} DALOS)
               (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-              (ref-TFT:module{TrueFungibleTransferV4} TFT)
+              (ref-TFT:module{TrueFungibleTransferV5} TFT)
               (id:string (ref-DALOS::UR_OuroborosID))
               (p:decimal (at 0 (URC_Prices)))
               (held:decimal (ref-DPTF::UR_AccountSupply id account))
@@ -451,7 +451,7 @@
             ( (ref-DALOS:module{OuronetDalosV5} DALOS)
               (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
               (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
-              (ref-TFT:module{TrueFungibleTransferV4} TFT)
+              (ref-TFT:module{TrueFungibleTransferV5} TFT)
               (ref-ATS:module{AutostakeV4} ATS)
               (ref-coin:module{stoa-ns.stoic-fungible-v1} coin)
               (pp:[decimal] (URC_Prices))

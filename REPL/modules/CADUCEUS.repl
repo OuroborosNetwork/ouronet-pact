@@ -332,7 +332,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-TFT:module{TrueFungibleTransferV5} TFT)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (mocka:string (ref-U|DALOS::UDC_Makeid "MOCKA"))

@@ -1005,15 +1005,9 @@
    "live_bytes": 3352,
    "repo_bytes": 3352
   },
-  "TrueFungibleTransferV4": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_01/2_Core/09_TFT.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "25600f9876299cb5",
-   "live_sig_count": 43,
-   "live_bytes": 6000,
-   "repo_bytes": 6000
+  "TrueFungibleTransferV5": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_01/2_Core/09_TFT.pact"
   },
   "UnityMakerV1": {
    "live": true,
