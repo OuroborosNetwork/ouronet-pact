@@ -72,14 +72,16 @@ from a clean chain.
 
 ---
 
-## ⚠ ONE CROSS-ROUND CONSTRAINT
+## PureV69 — nothing to do, despite what an earlier draft of this file implied
 
-`Deploy/PureV69/mainnet/06_CHAIN0_o-ui-two.pact` is **UNSENT** and carries `O-UI-TWO`, which binds
-the DALOS interface. V81 bumps it, so that artefact was regenerated — and **V69's chain-0
-transaction must be sent AFTER V81**, or it ships a module bound to an interface the chain does
-not yet have. Caught by the gate, not by review.
+V81 renames `OuronetDalosV4 → V5`, and one file inside the **parked** PureV69 folder
+(`mainnet/06_CHAIN0_o-ui-two.pact`) ships a module binding that interface. The rename made that
+artefact stale and the gate went red; **it has already been regenerated.** Nothing is owed, and
+V81 does not depend on V69 in any way.
 
----
+The only thing to carry forward is a constraint on a *future* decision: if V69 is ever sent, it
+goes after V81, because `OuronetDalosV5` lands in V81's transaction 01 and a module cannot deploy
+naming an interface the chain does not have. See [`SEND-ORDER.md`](SEND-ORDER.md).
 
 ## ⚠ THE TWELVE LIVE APPREADS — measured, and the measurement is reassuring, but it is YOUR call
 

@@ -1,9 +1,10 @@
 # PureV81 — THE COMPLETE SEND ORDER
 
-**Everything this round needs is in this folder. Send 01 → 17, in order. Nothing else.**
+**Everything this round needs is in this folder. Send 01 → 17, in order. Then you are done.**
 
-You do not need to open another round folder. The one thing that lives elsewhere is named at the
-bottom under *"NOT part of this round"*, with the reason it must stay there.
+You do not need to open another round folder, and there is no pending transaction anywhere else
+that this round obliges you to send. The section at the bottom exists so you can confirm that
+rather than go looking.
 
 ---
 
@@ -64,27 +65,30 @@ transaction, not a round.
 
 ---
 
-## NOT part of this round, and deliberately so
+## Things you might go looking for — and why none of them is yours to send
 
-### `Deploy/PureV69/mainnet/` — the `coin` round, files 02–09, UNSENT
+### `Deploy/PureV69/mainnet/` — **YOU DO NOT NEED TO SEND THIS. NOT NOW, NOT FOR V81.**
 
-**Do not merge it into this folder and do not send it alongside.** It is a different kind of round
-and it carries two obligations V81 does not:
+**V81 does not depend on it in any way.** Send 01 → 17 and you are finished. V69 is a separate,
+parked round for the `coin`/Unity work, unsent since 2026-12-09 and blocked on its own mocknet
+boundary test. It is nobody's to-do item today.
 
-- **It upgrades `coin`**, the only module whose code runs unattended on every block. Its own
-  mocknet boundary test is required before any of it is sent — `Deploy/PureV69/MOCKNET-SIGNOFF.md`,
-  and `HOW-MOCKNET-TESTING-WORKS.md`. V81 does not touch `coin`, so it owes none of that.
-- **It can strand an in-flight cross-chain Unity transfer.** A Chainweb yield carries a
-  `(targetChain, moduleHash)` provenance fixed when the yield is created; upgrading UNITY between
-  steps makes the continuation unresolvable, and `01_UNITY.pact` has no `step-with-rollback`.
-  Measured on Homunculus 2026-12-12: 46.86 Unity debited from chain 9 and never credited on
-  chain 8. V69's card documents the drain procedure.
+**It is mentioned here for exactly one reason, and it is repo bookkeeping rather than a deploy
+obligation.** V81 renames `OuronetDalosV4 → V5`, and one file inside V69's folder --
+`06_CHAIN0_o-ui-two.pact` -- ships a module that binds that interface. The rename made that
+artefact stale and the gate went red. **It has already been regenerated against V5.** Nothing is
+owed.
 
-**V81 must be sent FIRST, and the reason is mechanical rather than cautious.** V69's
-`06_CHAIN0_o-ui-two.pact` reships `O-UI-TWO`, which binds the DALOS interface. V81 renames that
-interface `OuronetDalosV4 → V5`, and **a module cannot deploy naming an interface the chain does
-not have.** `OuronetDalosV5` lands in V81's transaction 01. The artefact has already been
-regenerated against V5, so after V81 it is correct as it stands.
+**The only thing to carry forward:** IF V69 is ever sent, it goes AFTER V81, because a module
+cannot deploy naming an interface the chain does not have and `OuronetDalosV5` lands in V81's
+transaction 01. That is a constraint on a future decision, not a step in this one.
+
+When that decision is eventually taken, V69's own card is the authority and it carries two
+obligations V81 does not: a mocknet boundary test, because `coin` is the only module whose code
+runs unattended on every block; and a measured cross-chain Unity stranding hazard (Homunculus,
+2026-12-12 -- 46.86 Unity debited from chain 9, never credited on chain 8, unrecoverable because
+`01_UNITY.pact` has no `step-with-rollback`). **Do not merge it into this folder** -- doing so
+would silently attach both obligations to a round that owes neither.
 
 ### The twelve live `O-UI-*` AppReads — held back, and PROVEN safe to leave
 
