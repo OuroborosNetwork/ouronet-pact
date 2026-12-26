@@ -447,7 +447,7 @@
         (let ((ref-ATS:module{AutostakeV4} ATS))
             (let
                 (
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
                     (patron:string AOZ|SC_NAME)
                     (EsothericKosonID:string (UR_PrimalTrueFungible 2))
                     (AncientKosonID:string (UR_PrimalTrueFungible 3))

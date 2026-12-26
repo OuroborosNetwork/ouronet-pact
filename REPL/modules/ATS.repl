@@ -46,7 +46,7 @@
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (patron:string KST.ANHD)
         (auryndex:string "Auryndex-98c486052a51")
     )
@@ -111,7 +111,7 @@
 (let
     (
         (ref-BRD:module{BrandingV3} BRD)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (patron:string KST.ANHD)
         (auryndex:string "Auryndex-98c486052a51")
     )
@@ -221,7 +221,7 @@
 (let
     (
         (ref-BRD:module{BrandingV3} BRD)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (patron:string KST.ANHD)
         (auryndex:string "Auryndex-98c486052a51")
     )
@@ -414,7 +414,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (patron:string KST.ANHD)
         (ps:string "Auryndex-98c486052a51")
     )
@@ -702,7 +702,7 @@
 (print "--- [ATS-G6 — no royalties to withdraw, on a pair that has collected none · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ps:string "PlebeicStrength-98c486052a51")
     )
@@ -741,7 +741,7 @@
 (print "--- [ATS-G7a — turn SYPHONING on (the fixture the syphon-amount guards need) · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ps:string "PlebeicStrength-98c486052a51")
     )
@@ -774,7 +774,7 @@
 (env-sigs [{ "key": "PK_AOZ", "caps": [] } { "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ps:string "PlebeicStrength-98c486052a51")
         (n:integer (length (ref-ATS::UR_RewardTokenList ps)))
@@ -810,7 +810,7 @@
 (print "--- [ATS-G7c — restore: syphoning back OFF, leave the pair as found · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ps:string "PlebeicStrength-98c486052a51")
     )
@@ -845,7 +845,7 @@
 (let*
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ps:string "PlebeicStrength-98c486052a51")
         (rt:string (at 0 (ref-ATS::UR_RewardTokenList ps)))
     )
@@ -901,7 +901,7 @@
     (
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ps:string "PlebeicStrength-98c486052a51")
         (rts:[string] (ref-ATS::UR_RewardTokenList ps))
         (primal:string (at 0 rts))
@@ -1115,7 +1115,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (a:string "Auryndex-98c486052a51")
         (k:string "KORIndex-98c486052a51")
         (sl:string "StoaLiquindex-98c486052a51")
@@ -1257,7 +1257,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (a:string "Auryndex-98c486052a51")
         (k:string "KORIndex-98c486052a51")
     )
@@ -1418,7 +1418,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (a:string "Auryndex-98c486052a51")
         (t:string "TestKickPair-98c486052a51")
     )
@@ -1524,7 +1524,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (a:string "Auryndex-98c486052a51")
     )
     (map print
@@ -1660,7 +1660,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (a:string "Auryndex-98c486052a51")
         (k:string "KORIndex-98c486052a51")
         (sl:string "StoaLiquindex-98c486052a51")
@@ -1733,7 +1733,7 @@
     (
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ats:string "Auryndex-98c486052a51")
     )
     (map print
@@ -1826,7 +1826,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ps:string "PlebeicStrength-98c486052a51")
     )
     ;;turn syphoning on through the ordinary control client (AOZ owns this pair)
@@ -1892,7 +1892,7 @@
 (print "--- [ATS-G23a — open the one gate that fronts the hot-RBT re-registration route · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (kor:string "KORIndex-98c486052a51")
     )
@@ -1941,7 +1941,7 @@
 (print "--- [ATS-G23 — the hot-RBT re-registration route, driven to the wall it actually hits · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (kor:string "KORIndex-98c486052a51")
@@ -1986,7 +1986,7 @@
 (print "--- [ATS-G23c — restore KORIndex's direct recovery (leave the fixture as found) · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (kor:string "KORIndex-98c486052a51")
     )
@@ -2130,7 +2130,7 @@
 (print "--- [ATS-I1 — THE INFO COST TEMPLATE: predicted cost vs what the op actually charges · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         ;;AOZT is the account the suite coils PlebeicStrength with -- it holds the PKOSON reward
@@ -2221,7 +2221,7 @@
       [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (ps:string "PlebeicStrength-98c486052a51")
@@ -2314,7 +2314,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (aur:string "Auryndex-98c486052a51")
@@ -2355,7 +2355,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (aur:string "Auryndex-98c486052a51")
@@ -2396,7 +2396,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (aur:string "Auryndex-98c486052a51")
@@ -2439,7 +2439,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (aur:string "Auryndex-98c486052a51")
@@ -2481,7 +2481,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (aur:string "Auryndex-98c486052a51")
@@ -2522,7 +2522,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (aur:string "Auryndex-98c486052a51")
@@ -2563,7 +2563,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (aur:string "Auryndex-98c486052a51")
@@ -2604,7 +2604,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (aur:string "Auryndex-98c486052a51")
@@ -2654,7 +2654,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (sl:string "StoaLiquindex-98c486052a51")
         (patron:string KST.ANHD)
@@ -2718,7 +2718,7 @@
 (env-sigs [{ "key": "PK_AOZ", "caps": [] } { "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (ps:string "PlebeicStrength-98c486052a51")
@@ -2774,7 +2774,7 @@
 (env-sigs [{ "key": "PK_AOZ", "caps": [] } { "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -2821,7 +2821,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -2868,7 +2868,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -2913,7 +2913,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -2958,7 +2958,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -3007,7 +3007,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -3057,7 +3057,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -3104,7 +3104,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -3151,7 +3151,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -3211,7 +3211,7 @@
 (ouronet-ns.ELITE.A_SetOrchestrationLive false)
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -3256,7 +3256,7 @@
 (env-sigs [{ "key": "PK_AOZ", "caps": [] } { "key": "PK_AncientHodler", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -3321,7 +3321,7 @@
       [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -3394,7 +3394,7 @@
       [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -3461,7 +3461,7 @@
       [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -3528,7 +3528,7 @@
       [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (aur:string "Auryndex-98c486052a51")
@@ -3592,7 +3592,7 @@
 (env-sigs [{ "key": "PK_AOZ", "caps": [] } { "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
@@ -3652,7 +3652,7 @@
 (env-sigs [{ "key": "PK_AOZ", "caps": [] } { "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
@@ -3712,7 +3712,7 @@
 (env-sigs [{ "key": "PK_AOZ", "caps": [] } { "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV4} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
@@ -3783,7 +3783,7 @@
 (env-sigs [{ "key": "PK_AOZ", "caps": [] } { "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
@@ -3871,7 +3871,7 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (ps:string "PlebeicStrength-98c486052a51")
@@ -3946,7 +3946,7 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (ps:string "PlebeicStrength-98c486052a51")
@@ -4026,7 +4026,7 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (ps:string "PlebeicStrength-98c486052a51")
@@ -4100,7 +4100,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (aur:string "Auryndex-98c486052a51")
         (patron:string KST.ANHD)
@@ -4163,7 +4163,7 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
@@ -4254,7 +4254,7 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
@@ -4349,7 +4349,7 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
@@ -4452,7 +4452,7 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (ps:string "PlebeicStrength-98c486052a51")
@@ -4527,7 +4527,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (attacker:string KST.EMMA)
         (victim:string KST.ANHD)
     )
@@ -4600,7 +4600,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (attacker:string KST.EMMA)
         (victim:string KST.ANHD)
     )
@@ -4687,7 +4687,7 @@
     (
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (kor:string "KORIndex-98c486052a51")
         (attacker:string KST.EMMA)
         (victim:string KST.ANHD)
@@ -4739,7 +4739,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (kor:string "KORIndex-98c486052a51")
     )
     (ref-TS01-C2::ATS|C_SwitchDirectRecovery KST.ANHD (ATS.UR_OwnerKonto kor) kor false)
@@ -4782,7 +4782,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (pair:string "Auryndex-98c486052a51")
     )
     (map print
@@ -4802,7 +4802,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (pair:string "Auryndex-98c486052a51")
     )
     (map print
@@ -4834,7 +4834,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (pair:string "Auryndex-98c486052a51")
     )
     (let
@@ -4943,7 +4943,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
     )
     (let
         (
@@ -5008,7 +5008,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
     )
     (let
         (
@@ -5051,7 +5051,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (pair:string "TestKickPair-98c486052a51")
     )
     (let
@@ -5080,7 +5080,7 @@
 (let
     (
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
     )
     (map print
         [
@@ -5137,7 +5137,7 @@
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
     )
     ;;A virgin cold-RBT and a virgin pair. Both are ordinary client issuances, and the pair is left
     ;;UN-KICKSTARTED on purpose -- that is the state under test.

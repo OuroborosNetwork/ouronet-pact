@@ -95,7 +95,7 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (patron:string KST.ANHD)
@@ -124,7 +124,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ps:string "PlebeicStrength-98c486052a51")
         (e-k:string "EKOSON-98c486052a51")
         (aoz:string KST.AOZT)
@@ -142,7 +142,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ps:string "PlebeicStrength-98c486052a51")
         (e-k:string "EKOSON-98c486052a51")
         (aoz:string KST.AOZT)
@@ -163,7 +163,7 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV6} DPTF)
         (patron:string KST.ANHD)
@@ -231,7 +231,7 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (patron:string KST.ANHD)
         (dd-k:string "DDKOSON-98c486052a51")
     )
@@ -250,7 +250,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (aoz:string KST.AOZT)
         (dd-k:string "DDKOSON-98c486052a51")
     )
@@ -272,7 +272,7 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (patron:string KST.ANHD)
         (ps:string "PlebeicStrength-98c486052a51")
     )
@@ -291,7 +291,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
     )
@@ -309,7 +309,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
     )
@@ -326,7 +326,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
     )
@@ -343,7 +343,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
     )
@@ -547,7 +547,7 @@
 (namespace "ouronet-ns")
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (aoz:string KST.AOZT)
         (patron:string KST.ANHD)
         (ps:string "PlebeicStrength-98c486052a51")
@@ -593,7 +593,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
         (p-k:string "PKOSON-98c486052a51")

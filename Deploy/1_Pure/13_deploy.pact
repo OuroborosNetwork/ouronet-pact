@@ -10,10 +10,9 @@
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact
 ;;
-;; TOTAL: 3 interface(s), 4 module(s), 11 table(s)
+;; TOTAL: 0 interface(s), 4 module(s), 11 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact
-;;      interface  AcquisitionFarmsVaultsTreasuriesV17
 ;;      module     AQP-FVT
 ;;      table      P|T
 ;;      table      P|MT
@@ -25,12 +24,10 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact
-;;      interface  AcquisitionVacateV15
 ;;      module     AQP-VCT
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact
-;;      interface  AqpMtxV3
 ;;      module     MTX-AQP
 ;;      table      P|T
 ;;      table      P|MT
@@ -42,213 +39,8 @@
 (namespace "ouronet-ns")
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact ==============
-(interface AcquisitionFarmsVaultsTreasuriesV17
-    @doc "Interface for the AQP reward-distribution layer (Farms/Vaults/Treasuries). \
-        \ Declares readers for FVT config, member score-entity links, RPS (reward-per-share) \
-        \ global/member/user/stream accumulators, and per-user presence/weight state; UC_ \
-        \ key builders; and the CC_*StakeFlow, C_Inject / C_InjectStream, C_Collect, \
-        \ CC_SweepRevokeAnchor/SweepBegin and FVT config C_ entrypoints returning IGNIS \
-        \ OutputCumulators."
-    (defun GOV|Demiurgoi ())
-    (defun UR_FVT|CanUpgrade:bool (fvt-id:string))
-    (defun UR_FVT|CanChangeOwner:bool (fvt-id:string))
-    (defun UR_FVT|VacateFrozen:bool (fvt-id:string))
-    (defun UR_FVT|CommonDenominator:string (fvt-id:string))
-    (defun UR_FVT|OracleOn:bool (fvt-id:string))
-    (defun UR_FVT|FvtId:string (fvt-id:string))
-    (defun UR_FVT|SweepActive:bool (anchor-id:string))
-    (defun URCi_Issue:object{IgnisCollectorV4.OutputCumulator} (owner-konto:string output:[string]))
-    (defun URCi_IssueStoa:decimal ())
-    (defun URCi_IssueMultipletFamily:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    (defun XE_EvictDrip:string
-        (evictor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun XE_EvictPay:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string evictor:string beneficiary:string fvt-id:string score-entity-type:integer
-         score-entity-id:string reward-dptf-id:string))
-    (defun XE_SweepBegin:string (anchor-id:string))
-    (defun XE_SweepEnd:string (anchor-id:string))
-    (defun XE_SetFvtVacateFrozen:string (fvt-id:string frozen:bool))
-    (defun XE_SetFvtOracleOn:string (fvt-id:string oracle-on:bool))
-    (defun XE_RefreshTrueFungibleStakeAnchors:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string dptf-id:string)
-    )
-    (defun XE_RefreshCollectableStakeAnchors:object{IgnisCollectorV4.OutputCumulator}
-        (
-            beneficiary-id:string
-            collectable-id:string
-            son:bool
-            nonces:[integer]
-            nonce-amounts:[integer]
-            direction:bool
-        )
-    )
-    (defun C_SetQualitySplit:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string reward-dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer])
-    )
-    (defun CC_TrueFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal direction:bool)
-    )
-    (defun CC_OrtoFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string pool-id:string dpof-id:string nonces:[integer] nonce-amounts:[decimal] direction:bool)
-    )
-    (defun CC_CollectableStakeFlow:object{IgnisCollectorV4.OutputCumulator}
-        (
-            patron:string
-            executor:string
-            executee:string
-            pool-id:string
-            collectable-id:string
-            son:bool
-            nonces:[integer]
-            nonce-amounts:[integer]
-            direction:bool
-        )
-    )
-    (defun C_Issue:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-name:string fvt-class:integer common-denominator:string)
-    )
-    (defun C_RotateOwnership:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string fvt-id:string)
-    )
-    (defun C_Control:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string new-can-upgrade:bool new-can-change-owner:bool)
-    )
-    (defun C_SetCommonDenominator:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string common-denominator:string)
-    )
-    (defun C_SetMosaic:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string mosaic:bool)
-    )
-    (defun C_SetSplitMode:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string split-mode:string)
-    )
-    (defun C_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
-    )
-    (defun C_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string))
-    (defun URC_FarmTemplateBuildable:bool (fvt-id:string))
-    (defun URC_FarmTemplateBoostShape:object (fvt-id:string))
-    (defun URC_ScoreEntityRungTemplateFields:[object] (score-entity-type:integer score-entity-id:string))
-    (defun UC_NameFromScoreId:string (score-id:string))
-    (defun C_IssueScoreFromLatchedTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
-    (defun C_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
-    (defun C_ClearFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
-    (defun C_RegisterScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string))
-    (defun C_AdmitScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-id:string))
-    (defun C_RejectScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-id:string))
-    (defun C_WithdrawScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-id:string))
-    (defun UEV_FarmMembershipOk (fvt-id:string score-entity-type:integer score-entity-id:string))
-    (defun UEV_FarmTemplateExemplarUniform (score-entity-type:integer score-entity-id:string))
-    (defun C_ToggleScoreEntityLink:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string enabled:bool)
-    )
-    (defun C_IssueMultipletFamily:object{IgnisCollectorV4.OutputCumulator}
-        (
-            patron:string
-            executor:string
-            token-0-id:string
-            token-1-id:string
-            token-2-id:string
-            ats-0-1-id:string
-            ats-1-2-id:string
-        )
-    )
-    (defun UEV_RewardLinkShape (fvt-id:string reward-dptf-ids:[string] dominance-split:bool multiplet-family-id:string))
-    (defun C_AddRewardLink:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string reward-dptf-ids:[string] segmentation:bool multiplet-family-id:string dominance-split:bool)
-    )
-    (defun C_ToggleRewardLink:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string reward-dptf-id:string enabled:bool)
-    )
-    (defun C_SetMinInjectAmount:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
-    )
-    (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string))
-    (defun C_InjectStream:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
-    )
-    (defun C_Inject:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
-    )
-    (defun CC_SweepRevokeAnchor (patron:string executor:string anchor-id:string))
-    (defun CC_SweepBegin:integer (patron:string executor:string anchor-id:string))
-    (defun CCp_SweepRecomputeChunk:string (patron:string anchor-id:string chunk:integer))
-    (defun C_Collect:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
-    )
-    (defun URC_CollectClaimableRewards:decimal (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun URC_PoolEmployedScoresFvtStakeReady:bool (pool-id:string))
-    (defun URH_FvtEnabledScoreEntityIdsForFvt:[string] (fvt-id:string))
-    (defun URH_FvtPresentUsers:[string] (fvt-id:string))
-    (defun URH_FvtStalePresentUsers:[string] (fvt-id:string))
-    (defun UR_FVT-FFC|Count:integer (fvt-id:string dptf-id:string user-id:string))
-    (defun UR_FVT-MV|AvailableRewards:decimal (fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RG|AvailableRewards:decimal (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|RewardEnabled:bool (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|RewardKind:string (fvt-id:string dptf-id:string))
-    (defun UR_FVT-SEL|ScoreEntityType:integer (fvt-id:string score-entity-id:string))
-    (defun UR_FVT|FvtClass:integer (fvt-id:string))
-    (defun UR_FVT|MembershipMode:string (fvt-id:string))
-    (defun UR_FVT|Mosaic:bool (fvt-id:string))
-    (defun UR_FVT|OwnerKonto:string (fvt-id:string))
-    (defun CC_ClearPoolSweep:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string))
-    (defun CC_ReassignCollectableStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
-         current-beneficiary:string new-beneficiary:string))
-    (defun XE_ReassignOrtoBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dpof-id:string nonce:integer
-         current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV12.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
-    (defun XE_ReassignTrueFungibleBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
-         current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV12.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
-    (defun XE_ReassignCollectableBeneficiaryWithBundles:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
-         current-beneficiary:string new-beneficiary:string bundle-out:object{AcquisitionSchemasV12.FVT|StakeSettleBundle} bundle-in:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
-    (defun XE_TrueFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dptf-id:string
-         amount:decimal direction:bool settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
-    (defun XE_OrtoFungibleStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dpof-id:string
-         nonces:[integer] nonce-amounts:[decimal] direction:bool settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
-    (defun XE_CollectableStakeFlowWithBundle:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string collectable-id:string
-         son:bool nonces:[integer] nonce-amounts:[integer] direction:bool settle-bundle:object{AcquisitionSchemasV12.FVT|StakeSettleBundle}))
-    (defun CC_ReassignOrtoStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dpof-id:string nonce:integer
-         current-beneficiary:string new-beneficiary:string))
-    (defun CC_ReassignTrueFungibleStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
-         current-beneficiary:string new-beneficiary:string))
-    (defun CCp_ReleaseSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string executee:string dpof-id:string nonce:integer))
-    (defun CCp_StakeSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dpof-id:string
-         nonces:[integer] nonce-amounts:[decimal]))
-    (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ())
-    (defun UEV_AddScoreEntityContextFor (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal claimant:string))
-    (defun UEV_AddScoreEntityContext (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal))
-    (defun UEV_AddScoreEntityScoreContext (fvt-id:string score-id:string swpair:string ghost-weight:decimal))
-    (defun UEV_AddScoreEntityTripletContext (fvt-id:string triplet-id:string swpair:string ghost-weight:decimal))
-    (defun UEV_AddScoreEntityScoreContextFor (fvt-id:string score-id:string swpair:string ghost-weight:decimal claimant:string))
-    (defun UEV_AddScoreEntityTripletContextFor (fvt-id:string triplet-id:string swpair:string ghost-weight:decimal claimant:string))
-    (defun UEV_CollectContext (patron:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun UEV_ExecutorIzFvtOwner (executor:string fvt-id:string))
-    (defun UEV_FVT|PoolReleasable (pool-id:string))
-    (defun UEV_InjectContext (patron:string fvt-id:string reward-dptf-id:string amount:decimal))
-    (defun UEV_IssueMultipletFamilyContext (
-            token-0-id:string
-            token-1-id:string
-            token-2-id:string
-            ats-0-1-id:string
-            ats-1-2-id:string
-        ))
-    (defun UEV_SetCommonDenominatorContext (fvt-id:string common-denominator:string))
-    (defun UEV_SetMosaicContext (fvt-id:string mosaic:bool))
-    (defun UEV_StreamParams:bool (reward-dptf-id:string amount:decimal duration:integer))
-    (defun URH_FVT|ActiveSweepCoversPool:bool (pool-id:string))
-    (defun URC_CollectPoolId:string (score-entity-type:integer score-entity-id:string))
-    (defun URCi_ClearPoolSweep:object{IgnisCollectorV4.OutputCumulator} (output:[string]))
-    (defun URCi_ReassignCollectableStakeBeneficiary:decimal (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
-         collectable-id:string son:bool nonce:integer nonce-amount:integer))
-    (defun URCi_ReassignOrtoStakeBeneficiary:decimal (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
-         dpof-id:string nonce:integer))
-    (defun URCi_ReassignTrueFungibleStakeBeneficiary:decimal (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
-         dptf-id:string amount:decimal))
-    (defun URCi_ReleaseSpecialCustodial:decimal (pool-id:string beneficiary-id:string dpof-id:string nonce:integer))
-    (defun XE_EvictBulkPay:object{IgnisCollectorV4.OutputCumulator} (patron:string evictor:string fvt-id:string executee-array:[[string]] id-lst:[string]
-         transfer-amount-array:[[decimal]]))
-    (defun XE_EvictPayNoMove:decimal (patron:string evictor:string beneficiary:string fvt-id:string score-entity-type:integer
-         score-entity-id:string reward-dptf-id:string))
-)
+;; AcquisitionFarmsVaultsTreasuriesV17: already deployed and unchanged -- see LIVE_INTERFACES
+
 (module AQP-FVT GOV
     (implements OuronetPolicyV2)
     (implements AcquisitionFarmsVaultsTreasuriesV17)
@@ -3943,90 +3735,8 @@
 ;; (create-table P|MT)
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact ==============
-(interface AcquisitionVacateV15
-    @doc "Interface for the AQP pool-vacate subsystem. Declares UC_ helpers for slice \
-        \ sizing, URC_/URH_ readers for vacate progress, per-asset inventory and gas-bounded \
-        \ owner-array checks, URHC_ slice-plan builders, per-fungibility XB_Vacate leg \
-        \ writers, the CC_FullVacate drain flow, and C_AbortVacate/C_FinalizeVacate client \
-        \ entrypoints returning IGNIS OutputCumulators."
-    (defun GOV|Demiurgoi ())
-    (defun UC_ComputeMinSliceCount:integer (unit-count:integer vacate-kind:integer))
-    (defun UC_ZeroIntAmountsMatrix:[[integer]] (nonces-array:[[integer]]))
-    (defun UR_VacateInProgress:bool (pool-id:string))
-    (defun URC_PoolFullyVacated:bool (pool-id:string))
-    (defun URC_TfOwnerArraysGasOk:bool (owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
-    (defun URC_BatchOwnerArraysGasOk:bool (owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] gas-max:integer))
-    (defun URHC_BuildVacateSlicePlan:object
-        (pool-id:string asset-id:string vacate-kind:integer slice-count:integer))
-    (defun URHC_VacateUnitCountForKind:integer
-        (pool-id:string asset-id:string vacate-kind:integer))
-    (defun URH_VacateTfInventory:object (pool-id:string dptf-id:string))
-    (defun URH_VacateOfInventory:object (pool-id:string dpof-id:string))
-    (defun URH_VacateCollectableInventory:object (pool-id:string collectable-id:string son:bool))
-    (defun XB_VacateTrueFungible:object{IgnisCollectorV4.OutputCumulator} (executor:string pool-id:string))
-    (defun XB_VacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string dpof-id:string))
-    (defun XB_VacateSemiFungible:object{IgnisCollectorV4.OutputCumulator} (executor:string pool-id:string dpsf-id:string))
-    (defun XB_VacateNonFungible:object{IgnisCollectorV4.OutputCumulator} (executor:string pool-id:string dpnf-id:string))
-    (defun CC_FullVacate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string))
-    (defun Cp_BatchVacateTrueFungible:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
-    (defun Cp_BatchVacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
-    (defun Cp_BatchVacateCollectables:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
-    (defun CCp_BatchDrainTrueFungible:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
-    (defun Cp_BatchDrainOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
-    (defun Cp_BatchDrainCollectable:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
-    (defun C_AbortVacate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string))
-    (defun C_FinalizeVacate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string))
-    (defun CAP_VctVacatePoolOwner (pool-id:string))
-    (defun UC_BatchNonceTotal:integer (nonces-array:[[integer]]))
-    (defun UC_CeilDiv:integer (numerator:integer denominator:integer))
-    (defun UC_DecimalAmountsMatrixToInt:[[integer]] (rows:[[decimal]]))
-    (defun UC_DecimalAmountsRowToInt:[integer] (amounts:[decimal]))
-    (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ())
-    (defun UC_GasMaxForKind:integer (vacate-kind:integer))
-    (defun UC_OwnerRowNonceTotal:integer (owner-rows:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}]))
-    (defun UC_VacateCollectableLegsToVacateArrays:object (legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}]))
-    (defun UC_VacateDecimalAmountsToIntegers:[integer] (amounts:[decimal]))
-    (defun UC_VacateKindSon:bool (vacate-kind:integer))
-    (defun UC_VacateMergeDecimalNonceRowsForBeneficiary:object (beneficiary-id:string beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[decimal]]))
-    (defun UC_VacateMergeIntNonceRowsForBeneficiary:object (beneficiary-id:string beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
-    (defun UC_VacateOfLegsToVacateArrays:object (legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}]))
-    (defun UC_VacateOrtoDestinations:[string] (owner-ids:[string] beneficiary-ids:[string]))
-    (defun UC_VacateSumAmountForBeneficiaryFromLegs:decimal (beneficiary-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateTfLeg}]))
-    (defun UC_VacateTfLegsToTftBulkArrays:object (legs:[object{AcquisitionSchemasV12.VCT|VacateTfLeg}]))
-    (defun UC_VacateUniqueBeneficiaries:[string] (beneficiary-ids:[string]))
-    (defun UC_VacateUniqueBeneficiariesFromLegs:[string] (legs:[object{AcquisitionSchemasV12.VCT|VacateTfLeg}]))
-    (defun UC_ZeroIntAmountsRow:[integer] (nonces:[integer]))
-    (defun UEV_ExecutorIzVacatePoolOwner (executor:string pool-id:string))
-    (defun UEV_TrueFungibleStakeNotReserved (dptf-id:string))
-    (defun URHC_VacateNonceTotalForKind:integer (pool-id:string asset-id:string vacate-kind:integer))
-    (defun URHC_VacateOwnerCountForKind:integer (pool-id:string asset-id:string vacate-kind:integer))
-    (defun UR_VacateSessionFields:object (pool-id:string))
-    (defun UC_VacateBulkDestinations:[string] (destinations:[string]))
-    (defun UC_VacateMergeIntRowsByDestination:object (destinations:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
-    (defun UC_VacateMergeNonceRowsByDestination:object (destinations:[string] nonces-array:[[integer]]))
-    (defun URCi_BatchDrainCollectable:decimal (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}]))
-    (defun URCi_BatchDrainOrtoFungible:decimal (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}]))
-    (defun URCi_BatchDrainTrueFungible:decimal (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateTfLeg}]))
-    (defun URCi_BatchVacateCollectables:decimal (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}]))
-    (defun URCi_BatchVacateOrtoFungible:decimal (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateNonceLeg}]))
-    (defun URCi_BatchVacateTrueFungible:decimal (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV12.VCT|VacateTfLeg}]))
-    (defun URCi_FinalizeVacate:object{IgnisCollectorV4.OutputCumulator} ())
-    (defun URCi_FullVacate:decimal (pool-id:string
-         tf-lanes:[object{AcquisitionSchemasV12.VCT|VacateTfLane}]
-         of-lanes:[object{AcquisitionSchemasV12.VCT|VacateNonceLane}]
-         coll-lanes:[object{AcquisitionSchemasV12.VCT|VacateNonceLane}]
-         coll-son:bool))
-    (defun URCi_VacateNonFungible:decimal (pool-id:string dpnf-id:string))
-    (defun URCi_VacateOrtoFungible:decimal (pool-id:string dpof-id:string))
-    (defun URCi_VacateSemiFungible:decimal (pool-id:string dpsf-id:string))
-    (defun URCi_VacateTrueFungible:decimal (pool-id:string))
-)
+;; AcquisitionVacateV15: already deployed and unchanged -- see LIVE_INTERFACES
+
 (module AQP-VCT GOV
     (implements OuronetPolicyV2)
     (implements AcquisitionVacateV15)
@@ -6908,12 +6618,8 @@
 ;; (create-table P|MT)
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact ==========
-(interface AqpMtxV3
-    @doc "Exposes AQP MultiStep (defpact) client functions. Currently: the tiered enforced-fresh FVT inject \
-        \ the paginated re-score sweep. The 2-step enforced-fresh INJECT defpact that used to live \
-        \ here was deleted in V80 along with the staleness subsystem it paged."
-    (defun C_2|SweepRevokeAnchor (patron:string executor:string anchor-id:string))
-)
+;; AqpMtxV3: already deployed and unchanged -- see LIVE_INTERFACES
+
 (module MTX-AQP GOV
     (implements OuronetPolicyV2)
     (implements AqpMtxV3)

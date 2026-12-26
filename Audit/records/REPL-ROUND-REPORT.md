@@ -57,10 +57,10 @@ explanation*, because stating precisely what an assertion proved exposed that it
 | | |
 |---|---:|
 | **distinct assertions written** | **8,602** |
-| **assertions executed per full gate run** | **45,034** |
-| &nbsp;&nbsp;positive (`expect`) | 37,459 |
-| &nbsp;&nbsp;negative (`expect-failure`) | 7,575 |
-| gate entrypoints | **115** |
+| **assertions executed per full gate run** | **45,081** |
+| &nbsp;&nbsp;positive (`expect`) | 37,494 |
+| &nbsp;&nbsp;negative (`expect-failure`) | 7,587 |
+| gate entrypoints | **116** |
 | `.repl` files reachable from the gate | 321 |
 | orphaned asserting files (written but never run) | **0** |
 

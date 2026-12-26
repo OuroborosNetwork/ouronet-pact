@@ -13,7 +13,7 @@
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact
 ;;
-;; TOTAL: 3 interface(s), 7 module(s), 24 table(s)
+;; TOTAL: 2 interface(s), 7 module(s), 24 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact
 ;;      module     MTX-SWP
@@ -43,12 +43,11 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/3_Talos/02_TS01-C1.pact
-;;      interface  TalosStageOne_ClientOneV5
 ;;      module     TS01-C1
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact
-;;      interface  TalosStageOne_ClientTwoV7
+;;      interface  TalosStageOne_ClientTwoV8
 ;;      module     TS01-C2
 ;;      table      P|T
 ;;      table      P|MT
@@ -3802,77 +3801,8 @@
 ;; (create-table P|MT)
 
 ;; ===== 1_SOVEREIGN/STAGE_01/3_Talos/02_TS01-C1.pact ================
-(interface TalosStageOne_ClientOneV5
-    @doc "Exposes Ouronets Stage One First Batch of Client Functions \
-        \ Modules: DALOS, DPTF and DPOF are included in the First Batch"
-    (defun DALOS|C_ControlSmartAccount (patron:string executor:string payable-as-smart-contract:bool payable-by-smart-contract:bool payable-by-method:bool))
-    (defun DALOS|C_DeploySmartAccount (executor:string guard:guard stoa:string sovereign:string public:string))
-    (defun DALOS|C_DeployStandardAccount (executor:string guard:guard stoa:string public:string))
-    (defun DALOS|C_RotateGovernor (patron:string executor:string governor:guard))
-    (defun DALOS|C_RotateGuard (patron:string executor:string new-guard:guard safe:bool))
-    (defun DALOS|C_RotateStoa (patron:string executor:string stoa:string))
-    (defun DALOS|C_RotateSovereign (patron:string executor:string new-sovereign:string))
-    (defun DALOS|C_UpdateEliteAccount (patron:string account:string))
-    (defun DALOS|C_UpdateEliteAccountSquared (patron:string sender:string receiver:string))
-    (defun DPTF|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
-    (defun DPTF|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer))
-    (defun DPTF|C_Issue:list (patron:string executor:string name:[string] ticker:[string] decimals:[integer] can-change-owner:[bool] can-upgrade:[bool] can-add-special-role:[bool] can-freeze:[bool] can-wipe:[bool] can-pause:[bool]))
-    (defun DPTF|C_RotateOwnership (patron:string executor:string executee:string id:string))
-    (defun DPTF|C_Control (patron:string executor:string id:string cu:bool cco:bool casr:bool cf:bool cw:bool cp:bool))
-    (defun DPTF|C_TogglePause (patron:string executor:string id:string toggle:bool))
-    (defun DPTF|C_ToggleReservation (patron:string executor:string id:string toggle:bool))
-    (defun DPTF|C_ToggleFee (patron:string executor:string id:string toggle:bool))
-    (defun DPTF|C_SetMinMove (patron:string executor:string id:string min-move-value:decimal))
-    (defun DPTF|C_SetFee (patron:string executor:string id:string fee:decimal))
-    (defun DPTF|C_SetFeeTarget (patron:string executor:string id:string target:string))
-    (defun DPTF|C_DonateFees (patron:string executor:string id:string))
-    (defun DPTF|C_ResetFeeTarget (patron:string executor:string id:string))
-    (defun DPTF|C_ToggleFeeLock (patron:string executor:string id:string toggle:bool))
-    (defun DPTF|C_DeployAccount (patron:string executor:string id:string))
-    (defun DPTF|C_ToggleFreezeAccount (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPTF|C_ToggleBurnRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPTF|C_ToggleMintRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPTF|C_ToggleFeeExemptionRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPTF|C_ToggleTransferRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun UEV_IzNotEliteAuryn (id:string))
-    (defun UEV_OrchestrationLive:bool ())
-    (defun UEV_NoEliteAuryn (ids:[string]))
-    (defun DPTF|C_ClearDispo (patron:string executor:string))
-    (defun DPTF|C_Burn (patron:string executor:string id:string amount:decimal))
-    (defun DPTF|C_Mint (patron:string executor:string id:string amount:decimal origin:bool))
-    (defun DPTF|C_WipeSlim (patron:string executor:string executee:string id:string amtbw:decimal))
-    (defun DPTF|C_Wipe (patron:string executor:string executee:string id:string))
-    (defun DPTF|C_Transmute (patron:string executor:string id:string transmute-amount:decimal))
-    (defun DPTF|C_Transfer (patron:string executor:string executee:string id:string transfer-amount:decimal method:bool))
-    (defun DPTF|C_MultiTransfer (patron:string executor:string executee:string id-lst:[string] transfer-amount-lst:[decimal] method:bool))
-    (defun DPTF|C_BulkTransfer (patron:string executor:string executee-lst:[string] id:string transfer-amount-lst:[decimal]))
-    (defun DPTF|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]]))
-    (defun DPOF|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
-    (defun DPOF|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer))
-    (defun DPOF|C_Issue:list (patron:string executor:string name:[string] ticker:[string] decimals:[integer] can-upgrade:[bool] can-change-owner:[bool] can-add-special-role:[bool] can-transfer-oft-create-role:[bool] can-freeze:[bool] can-wipe:[bool] can-pause:[bool]))
-    (defun DPOF|C_RotateOwnership (patron:string executor:string executee:string id:string))
-    (defun DPOF|C_Control (patron:string executor:string id:string cu:bool cco:bool casr:bool ctocr:bool cf:bool cw:bool cp:bool sg:bool))
-    (defun DPOF|C_TogglePause (patron:string executor:string id:string toggle:bool))
-    (defun DPOF|C_DeployAccount (patron:string executor:string id:string))
-    (defun DPOF|C_ToggleFreezeAccount (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPOF|C_ToggleAddQuantityRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPOF|C_ToggleBurnRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPOF|C_MoveCreateRole (patron:string executor:string executee:string id:string))
-    (defun DPOF|C_ToggleTransferRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPOF|C_AddQuantity (patron:string executor:string id:string nonce:integer amount:decimal))
-    (defun DPOF|C_Burn (patron:string executor:string id:string nonce:integer amount:decimal))
-    (defun DPOF|C_Mint (patron:string executor:string id:string amount:decimal meta-data-chain:[object]))
-    (defun DPOF|C_WipeSlim (patron:string executor:string executee:string id:string nonce:integer amount:decimal))
-    (defun DPOF|CC_WipeHeavy (patron:string executor:string executee:string id:string))
-    (defun DPOF|C_WipePure (patron:string executor:string executee:string id:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces}))
-    (defun DPOF|C_WipeClean (patron:string executor:string executee:string id:string nonces:[integer]))
-    (defun DPOF|Cp_WipeSlice (patron:string id:string account:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces}))
-    (defun DPOF|C_Transmit (patron:string executor:string executee:string id:string nonces:[integer] amounts:[decimal] method:bool))
-    (defun DPOF|C_Transfer (patron:string executor:string executee:string id:string nonces:[integer] method:bool))    
-    (defun DPOF|C_BulkTransfer
-        (patron:string executor:string executee-lst:[string] id:string nonces-array:[[integer]] method:bool)
-    )
-)
+;; TalosStageOne_ClientOneV5: already deployed and unchanged -- see LIVE_INTERFACES
+
 (module TS01-C1 GOV
     (implements OuronetPolicyV2)
     (implements TalosStageOne_ClientOneV5)
@@ -5097,7 +5027,7 @@
 ;; (create-table P|MT)
 
 ;; ===== 1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact ================
-(interface TalosStageOne_ClientTwoV7
+(interface TalosStageOne_ClientTwoV8
     @doc "Exposes Ouronet Stage One Second Batch of Client Functions \
         \ Modules: ATS, VST, LQD and ORBR are included in the Second Batch"
     (defun ATS|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
@@ -5188,7 +5118,7 @@
 )
 (module TS01-C2 GOV
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientTwoV7)
+    (implements TalosStageOne_ClientTwoV8)
     (defconst GOV|MD_TS01-C2                            (keyset-ref-guard (GOV|Demiurgoi)))
     (defcap GOV ()                                      (compose-capability (GOV|TS01-C1_ADMIN)))
     (defcap GOV|TS01-C1_ADMIN ()                        (enforce-guard GOV|MD_TS01-C2))

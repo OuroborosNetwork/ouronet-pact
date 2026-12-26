@@ -11,7 +11,7 @@
 ;;   1_SOVEREIGN/STAGE_01/2_Core/06_DPOF.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact
 ;;
-;; TOTAL: 2 interface(s), 5 module(s), 19 table(s)
+;; TOTAL: 1 interface(s), 5 module(s), 19 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
 ;;      module     IGNIS
@@ -39,7 +39,6 @@
 ;;      table      DPOF|T|VerumRoles
 ;;      table      DPOF|T|AccountRoles
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact
-;;      interface  EliteV3
 ;;      module     ELITE
 ;;      table      P|T
 ;;      table      P|MT
@@ -7458,16 +7457,8 @@
 ;; (create-table DPOF|T|AccountRoles)
 
 ;; ===== 1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact ===================
-(interface EliteV3
-    @doc "Exposes Elite Account Related Functions"
-    (defun UR_OrchestrationLive:bool ())
-    (defun URC_EliteAurynzSupply (account:string))
-    (defun URC_DebWouldMove:bool (account:string delta:decimal))
-    (defun URC_IzIdEA:bool (id:string))
-    (defun XE_UpdateEliteSingle (id:string account:string))
-    (defun XE_UpdateElite (id:string sender:string receiver:string))
-    (defun A_SetOrchestrationLive:string (live:bool))
-)
+;; EliteV3: already deployed and unchanged -- see LIVE_INTERFACES
+
 (module ELITE GOV
     (implements OuronetPolicyV2)
     (implements EliteV3)

@@ -39,7 +39,7 @@
     (
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (patron:string KST.ANHD)
         (auryndex:string "Auryndex-98c486052a51")
         (ouro-id:string (ref-DALOS::UR_OuroborosID))

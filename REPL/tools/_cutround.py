@@ -388,6 +388,18 @@ PENDING = [
     # `_liveinterfaces.active_round()` is the highest-numbered `Deploy/PureV<n>/` regardless of
     # how it got there, so PureV77 is still the ACTIVE round and `_registry.py` still grants it
     # the pending-round tolerance for the eleven previews it owes.
+    # 2026-12-v81-elite-choke-point / Deploy/PureV81 -- CUT 2026-12-26, NOT SENT.
+    # Sixteen generated transactions, 70 modules, 7,077,574 gas, plus one hand-written backfill at
+    # step 17. The round replaces an ENUMERATION with a CHOKE POINT: the two per-account balance
+    # writers in the system now adjust a stored Elite-Auryn total and recompute the tier from it,
+    # so a movement that skips the update would have to skip the balance write.
+    #
+    # STEP 17 MUST BE REGENERATED IMMEDIATELY BEFORE SENDING. It carries 223 absolute per-account
+    # totals computed OFF CHAIN, and the only thing that makes them correct is that nothing moved
+    # Elite-Auryn in between -- 78.21 moved during the few hours the generator was being written.
+    # `_elitebackfill.py` refuses to emit unless the per-account sum equals the live supplies
+    # exactly, so a partial sweep cannot ship; a STALE one can, which is why this note exists.
+    ("2026-12-v81-elite-choke-point", "Deploy/PureV81"),
 ]
 
 SEAL = "SHIPPED.json"

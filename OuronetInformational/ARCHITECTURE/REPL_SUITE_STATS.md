@@ -41,10 +41,10 @@ Two different questions, two different numbers — quoting the wrong one oversta
 | | |
 |---|---:|
 | **distinct assertions written** | **8,602** |
-| assertions **executed** per full gate run | **45,034** |
-| &nbsp;&nbsp;positive (`expect`) | 37,459 |
-| &nbsp;&nbsp;negative (`expect-failure`) | 7,575 |
-| gate entrypoints | 115 |
+| assertions **executed** per full gate run | **45,081** |
+| &nbsp;&nbsp;positive (`expect`) | 37,494 |
+| &nbsp;&nbsp;negative (`expect-failure`) | 7,587 |
+| gate entrypoints | 116 |
 | per-function rows | 6,363 |
 
 *Executed* exceeds *distinct* because shared files run once per entrypoint that loads them. **Quote the distinct figure for "how many tests exist"**; the executed figure answers "how much ran".

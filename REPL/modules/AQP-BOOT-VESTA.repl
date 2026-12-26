@@ -93,7 +93,7 @@
         (patron:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV5} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV7} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV8} TS01-C2)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (ref-SCR:module{AcquisitionScoresV18} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV7} AQP-POOL)

@@ -5313,6 +5313,122 @@ ROUNDS["2026-12-v80-inject-goes-short"]["excluded"].update({
         "MUST be rebound (AcquisitionRewardPerShareV18 -> V19) for the same reason.",
 })
 
+ROUNDS["2026-12-v81-elite-choke-point"] = {
+    "why": "ONE HOOK REPLACES EVERY ENUMERATION. The owner's rule is one sentence -- *\"If an "
+           "operation modifies the amount of total elite auryn on an account or on multiple "
+           "accounts, it must trigger elite account update and with it the update of scores\"* -- "
+           "and V80 answered it with a PARTITION: guard each generic door, twin it on TS02-C4. "
+           "V81 answers it with a CHOKE POINT, after the owner asked the prior question: *\"Isn't "
+           "there a single choking point that could trigger this? And if there isn't, shouldn't "
+           "we add one?\"* "
+           "\n\n"
+           "THERE IS, AND THERE ARE EXACTLY TWO. `DPTF::XI_UpdateBalance` has two callers and "
+           "`DPOF::XI_UpdateAccountSupply` four, all internal to their own modules, and they are "
+           "the ONLY per-account balance writers in the system. So an operation that changes an "
+           "account's Elite-Auryn total without passing through one of them would have to change "
+           "it without writing a balance -- which means it did not change it. The guards "
+           "ENUMERATE doors; the hook ENCLOSES them. "
+           "\n\n"
+           "WHY A STORED TOTAL IS THE ENABLER AND NOT A CONVENIENCE. Neither choke point can "
+           "COMPUTE the total: DPTF cannot read DPOF's buckets and nothing below them can read "
+           "either, so a hook that must ask \"what is the total now\" is architecturally "
+           "impossible. An ADJUSTING hook needs only the delta and whether the id is Elite-class. "
+           "Storing the running total turns an impossible read into a possible write. "
+           "\n\n"
+           "WHAT BECOMES CORRECT BY CONSTRUCTION RATHER THAN BY DISCIPLINE: `DEMIPAD|C_Deposit`, "
+           "which reaches `TFT::C_Transfer` directly and bypasses the guarded TS01-C1 door "
+           "entirely; `ATS|A_KickStart` and the frozen/sleeping liquidity doors, exempt by owner "
+           "ruling rather than by proof; and 51 registered AQP/SWP entrypoints. All of them write "
+           "a balance, so all of them land in the hook. "
+           "\n\n"
+           "THE 34 GUARDS AND TWINS STILL SHIP AND MUST. The score RESETTLE lives on TS02-C4 in "
+           "Stage 2, and a Stage-1 module calling Stage 2 is the forbidden direction -- deploy "
+           "order makes it impossible. The hook owns the TIER; the twins own the SCORES. Neither "
+           "replaces the other. Eleven DPOF doors had NO orchestrated twin at all before this "
+           "round: the whole ortofungible half of the Elite class was unguarded, and "
+           "`V|ELITEAURYN` exists on chain. "
+           "\n\n"
+           "THE STATE IS THREE FIELDS ON LIVE DALOS TABLES, NOT THREE NEW TABLES, AND THAT "
+           "AVERTED THE ROUND'S WORST HAZARD. `with-default-read` defaults an absent ROW; on an "
+           "absent TABLE it ABORTS -- and `URC_IzEliteAurynClass` is read inside every "
+           "per-account balance write of every token. A new table meant that between DALOS's "
+           "upgrade and its `create-table` transaction EVERY TRANSFER ON CHAIN FAILS. Every prior "
+           "entry in `_tableevidence.py`'s queue was for a table read only by new code paths. So: "
+           "`elite-total` on `DALOS|AccountSchemaV2` beside `ouroboros` and `ignis`, "
+           "`elite-id-set` + `elite-choke-point` on `DALOS|PropertiesSchema`. An absent COLUMN "
+           "reads as `{}` and the reader defaults it -- verified in a REPL first, not reasoned. "
+           "\n\n"
+           "THE REGISTRY STAYS WITH DPTF, THE CACHE SITS AT THE BOTTOM. DPTF owns the counterpart "
+           "columns, so `URC_RecomputeEliteIdSet` derives the set there and "
+           "`XI_SyncEliteIdSet` writes it from all SIX counterpart-link writers -- the complete "
+           "set of paths that can change the class, since links are create-only and admin-gated. "
+           "The cache lives in DALOS because DPTF, DPOF, ELITE, TFT and every Talos guard all ask "
+           "it and DALOS is the only module all of them sit above. Writes as deep as the data, "
+           "reads as low as the readers. "
+           "\n\n"
+           "FOUR COPIES OF ONE PREDICATE BECOME ONE, and that was the WRONG-deb defect rather "
+           "than a tidiness complaint. `URC_IzIdEA`, `TFT::URC_AreTrueFungiblesEliteAurynz` and a "
+           "five-of-seven version in archived DPMF each kept a hand-written counterpart list, and "
+           "TWO OF THEM OMITTED BLESSING -- so blessing 100 of 1000 read as a total of 900 and "
+           "the DEB FELL WITH IT, on a permissionless op, with nothing having left the account. "
+           "It read correct only because no blessed Elite counterpart has ever been created. "
+           "`_eliterule.py` now asserts the survivors do NOT enumerate: checking a copy for "
+           "completeness ACCEPTS the copy. "
+           "\n\n"
+           "FOUR MORE LIVE DEFECTS GO WITH IT. `ELITE|C_Mint`/`C_Burn` reached NO tier update at "
+           "all -- `05_DPTF.pact` contains one occurrence of the string \"Elite\", a comment -- so "
+           "their resettle compared the stored row against itself and could never fire, on the "
+           "live 474k mint path. `ELITE|C_Wipe`/`C_WipeSlim` had the resettle BEFORE the tier "
+           "rewrite, the same tautology from the other side; mechanically verified against all 16 "
+           "resettle sites as the only two inversions. `ELITE|C_UpdateEliteAccountSquared` did "
+           "not exist, so the two-account REPAIR door was itself a way to leave scores stale. And "
+           "`TFT::URC_AreTrueFungiblesEliteAurynz` answered TRUE for BAR -- the fix applied to "
+           "`URC_IzIdEA` on 2026-12-23, never carried to the copy. "
+           "\n\n"
+           "`ATS|C>ADD-REWARD-TOKEN` AND `UEV_IssueData` NOW REFUSE AN ELITE-CLASS REWARD TOKEN. "
+           "Six ATS doors are exempt because they move RT-role ids only, and the existing prefix "
+           "ban (`F| R| B| S| W| P|`) does not cover the BARE Elite id -- so one owner-signed "
+           "`ATS|C_AddSecondary` would have made all six Elite-moving at once with no guard in the "
+           "family to catch it. The RBT side is deliberately NOT barred: Elite-Auryn IS the "
+           "reward-bearing token of EliteAuryndex, which is the pair this orchestration exists "
+           "for. "
+           "\n\n"
+           "STEP 02 IS A BACKFILL AND IT IS A TOP-LEVEL BLOCK, NOT A MODULE FUNCTION -- "
+           "StoicSyntax 7.24. An `A_BackfillEliteTotal` was written on DALOS and TS01-A and "
+           "`_fixupcanon.py` refused it the same day: Pact cannot remove a definition from a "
+           "deployed module, and DALOS is the worst place in the system to spend permanent "
+           "headroom. The totals are summed OFF CHAIN because no module below DPTF and DPOF can "
+           "sum what it stores, and `_elitebackfill.py` REFUSES to emit unless the per-account sum "
+           "equals the live supplies exactly -- a partial sweep writes a confidently wrong number "
+           "to the rows it saw and leaves the rest at 0.0. "
+           "\n\n"
+           "ORDER: the backfill runs AFTER every module deploy. The field design makes the window "
+           "benign -- a movement before it computes `0 + delta` and the backfill overwrites with "
+           "an absolute -- so placing it last also repairs anything that moved during the round. "
+           "Verify with `_elitedrift.py --verify` afterwards; its non-vacuity run is what proves a "
+           "clean sweep means something.",
+    "interfaces": ["OuronetDalosV5", "DemiourgosPactTrueFungibleV6",
+                   "TalosStageOne_AdminV3", "TalosStageTwo_ClientFourV2",
+                   # ADDED AFTER THE FIRST CUT, and the tool is the only reason it is here.
+                   # `UEV_IzNotEliteAuryn` -- the ID-keyed Elite guard the seventeen VST doors
+                   # need, since TS01-C2 previously had only the PAIR-keyed `UEV_NoEliteRbt` --
+                   # is a new INTERFACE MEMBER, so live and tree disagree on signatures and a
+                   # bump is owed. `_liveinterfaces.py --check` reported it as
+                   # `SIGNATURES DIFFER ... [tree +1 member(s) vs live]`, one line below eleven
+                   # `EMITTED BUT LIVE` findings whose repair is the OPPOSITE -- pin them. Pinning
+                   # this one would have shipped forty files against a contract the chain does not
+                   # have, which is what the tool's own message says never to do.
+                   "TalosStageOne_ClientTwoV8",
+    ],
+    # `09_AQP-INFO.pact` IS IN NO DEPLOY CHAIN AND MUST SHIP. It binds the bumped DALOS interface,
+    # so a modref naming V4 cannot bind once DALOS implements V5 -- and the planner reports it as
+    # `MUST redeploy this round but are in NO deploy chain`, which is a refusal, not a warning.
+    # Anchored after `04_TS02-C3.pact` exactly as V80 anchored it.
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", "04_TS02-C3.pact")],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-12-v80-inject-goes-short"]["excluded"]),
+}
+
 
 def round_modules(rnd):
     """Modules that must redeploy this round: those naming any bumped interface."""
@@ -6794,6 +6910,31 @@ LIVE_INTERFACES = {
 
     "TalosStageTwo_ClientThreeV18":          "87babbab506ea650d1dc724dd05ef07d",
     "OUiFourteenV3":                         "1e110124bcff2ed803813e46e1e9c767",
+    # ---------------------------------------------------------------------------------------
+    # PINNED 2026-12-26, FOR PureV81 -- and all eleven are PureV80's bumps, now LIVE. This is
+    # post-round bookkeeping that V80's send left undone: the moment a bumped interface lands, it
+    # becomes an interface that must never be emitted again, because Pact cannot upgrade an
+    # interface even to an identical body. V81 is a near-full redeploy, so it re-emits every
+    # interface its modules carry -- and `_liveinterfaces.py --check` reported all eleven as
+    # `EMITTED BUT LIVE ... THIS TRANSACTION WILL ABORT AND DEPLOY NOTHING`.
+    #
+    # NOTE WHAT IS **NOT** HERE. `TalosStageOne_ClientTwoV7` was in the same report and is NOT
+    # pinned: the tree adds `UEV_IzNotEliteAuryn` to it, so live and tree disagree on MEMBERS and
+    # the tool said so separately -- `SIGNATURES DIFFER ... [tree +1 member(s) vs live]`. That
+    # needs a VERSION BUMP (-> V8) and a consumer cascade, and pinning it would have shipped forty
+    # files against a contract the chain does not have. The two findings look alike in the output
+    # and have opposite repairs; the tool distinguishing them is the only reason this is right.
+    "AcquisitionFarmsVaultsTreasuriesV17":   "3e26594b185c28f716e4612d5614c255",
+    "AcquisitionRewardCostsV6":              "a547e37d644c18bd2684407c5dd8ba8c",
+    "AcquisitionRewardEvictionV7":           "edcd51c8729fd00584d47ab939acb5b2",
+    "AcquisitionRewardPerShareV19":          "0744759bd7077b9210fbe652811f64bd",
+    "AcquisitionScoresV18":                  "5f8ad8fd2013df5ffe9f2ebb574003e1",
+    "AcquisitionVacateV15":                  "6265a2e7cafe7d8c259fcc742a8e5764",
+    "AqpMtxV3":                              "02f0618e775d5a26a86972d005c7fce3",
+    "DispenserV14":                          "21c087b458a91cf1f8938c5bfb8b552d",
+    "EliteV3":                               "80964f486f0f45204e40a856b032057b",
+    "TalosStageOne_ClientOneV5":             "37fa4b1493a4587d79ea5f5099558ad5",
+    "TalosStageTwo_ClientThreeV22":          "a25c05d9b40ef1ac698a3eda74bf2886",
 }
 
 
