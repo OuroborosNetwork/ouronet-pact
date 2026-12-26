@@ -20,6 +20,8 @@
 These are real transactions that no generator can emit (a schema backfill, a config step). They ship **inside this round folder**, so everything this round needs is in one place. Each states its own position in its header.
 
 - `17_MANUAL_backfill-elite-totals.pact`
+- `18_APPREADS_rebind_1of2.pact`
+- `19_APPREADS_rebind_2of2.pact`
 
 **Nothing in `Deploy/2_Init/` belongs to this round.** That directory holds hand-authored steps from EARLIER rounds, and they are already applied. Do not work down it.
 

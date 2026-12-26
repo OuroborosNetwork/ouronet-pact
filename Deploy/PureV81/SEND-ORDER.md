@@ -1,6 +1,6 @@
 # PureV81 — THE COMPLETE SEND ORDER
 
-**Everything this round needs is in this folder. Send 01 → 17, in order. Then you are done.**
+**Everything this round needs is in this folder. Send 01 → 19, in order. Then you are done.**
 
 You do not need to open another round folder, and there is no pending transaction anywhere else
 that this round obliges you to send. The section at the bottom exists so you can confirm that
@@ -29,8 +29,10 @@ rather than go looking.
 | 15 | `15_deploy.pact` | |
 | 16 | `16_deploy.pact` | the last module batch — **70 modules total, 7,077,574 gas** |
 | 17 | `17_MANUAL_backfill-elite-totals.pact` | seeds `elite-total` for every account that holds Elite-Auryn |
+| 18 | `18_APPREADS_rebind_1of2.pact` | re-binds 4 live AppReads to the new interfaces (137 KB) |
+| 19 | `19_APPREADS_rebind_2of2.pact` | re-binds the other 8 (164 KB) |
 
-**Order matters only in that 17 comes after 01–16.** The sixteen generated batches are already in
+**Order matters only in that 17–19 come after 01–16.** The sixteen generated batches are already in
 dependency order; the planner emits them that way and `_cutround.py --check-pending` verifies the
 folder still matches the generator byte for byte.
 
@@ -67,48 +69,60 @@ transaction, not a round.
 
 ## Things you might go looking for — and why none of them is yours to send
 
-### `Deploy/PureV69/mainnet/` — **YOU DO NOT NEED TO SEND THIS. NOT NOW, NOT FOR V81.**
+### `Deploy/PureV69/mainnet/` — **ALREADY SENT. Nothing to do.**
 
-**V81 does not depend on it in any way.** Send 01 → 17 and you are finished. V69 is a separate,
-parked round for the `coin`/Unity work, unsent since 2026-12-09 and blocked on its own mocknet
-boundary test. It is nobody's to-do item today.
+An earlier draft of this file called it "parked, unsent since 2026-12-09" on the strength of its
+own `DEPLOY.md`, which still carries a **STATUS 2026-12-09 — 02–06 ARE NOT SENT** banner.
+**The chain disagrees, and the chain is the authority.** Verified 2026-12-26:
 
-**It is mentioned here for exactly one reason, and it is repo bookkeeping rather than a deploy
-obligation.** V81 renames `OuronetDalosV4 → V5`, and one file inside V69's folder --
-`06_CHAIN0_o-ui-two.pact` -- ships a module that binds that interface. The rename made that
-artefact stale and the gate went red. **It has already been regenerated against V5.** Nothing is
-owed.
+| | |
+|---|---|
+| `coin` carries `XE_MintBlock` | **yes** — that is file 05, the coinbase mint |
+| `coin` carries `zombie-rewards` | **yes** — file 02, the vault repair |
+| `stoa-ns.UNITY` implements `UnityMakerV2` | **yes** — file 03 |
+| `UNITY\|FreeMove` declared | **yes** |
+| `O-UI-TWO` live at `TrueFungibleTransferV4` + `OuronetDalosV4` | **yes** — file 06 |
 
-**The only thing to carry forward:** IF V69 is ever sent, it goes AFTER V81, because a module
-cannot deploy naming an interface the chain does not have and `OuronetDalosV5` lands in V81's
-transaction 01. That is a constraint on a future decision, not a step in this one.
+So V69 is on mainnet and its card is stale. **That is also why its `O-UI-TWO` update now belongs
+in THIS round rather than in that folder** — a live module whose source V81 changes is V81's to
+ship, which is `HOW-DEPLOY-ROUNDS-WORK.md`'s own invariant: *the modification dictates the round.*
+It is steps 18–19 above.
 
-When that decision is eventually taken, V69's own card is the authority and it carries two
-obligations V81 does not: a mocknet boundary test, because `coin` is the only module whose code
-runs unattended on every block; and a measured cross-chain Unity stranding hazard (Homunculus,
-2026-12-12 -- 46.86 Unity debited from chain 9, never credited on chain 8, unrecoverable because
-`01_UNITY.pact` has no `step-with-rollback`). **Do not merge it into this folder** -- doing so
-would silently attach both obligations to a round that owes neither.
+### The twelve live `O-UI-*` AppReads — **now steps 18 and 19, because you were right**
 
-### The twelve live `O-UI-*` AppReads — held back, and PROVEN safe to leave
+An earlier draft of this file left them out, on an exclusion reason inherited unchanged since
+2026-09-24: *"HELD BACK — read-layer migration in progress personally … **not live**, not in this
+round."* **Both halves of that were false**, measured on mainnet 2026-12-26:
 
-They are excluded by owner ruling (2026-09-24, *"read-layer migration in progress personally"*) and
-bind interfaces this round bumps. The question is whether V81 breaks them. **It does not, and this
-is measured rather than assumed** — in a REPL, 2026-12-26:
+- **All twelve are live.** `describe-module` answers for every one.
+- **There is no pending migration in them.** Live-vs-tree function sets are **identical** — 0
+  added, 0 removed, for all twelve. The only difference is modref annotations, moved by the
+  interface bumps of the intervening rounds. The drift is **name-only**, so shipping them is
+  mechanical rather than a judgement about unfinished work.
+
+They were several generations behind before V81 even existed — `O-UI-ONE` binds `OuronetDalosV2`
+against a chain running `V4`. V81 widens that gap; it did not create it.
+
+**Why they are two transactions and not one.** 311 KB in a single transaction costs ~374,000 gas
+in size charges — the charge grows as the **seventh power** of size — against ~6,000 for two
+balanced halves. Split 137 KB / 164 KB.
+
+**They are generated, not hand-copied.** `_appreads.py --emit` takes the module body from source
+and strips the interface, which is live and cannot be upgraded. A hand copy is what shipped two
+modules two interface versions behind in PureV76 and took mainnet down on 2026-12-22.
+
+**Strictly speaking V81 does not require them** — a module deployed before a bump keeps working
+(proven in a REPL; see below). They are here because the repo's central invariant is that
+`1_SOVEREIGN`/`2_CITIZEN` *is* the live code, and a round exists to end the divergence it creates.
 
 ```
-module deployed BEFORE the bump, typed module{A1}  ->  still works after the target moves to A2
-module deployed AFTER  the bump, typed module{A1}  ->  Runtime typecheck failure,
-                                                        argument is modref, but expected module{A1}
+deployed BEFORE the bump, typed module{A1}  →  still works after the target moves to A2
+deployed AFTER  the bump, typed module{A1}  →  Runtime typecheck failure, expected module{A1}
 ```
 
-A caller records its target's interface set at **its own** deploy. That is why eight of the twelve
-already bind `OuronetDalosV2`/`V3` against a DALOS implementing `V4` and answer normally today —
-confirmed on chain during the Elite-page work (`O-UI-THREE.URC_01|EliteAccount` → 69 keys,
-`URH_02|RichList` → 225 rows).
-
-**The consequence to remember:** a live AppRead survives, but **any reship must rebind first.**
-That is precisely what V69's `06` needed and has already had done to it.
+A caller records its target's interface set at **its own** deploy — which is why the eight binding
+`V2`/`V3` answer normally today, and why a **reship must rebind**, which is exactly what 18 and 19
+do.
 
 ### `DPMF` — a knowingly wrong predicate, left alone on purpose
 

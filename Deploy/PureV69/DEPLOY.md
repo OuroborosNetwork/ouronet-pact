@@ -1,6 +1,26 @@
 # Deploy/PureV69 — DEPLOY CARD
 
-> ## STATUS 2026-12-09 — **FILE 01 IS ON MAINNET. 02–06 ARE NOT SENT.**
+> ## STATUS 2026-12-26 — **SENT. 01–06 ARE ALL ON MAINNET.** (supersedes the 2026-12-09 banner below)
+>
+> **VERIFIED AGAINST THE CHAIN, not against this card.** `coin` carries `XE_MintBlock` (file 05,
+> the coinbase mint) and `zombie-rewards` (file 02, the vault repair); `stoa-ns.UNITY` implements
+> `UnityMakerV2` and declares `UNITY|FreeMove` (file 03); `O-UI-TWO` is live bound to
+> `TrueFungibleTransferV4` + `OuronetDalosV4`, which is file 06's content exactly.
+>
+> **THE BANNER BELOW SAT WRONG FOR AN UNKNOWN NUMBER OF DAYS, AND THAT HAS A COST.** On 2026-12-26
+> an agent building PureV81 read it, believed five transactions were outstanding, and wrote
+> PureV81's send order around a round that needed nothing — telling the owner he had to send V69
+> after V81. He pushed back (*"why the fuck do i need to deploy now v69?"*), and the correction
+> went further than the status: because these modules ARE live, the `O-UI-TWO` rebind that V81's
+> interface bump requires belongs in **V81**, not here. It ships there as steps 18–19.
+>
+> **A STATUS LINE IN A CARD IS NOT EVIDENCE.** `_livemodules.py --diff` and `describe-module` are.
+> This card is kept because its HAZARD sections are still the authority on the cross-chain Unity
+> stranding — but for "was it sent", ask the chain.
+>
+> ---
+>
+> ## SUPERSEDED — STATUS 2026-12-09 — FILE 01 IS ON MAINNET. 02–06 ARE NOT SENT.
 >
 > File `01` — the two interfaces — was deployed to **all ten mainnet chains** on 2026-12-09, while
 > the operator believed the target was the Homunculus mocknet. It was not: the Homunculus toggle

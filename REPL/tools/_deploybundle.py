@@ -5435,6 +5435,44 @@ ROUNDS["2026-12-v81-elite-choke-point"] = {
     "excluded": dict(ROUNDS["2026-12-v80-inject-goes-short"]["excluded"]),
 }
 
+# THE TWELVE APPREADS SHIP BY HAND IN THIS ROUND, AND THE EXCLUSION REASON THEY CARRIED WAS FALSE.
+# Inherited unchanged across every round since 2026-09-24, it read: "HELD BACK (owner) -- read-layer
+# migration in progress personally, page by page. Swept for tree hygiene only; NOT LIVE, not in this
+# round."
+#
+# MEASURED ON MAINNET 2026-12-26, and both halves of that sentence are wrong:
+#   * ALL TWELVE ARE LIVE. `describe-module` answers for every one of them.
+#   * THERE IS NO PENDING MIGRATION IN THEM. Live-vs-tree function sets are IDENTICAL for all
+#     twelve -- 0 added, 0 removed. The only difference is modref ANNOTATIONS, which the interface
+#     bumps of the intervening rounds moved. The drift is NAME-ONLY, so shipping them is mechanical.
+#
+# WHY THAT MATTERED. The owner asked why PureV69 needed sending when its modules were already
+# deployed -- and the premise was right: V69's `coin`/UNITY transactions ARE on chain (verified:
+# `coin` carries `XE_MintBlock` and `zombie-rewards`, `stoa-ns.UNITY` implements `UnityMakerV2`
+# and declares `UNITY|FreeMove`). Its DEPLOY.md still said "02-06 ARE NOT SENT", from 2026-12-09.
+# So the follow-on is his too: a LIVE module whose source this round changes belongs in THIS round.
+# That is `HOW-DEPLOY-ROUNDS-WORK.md`'s own invariant -- the modification dictates the round.
+#
+# THEY CANNOT RIDE A GENERATED BATCH: AppReads load from `modules/APPREADS-OuronetUI.repl` and are
+# in NO deploy chain, which is exactly what the planner reports about them. Emitted instead by
+# `_appreads.py --emit`, which copies the module body from source and STRIPS the interface (live;
+# Pact cannot upgrade an interface). Hand-copying is what shipped two modules two interface
+# versions behind in PureV76 and took mainnet down on 2026-12-22.
+#
+# TWO TRANSACTIONS, NOT ONE, AND BALANCE IS WHY. 311 KB in a single transaction costs
+# ~374,000 gas in size charges -- the charge grows as the SEVENTH POWER -- against ~6,000 for two
+# balanced halves. Split 137 KB / 164 KB.
+ROUNDS["2026-12-v81-elite-choke-point"]["excluded"].update({
+    f"2_CITIZEN/Stage_Z/AppReads/OuronetUI/{n}":
+        "SHIPPED BY HAND as Deploy/PureV81/18_APPREADS_rebind_1of2.pact + 19_..._2of2.pact -- in no "
+        "deploy chain. LIVE on mainnet and bound to superseded interface versions; drift is "
+        "NAME-ONLY (live and tree function sets identical, measured 2026-12-26)."
+    for n in ("01_O-UI-ONE.pact","02_O-UI-TWO.pact","03_O-UI-THREE.pact","04_O-UI-FOUR.pact",
+              "07_O-UI-SEVEN.pact","08_O-UI-EIGHT.pact","09_O-UI-NINE.pact","10_O-UI-TEN.pact",
+              "12_O-UI-TWELVE.pact","13_O-UI-THIRTEEN.pact","14_O-UI-FOURTEEN.pact",
+              "15_O-UI-FIFTEEN.pact")
+})
+
 
 def round_modules(rnd):
     """Modules that must redeploy this round: those naming any bumped interface."""

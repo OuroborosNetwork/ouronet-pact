@@ -1407,7 +1407,8 @@ def main():
     # would itself be the security problem. The owner supplies real keys through the Codex when
     # sending; the sandbox only needs the NAMES to resolve.
     #
-    # AND SELF-HEALING EXCLUSION OF MODULES THAT ARE ALREADY BROKEN ON CHAIN.
+    # AND SELF-HEALING EXCLUSION OF MODULES THAT CANNOT BE RE-LOADED FROM SOURCE.
+    # (NOT the same as 'broken on chain' -- see the print at the end of the loop.)
     #
     # THE LIVE CHAIN IS HISTORICAL, NOT SIMULTANEOUSLY CONSISTENT. A module deployed months ago
     # may name a function or interface version that a later redeploy of its neighbour removed.
@@ -1591,7 +1592,29 @@ def main():
         # still terminates. Deliberately placed BEFORE the step-banner guard: a runtime miss
         # happens AFTER a banner has printed, so a branch sitting after that guard could never
         # fire for the case it exists to handle.
+        #
+        # TWO WORDINGS, ONE CAUSE -- and the second cost a whole round's simulation on 2026-12-26.
+        # A name the sandbox does not hold is reported as `Cannot find module: ns.X` when it is
+        # reached as a MODULE, and as `Module X has no such member: Y` when it is reached as a
+        # QUALIFIED MEMBER (`OuronetIdsV1.IDX_AURYNDEX`). Only the first was matched, so an absent
+        # INTERFACE-CONSTANT dependency fell straight past the grow-on-demand branch and into the
+        # exclusion logic below, which blamed the modules that named it.
+        #
+        # OBSERVED: PureV81 ships two transactions that reship the live AppReads. `OuronetIdsV1`
+        # is fetched and written to the sandbox directory but is named by no interface in the
+        # closure, so it was never assembled into `_chain.pact`; `O-UI-ONE` and `O-UI-TWO` were
+        # then reported as "already broken ON CHAIN today", and the round's own transaction 18
+        # died on the same line. THE CHAIN SAID OTHERWISE: `O-UI-ONE.URC_IndexIds` -- the very
+        # function that reads the constant -- executes on mainnet and returns the four pair ids.
+        # A simulator that says a healthy live module is broken teaches the reader to discount it,
+        # which is the one failure a pre-send check cannot afford.
         _mfa = re.search(r'Cannot find module: ([a-z][\w-]*)\.([\w|-]+)', origin[2] or "") if origin else None
+        if not _mfa and origin:
+            _mem = re.search(r'Module ([\w|-]+) has no such member', origin[2] or "")
+            if _mem and _mem.group(1) in all_sources and _mem.group(1) not in cur_order:
+                # synthesise the same shape the branch below consumes
+                _mfa = re.match(r'(' + re.escape(ns) + r')\.(' + re.escape(_mem.group(1)) + r')',
+                                f"{ns}.{_mem.group(1)}")
         if (_mfa and _mfa.group(1) == ns and _mfa.group(2) in all_sources
                 and _mfa.group(2) not in cur_order and _mfa.group(2) not in excluded
                 and _mfa.group(2) not in added_back):
@@ -1692,10 +1715,22 @@ def main():
         # green 13/13 round came to carry a red line about the very module its last transaction
         # repairs.
         result["excluded_fixed_by_round"] = sorted(set(excluded) & round_declares)
-        print(f"\n  {len(excluded)} live module(s) are ALREADY BROKEN ON CHAIN and were excluded "
-              f"from the sandbox:\n    " + "\n    ".join(excluded)
-              + "\n  (these are pre-existing, NOT caused by this round -- each names a member or "
-                "interface\n   version a later redeploy of a neighbour removed.)")
+        # "BROKEN ON CHAIN" IS THE WRONG CLAIM AND IT COST A ROUND'S CONFIDENCE, 2026-12-26.
+        # These modules cannot be RE-LOADED FROM SOURCE onto a sandbox whose neighbours have moved
+        # on. That is not the same as being broken, and on mainnet they are demonstrably fine: a
+        # caller records its target's interface set at ITS OWN deploy, so a module deployed while
+        # DALOS implemented V3 keeps dispatching after DALOS moves to V5. Proven twice -- in a
+        # REPL (deployed-before-the-bump works, deployed-after fails) and against mainnet, where
+        # `O-UI-ONE.URC_IndexIds` returns the four pair ids while binding `OuronetDalosV2`.
+        #
+        # The old wording sent a reader to investigate a live outage that did not exist. A
+        # pre-send check that cries wolf is one people learn to click past, which is the only
+        # failure mode it cannot survive.
+        print(f"\n  {len(excluded)} live module(s) CANNOT BE RE-LOADED FROM SOURCE into the "
+              f"sandbox and were excluded:\n    " + "\n    ".join(excluded)
+              + "\n  (they are NOT broken on chain -- a deployed module keeps dispatching through "
+                "a modref\n   typed against a superseded interface; only a RELOAD has to rebind. "
+                "Pre-existing,\n   not caused by this round.)")
         if set(excluded) & round_declares:
             print("  NOTE: this round REDEPLOYS " + ", ".join(sorted(set(excluded) & round_declares))
                   + " -- the round is what fixes them.")
