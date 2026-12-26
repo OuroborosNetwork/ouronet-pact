@@ -394,11 +394,12 @@ PENDING = [
     # writers in the system now adjust a stored Elite-Auryn total and recompute the tier from it,
     # so a movement that skips the update would have to skip the balance write.
     #
-    # STEP 17 MUST BE REGENERATED IMMEDIATELY BEFORE SENDING. It carries 223 absolute per-account
-    # totals computed OFF CHAIN, and the only thing that makes them correct is that nothing moved
-    # Elite-Auryn in between -- 78.21 moved during the few hours the generator was being written.
-    # `_elitebackfill.py` refuses to emit unless the per-account sum equals the live supplies
-    # exactly, so a partial sweep cannot ship; a STALE one can, which is why this note exists.
+    # STEP 17 NEEDS NO REGENERATION. It was first cut as 223 hard-coded totals plus the
+    # instruction "regenerate immediately before sending" -- and 78.21 Elite-Auryn moved on chain
+    # during the hours that generator was being written, which is what an instruction is worth.
+    # It is now SELF-COMPUTING: a top-level block is a transaction rather than module code, so it
+    # has no deploy-order constraint and reads DPTF's registry and DALOS's account table directly.
+    # Gated by `REPL/CANARY-v81-backfill.repl`, which loads the shipped file byte for byte.
     ("2026-12-v81-elite-choke-point", "Deploy/PureV81"),
 ]
 

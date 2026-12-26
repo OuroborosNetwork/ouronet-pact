@@ -112,7 +112,20 @@ GATE = (["ZALL.repl", "AQP-FULL.repl", "AQP-core-vct.repl", "triplet-collect-gol
          # coinbase, which aborts on every block -- chain 0 stopped producing, and because a
          # transaction needs a block the repair could not be sent at all. ~16h halt, fleet-wide
          # rollback. This file is the one place that failure is reproducible offline.
-         "CANARY-coin-upgrade.repl"]
+         "CANARY-coin-upgrade.repl",
+         # THE V81 BACKFILL CANARY, and it is here for the reason StoicSyntax 7.24 states as the
+         # COST of its own rule: a one-shot repair must live as a top-level block rather than a
+         # module function, and "moving the logic out of the module moves it out of every suite
+         # that loads the module." So this loads `Deploy/PureV81/17_MANUAL_backfill-elite-totals.pact`
+         # ITSELF -- what the gate runs is byte-for-byte what gets sent.
+         #
+         # IT CORRUPTS THREE ROWS FIRST, which is the half that makes it mean anything: a backfill
+         # run against already-correct state passes while doing nothing, and that is
+         # indistinguishable from one that does nothing at all. That design caught a real defect
+         # the hour it was written -- the block repaired only NON-ZERO holders, so a row wrongly
+         # set to a non-zero value while the truth was zero stayed wrong forever. Correct for a
+         # seed, broken for a repair, and the file advertises itself as both.
+         "CANARY-v81-backfill.repl"]
         + sorted(glob.glob("deb-staleness-*.repl"))
         # modules/UNITY-EMISSION.repl is DROPPED here: it is an INCLUDE, loaded by
         # unity-harness.repl after the Stoa sandbox and UNITY are staged. Run standalone by this

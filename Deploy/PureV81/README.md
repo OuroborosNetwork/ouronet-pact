@@ -26,6 +26,10 @@ means it did not change it. **The guards enumerate; the hook encloses.**
 
 ## SEND ORDER
 
+> **The complete, self-contained list is [`SEND-ORDER.md`](SEND-ORDER.md)** — every transaction
+> in order, the post-deploy commands, and the one thing that lives outside this folder with the
+> reason it must. This section is the summary; that file is the thing to follow.
+
 | # | file | what |
 |---|---|---|
 | 01–16 | `NN_deploy.pact` | the 70 modules, in dependency order |
@@ -35,17 +39,25 @@ means it did not change it. **The guards enumerate; the hook encloses.**
 before the backfill computes `0 + delta` and the backfill overwrites with an **absolute**, so
 running it last also repairs anything that moved during the round.
 
-### Before sending 17
+### Before sending 17 — nothing. It cannot go stale.
 
-```bash
-python3 REPL/tools/_elitebackfill.py --write      # RE-GENERATE. The literals go stale.
-```
+Step 17 is **self-computing**: it contains no literals. It reads the Elite-Auryn class from DPTF's
+counterpart registry, enumerates accounts from DALOS's own table, and sums the buckets on chain.
 
-The sweep and the send must not be separated by an Elite-Auryn movement. This is not theoretical:
-two readings of the native supply a few hours apart on 2026-12-26 gave `474464.82` and
-`474543.030070345605544020503451` — **78.21 Elite-Auryn moved while the tool was being written.**
-The generator refuses to emit unless the per-account sum equals the live supplies exactly, so a
-partial sweep cannot ship.
+The first cut was 223 hard-coded totals plus the instruction *"regenerate immediately before
+sending"* — and that instruction was the weakest part of the round. It is not theoretical: two
+readings of the native supply hours apart on 2026-12-26 gave `474464.82` and
+`474543.030070345605544020503451`. **78.21 Elite-Auryn moved while the generator was being
+written.** A snapshot of a live chain is correct only at the instant it is taken.
+
+**Measured against mainnet, 2026-12-26:** the read half — a `keys` scan over 239 accounts plus
+three supply reads each — costs **295,591 gas** and returns
+`475143.030070345605544020503451`, which equals the sum of the three live supplies exactly. With
+the writes it lands near **0.5M of the 2.00M** block limit. One transaction.
+
+**It is idempotent and a second run performs zero writes**, because it writes only where the
+stored value disagrees with the computed one. That is what makes it a REPAIR as well as a seed: if
+`_elitedrift.py` ever reports drift, this same file is the fix.
 
 ### After the round
 

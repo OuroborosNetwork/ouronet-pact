@@ -1,0 +1,120 @@
+;;
+;; REPL/CANARY-v81-backfill.repl — the V81 `elite-total` backfill, tested AS SHIPPED.
+;;
+;; WHY A CANARY AND NOT A SUITE. StoicSyntax 7.24 requires a one-shot repair to live as a
+;; TOP-LEVEL BLOCK rather than as a module function -- Pact can never remove a definition from a
+;; deployed module, so a fixup placed on one is permanent dead surface. The cost of obeying that
+;; is stated in the rule itself: *"Moving the logic out of the module moves it out of every suite
+;; that loads the module. Point the tests at the deploy artefact instead."*
+;;
+;; SO THIS LOADS `Deploy/PureV81/17_MANUAL_backfill-elite-totals.pact` ITSELF, byte for byte --
+;; not a copy, not a paraphrase. What the gate runs is what gets sent. The pattern and the reason
+;; are `CANARY-coin-upgrade.repl` <<CANARY-02b>>.
+;;
+;; AND IT CORRUPTS THE STATE FIRST, which is the half that makes the test mean anything. A
+;; backfill run against already-correct rows passes while doing nothing, and that is
+;; indistinguishable from a backfill that does nothing at all. <<CANARY-V81-1>> breaks three
+;; accounts' totals before the block runs, so the assertions below are about REPAIR rather than
+;; about absence of harm.
+;;
+;; Run: cd REPL && pact CANARY-v81-backfill.repl
+(load "Stage00_Sanboxes.repl")
+(load "Stage01_Tester.repl")
+
+;;|| NEXT >
+;;
+(begin-tx "CANARY-V81 — corrupt the stored totals, then repair them with the shipped artefact")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+;;==== CANARY-V81 · 01 · corrupt ==== ============================================================
+(print "--- [CANARY-V81 · 01 · corrupt three accounts' stored totals] ---")
+(namespace "ouronet-ns")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(acquire-module-admin ouronet-ns.DALOS)
+(let*
+    (
+        (bar:string (ouronet-ns.DALOS.CT_Bar))
+        (ea:string  (ouronet-ns.DALOS.UR_EliteAurynID))
+        (victims:[string] [KST.ANHD KST.AOZT KST.EMMA])
+        (real:[decimal] (map (lambda (a:string) (ouronet-ns.DALOS.UR_EliteTotal a)) victims))
+    )
+    ;;THE CORRUPTION IS DELIBERATELY NOT ZERO. A zeroed row is the state the backfill was written
+    ;;for; a WRONG NON-ZERO row also has to be overwritten, and only an absolute write does that.
+    ;;A delta-based repair would pass the first case and fail this one.
+    (map (lambda (a:string)
+            (update ouronet-ns.DALOS.DALOS|AccountTable a {"elite-total" : -1.0}))
+         victims)
+    (map print
+        [
+            (format "<CANARY-V81> real totals were {}" [real])
+            (expect "<<CANARY-V81-1>> the corruption took -- the stored total is now wrong"
+                [-1.0 -1.0 -1.0]
+                (map (lambda (a:string) (ouronet-ns.DALOS.UR_EliteTotal a)) victims))
+            (expect "<<CANANY-V81-1b>> ...and at least one victim really holds Elite-Auryn, so this is not 0=0"
+                true (< 0.0 (fold (+) 0.0 real)))
+        ]
+    )
+    ""
+)
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "CANARY-V81 — run the SHIPPED artefact")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+;;==== CANARY-V81 · 02 · load the deploy artefact ==== ============================================
+(print "--- [CANARY-V81 · 02 · load Deploy/PureV81/17_MANUAL_backfill-elite-totals.pact] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(load "../Deploy/PureV81/17_MANUAL_backfill-elite-totals.pact")
+(print (format "<CANARY-V81> the shipped block cost {} gas over this fixture" [(env-gas)]))
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "CANARY-V81 — reconcile every account against the seven-bucket walk")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+;;==== CANARY-V81 · 03 · reconcile ==== ==========================================================
+(print "--- [CANARY-V81 · 03 · stored total vs the seven-bucket walk, EVERY account] ---")
+(namespace "ouronet-ns")
+;;THIS IS `_elitedrift.py` PERFORMED IN THE FIXTURE. The tool runs exactly this comparison against
+;;mainnet after the round lands; running it here is what lets the gate judge the artefact before
+;;anybody sends it.
+(let*
+    (
+        (bar:string (ouronet-ns.DALOS.CT_Bar))
+        (ea:string  (ouronet-ns.DALOS.UR_EliteAurynID))
+        (dptf:[string] (filter (lambda (i:string) (!= i bar))
+            [ea (ouronet-ns.DPTF.UR_Frozen ea) (ouronet-ns.DPTF.UR_Reservation ea)
+                (ouronet-ns.DPTF.UR_Blessing ea)]))
+        (dpof:[string] (filter (lambda (i:string) (!= i bar))
+            [(ouronet-ns.DPTF.UR_Vesting ea) (ouronet-ns.DPTF.UR_Sleeping ea)
+             (ouronet-ns.DPTF.UR_Hibernation ea)]))
+        (accts:[string] (ouronet-ns.DALOS.URH_AccountKeys))
+        (walk (lambda (a:string)
+            (+ (fold (+) 0.0 (map (lambda (i:string) (ouronet-ns.DPTF.UR_AccountSupply i a)) dptf))
+               (fold (+) 0.0 (map (lambda (i:string) (ouronet-ns.DPOF.UR_AccountSupply i a)) dpof)))))
+        (drifted:[string]
+            (filter (lambda (a:string) (!= (ouronet-ns.DALOS.UR_EliteTotal a) (walk a))) accts))
+        (holders:[string] (filter (lambda (a:string) (> (walk a) 0.0)) accts))
+    )
+    (map print
+        [
+            (format "<CANARY-V81> {} account(s), {} holder(s), {} drifted" [(length accts) (length holders) (length drifted)])
+            (expect "<<CANARY-V81-2>> after the shipped backfill, NO account's stored total disagrees with its buckets"
+                [] drifted)
+            ;;NON-VACUITY. An empty `drifted` over zero holders is what a backfill that never ran
+            ;;looks like. The repair has to have had something to repair.
+            (expect "<<CANARY-V81-3>> ...and there were real holders to get right, so the above is not vacuous"
+                true (< 0 (length holders)))
+            (expect "<<CANARY-V81-4>> the three corrupted accounts were REPAIRED, not merely left alone"
+                true (and (= (ouronet-ns.DALOS.UR_EliteTotal KST.ANHD) (walk KST.ANHD))
+                          (< 0.0 (ouronet-ns.DALOS.UR_EliteTotal KST.ANHD))))
+            ;;THE TIER MUST FOLLOW THE TOTAL. A backfill that fixes the number and leaves the deb
+            ;;behind has repaired the symptom the rule is about and not the rule.
+            (expect "<<CANARY-V81-5>> ...and the repaired account's DEB was recomputed from it"
+                true (< 1.0 (ouronet-ns.DALOS.UR_Elite-DEB KST.ANHD)))
+        ]
+    )
+    ""
+)
+(env-sigs [])
+(commit-tx)

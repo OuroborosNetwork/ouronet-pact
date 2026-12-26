@@ -671,8 +671,32 @@ cd ../../_libs/ouronet-libs/packages/talos-registry
 npm run build && npm test                        # 6. sync + tsc, then the builder-arity tests
 #    -> bump version, publish, raise the dep in the consumer
 python3 REPL/tools/_uiregistry.py --fix          # 7. does the BROWSER have it? patch local dev
-python3 REPL/tools/_gate.py                      # 8. confirm
+python3 REPL/tools/_elitedrift.py --verify       # 8. did any account's Elite deb go stale?
+python3 REPL/tools/_gate.py                      # 9. confirm
 ```
+
+**STEP 8 EXISTS BECAUSE NO OFFLINE TOOL CAN ANSWER IT.** `_eliterule.py` is gate-fatal and proves
+the SOURCE cannot violate the Elite-total rule — *"if an operation modifies the amount of total
+elite auryn on an account, it must trigger elite account update and with it the update of
+scores"* (owner, 2026-12-25). That is a different question from whether the CHAIN already does:
+a door fixed today says nothing about a row a door broke last month, and the stored
+`elite-total` added in PureV81 is a derived value, so it is reconcilable and therefore worth
+reconciling.
+
+It sweeps every account, compares the stored total against the seven-bucket walk and the stored
+deb against the derived one, and — **this is the part that makes an empty result mean
+something** — `--verify` re-runs the predicate at ±1,000,000 and reports how many accounts MOVE.
+A clean sweep from a predicate that cannot fire is indistinguishable from a clean chain. Measured
+2026-12-26: 226 standard accounts, 0 drifted, +1M moves 226 and −1M moves 220.
+
+**When it reports drift, the repair is `Deploy/PureV81/17_MANUAL_backfill-elite-totals.pact`** —
+re-sent as-is. It is self-computing and idempotent, writes only where the stored value disagrees,
+and a second run performs zero writes. It is deliberately NOT a module function (StoicSyntax
+7.24), so re-running it costs a transaction rather than a deploy round.
+
+**It is not fatal and must not become so.** Like `_mocknet.py`, the obligation belongs to the ACT
+that needs the evidence: it asks the network, so it cannot join the gate, and a non-zero exit here
+means *go fix the chain*, not *the tree is wrong*.
 
 **STEP 7 IS THE ONE THAT WAS MISSING, AND A USER FOUND IT RATHER THAN A TEST.** On 2026-12-05
 someone pressed "set an agency cover name" and the UI crashed:
