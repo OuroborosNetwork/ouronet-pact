@@ -140,6 +140,28 @@ def sweep(accts, delta="0.0"):
     return moved, failed
 
 
+def cache_check():
+    """Does the cached Elite-class id set agree with DPTF's registry?
+
+    ADDED 2026-12-26, AFTER THIS TOOL REPORTED A CLEAN CHAIN THAT WAS NOT. PureV81 landed without
+    seeding `DALOS|PropertiesSchema.elite-id-set`, so the cache was `[]` -- and `[]` reads as "no
+    token is Elite-class", which silently disarmed all 34 guards AND the balance choke point.
+
+    THIS TOOL SAID NOTHING, and the reason is worth keeping: the backfill computes the class from
+    DPTF's registry DIRECTLY, and so did the sweep below. Both were correct, both agreed, and
+    neither touched the one value every guard actually reads. Two checks derived from the same
+    source agreeing is not corroboration -- it is one check run twice.
+
+    SO THIS IS CHECKED FIRST AND ITS FAILURE IS FATAL TO THE RUN. With an empty cache a clean
+    deb sweep is still TRUE, and still worthless as evidence: nothing can move the deb, because
+    nothing is recognised as Elite-Auryn."""
+    live = q('(ouronet-ns.DALOS.UR_EliteIdSet)')
+    auth = q('(ouronet-ns.DPTF.URC_RecomputeEliteIdSet)')
+    if not (ok(live) and ok(auth)):
+        return None, None
+    return live["data"], auth["data"]
+
+
 def counterparts():
     """The Elite-Auryn CLASS, read from DPTF's counterpart registry rather than from a list in
     this file. A hand-kept copy is the defect that hid BLESSING from the tier for as long as the
@@ -203,9 +225,19 @@ def total_drift(accts, dptf_ids, dpof_ids):
 def main():
     as_json = "--json" in sys.argv
     verify = "--verify" in sys.argv
+    cached, authoritative = cache_check()
+    if cached is not None and cached != authoritative:
+        print("!! ELITE-CLASS CACHE DISAGREES WITH DPTF'S REGISTRY -- every guard and the balance")
+        print("   choke point read this, so the rest of this sweep proves nothing.")
+        print(f"     cached        : {cached}")
+        print(f"     authoritative : {authoritative}")
+        print("   REPAIR: send Deploy/PureV81/20_MANUAL_seed-elite-id-cache.pact (idempotent),")
+        print("   or call TS01-A::DPTF|A_RefreshEliteIdSet. Then re-run this.")
+        sys.exit(1)
     keys = accounts()
     accts = standard(keys)
     if not as_json:
+        print(f"elite-class cache: {len(cached or [])} id(s), agrees with DPTF's registry")
         print(f"accounts: {len(keys)} total, {len(accts)} standard (smart accounts carry no deb)")
 
     dptf_ids, dpof_ids = counterparts()

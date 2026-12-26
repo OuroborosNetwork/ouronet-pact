@@ -1,20 +1,20 @@
 {
  "moduleHashes": {
-  "ATS": "pIbmLqzRukEjjH77RiPlmURGM3fNSKS1XWQ1w3tgBBc",
-  "SWPLC": "YwC7tHrCOQopqzkxO2DOP3tVNZpkkuF2elaBdUjQTfs",
-  "TS01-C1": "4ADpOZDBXsybd9zzhhKhDTF_eYck-vhMLR6-jcDqaTU",
-  "TS01-C2": "kuASVs-byJnxS2NTYKIeBw0bo9hpnqkGItW83Y9dAmA",
-  "TS01-C3": "9dGNWSvoCIR5qdC4LYChUKaTAqV2QlxbP1d3FJ9MSqc",
-  "TS01-C4": "BSliQXdjtho1GadJJ3Lc0mWM97vL8yEuODEi_JB2mTM",
-  "TS01-CP": "kPXKsgfuXoSUdyDyakvHj5XOkaEk7XnNpJpbeOH6ofY",
-  "TS02-C1": "rk-bjl_pBTtYG16BSOMX86vSf1XTRUWUYEsQQVp6qiY",
-  "TS02-C2": "PCR1cZKNZSi1xpHy71WiLSdfVOHsEl-TBdxvebUT-Gg",
-  "TS02-C3": "C1lcohod9-1_59nV_DUtXraAsUdYDwNNVz05FmZqZuo",
-  "TS02-C4": "oGSt3a2MU1WQUZtktzj8QM16BVuGUrICVpIPzc81KxI",
-  "TS02-CPAD": "jiV-MD_U5aH8fuk4RBG0e7HmLvQeF9vHo72g34ZbQnA",
-  "TS02-DPAD": "1PZkBUfatkb6rtuvOTxbKk2XvM-LHOnYl3aEuyq_Si8"
+  "ATS": "l4yF7VCWVn235g-Df6dnCAYx9uq_LUSQS2IgWRLjKuk",
+  "SWPLC": "FiNA6Qhce6X9mkGXEBxgg7ykHwljBIqgrjCg-O4CJJA",
+  "TS01-C1": "iTyLp6imwHiDFRKPjKrp8OZ_28Kjt3npjX3exIsfJKM",
+  "TS01-C2": "ZOIluP6LIoHVQg8Xn1wObBMM2Nj7lbNwY9XquE3ipNg",
+  "TS01-C3": "J0K7p7Jahlz4wDeUPcCTtbBYz-s_IRk3h94UZaMiQfo",
+  "TS01-C4": "AVrqY8Er_yktUSXlKGVIofrreCF8Byl9CPorzrWN9kk",
+  "TS01-CP": "dvGXuG1IMrx0Sx0VEgc0_irBMF_MSJcf3porYFPWV0c",
+  "TS02-C1": "ODy2Y_AlxgEe0rHs-mD4Q4GGx64k2t-vNx-A5svGco8",
+  "TS02-C2": "hQlQPcS-wNWUvI2cgJx8j8jwa4fRpvh-xOGi1iJtxUc",
+  "TS02-C3": "tbqbMhAZc-MgFGwjjBoiQJk7zlPOykvbZ3kbtLyZTqU",
+  "TS02-C4": "p1nKcWOf1AOaADvQU8H7K234jbLGydM7YgvZun2xmWI",
+  "TS02-CPAD": "Yi-JrKQXUqdHZPVwaNNmwnvnVeY8c3nqOl8u6Yg_bxU",
+  "TS02-DPAD": "WG8FzHIC4l_-1QimQlXpCd-RqNKfcYmeJRsEB140RPg"
  },
  "note": "WHEN the registry snapshot was last confirmed against mainnet, by REPL/tools/_registrylive.py. Written only on a clean run. The offline gate prints this date; it cannot verify it.",
- "surfaceHash": "13a69c45a3cddecf",
- "verifiedAt": "2026-12-24"
+ "surfaceHash": "593528091bd4f1a9",
+ "verifiedAt": "2026-12-26"
 }
